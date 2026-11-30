@@ -6,7 +6,7 @@
  * `iswc-plugin/v1` de `iswcLoader.loadPlugin`) y el bloque `iswc:precarga` de cada HTML.
  * Guía: skills/iswc-foundation/references/02-deno-y-build.md del kit.
  */
-import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { stop } from 'esbuild';
@@ -21,7 +21,7 @@ const opts = {
   planos: ['src/js/boot.ts'],
   tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
   html: [
-    { archivo: 'view/demo/index.html', kit: [...KIT_TAGS], app: ['view/demo/components/iswd-galeria.ts'] },
+    // La galería es la raíz (index.html): el shell compartido del kit (iswc-doc-demo + montarGaleria), sin bundle propio.
     // Páginas «visor» y «editor» de diagramas por enlace (?kind=&json=): su cierre es el del estudio.
     { archivo: 'view/estudio/view.html', kit: ['iswc-button', 'iswc-icon', 'iswc-theme-toggle'], app: ['src/js/diagrams/utils/diagram-studio.ts'] },
     { archivo: 'view/estudio/edit.html', kit: ['iswc-button', 'iswc-icon', 'iswc-theme-toggle'], app: ['src/js/diagrams/utils/diagram-studio.ts'] },
@@ -30,15 +30,30 @@ const opts = {
 };
 
 /**
- * Recursos que `construirApp` no empaqueta: los temas JSON, junto a su módulo (`diagram-styles`), y la ficha
- * `iswc-preview/v1` de cada componente junto a su módulo (el estudio toma de ahí el ejemplo de cada diagrama).
+ * Recursos que `construirApp` no empaqueta: los temas JSON, junto a su módulo (`diagram-styles`), la ficha
+ * `iswc-preview/v1` de cada componente junto a su módulo (el estudio toma de ahí el ejemplo de cada diagrama) y el
+ * manifiesto de la galería (tag → ficha CON su `?v=`), que es de donde el estudio saca la ruta y el sello de cada ficha.
  */
 function recursos(): void {
-  cpSync(join(raiz, 'src/js/diagrams/utils/themes'), join(raiz, 'dist/cdn/js/diagrams/utils/themes'), { recursive: true });
+  const temas = join(raiz, 'src/js/diagrams/utils/themes');
+  if (existsSync(temas)) {
+    const destino = join(raiz, 'dist/cdn/js/diagrams/utils/themes');
+    mkdirSync(destino, { recursive: true });
+    for (const f of readdirSync(temas).filter((n) => n.endsWith('.json'))) {
+      cpSync(join(temas, f), join(destino, f));
+    }
+  }
   for (const carpeta of ['vistas', 'editores']) {
     const origen = join(raiz, 'view', carpeta, 'components');
     if (!existsSync(origen)) continue;
     for (const f of readdirSync(origen).filter((n) => n.endsWith('.json'))) cpSync(join(origen, f), join(raiz, 'dist/cdn/view', carpeta, 'components', f));
+  }
+  // El manifiesto va también a `dist/cdn/`: el estudio lo lee desde la raíz publicada del plugin y de ahí saca
+  // la URL de cada ficha CON su `?v=` (sin él, un origen mutable sirve una ficha vieja desde la caché).
+  const manifiesto = join(raiz, 'view/demo/manifest.json');
+  if (existsSync(manifiesto)) {
+    mkdirSync(join(raiz, 'dist/cdn/view/demo'), { recursive: true });
+    cpSync(manifiesto, join(raiz, 'dist/cdn/view/demo/manifest.json'));
   }
 }
 
