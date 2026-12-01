@@ -154,10 +154,10 @@ Documentación de cabecera preservada desde fuente:
 >          iswc-open-viewer (click en colore inline),
 >          iswc-toggle-group (detail: {id})
 
-## Estilo ISWC (`diagram-style`)
+## Estilo paradigm (`diagram-style`)
 
-`<iswd-sequence-diagram diagram-style="iswc">` carga el tema `sequence` del
-estilo (`themes/iswc-seq.json`) junto con los de DER, componentes y clases:
+`<iswd-sequence-diagram diagram-style="paradigm">` carga el tema `sequence` del
+estilo (`themes/paradigm-seq.json`) junto con los de DER, componentes y clases:
 Poppins, participantes con relleno `#C1BFFF` y borde negro sin radio, regiones
 y cajas cuadradas, y el CSS del tema incrustado en el SVG para que el export
 estático salga igual que en pantalla. En las docs del ISS / ISW todo diagrama

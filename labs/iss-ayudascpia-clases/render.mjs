@@ -9,5 +9,5 @@ const LAB = labDir(import.meta.url);
 const payload = JSON.parse(await readFile(join(LAB, 'payload.json'), 'utf8'));
 process.exit(await renderLab(LAB, [{
   id: 'clases',
-  job: { tag: 'iswd-class-diagram', scriptUrl: 'dist/cdn/view/vistas/components/iswd-class-diagram.min.mjs', payload, attrs: { 'diagram-style': 'insoft' } },
+  job: { tag: 'iswd-class-diagram', scriptUrl: 'dist/cdn/view/vistas/components/iswd-class-diagram.min.mjs', payload, attrs: { 'diagram-style': 'paradigm' } },
 }], { settleMs: 500 }));

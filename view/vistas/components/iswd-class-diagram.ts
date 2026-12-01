@@ -160,7 +160,7 @@ class IswdClassDiagram extends DiagramElementBase {
     this.#theme = theme;
     this.syncThemeAttr();
 
-    // Estilo (`diagram-style="iswc"`): su tema `class` decide paletas y
+    // Estilo (`diagram-style="paradigm"`): su tema `class` decide paletas y
     // rellenos; en modo paquetes sin `boxStyle`, pinta en estilo VP.
     const tema = styleThemeFor(hostStyleName(this), 'class');
     this.#classTheme = tema;

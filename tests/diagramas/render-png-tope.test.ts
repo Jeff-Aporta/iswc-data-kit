@@ -10,7 +10,7 @@
  *   T3 el lienzo de clases del ISS (labs) ya rasterizado respeta el tope: su IHDR mide ≤ 36 Mpx.
  *   T4 caja negra: un flujo pequeño renderizado a PNG con el bundle de `dist/cdn` sale con contenido
  *      (bytes muy por encima de un PNG vacío) y con las medidas que anuncia `pngCanvasSize` x 2.
- *      Requiere `deno task build` y Chromium de Playwright; sin ellos se salta con aviso.
+ *      Requiere `deno task build` y el navegador de pruebas (Edge); sin ellos se SALTA con el motivo visible.
  */
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ import { PNG_MAX_PX, pngCanvasSize, renderDiagramBatch } from '@jeff-aporta/iswc
 import type { RenderDiagramOptions } from '@jeff-aporta/iswc-base/vendor-distributions/shared/schemas.ts';
 import { coleccionPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';
-import { lanzarChromium, TIMEOUT_RENDER_NAVEGADOR } from '../_shared/navegador.ts';
+import { hayNavegadorDePruebas, lanzarChromium, TIMEOUT_RENDER_NAVEGADOR } from '../_shared/navegador.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -76,9 +76,12 @@ try {
   createRequire(import.meta.url)('playwright');
   chromium = { launch: (o: Record<string, unknown>) => lanzarChromium(o) } as unknown as RenderDiagramOptions['chromium'];
 } catch { chromium = null; }
+// Sin Edge en la maquina la caja negra no se puede hacer: la prueba se SALTA con aviso (no es un fallo del codigo).
+const SIN_NAVEGADOR = !(await hayNavegadorDePruebas());
 
 denoTest({
   name: 'png-tope: T4 caja negra, un flujo pequeño a PNG sale con contenido y con las medidas anunciadas',
+  skip: SIN_NAVEGADOR ? 'sin Edge en esta maquina (caja negra de navegador)' : undefined,
   ignore: !chromium || !existsSync(`${RAIZ}${BUNDLE}`),
   timeout: TIMEOUT_RENDER_NAVEGADOR,
   sanitizeResources: false,

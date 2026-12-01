@@ -2,12 +2,12 @@
 // theme.ts — temas de diagrama (JSON) + json2css. Sin custom element.
 //
 // Uso en el kit:
-//   <iswd-er-diagram theme="iswc">…</iswd-er-diagram>
-//   { "erDiagram": { "theme": "iswc", "entities": […] } }
+//   <iswd-er-diagram theme="paradigm">…</iswd-er-diagram>
+//   { "erDiagram": { "theme": "paradigm", "entities": […] } }
 //
 // Uso por CDN / Deno (vendor):
 //   import { json2css, resolveErTheme } from '…/diagrams/theme.min.mjs'
-//   fetch('…/diagrams/themes/iswc.json')  // fuente editable
+//   fetch('…/diagrams/themes/paradigm.json')  // fuente editable
 
 import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
 import type { ErThemeJson } from "../../consts/schemas/theme.schemas.js";
@@ -15,9 +15,51 @@ import type { ErThemeJson } from "../../consts/schemas/theme.schemas.js";
 /** Contrato del JSON de tema ER (iswc-diagram-theme/v1). */
 
 // Los temas ya no viajan dentro de cada bundle: los trae `diagram-styles.ts`
-// (estilo `iswc` = iswc.json + iswc-cd.json + iswc-class.json) la
-// primera vez que un diagrama pide `diagram-style="iswc"`.
+// (estilo `paradigm` = paradigm.json + paradigm-cd.json + paradigm-class.json +
+// paradigm-seq.json + paradigm-flow.json) la primera vez que un diagrama pide
+// `diagram-style="paradigm"`.
 const BUILTIN: Record<string, ErThemeJson> = {};
+
+/**
+ * Alias de id de tema → id canónico (S-D7 del kit). El estilo visual de los
+ * diagramas se llama `paradigm` (el de Visual Paradigm); `insoft*` es el
+ * nombre viejo: sigue valiendo por alias, pero AVISA (se retira en la próxima
+ * mayor). `iswc*` fue el nombre interno del mismo estilo: resuelve en silencio.
+ */
+const ALIAS_TEMA: Record<string, string> = {
+  insoft: 'paradigm',
+  'insoft-cd': 'paradigm-cd',
+  'insoft-class': 'paradigm-class',
+  'insoft-seq': 'paradigm-seq',
+  'insoft-flow': 'paradigm-flow',
+  iswc: 'paradigm',
+  'iswc-cd': 'paradigm-cd',
+  'iswc-class': 'paradigm-class',
+  'iswc-seq': 'paradigm-seq',
+  'iswc-flow': 'paradigm-flow',
+  iswccd: 'paradigm-cd',
+  paradigmcd: 'paradigm-cd',
+};
+
+/** Los alias que avisan por consola (los que pidió un consumidor de fuera). */
+const ALIAS_TEMA_QUE_AVISAN = new Set(Object.keys(ALIAS_TEMA).filter((k) => k.startsWith('insoft')));
+
+/**
+ * Id canónico de un tema: `insoft*` / `iswc*` → `paradigm*`. Un id que no es
+ * alias se devuelve tal cual (minúsculas, sin espacios).
+ */
+export function canonicoTema(id: string): string {
+  const k = String(id ?? '').trim().toLowerCase();
+  const destino = ALIAS_TEMA[k];
+  if (!destino) return k;
+  if (ALIAS_TEMA_QUE_AVISAN.has(k)) {
+    console.warn(
+      `[iswc-diagrams] el tema "${k}" está deprecado: usa "${destino}" (el estilo de Visual Paradigm). ` +
+        `El alias "${k}" → "${destino}" se quita en la próxima mayor.`,
+    );
+  }
+  return destino;
+}
 
 /** Temas registrados en runtime (apps pueden `registerErTheme`). */
 const EXTRA = new Map<string, ErThemeJson>();
@@ -32,8 +74,9 @@ export function listErThemes(): string[] {
 }
 
 /**
- * Resuelve un id (`"iswc"`), un objeto tema, o null.
- * Acepta también `{ theme: "iswc" }` / payload con `erDiagram.theme`.
+ * Resuelve un id (`"paradigm"`), un objeto tema, o null.
+ * Acepta también `{ theme: "paradigm" }` / payload con `erDiagram.theme`.
+ * Los alias viejos (`insoft*`, `iswc*`) resuelven al tema canónico.
  */
 /** Objeto tema completo: trae `id` y al menos una de las secciones `entity` / `cluster` / `diagramTheme`. */
 function esErThemeJson(o: Record<string, unknown>): o is ErThemeJson & Record<string, unknown> {
@@ -43,9 +86,8 @@ function esErThemeJson(o: Record<string, unknown>): o is ErThemeJson & Record<st
 export function resolveErTheme(input: unknown): ErThemeJson | null {
   if (input == null || input === '') return null;
   if (typeof input === 'string') {
-    const id = input.trim().toLowerCase();
-    // Alias heredado: theme="iswccd" = iswc-cd.
-    return EXTRA.get(id) ?? BUILTIN[id] ?? (id === 'iswccd' ? EXTRA.get('iswc-cd') ?? null : null);
+    const id = canonicoTema(input);
+    return EXTRA.get(id) ?? BUILTIN[id] ?? null;
   }
   if (typeof input === 'object') {
     const o = input as Record<string, unknown>;

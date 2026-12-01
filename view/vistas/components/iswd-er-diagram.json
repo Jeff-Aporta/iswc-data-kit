@@ -146,18 +146,18 @@
       ]
     },
     {
-      "id": "theme-iswc",
-      "title": "Tema ISWC",
-      "lede": "Sin CE nuevo: theme=\"iswc\" (o erDiagram.theme) aplica el estilo docs ISWC (Poppins, naranja/verde, clusters, aristas #3D5A80). El JSON vive en cdn/diagrams/themes/iswc.json; json2css lo convierte a CSS.",
+      "id": "tema-paradigm",
+      "title": "Estilo paradigm",
+      "lede": "El atributo theme=\"paradigm\" (o erDiagram.theme) aplica el estilo paradigm —el de Visual Paradigm, antes insoft—: Poppins, naranja/verde, clusters, aristas #3D5A80. El JSON vive en dist/cdn/js/diagrams/utils/themes/paradigm.json; json2css lo convierte a CSS. El interruptor de la barra aplica el estilo a TODOS los diagramas de la ficha.",
       "blocks": [
         {
           "kind": "html",
-          "html": "<p>Misma paleta que <code>der.svg</code> de Kit. El editor hereda el atributo: <code>&lt;iswd-er-editor theme=\"iswc\"&gt;</code>. Utils CDN: <code>L.loadPageModules(\"iswc-diagram-theme\")</code> → <code>json2css</code>, <code>resolveErTheme</code>, <code>ISWC_THEME</code>.</p>"
+          "html": "<p>Misma paleta que <code>der.svg</code> de Kit. El editor hereda el atributo: <code>&lt;iswd-er-editor theme=\"paradigm\"&gt;</code>. Utils CDN: <code>L.loadPageModules(\"iswc-diagram-theme\")</code> → <code>json2css</code>, <code>resolveErTheme</code>, <code>ISWC_THEME</code>.</p>"
         },
         {
           "kind": "demo",
           "html": [
-            "<iswd-er-diagram theme=\"iswc\" open-on-click>",
+            "<iswd-er-diagram theme=\"paradigm\" open-on-click>",
             "            <script type=\"application/json\">",
             "              {",
             "                \"erDiagram\": {",
@@ -235,8 +235,8 @@
             ],
             [
               "<code>theme</code>",
-              "<code>ISWC</code> · id registrado",
-              "Aplica paleta JSON (cdn/diagrams/themes/). También <code>erDiagram.theme</code> en el payload."
+              "<code>paradigm</code> · id registrado",
+              "Aplica la paleta JSON del estilo (dist/cdn/js/diagrams/utils/themes/). También <code>erDiagram.theme</code> en el payload."
             ]
           ]
         },

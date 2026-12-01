@@ -5,8 +5,8 @@
  * solo se ven en el SVG vivo: el PNG de un diagrama con la animación de flujo activa es idéntico,
  * píxel a píxel, al del mismo diagrama con `flow-anim="off"`.
  *
- * Caja negra sobre el render real (`render-diagram.ts` + Chromium de Playwright) con el bundle de
- * `dist/cdn` (requiere `deno task build`; sin build o sin Chromium la prueba se salta con aviso).
+ * Caja negra sobre el render real (`render-diagram.ts` + Edge, el navegador de pruebas del repo) con el bundle
+ * de `dist/cdn` (requiere `deno task build`; sin build o sin Edge la prueba se SALTA con el motivo visible).
  */
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { existsSync } from 'node:fs';
@@ -17,7 +17,7 @@ import { renderDiagramBatch } from '@jeff-aporta/iswc-base/vendor-distributions/
 import type { RenderDiagramOptions } from '@jeff-aporta/iswc-base/vendor-distributions/shared/schemas.ts';
 import { coleccionPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';
-import { lanzarChromium, TIMEOUT_RENDER_NAVEGADOR } from '../_shared/navegador.ts';
+import { hayNavegadorDePruebas, lanzarChromium, TIMEOUT_RENDER_NAVEGADOR } from '../_shared/navegador.ts';
 import { diferenciaPng } from '../_shared/png.ts';
 
 /** Diferencia por canal que se tolera como antialias (el ruido medido es Δ ≤ 2). */
@@ -61,15 +61,18 @@ try {
   createRequire(import.meta.url)('playwright');
   chromium = { launch: (o: Record<string, unknown>) => lanzarChromium(o) } as unknown as RenderDiagramOptions['chromium'];
 } catch { chromium = null; }
+// Sin Edge en la maquina la caja negra no se puede hacer: la prueba se SALTA con aviso (no es un fallo del codigo).
+const SIN_NAVEGADOR = !(await hayNavegadorDePruebas());
 
 denoTest({
   name: 'png: A8 el PNG con animación de flujo es idéntico al PNG sin ella (sin radares ni puntos)',
+  skip: SIN_NAVEGADOR ? 'sin Edge en esta maquina (caja negra de navegador)' : undefined,
   ignore: !chromium || !existsSync(`${RAIZ}${BUNDLE}`),
   timeout: TIMEOUT_RENDER_NAVEGADOR,
   sanitizeResources: false,
   sanitizeOps: false,
   async fn() {
-    const job = (attrs: Record<string, string>) => ({ tag: 'iswd-flowchart', scriptUrl: BUNDLE, payload: PAYLOAD, attrs: { 'diagram-style': 'iswc', ...attrs }, importMap: IMPORT_MAP_HOST });
+    const job = (attrs: Record<string, string>) => ({ tag: 'iswd-flowchart', scriptUrl: BUNDLE, payload: PAYLOAD, attrs: { 'diagram-style': 'paradigm', ...attrs }, importMap: IMPORT_MAP_HOST });
     const r = await renderDiagramBatch(
       [{ id: 'vivo', job: job({}) }, { id: 'quieto', job: job({ 'flow-anim': 'off' }) }],
       { chromium: chromium!, serveRoot: RAIZ, png: true, settleMs: 200 },

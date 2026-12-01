@@ -7,9 +7,9 @@
  *      SVG → `render`; `forzar` → todos; `pinKit` distinto → todos; una referencia rota → `error` con motivo;
  *      el archivo de caché y los `_x.json` no cuentan como diagramas.
  *   L2 la huella no depende del orden de las claves del editable, y sí de `module`/`attrs`.
- *   L3 caja negra con Chromium real y el bundle de `dist/cdn`: un flujo mínimo renderiza (OK + SVG + PNG +
+ *   L3 caja negra con Edge real y el bundle de `dist/cdn`: un flujo mínimo renderiza (OK + SVG + PNG +
  *      caché con huella/ancho/alto); la segunda corrida imprime SKIP y no toca el SVG (mtime igual).
- *      Requiere `deno task build` y Chromium de Playwright; sin ellos se salta con aviso.
+ *      Requiere `deno task build` y el navegador de pruebas (Edge); sin ellos se SALTA con el motivo visible.
  */
 import { assert, assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ import type { OpcionesLote, PlanLote, RenderDiagramOptions } from '@jeff-aporta/
 import { coleccionPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { IMPORT_MAP_HOST } from '../_shared/import-map.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';
-import { lanzarChromium, TIMEOUT_RENDER_NAVEGADOR } from '../_shared/navegador.ts';
+import { hayNavegadorDePruebas, lanzarChromium, TIMEOUT_RENDER_NAVEGADOR } from '../_shared/navegador.ts';
 
 const { test, lista } = coleccionPruebas({ categoria: 'what' });
 
@@ -140,9 +140,12 @@ try {
   createRequire(import.meta.url)('playwright');
   chromium = { launch: (o: Record<string, unknown>) => lanzarChromium(o) } as unknown as RenderDiagramOptions['chromium'];
 } catch { chromium = null; }
+// Sin Edge en la maquina la caja negra no se puede hacer: la prueba se SALTA con aviso (no es un fallo del codigo).
+const SIN_NAVEGADOR = !(await hayNavegadorDePruebas());
 
 denoTest({
   name: 'render-lote: L3 caja negra, un flujo mínimo renderiza en hijo, la segunda corrida hace SKIP y no toca el SVG',
+  skip: SIN_NAVEGADOR ? 'sin Edge en esta maquina (caja negra de navegador)' : undefined,
   ignore: !chromium || !existsSync(`${RAIZ}${BUNDLE}`),
   timeout: TIMEOUT_RENDER_NAVEGADOR,
   sanitizeResources: false,

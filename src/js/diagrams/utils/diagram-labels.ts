@@ -257,7 +257,9 @@ export function wrapText(opts: WrapOpts): WrapResult {
   // overflow === 'ellipsis': truncamos a maxLines y marcamos la última.
   const kept = rawLines.slice(0, Math.max(1, maxLines));
   const lastIndex = kept.length - 1;
-  kept[lastIndex] = ellipsizeLine(kept[lastIndex], availableWidth, measure);
+  // `kept` nunca queda vacía: maxLines >= 1 y rawLines.length > maxLines.
+  const lastLine = kept[lastIndex] ?? '';
+  kept[lastIndex] = ellipsizeLine(lastLine, availableWidth, measure);
   const lines: WrappedLine[] = kept.map((l, i) => ({
     text: l,
     truncated: i === lastIndex,
@@ -346,7 +348,7 @@ export function buildTspans(
 
 // ── flowchart-labels ──
 /**
- * flowchart-labels — las etiquetas de las aristas como ENTIDADES del layout (estilo iswc).
+ * flowchart-labels — las etiquetas de las aristas como ENTIDADES del layout (estilo paradigm).
  *
  * Una etiqueta ocupa una caja y guarda 1U (el paso de la rejilla de ruteo, 15 px) con todo lo demás:
  *   - nodos, insignias y títulos de carriles / grupos (estos empujan pero nunca se mueven),

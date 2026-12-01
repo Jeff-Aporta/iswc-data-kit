@@ -4,16 +4,23 @@
  *
  * El consumidor no define temas a mano: elige un estilo por atributo.
  *
- *   <iswd-component-diagram diagram-style="iswc"></iswd-component-diagram>
+ *   <iswd-component-diagram diagram-style="paradigm"></iswd-component-diagram>
  *
  * Un estilo es un paquete de temas JSON, uno por tipo de diagrama (`er`,
- * `component`, `class`, `sequence`), y se descarga una sola vez, la primera vez que un
- * diagrama lo pide. Así los estilos no viajan dentro de cada bundle: el de
- * iswc se carga junto (sus tres temas) y un estilo nuevo es otra carga.
+ * `component`, `class`, `sequence`, `flowchart`), y se descarga una sola vez, la
+ * primera vez que un diagrama lo pide. Así los estilos no viajan dentro de cada
+ * bundle: el de paradigm se carga junto (sus cinco temas) y un estilo nuevo es
+ * otra carga.
+ *
+ * El nombre canónico del estilo visual de los diagramas es `paradigm` (el de Visual
+ * Paradigm, S-D7 del kit). El nombre viejo `insoft` sigue valiendo por alias
+ * deprecado: resuelve al mismo estilo y avisa por consola. `iswc` (el nombre
+ * interno de antes) también resuelve al mismo estilo, sin aviso.
  *
  * API pública:
  *   registerStyleDiagram({ miEstilo: ['https://…/mi-er.json', '…/mi-clases.json'] })
  *     — para librerías de estilos: registra archivos bajo un nombre.
+ *   canonicoEstilo(nombre) — el nombre canónico de un estilo (alias resueltos).
  *
  * Interno (no es API del consumidor):
  *   loadStylesDiagram(nombre) — lo llama DiagramElementBase antes de
@@ -38,6 +45,37 @@ function clave(nombre: string): string {
 }
 
 /**
+ * Alias de estilo → nombre canónico (S-D7 del kit). `insoft` es el nombre viejo
+ * que piden los consumidores: sigue valiendo, pero AVISA (se retira en la
+ * próxima mayor). `iswc` fue el nombre interno del mismo estilo: resuelve en
+ * silencio.
+ */
+const ALIAS_ESTILO: Record<string, string> = {
+  insoft: 'paradigm',
+  iswc: 'paradigm',
+};
+
+/** Los alias que avisan por consola (los que pidió un consumidor de fuera). */
+const ALIAS_QUE_AVISAN = new Set(['insoft']);
+
+/**
+ * Nombre canónico de un estilo: `insoft`/`iswc` → `paradigm`. Un nombre que no
+ * es alias se devuelve tal cual (minúsculas, sin espacios).
+ */
+export function canonicoEstilo(nombre: string): string {
+  const k = clave(nombre);
+  const destino = ALIAS_ESTILO[k];
+  if (!destino) return k;
+  if (ALIAS_QUE_AVISAN.has(k)) {
+    console.warn(
+      `[iswc-diagrams] el estilo "${k}" está deprecado: usa "${destino}" (el estilo de Visual Paradigm). ` +
+        `El alias "${k}" → "${destino}" se quita en la próxima mayor.`,
+    );
+  }
+  return destino;
+}
+
+/**
  * Registra estilos: `{ nombre: [archivos] }`. Las rutas relativas se
  * resuelven contra `base` (por defecto, la ubicación de este módulo). Volver
  * a registrar un nombre reemplaza sus archivos y descarta la carga previa.
@@ -59,7 +97,7 @@ export function listStylesDiagram(): string[] {
 
 /** true si el estilo ya terminó de cargar. */
 export function isStyleDiagramLoaded(nombre: string): boolean {
-  return TEMAS.has(clave(nombre));
+  return TEMAS.has(canonicoEstilo(nombre));
 }
 
 /**
@@ -68,7 +106,7 @@ export function isStyleDiagramLoaded(nombre: string): boolean {
  * tema por defecto en vez de quedarse vacío.
  */
 export function loadStylesDiagram(nombre: string): Promise<void> {
-  const k = clave(nombre);
+  const k = canonicoEstilo(nombre);
   const enCurso = CARGAS.get(k);
   if (enCurso) return enCurso;
   const archivos = ARCHIVOS.get(k);
@@ -96,30 +134,31 @@ export function loadStylesDiagram(nombre: string): Promise<void> {
 /** Interno: tema cargado de `estilo` para el tipo de diagrama, o null. */
 export function styleThemeFor(estilo: string | null | undefined, tipo: DiagramStyleKind): ErThemeJson | null {
   if (!estilo) return null;
-  const t = TEMAS.get(clave(estilo))?.get(tipo);
+  const t = TEMAS.get(canonicoEstilo(estilo))?.get(tipo);
   if (t) registerErTheme(t); // registro local del bundle que lo pide
   return t ?? null;
 }
 
 /**
  * Nombre del estilo que pide un host: `diagram-style`, o el atributo
- * heredado `theme` (`iswc` / `iswc-cd` → estilo `iswc`).
+ * heredado `theme` (`paradigm` / `paradigm-cd` → estilo `paradigm`; los
+ * alias viejos `insoft` / `iswc` resuelven al mismo estilo).
  */
 export function hostStyleName(host: Element): string | null {
   const explicito = host.getAttribute('diagram-style');
-  if (explicito) return clave(explicito);
+  if (explicito) return canonicoEstilo(explicito);
   const legado = host.getAttribute('theme');
   if (!legado) return null;
-  const k = clave(legado).replace(/-(cd|class|er)$/, '');
+  const k = canonicoEstilo(clave(legado).replace(/-(cd|class|er)$/, ''));
   return ARCHIVOS.has(k) ? k : null;
 }
 
-// Estilo iswc: los temas en una sola carga. Viven junto a este módulo (`utils/themes/`): el build del plugin los copia a
+// Estilo paradigm: los temas en una sola carga. Viven junto a este módulo (`utils/themes/`): el build del plugin los copia a
 // `dist/cdn/js/diagrams/utils/themes/` y `import.meta.url` (publicado o fuente) apunta siempre a ese lugar. Solo se
 // registra si nadie lo hizo antes (otro bundle, o una librería que lo reemplazó).
 const BASE_TEMAS = import.meta.url;
-if (!ARCHIVOS.has('iswc')) registerStyleDiagram({
-  iswc: ['./themes/iswc.json', './themes/iswc-cd.json', './themes/iswc-class.json', './themes/iswc-seq.json', './themes/iswc-flow.json'],
+if (!ARCHIVOS.has('paradigm')) registerStyleDiagram({
+  paradigm: ['./themes/paradigm.json', './themes/paradigm-cd.json', './themes/paradigm-class.json', './themes/paradigm-seq.json', './themes/paradigm-flow.json'],
 }, BASE_TEMAS);
 
 // ── oklch ── (vive en el kit: `core/oklch`; los diagramas y las pruebas de paleta lo comparten)

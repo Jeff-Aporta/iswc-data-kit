@@ -422,45 +422,51 @@ function layoutActorPositions(boxW: number[], flat: FlatMessage[], boxOf: Array<
   // Espacio que reclama a su derecha el self-loop de cada actor.
   const selfExtent: number[] = new Array(n).fill(0);
   for (const f of flat) {
-    if (f.kind === 'self') selfExtent[f.fromIdx] = Math.max(selfExtent[f.fromIdx], LOOP_W + 12 + f.labelW);
+    if (f.kind === 'self') selfExtent[f.fromIdx] = Math.max(selfExtent[f.fromIdx] ?? 0, LOOP_W + 12 + f.labelW);
     // El recuadro `nested` va al mismo costado que el self-loop de su lifeline destino.
-    if (f.nestedW) selfExtent[f.toIdx] = Math.max(selfExtent[f.toIdx], NESTED_GAP_X + f.nestedW);
+    if (f.nestedW) selfExtent[f.toIdx] = Math.max(selfExtent[f.toIdx] ?? 0, NESTED_GAP_X + f.nestedW);
   }
   // El último actor dibuja su self-loop hacia la izquierda (no hay columna a la derecha).
   selfSide[n - 1] = -1;
 
   const gaps: number[] = new Array(n - 1);
   for (let i = 0; i < n - 1; i++) {
-    gaps[i] = Math.max(MIN_GAP, boxW[i] / 2 + boxW[i + 1] / 2 + 24);
+    // Los anchos y el self-extent son arreglos densos: el índice siempre existe.
+    const w0 = boxW[i] ?? 0;
+    const w1 = boxW[i + 1] ?? 0;
+    let gap = Math.max(MIN_GAP, w0 / 2 + w1 / 2 + 24);
     // Frontera entre cajas de participantes: padding de ambas + pasillo.
-    if (boxOf[i] !== boxOf[i + 1]) gaps[i] += 2 * PART_BOX_PAD + 16;
-    if (selfExtent[i] > 0) gaps[i] = Math.max(gaps[i], selfExtent[i] + 24);
+    if (boxOf[i] !== boxOf[i + 1]) gap += 2 * PART_BOX_PAD + 16;
+    const extent = selfExtent[i] ?? 0;
+    if (extent > 0) gap = Math.max(gap, extent + 24);
+    gaps[i] = gap;
   }
   // El self del último actor va a la izquierda → asegura hueco en el último gap.
-  if (selfExtent[n - 1] > 0) gaps[n - 2] = Math.max(gaps[n - 2], selfExtent[n - 1] + 24);
+  const extentLast = selfExtent[n - 1] ?? 0;
+  if (extentLast > 0) gaps[n - 2] = Math.max(gaps[n - 2] ?? 0, extentLast + 24);
 
   // Relajación: ensanchar huecos para que las etiquetas multi-columna quepan.
   for (let pass = 0; pass < 2; pass++) {
     const pos: number[] = [0];
-    for (let i = 1; i < n; i++) pos[i] = pos[i - 1] + gaps[i - 1];
+    for (let i = 1; i < n; i++) pos[i] = (pos[i - 1] ?? 0) + (gaps[i - 1] ?? 0);
     for (const f of flat) {
       const lo = Math.min(f.fromIdx, f.toIdx);
       const hi = Math.max(f.fromIdx, f.toIdx);
       if (hi <= lo) continue;
       const need = f.labelW + LABEL_PAD;
-      const span = pos[hi] - pos[lo];
+      const span = (pos[hi] ?? 0) - (pos[lo] ?? 0);
       if (span < need) {
         const add = (need - span) / (hi - lo);
-        for (let i = lo; i < hi; i++) gaps[i] += add;
+        for (let i = lo; i < hi; i++) gaps[i] = (gaps[i] ?? 0) + add;
       }
     }
   }
 
   const pos: number[] = [0];
-  for (let i = 1; i < n; i++) pos[i] = pos[i - 1] + gaps[i - 1];
-  const leftMargin = 48 + boxW[0] / 2;
+  for (let i = 1; i < n; i++) pos[i] = (pos[i - 1] ?? 0) + (gaps[i - 1] ?? 0);
+  const leftMargin = 48 + (boxW[0] ?? 0) / 2;
   const x = pos.map((p) => snapDiagramGrid(leftMargin + p));
-  const rightMargin = Math.max(boxW[n - 1] / 2 + 12, 24);
+  const rightMargin = Math.max((boxW[n - 1] ?? 0) / 2 + 12, 24);
   return { x, rightMargin, selfSide };
 }
 
@@ -479,7 +485,7 @@ export function computeSequenceLayout(spec: SequenceResolvedSpec, opts: { labelC
   const idx = new Map<string, number>(actors.map((a, i) => [a.id, i]));
   // Etiqueta sin el sugar líder (el ícono va al avatar circular).
   const actorLabels: string[] = actors.map((a) => (extractLeadingIconToken(a.label) as LeadingIconToken | null)?.rest ?? a.label);
-  const boxW: number[] = actors.map((a, i) => actorBoxWidth(actorLabels[i], a.kind ?? 'participant'));
+  const boxW: number[] = actors.map((a, i) => actorBoxWidth(actorLabels[i] ?? '', a.kind ?? 'participant'));
   const groupHueMap = new Map<string, number>((spec.groups ?? []).map((gp) => [gp.id, gp.hue]));
   const groupColorMap = new Map<string, string>((spec.groups ?? []).filter((gp) => gp.color).map((gp) => [gp.id, gp.color!]));
 
@@ -554,7 +560,7 @@ export function computeSequenceLayout(spec: SequenceResolvedSpec, opts: { labelC
     + LEGEND_GAP_X * Math.max(0, legendCols - 1);
   // baseW mide hasta el CENTRO del último actor; hay que sumarle la mitad de
   // su caja para que la leyenda no monte encima de la etiqueta del actor.
-  const lastActorBoxHalf = boxW.length ? (boxW[boxW.length - 1] / 2) : 0;
+  const lastActorBoxHalf = boxW.length ? ((boxW[boxW.length - 1] ?? 0) / 2) : 0;
   const baseW = snapDiagramGrid((ax[ax.length - 1] ?? 88) + rightMargin);
   // La leyenda vive a la derecha del último actor, nunca se monta encima.
   // El ancho del lienzo = lo que pide el diagrama + lo que pide la leyenda.
@@ -659,8 +665,8 @@ export function computeSequenceLayout(spec: SequenceResolvedSpec, opts: { labelC
     y: headerCenterY,
     w: boxW[i] ?? 0,
     label: actorLabels[i] ?? '',
-    icon: a.icon ?? DEFAULT_ICONS[i % DEFAULT_ICONS.length],
-    hue: a.hue ?? DEFAULT_HUES[i % DEFAULT_HUES.length],
+    icon: a.icon ?? DEFAULT_ICONS[i % DEFAULT_ICONS.length] ?? '',
+    hue: a.hue ?? DEFAULT_HUES[i % DEFAULT_HUES.length] ?? 0,
     kind: a.kind ?? 'participant',
   }));
 

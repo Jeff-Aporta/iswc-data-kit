@@ -235,17 +235,17 @@ No declara integración form-associated propia en este módulo.
 El consumidor no define colores ni temas: elige un estilo por atributo.
 
 ```html
-<iswd-component-diagram diagram-style="iswc"></iswd-component-diagram>
+<iswd-component-diagram diagram-style="paradigm"></iswd-component-diagram>
 ```
 
 | Qué | Contrato |
 | --- | --- |
 | `diagram-style="<nombre>"` | Antes del primer pintado se descarga el estilo (una sola vez para toda la página) y el diagrama usa su tema de tipo ``component``. El render espera la carga: no hay un primer pintado sin estilo |
-| Estilo `ISWC` | Viene registrado. Trae tres temas en una sola carga: `er` (DER, entidades naranja), `component` y `class` (paleta Visual Paradigm sin naranja: el naranja es exclusivo del DER) |
+| Estilo `paradigm` | Viene registrado. Trae los cinco temas en una sola carga: `er` (DER, entidades naranja), `component` y `class` (paleta Visual Paradigm sin naranja: el naranja es exclusivo del DER) |
 | Estilo desconocido o carga fallida | El diagrama se pinta con su tema por defecto; no queda vacío |
 | `registerStyleDiagram({ nombre: [archivos] })` | Para librerías de estilos: registra JSON de tema (uno por tipo, con `kind`) bajo un nombre. El registro es global a todos los diagramas de la página |
 | Colores en el payload | Por **clave semántica** del tema, no por hex: paquetes `primary`, `secondary`, `accent`, `neutral`, `panel`, `lite`; cajas `service`, `app`, `store`, `leaf`, `external`. Sin clave, los paquetes se colorean por profundidad (raíz `primary`, anidado `secondary`) |
-| Atributo `theme` | Heredado: `theme="iswc"` / `"iswc-cd"` equivale a `diagram-style="iswc"` |
+| Atributo `theme` | Heredado: `theme="paradigm"` / `"paradigm-cd"` equivale a `diagram-style="paradigm"` |
 
 ## Empaque por capas, pintura y remate
 

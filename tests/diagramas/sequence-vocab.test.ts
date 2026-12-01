@@ -148,9 +148,9 @@ denoTest('secuencia: alt tras una región no se monta sobre ella', () => {
   assert(L.altBox!.y >= f.y + f.h, `alt (${L.altBox!.y}) monta la región (${f.y + f.h})`);
 });
 
-denoTest('estilo iswc: trae tema de secuencia con tipografía, líneas por nombre y pintura completa', async () => {
-  const file = join(ROOT, 'src', 'js', 'diagrams', 'utils', 'themes', 'iswc-seq.json');
-  assert(existsSync(file), 'falta themes/iswc-seq.json');
+denoTest('estilo paradigm: trae tema de secuencia con tipografía, líneas por nombre y pintura completa', async () => {
+  const file = join(ROOT, 'src', 'js', 'diagrams', 'utils', 'themes', 'paradigm-seq.json');
+  assert(existsSync(file), 'falta themes/paradigm-seq.json');
   const raw = ErThemeJsonSchema.passthrough().parse(JSON.parse(readFileSync(file, 'utf8')));
   assertEquals(raw.kind, 'sequence');
   assert(raw.font?.family?.includes('Poppins'));
@@ -169,10 +169,10 @@ denoTest('estilo iswc: trae tema de secuencia con tipografía, líneas por nombr
   assert(sequencePaint(dark).actorFill !== p.actorFill, 'actor cambia en oscuro');
   // El naranja de entidad del DER no aparece en el tema de secuencia.
   assert(!JSON.stringify(raw).toUpperCase().includes('#F4B67B'));
-  // Y el estilo lo publica junto a los otros tres.
-  await loadStylesDiagram('iswc').catch(() => undefined);
-  assert(styleThemeFor('iswc', 'sequence') !== null || !existsSync(join(ROOT, 'dist', 'cdn', 'js', 'diagrams', 'utils', 'themes', 'iswc-seq.json')));
-  assert(existsSync(join(ROOT, 'dist', 'cdn', 'js', 'diagrams', 'utils', 'themes', 'iswc-seq.json')), 'el build no publicó iswc-seq.json');
+  // Y el estilo lo publica junto a los otros cuatro.
+  await loadStylesDiagram('paradigm').catch(() => undefined);
+  assert(styleThemeFor('paradigm', 'sequence') !== null, 'el estilo paradigm no trae el tema de secuencia');
+  assert(existsSync(join(ROOT, 'dist', 'cdn', 'js', 'diagrams', 'utils', 'themes', 'paradigm-seq.json')), 'el build no publicó paradigm-seq.json');
 });
 
 denoTest('nested en secuencia: recuadro junto a la punta, contain, sin pisar lifelines ajenas ni la fila siguiente', () => {

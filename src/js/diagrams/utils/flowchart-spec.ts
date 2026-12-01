@@ -712,8 +712,9 @@ export function computeFlowchartLayout(
     costearCodos(grid, pathPoints(path));
     // Un consumo de componente o tabla termina en `-(O-`: su bola irradia el costo de conector.
     if (consumeSocket(e)) applyRadialCost(grid, { x: tip.x - SOCKET.bola, y: tip.y - SOCKET.bola, w: SOCKET.bola * 2, h: SOCKET.bola * 2 }, PROXIMIDAD.radio, PROXIMIDAD.socket);
-    const mid = points.length
-      ? { x: points[Math.floor(points.length / 2)].col * grid.grid, y: points[Math.floor(points.length / 2)].row * grid.grid }
+    const puntoMedio = points.length ? points[Math.floor(points.length / 2)] : undefined;
+    const mid = puntoMedio
+      ? { x: puntoMedio.col * grid.grid, y: puntoMedio.row * grid.grid }
       : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 
     // La etiqueta ocupa espacio: encarece la zona para que otras aristas la esquiven.
@@ -1778,10 +1779,10 @@ function arrowTip(p: { x: number; y: number }, side: AnchorSide): { x: number; y
   const angle = side === 'top' ? 90 : side === 'bottom' ? 270 : side === 'left' ? 0 : 180;
   return { x: p.x, y: p.y, angle };
 }
-/* ───────────────────── estilo iswc (actividad) ───────────────────── */
+/* ───────────────────── estilo paradigm (actividad) ───────────────────── */
 
 /**
- * Medidas del estilo iswc: diagrama de actividad a lo Visual Paradigm.
+ * Medidas del estilo paradigm: diagrama de actividad a lo Visual Paradigm.
  * Acciones muy redondeadas, rombos anchos y bajos construidos alrededor del
  * texto, columna principal recta y ramas a los costados.
  */

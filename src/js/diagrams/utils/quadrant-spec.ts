@@ -58,7 +58,8 @@ function readGroups(src: Record<string, unknown>): QuadrantGroup[] | undefined {
 function readQuadrants(raw: unknown): QuadrantQuadrants {
   const r = asRecord(raw);
   if (Array.isArray(raw)) {
-    const [topRight, bottomRight, bottomLeft, topLeft] = raw.map((q) => String(asRecord(q).name ?? q ?? ''));
+    // Si el arreglo trae menos de cuatro cuadrantes, los que falten quedan vacíos.
+    const [topRight = '', bottomRight = '', bottomLeft = '', topLeft = ''] = raw.map((q) => String(asRecord(q).name ?? q ?? ''));
     return { topRight, bottomRight, bottomLeft, topLeft };
   }
   return {

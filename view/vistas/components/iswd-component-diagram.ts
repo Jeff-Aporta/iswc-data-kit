@@ -164,7 +164,7 @@ class IswdComponentDiagram extends DiagramElementBase {
   }
 
   /**
-   * Tema del estilo (`diagram-style="iswc"` → su tema `component`, ya
+   * Tema del estilo (`diagram-style="paradigm"` → su tema `component`, ya
    * cargado por la base). Sin estilo: attr heredado `theme` o
    * `componentDiagram.theme`.
    */
@@ -174,12 +174,14 @@ class IswdComponentDiagram extends DiagramElementBase {
     const fromAttr = this.getAttribute('theme');
     if (fromAttr) {
       const id = fromAttr.trim().toLowerCase();
-      // CD usa paleta propia; "iswc" apunta a iswc-cd.
-      if (id === 'iswc') return resolveErTheme('iswc-cd') ?? resolveErTheme('iswc');
+      // CD usa paleta propia; "paradigm" (y su alias viejo "iswc") apunta a paradigm-cd.
+      if (id === 'paradigm' || id === 'iswc') return resolveErTheme('paradigm-cd') ?? resolveErTheme('paradigm');
       return resolveErTheme(fromAttr);
     }
     const fromPayload = resolveErTheme(this.payload);
-    if (fromPayload?.id === 'iswc') return resolveErTheme('iswc-cd') ?? fromPayload;
+    if (fromPayload?.id === 'paradigm' || fromPayload?.id === 'iswc') {
+      return resolveErTheme('paradigm-cd') ?? fromPayload;
+    }
     return fromPayload;
   }
 

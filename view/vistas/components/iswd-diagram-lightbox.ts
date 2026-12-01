@@ -83,13 +83,56 @@ function buildViewerUrl(kind: string, payload: unknown): string {
   return url.toString();
 }
 
-class IswdDiagramLightbox extends IswcLightbox {
-  static override tag = 'iswd-diagram-lightbox';
+/**
+ * Instancia del `iswc-lightbox` del kit: solo el contrato que usa este visor.
+ *
+ * El kit se importa desde su build minificado (`helpers/lightbox.min.mjs`), donde
+ * la clase se construye por código: su tipo no declara los estáticos (`css`,
+ * `deps`, `observed`, `tag`) ni los miembros de la instancia (`open`, `show`,
+ * `setShareUrl`). Aquí se declara el mínimo imprescindible; en runtime sigue
+ * siendo el mismo `iswc-lightbox` del kit.
+ */
+interface LightboxKitInstancia extends HTMLElement {
+  /** El visor está abierto. */
+  open: boolean;
+  /** Abre el visor. */
+  show(): void;
+  /** Fija la URL que comparte el share kit del lightbox. */
+  setShareUrl(url: string, title?: string, text?: string): void;
+  /** Ciclo de vida: lo llama la clase base del kit (aquí se reescribe). */
+  connectedCallback(): void;
+  /** Cambio de atributo: lo llama la clase base del kit (aquí se reescribe). */
+  attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void;
+}
+
+/**
+ * Estáticos del `iswc-lightbox` del kit que necesita este visor: su hoja de
+ * estilos (esta se suma encima) y los atributos que ya observa la clase base.
+ */
+interface LightboxKitEstaticos {
+  /** Hoja de estilos del lightbox base. */
+  css: string;
+  /** Atributos observados por el lightbox base. */
+  observed: readonly string[];
+}
+
+/**
+ * El `iswc-lightbox` del kit con el contrato mínimo declarado arriba.
+ *
+ * El cast es solo de tipos y es puntual: el valor sigue siendo la clase del kit.
+ */
+const LightboxBase = IswcLightbox as unknown as new () => LightboxKitInstancia;
+
+/** Los estáticos del `iswc-lightbox` del kit (su tipo publicado no los declara). */
+const LightboxEstaticos = IswcLightbox as unknown as LightboxKitEstaticos;
+
+class IswdDiagramLightbox extends LightboxBase {
+  static tag = 'iswd-diagram-lightbox';
   /** La hoja base es la de `iswc-lightbox` (kit, `helpers/lightbox`): se suma a la propia, que va encima. */
-  static override css = `${IswcLightbox.css}
+  static css = `${LightboxEstaticos.css}
 ${css}`;
-  static override deps = ['iswc-button', 'iswc-icon'];
-  static override observed = [...super.observed, 'kind', 'animation', 'min-gap'];
+  static deps = ['iswc-button', 'iswc-icon'];
+  static observed = [...LightboxEstaticos.observed, 'kind', 'animation', 'min-gap'];
 
   #payload: unknown = null;
   #basePayload: unknown = null;

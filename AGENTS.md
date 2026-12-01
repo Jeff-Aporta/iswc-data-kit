@@ -15,6 +15,7 @@ todas las apps iswc.
 
 ```bash
 deno install                 # dependencias (npm: por deno.json; sin package.json)
+deno run -A scripts/gen-import-map.mjs --escribir   # regenera el import map (kit con tipos)
 deno task icons              # íconos usados (+ extra de dl.js) → assets/iconify/<set>/<n>.svg (va dentro de build)
 deno task build              # icons + src/ + view/ → dist/cdn/ (SCSS, ?v=<hash>, registrador)
 deno task dev                # build en vigilancia
@@ -35,6 +36,8 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
    `view/demo/manifest.json`.
 5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 6. Pines fijos: un SHA de 40 hex del kit en toda la app; tools vendorizadas al mismo SHA. Nunca `@main`.
+6.bis. El bloque `imports` de `deno.json` mapea el kit a sus fuentes `.ts` (con tipos): lo genera
+   `scripts/gen-import-map.mjs`; si se toca el pin o se usa un módulo nuevo del kit, se regenera.
 7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
 8. Specs WHAT primero; pruebas de caja negra en `tests/` con el formato común del kit.
 9. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
@@ -56,6 +59,7 @@ iswc-diagrams/
 │   │   ├── base/               ← componente.ts, zod.ts, props-registro.ts
 │   │   ├── consts/schemas/     ← *.schemas.ts (Zod; los tipos salen de aquí)
 │   │   ├── core/ · dominio/    ← lógica compartida sin DOM
+│   │   ├── demo/               ← lo que la app añade al shell de la galería (?s= e interruptor de estilo)
 │   │   └── components/iswd/    ← componentes transversales + all.ts
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build

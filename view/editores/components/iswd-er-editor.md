@@ -119,7 +119,11 @@ Ver «Atributos observados»: este componente no declara propiedades adicionales
 
 ## Atributos observados
 
-No declara atributos propios más allá de los de `IswcElement`.
+| Atributo | Qué hace |
+| --- | --- |
+| `animation` | La animación tortuga del diagrama que pinta dentro. |
+| `theme` | El tema del diagrama (atributo heredado). |
+| `diagram-style` | El estilo del diagrama (`paradigm`): se propaga al diagrama que pinta dentro del shadow. |
 
 ## Slots
 

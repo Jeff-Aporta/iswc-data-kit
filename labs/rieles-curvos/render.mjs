@@ -16,9 +16,9 @@ const BASES = [
   { id: 'flujo-ruta', file: labs('iss-ayudascpia-flujos/payloads/ruta-conversacion-detalle.json') },
   { id: 'flujo', file: labs('iss-ayudascpia-flujos/payloads/conversacion-detalle.json') },
   { id: 'secuencia', file: labs('iss-ayudascpia-secuencias/payloads/archivo-subida.json'), tag: 'iswd-sequence-diagram', script: 'view/vistas/components/iswd-sequence-diagram.min.mjs' },
-  { id: 'clases', file: labs('iss-ayudascpia-clases/payload.json'), tag: 'iswd-class-diagram', script: 'view/vistas/components/iswd-class-diagram.min.mjs', attrs: { 'diagram-style': 'insoft' } },
-  { id: 'der', file: labs('iss-ayudascpia-der/payload.json'), tag: 'iswd-er-diagram', script: 'view/vistas/components/iswd-er-diagram.min.mjs', attrs: { theme: 'insoft' } },
-  { id: 'componentes', file: labs('iss-ayudascpia-componentes/payload.json'), tag: 'iswd-component-diagram', script: 'view/vistas/components/iswd-component-diagram.min.mjs', attrs: { theme: 'insoft-cd', 'min-gap': '72' } },
+  { id: 'clases', file: labs('iss-ayudascpia-clases/payload.json'), tag: 'iswd-class-diagram', script: 'view/vistas/components/iswd-class-diagram.min.mjs', attrs: { 'diagram-style': 'paradigm' } },
+  { id: 'der', file: labs('iss-ayudascpia-der/payload.json'), tag: 'iswd-er-diagram', script: 'view/vistas/components/iswd-er-diagram.min.mjs', attrs: { theme: 'paradigm' } },
+  { id: 'componentes', file: labs('iss-ayudascpia-componentes/payload.json'), tag: 'iswd-component-diagram', script: 'view/vistas/components/iswd-component-diagram.min.mjs', attrs: { theme: 'paradigm-cd', 'min-gap': '72' } },
 ];
 export const ESTILOS = ['orthogonal', 'curved', 'bezier', 'sketch'];
 
@@ -31,7 +31,7 @@ for (const b of BASES) {
   const payload = editable ? raw.payload : raw;
   const tag = (editable && raw.tag) || b.tag || 'iswd-flowchart';
   const script = (editable && raw.script) || b.script || 'view/vistas/components/iswd-flowchart.min.mjs';
-  const attrs = (editable && raw.attrs) || b.attrs || { 'diagram-style': 'insoft' };
+  const attrs = (editable && raw.attrs) || b.attrs || { 'diagram-style': 'paradigm' };
   for (const estilo of ESTILOS) {
     const sketch = estilo === 'sketch';
     jobs.push({

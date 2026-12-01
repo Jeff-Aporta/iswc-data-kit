@@ -98,7 +98,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
   declare static events: SequenceDiagramEventos;
   static override css = css;
   #theme: DiagramTheme | null = null;
-  /** Tema del estilo (`diagram-style="iswc"` → tema `sequence`), ya fusionado con el modo. */
+  /** Tema del estilo (`diagram-style="paradigm"` → tema `sequence`), ya fusionado con el modo. */
   #styleTheme: ErThemeJson | null = null;
   #paint: ReturnType<typeof sequencePaint> | null = null;
   /** Tipografía de rótulos (actores, pestañas, leyenda) y de etiquetas de mensaje. */

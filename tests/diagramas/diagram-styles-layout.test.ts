@@ -50,26 +50,26 @@ const puntos = (d: string): Array<{ x: number; y: number }> => {
 
 // ── Estilos ────────────────────────────────────────────────────────────
 
-denoTest('estilo iswc: registrado, se carga una vez y trae un tema por tipo de diagrama', async () => {
-  assert(listStylesDiagram().includes('iswc'));
-  await loadStylesDiagram('iswc');
-  assert(isStyleDiagramLoaded('iswc'));
-  assertEquals(styleThemeFor('iswc', 'er')?.kind, 'er');
-  assertEquals(styleThemeFor('iswc', 'component')?.kind, 'component');
-  assertEquals(styleThemeFor('iswc', 'class')?.kind, 'class');
+denoTest('estilo paradigm: registrado, se carga una vez y trae un tema por tipo de diagrama', async () => {
+  assert(listStylesDiagram().includes('paradigm'));
+  await loadStylesDiagram('paradigm');
+  assert(isStyleDiagramLoaded('paradigm'));
+  assertEquals(styleThemeFor('paradigm', 'er')?.kind, 'er');
+  assertEquals(styleThemeFor('paradigm', 'component')?.kind, 'component');
+  assertEquals(styleThemeFor('paradigm', 'class')?.kind, 'class');
   // Segunda carga: misma promesa resuelta, sin error.
-  await loadStylesDiagram('iswc');
+  await loadStylesDiagram('paradigm');
 });
 
 denoTest('el naranja de entidad es exclusivo del DER: ni componentes ni clases lo usan como relleno', async () => {
-  await loadStylesDiagram('iswc');
+  await loadStylesDiagram('paradigm');
   for (const tipo of ['component', 'class'] as const) {
-    const t = styleThemeFor('iswc', tipo)!;
+    const t = styleThemeFor('paradigm', tipo)!;
     const colores = [...Object.values(t.fills ?? {}), ...Object.values(t.cluster?.palettes ?? {})].map((c) => c.toUpperCase());
     assert(!colores.includes(NARANJA_DER), `${tipo} usa ${NARANJA_DER}`);
     assert(t.fills?.service && t.fills?.store, `${tipo} sin rellenos semánticos`);
   }
-  assertEquals(styleThemeFor('iswc', 'er')?.entity?.fill, NARANJA_DER);
+  assertEquals(styleThemeFor('paradigm', 'er')?.entity?.fill, NARANJA_DER);
 });
 
 denoTest('un estilo desconocido no rompe: carga vacía y sin tema', async () => {
@@ -78,19 +78,19 @@ denoTest('un estilo desconocido no rompe: carga vacía y sin tema', async () => 
 });
 
 denoTest('registerStyleDiagram expone el estilo a todos los bundles (almacén global)', () => {
-  registerStyleDiagram({ prueba: ['./themes/iswc-class.json'] });
+  registerStyleDiagram({ prueba: ['./themes/paradigm-class.json'] });
   assert(listStylesDiagram().includes('prueba'));
   const raiz = globalThis as typeof globalThis & { __iswcDiagramStyles?: { archivos: Map<string, string[]> } };
   assert(raiz.__iswcDiagramStyles?.archivos.has('prueba'));
 });
 
 denoTest('el build publica los temas junto a los bundles (carga diferida)', () => {
-  const dist = join(ROOT, 'dist', 'cdn', 'diagrams', 'themes');
+  const dist = join(ROOT, 'dist', 'cdn', 'js', 'diagrams', 'utils', 'themes');
   if (!existsSync(dist)) return; // sin build local no hay qué verificar
-  for (const f of ['iswc.json', 'iswc-cd.json', 'iswc-class.json']) {
+  for (const f of ['paradigm.json', 'paradigm-cd.json', 'paradigm-class.json']) {
     // La fuente (src/…) está legible y la copia que se publica va MINIFICADA (B.3): se compara
     // el dato (el JSON parseado), no los bytes.
-    const src = JSON.parse(readFileSync(join(ROOT, 'src', 'components', 'diagrams', 'utils', 'themes', f), 'utf8'));
+    const src = JSON.parse(readFileSync(join(ROOT, 'src', 'js', 'diagrams', 'utils', 'themes', f), 'utf8'));
     assertEquals(JSON.parse(readFileSync(join(dist, f), 'utf8')), src, `${f} desactualizado en dist`);
   }
 });

@@ -91,6 +91,9 @@ async function resolverRefs(payload: unknown, base: string): Promise<unknown> {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** Tope de pasadas de pintado seguidas (un cambio en bucle no puede colgar el diagrama). */
+const MAX_PASADAS_RENDER = 5;
+
 export class DiagramElementBase extends IswcElement {
   static override shadowInit: ShadowRootInit | null = null;
   static override observed = ['color', 'look', 'diagram-style'];
@@ -104,6 +107,8 @@ export class DiagramElementBase extends IswcElement {
   #jsonMo: MutationObserver | null = null;
   #themeObs: MutationObserver | null = null;
   #renderQueued: Promise<void> | null = null;
+  /** Un cambio llegó mientras se pintaba: hay que repintar al terminar. */
+  #renderPendiente = false;
   #ownViewer: HTMLElement | null = null;
 
   /** Construye el scaffold estándar (wrap/svg/tooltip/slot-hidden) y guarda
@@ -197,46 +202,67 @@ export class DiagramElementBase extends IswcElement {
     } catch { /* JSON inválido: conserva el último válido */ }
   }
 
-  /** Debounce a microtask: varias llamadas síncronas (cambio de atributo +
-   *  cambio de payload, etc.) colapsan en un solo `renderDiagram()`. */
+  /**
+   * Debounce a microtask: varias llamadas síncronas (cambio de atributo +
+   * cambio de payload, etc.) colapsan en un solo `renderDiagram()`.
+   *
+   * Un cambio que LLEGA mientras se está pintando no se pierde: se marca y se
+   * repinta al terminar la pasada (el render en curso ya leyó los atributos, así
+   * que sin esto un `diagram-style` puesto a mitad de pintado se ignoraba).
+   */
   queueRender(): Promise<void> {
-    if (this.#renderQueued) return this.#renderQueued;
+    if (this.#renderQueued) {
+      this.#renderPendiente = true;
+      return this.#renderQueued;
+    }
     this.#renderQueued = (async () => {
-      await Promise.resolve();
       try {
-        // Estilo por atributo (`diagram-style="iswc"`): se descarga una
-        // sola vez y el render espera a tenerlo, así el primer pintado ya
-        // sale con su tema y un export headless no captura la versión sin
-        // estilo. Si la carga falla, se pinta con el tema por defecto.
-        const estilo = hostStyleName(this);
-        if (estilo) await loadStylesDiagram(estilo).catch(() => undefined);
-        // Referencias { path, query, actions } del payload (fuentes de verdad en JSON): se resuelven
-        // antes de pintar. Un valor que no existe es un error: no se pinta y se muestra.
-        if (this.mounted && tieneRefs(this.#payload)) {
-          try {
-            this.#payload = await resolverRefs(this.#payload, this.getAttribute('payload-base') || document.baseURI);
-          } catch (e) {
-            this.#mostrarError(e);
-            return;
-          }
-        }
-        // Trabajo asíncrono previo al pintado (webfont, diagramas incrustados…).
-        if (this.mounted) await this.prepareRender().catch(() => undefined);
-        if (this.mounted) {
-          this.renderDiagram();
-          // Los iconos (svgIconGroup) llegan por fetch tras el pintado: se
-          // esperan aquí para que `updateComplete` (y el export headless por
-          // `outerHTML`) ya los incluya. Tope interno: nunca cuelga el render.
-          await svgIconsReady(this.#svg);
-          if (!this.mounted) return;
-          this.#autocontener();
-          this.#applyLook();
+        // Tope de pasadas: un cambio en bucle (algo que se cambia al pintar) no
+        // puede dejar el diagrama pintando sin fin.
+        for (let pasada = 0; pasada < MAX_PASADAS_RENDER; pasada++) {
+          this.#renderPendiente = false;
+          await Promise.resolve();
+          await this.#pintar();
+          if (!this.#renderPendiente) break;
         }
       } finally {
         this.#renderQueued = null;
+        this.#renderPendiente = false;
       }
     })();
     return this.#renderQueued;
+  }
+
+  /** Una pasada de pintado (lo que hace el render). */
+  async #pintar(): Promise<void> {
+    // Estilo por atributo (`diagram-style="paradigm"`): se descarga una
+    // sola vez y el render espera a tenerlo, así el primer pintado ya
+    // sale con su tema y un export headless no captura la versión sin
+    // estilo. Si la carga falla, se pinta con el tema por defecto.
+    const estilo = hostStyleName(this);
+    if (estilo) await loadStylesDiagram(estilo).catch(() => undefined);
+    // Referencias { path, query, actions } del payload (fuentes de verdad en JSON): se resuelven
+    // antes de pintar. Un valor que no existe es un error: no se pinta y se muestra.
+    if (this.mounted && tieneRefs(this.#payload)) {
+      try {
+        this.#payload = await resolverRefs(this.#payload, this.getAttribute('payload-base') || document.baseURI);
+      } catch (e) {
+        this.#mostrarError(e);
+        return;
+      }
+    }
+    // Trabajo asíncrono previo al pintado (webfont, diagramas incrustados…).
+    if (this.mounted) await this.prepareRender().catch(() => undefined);
+    if (this.mounted) {
+      this.renderDiagram();
+      // Los iconos (svgIconGroup) llegan por fetch tras el pintado: se
+      // esperan aquí para que `updateComplete` (y el export headless por
+      // `outerHTML`) ya los incluya. Tope interno: nunca cuelga el render.
+      await svgIconsReady(this.#svg);
+      if (!this.mounted) return;
+      this.#autocontener();
+      this.#applyLook();
+    }
   }
 
   async updateComplete(): Promise<void> { await this.queueRender(); }
@@ -292,9 +318,14 @@ export class DiagramElementBase extends IswcElement {
     // región queda vacía y el trazo NO se pinta (desaparecían los tramos
     // verticales de las aristas). Se cubre todo el viewBox con margen.
     const vb = (svg.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number);
-    const [vx, vy, vw, vh] = vb.length === 4 && vb.every(Number.isFinite)
-      ? vb
-      : [0, 0, Number(svg.getAttribute('width')) || 4000, Number(svg.getAttribute('height')) || 4000];
+    // La desestructuración con valor por defecto cubre el `noUncheckedIndexedAccess`:
+    // un viewBox válido trae los cuatro números; si no, se usan los del final.
+    const [x0 = 0, y0 = 0, w0 = 0, h0 = 0] = vb;
+    const vbValido = vb.length === 4 && vb.every(Number.isFinite);
+    const vx = vbValido ? x0 : 0;
+    const vy = vbValido ? y0 : 0;
+    const vw = vbValido ? w0 : (Number(svg.getAttribute('width')) || 4000);
+    const vh = vbValido ? h0 : (Number(svg.getAttribute('height')) || 4000);
     const MARGEN = 200;
     f.setAttribute('filterUnits', 'userSpaceOnUse');
     f.setAttribute('x', String(vx - MARGEN));

@@ -399,7 +399,7 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
       }
       for (let r = 0; r < world.rings.length; r++) {
         const rb = world.rings[r]!;
-        if (ringOwner[k] < 0 && inside(x, y, rb, 0)) ringOwner[k] = r;
+        if ((ringOwner[k] ?? -1) < 0 && inside(x, y, rb, 0)) ringOwner[k] = r;
         if (RING_GLOW_R > 0) {
           const d = Math.hypot(x - (rb.x + rb.w / 2), y - (rb.y + rb.h / 2));
           const g = d < RING_GLOW_R ? 1 + RING_GLOW_MUL * (1 - d / RING_GLOW_R) : 1;
@@ -497,10 +497,20 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
       const p = rail[k]!;
       if (p.y === q.y) {
         const j = lineIndexOf(ys, p.y);
-        for (let i = 0; i < nx; i++) if (xs[i]! >= Math.min(p.x, q.x) && xs[i]! <= Math.max(p.x, q.x)) occ[0]![idx(i, j)] += 1;
+        for (let i = 0; i < nx; i++) {
+          if (xs[i]! >= Math.min(p.x, q.x) && xs[i]! <= Math.max(p.x, q.x)) {
+            const k = idx(i, j);
+            occ[0]![k] = (occ[0]![k] ?? 0) + 1;
+          }
+        }
       } else if (p.x === q.x) {
         const i = lineIndexOf(xs, p.x);
-        for (let j = 0; j < ny; j++) if (ys[j]! >= Math.min(p.y, q.y) && ys[j]! <= Math.max(p.y, q.y)) occ[1]![idx(i, j)] += 1;
+        for (let j = 0; j < ny; j++) {
+          if (ys[j]! >= Math.min(p.y, q.y) && ys[j]! <= Math.max(p.y, q.y)) {
+            const k = idx(i, j);
+            occ[1]![k] = (occ[1]![k] ?? 0) + 1;
+          }
+        }
       }
     });
   }
@@ -564,12 +574,13 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
       const o = os[t]!;
       for (const oo of [0, 1]) {
         if (!(o & (1 << oo))) continue;
-        occ[oo]![k] += sign;
-        go[oo]![k] += sign;
-        if (ko) ko[oo]![k] += sign;
-        if (sko) sko[oo]![k] += sign;
+        occ[oo]![k] = (occ[oo]![k] ?? 0) + sign;
+        go[oo]![k] = (go[oo]![k] ?? 0) + sign;
+        if (ko) ko[oo]![k] = (ko[oo]![k] ?? 0) + sign;
+        if (sko) sko[oo]![k] = (sko[oo]![k] ?? 0) + sign;
       }
-      dirOcc[k * 4 + dirsIn[ei]![t]!] += sign;
+      const dk = k * 4 + dirsIn[ei]![t]!;
+      dirOcc[dk] = (dirOcc[dk] ?? 0) + sign;
     }
   };
 
@@ -624,8 +635,9 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
         const ns = nodes[oj]!;
         const os = orients[oj]!;
         for (let t = 0; t < ns.length; t++) {
-          if (os[t]! & 1) sibOcc[0]![ns[t]!]++;
-          if (os[t]! & 2) sibOcc[1]![ns[t]!]++;
+          const nt = ns[t]!;
+          if (os[t]! & 1) sibOcc[0]![nt] = (sibOcc[0]![nt] ?? 0) + 1;
+          if (os[t]! & 2) sibOcc[1]![nt] = (sibOcc[1]![nt] ?? 0) + 1;
         }
       }
     }
@@ -679,10 +691,14 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
     const prohAllowed = prohibited.map((p) => e.fromPkgs.has(p.id));
     const ownRing = e.toRing ? world.rings.findIndex((r) => r.id === e.toRing!.id) : -1;
     const propios = new Set((e.ownRings ?? []).map((id) => world.rings.findIndex((r) => r.id === id)).filter((r) => r >= 0));
-    const free = (k: number): boolean =>
-      !blocked[k]
-      && (ringOwner[k] < 0)
-      && (prohOwner[k] < 0 || prohAllowed[prohOwner[k]!]!);
+    const free = (k: number): boolean => {
+      // Los propietarios se inicializan a -1: el índice siempre existe.
+      const ownerAnillo = ringOwner[k] ?? -1;
+      const ownerProhibido = prohOwner[k] ?? -1;
+      return !blocked[k]
+        && ownerAnillo < 0
+        && (ownerProhibido < 0 || (prohAllowed[ownerProhibido] ?? false));
+    };
     const ringOut = (side: Lado, p: Punto, r?: Caja): number => {
       if (!r) return clearance;
       if (side === 'right') return r.x + r.w - p.x;
@@ -946,7 +962,7 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
         let maxGroup = 0;
         for (const go of groupOcc.values()) maxGroup = Math.max(maxGroup, go[o]![k]!);
         for (const ko of keyOcc.values()) maxGroup = Math.max(maxGroup, ko[o]![k]!);
-        if (tot - maxGroup > 0) { conflicts++; hist[k] += 1; }
+        if (tot - maxGroup > 0) { conflicts++; hist[k] = (hist[k] ?? 0) + 1; }
       }
     }
     // Filtro convolucional: mientras algún riel cambie, otra pasada; se

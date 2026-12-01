@@ -25,12 +25,18 @@
     const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
     // 2. El plugin iswd-*: registra sus tags en el loader del kit.
     await import('./dist/cdn/iswdLoader.min.mjs');
-    // 3. La galería compartida con el catálogo de la app.
+    // 3. El catálogo de la app (el manifiesto de las fichas).
     const manifest = new URL('view/demo/manifest.json', location.href);
     // Los iswd-* cargan EN PARALELO (cada uno se activa al llegar): la galería se monta sin esperar los 19.
     fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('iswd:', e));
     await customElements.whenDefined('iswc-doc-demo');
     await document.querySelector('iswc-doc-demo').whenReady();
+    // 4. Opción de la app en el shell del kit: el interruptor de estilo de los diagramas
+    //    (paradigm = el de Visual Paradigm, antes insoft; o el estilo por defecto). El estado
+    //    viaja en `?s=` como el resto, y el interruptor se aplica a todos los iswd-* de la ficha.
+    const { montarEstiloDiagramas } = await import('./dist/cdn/js/demo/estilo-diagrama.min.mjs');
+    await montarEstiloDiagramas();
+    // 5. La galería compartida con el catálogo de la app.
     const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
     await montarGaleria({ manifest, categorias: { diagrams: 'Diagramas', editores: 'Editores' } });
   </script>

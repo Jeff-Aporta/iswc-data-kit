@@ -459,7 +459,7 @@ denoTest('ruteo: R2 radio de proximidad de giros (llegada pesa el doble que la p
 });
 
 denoTest('ruteo: A1 el flujo animado es el estándar (activo por defecto; un tema lo puede apagar)', async () => {
-  const tema = JSON.parse(await Deno.readTextFile(new URL('../../src/js/diagrams/utils/themes/iswc-flow.json', import.meta.url)));
+  const tema = JSON.parse(await Deno.readTextFile(new URL('../../src/js/diagrams/utils/themes/paradigm-flow.json', import.meta.url)));
   assertEquals(flowPaint(tema).dashFlow, true, 'iswc: rieles punteados en movimiento');
   assertEquals(flowPaint(tema).pillTone, 'entity', 'iswc: insignia del tono de su entidad, oscuro');
   assertEquals(flowPaint({ flow: {} } as never).dashFlow, true, 'estándar: activo sin flag');

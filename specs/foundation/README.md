@@ -8,4 +8,5 @@ Desde estas specs se reconstruye la app ([`../FOUNDATION.md`](../FOUNDATION.md))
 | --- | --- |
 | [10-plataforma.md](10-plataforma.md) | Producto, tareas Deno, build, pines, shell |
 | [20-componentes-y-vistas.md](20-componentes-y-vistas.md) | Anatomía, registro, catálogo de componentes y vistas |
+| [30-galeria-y-estilos.md](30-galeria-y-estilos.md) | La galería (demo) y el estilo de los diagramas (`paradigm`) |
 | [70-pruebas-gate-y-sync.md](70-pruebas-gate-y-sync.md) | Pruebas, gate y sync |

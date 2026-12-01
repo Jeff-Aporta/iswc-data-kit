@@ -21,6 +21,7 @@ export const TIMEOUT_RENDER_NAVEGADOR = 180_000;
 export const RUTAS_EDGE = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/opt/microsoft/msedge/msedge',
   '/usr/bin/microsoft-edge',
   '/usr/bin/microsoft-edge-stable',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
@@ -29,6 +30,25 @@ export const RUTAS_EDGE = [
 /** Ruta de `msedge.exe` del sistema (Stagehand busca Chrome si no se le da una); null si no hay Edge. */
 export function rutaEdge(): string | null {
   return RUTAS_EDGE.find((r) => existsSync(r)) ?? null;
+}
+
+/**
+ * ¿Hay Edge (el navegador de pruebas del repo) en esta máquina?
+ *
+ * Sin Edge, las cajas negras de navegador NO se pueden hacer: la prueba se salta con aviso (no es un fallo del
+ * código). Se pregunta en este orden: el Edge del sistema (`rutaEdge()`) y, si no aparece, se le pregunta a
+ * Playwright (que lo busca también en su caché y en las rutas del sistema): así una maquina con Edge en una ruta
+ * no listada sigue haciendo la caja negra de verdad.
+ */
+export async function hayNavegadorDePruebas(): Promise<boolean> {
+  if (rutaEdge()) return true;
+  try {
+    const browser = await lanzarChromium();
+    await cerrarChromium(browser);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Edge headless del sistema (el canal manda sobre el que traigan las opciones). */

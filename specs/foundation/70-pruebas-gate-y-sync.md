@@ -31,6 +31,8 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 ## 5. Casos borde y errores
 
 - [W-GATE-04] Un archivo de pruebas que no carga o no exporta su lista es rojo; un id repetido aborta antes de correr nada.
+- [W-GATE-06] Una caja negra que necesita el navegador de pruebas (Edge) y no lo tiene en la máquina se SALTA con
+  el motivo visible en el reporte: no es un fallo del código. Con Edge, la caja negra corre de verdad.
 
 ## 6. Pruebas (WHAT / HOW WEAK)
 

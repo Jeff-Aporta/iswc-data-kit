@@ -23,7 +23,7 @@ import type { ErDiagramEventos } from '../../../src/js/consts/schemas/er-diagram
  *
  * Configuración por JSON, igual que <iswd-flowchart>:
  *
- *   <iswd-er-diagram theme="iswc">
+ *   <iswd-er-diagram theme="paradigm">
  *     <script type="application/json">
  *       { "erDiagram": { "entities": [...], "relations": [...] } }
  *     </script>
@@ -73,7 +73,7 @@ class IswdErDiagram extends DiagramElementBase {
     this.initDiagramShadow('er-svg', 'er-tooltip');
   }
 
-  /** Tema de estilo iswc (JSON). Attr `theme`, o `erDiagram.theme` / `theme` en payload. */
+  /** Tema de estilo paradigm (JSON). Attr `theme`, o `erDiagram.theme` / `theme` en payload. */
   #resolveStyleTheme(): ErThemeJson | null {
     const delEstilo = styleThemeFor(hostStyleName(this), 'er');
     if (delEstilo) return delEstilo;
@@ -536,9 +536,13 @@ class IswdErDiagram extends DiagramElementBase {
           // descuenta la mitad del tamaño del icono para que su borde superior
           // no se pegue al row de arriba.
           const iconY = ry - iconSize - 1;
-          g.appendChild(svgIconGroup(iconId, {
-            x: leftX, y: iconY, size: iconSize, hue: e.hue,
-          }));
+          // Sin id resuelto (el mapa no trae esa clave) no hay icono: se deja
+          // el hueco, que es lo que ocupaba el icono.
+          if (iconId) {
+            g.appendChild(svgIconGroup(iconId, {
+              x: leftX, y: iconY, size: iconSize, hue: e.hue,
+            }));
+          }
           leftX += iconSize + 8;
         }
         const nameEl = svgEl('text', {

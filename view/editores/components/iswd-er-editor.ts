@@ -176,7 +176,7 @@ class IswdErEditor extends IswcElement {
   declare static events: ErEditorEventos;
   static override css = css;
   static override deps = ['iswc-icon'];
-  static override observed = ['animation', 'theme'];
+  static override observed = ['animation', 'theme', 'diagram-style'];
 
   #diagram: DiagramElementBase | null = null;
   #state: ErEditorState | null = null;
@@ -233,6 +233,13 @@ class IswdErEditor extends IswcElement {
       const t = this.getAttribute('theme');
       if (t == null || t === '') this.#diagram.removeAttribute('theme');
       else this.#diagram.setAttribute('theme', t);
+      this.#render();
+    }
+    // El estilo se propaga al diagrama que pinta el editor (el que va dentro del shadow).
+    if (name === 'diagram-style') {
+      const estilo = this.getAttribute('diagram-style');
+      if (estilo == null || estilo === '') this.#diagram.removeAttribute('diagram-style');
+      else this.#diagram.setAttribute('diagram-style', estilo);
       this.#render();
     }
   }
@@ -299,6 +306,8 @@ class IswdErEditor extends IswcElement {
     diagram.setAttribute('animation', this.getAttribute('animation') ?? '');
     const theme = this.getAttribute('theme');
     if (theme) diagram.setAttribute('theme', theme);
+    const estilo = this.getAttribute('diagram-style');
+    if (estilo) diagram.setAttribute('diagram-style', estilo);
     diagram.addEventListener('iswc-render', this.#onDiagramRender as EventListener);
     host.appendChild(diagram);
     this.#diagram = diagram;

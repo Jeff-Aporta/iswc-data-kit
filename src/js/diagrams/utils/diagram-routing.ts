@@ -107,7 +107,8 @@ class MinHeap {
     while (i > 0) {
       const p = (i - 1) >> 1;
       if (a[p]!.f <= a[i]!.f) break;
-      [a[p], a[i]] = [a[i], a[p]!];
+      // `p` e `i` son índices válidos dentro de `a` (i < a.length y p < i).
+      [a[p], a[i]] = [a[i]!, a[p]!];
       i = p;
     }
   }
@@ -126,7 +127,8 @@ class MinHeap {
         if (l < a.length && a[l]!.f < a[s]!.f) s = l;
         if (r < a.length && a[r]!.f < a[s]!.f) s = r;
         if (s === i) break;
-        [a[s], a[i]] = [a[i], a[s]!];
+        // `s` e `i` son índices válidos dentro de `a` (sustitutos de l o r, ambos < a.length).
+        [a[s], a[i]] = [a[i]!, a[s]!];
         i = s;
       }
     }

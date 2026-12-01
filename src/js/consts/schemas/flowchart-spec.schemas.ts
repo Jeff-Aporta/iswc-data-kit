@@ -323,7 +323,7 @@ const FlowLayoutOverridesSchema = z.object({
 });
 export type FlowLayoutOverrides = z.infer<typeof FlowLayoutOverridesSchema>;
 
-/** Estilo de layout: `classic` (el de siempre) o `iswc` (actividad estilo Visual Paradigm). */
+/** Estilo de LAYOUT (no es el nombre del tema): `classic` (el de siempre) o `iswc` (la pintura de actividad, la del estilo paradigm). */
 const FlowLayoutStyleSchema = z.union([z.literal('classic'), z.literal('iswc')]);
 
 /** Opciones de `computeFlowchartLayout` (todas opcionales; sin ellas = classic). */

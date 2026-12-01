@@ -133,7 +133,8 @@ class IswdQuadrantChart extends DiagramElementBase {
 
     // Fondo tenue alterno: los cuadrantes se distinguen sin necesidad de color.
     const half = { w: plot.w / 2, h: plot.h / 2 };
-    for (const [qx, qy] of [[0, 0], [1, 1]]) {
+    // `as const`: son parejas fijas (0|1), no un array de numeros sueltos.
+    for (const [qx, qy] of [[0, 0], [1, 1]] as const) {
       g.appendChild(svgEl('rect', {
         x: plot.x + qx * half.w, y: plot.y + qy * half.h, width: half.w, height: half.h,
         fill: theme.altFill, class: 'qd-frame__cell',

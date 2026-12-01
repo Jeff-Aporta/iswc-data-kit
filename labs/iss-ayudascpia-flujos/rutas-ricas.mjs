@@ -288,7 +288,7 @@ export function ruta(meta, componer) {
     module: meta.module,
     tag: 'iswd-flowchart',
     script: 'view/vistas/components/iswd-flowchart.min.mjs',
-    attrs: { 'diagram-style': 'insoft' },
+    attrs: { 'diagram-style': 'paradigm' },
     payload: { vectorFlow: aVector(meta.title, lanes, nodes, edges, llamador) },
   };
 }

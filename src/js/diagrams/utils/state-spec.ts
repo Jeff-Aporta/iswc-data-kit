@@ -255,8 +255,9 @@ export function computeStateLayout(spec: StateResolvedSpec): StateLayout {
 
     const path = buildOrthogonalPath(a, b, aGrid, bGrid, points, grid.grid);
     const tip = arrowTip(b, sides.toSide);
-    const mid = points.length
-      ? { x: points[Math.floor(points.length / 2)].col * grid.grid, y: points[Math.floor(points.length / 2)].row * grid.grid }
+    const puntoMedio = points.length ? points[Math.floor(points.length / 2)] : undefined;
+    const mid = puntoMedio
+      ? { x: puntoMedio.col * grid.grid, y: puntoMedio.row * grid.grid }
       : { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 
     // La etiqueta ocupa espacio: encarece la zona para que otras transiciones la esquiven.

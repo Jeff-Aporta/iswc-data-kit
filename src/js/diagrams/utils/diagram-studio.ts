@@ -29,7 +29,8 @@ export const DIAGRAM_KINDS: readonly DiagramKind[] = [
 
 export function kindById(kind: string | null | undefined): DiagramKind {
   const id = String(kind ?? '').toLowerCase();
-  return DIAGRAM_KINDS.find((k) => k.kind === id) ?? DIAGRAM_KINDS[0];
+  // `DIAGRAM_KINDS` es una constante literal no vacía: el primer kind siempre existe.
+  return DIAGRAM_KINDS.find((k) => k.kind === id) ?? DIAGRAM_KINDS[0]!;
 }
 
 /** Documento JSON → base64url, seguro en un query string. */
@@ -100,7 +101,7 @@ function findJsonScript(node: unknown): string | null {
     : rec.html;
   if (typeof html === 'string') {
     const m = html.match(/<script type="application\/json">([\s\S]*?)<\/script>/i);
-    if (m) return m[1];
+    if (m) return m[1] ?? null;
   }
   for (const value of Object.values(rec)) {
     const hit = findJsonScript(value);

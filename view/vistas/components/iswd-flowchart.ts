@@ -179,7 +179,7 @@ class IswdFlowchart extends DiagramElementBase {
   #hoverId: string | null = null;
   #overrides: FlowLayoutOverrides | null = null;
   #dragDetach: (() => void) | null = null;
-  /** Tema del estilo (`diagram-style="iswc"` → tema `flowchart`), ya fusionado con el modo. */
+  /** Tema del estilo (`diagram-style="paradigm"` → tema `flowchart`), ya fusionado con el modo. */
   #styleTheme: ErThemeJson | null = null;
   /** Pintura iswc resuelta; null = estilo clásico. */
   #paint: FlowPaint | null = null;
@@ -285,6 +285,8 @@ class IswdFlowchart extends DiagramElementBase {
     const opts: FlowLayoutOptions = { embeds: this.#embedSizes(visible) };
     if (this.#paint) {
       const paint = this.#paint;
+      // `style` es el modo de LAYOUT (la pintura de actividad), no el nombre del
+      // tema: el nombre del estilo vive en `diagram-style` (`paradigm`).
       opts.style = 'iswc';
       opts.fontSize = paint.fontSize;
       opts.measure = (t: string) => this.#measure(t, paint);
@@ -1162,8 +1164,10 @@ class IswdFlowchart extends DiagramElementBase {
           cur.y = snapToGrid(cur.y);
           if (!this.#overrides!.nodes) this.#overrides!.nodes = {};
           this.#overrides!.nodes![cur.id] ??= {};
-          this.#overrides!.nodes![cur.id].x = cur.x;
-          this.#overrides!.nodes![cur.id].y = cur.y;
+          // `nodes[cur.id]` existe: la linea anterior lo inicializa.
+          const nodo = this.#overrides!.nodes![cur.id]!;
+          nodo.x = cur.x;
+          nodo.y = cur.y;
           saveOverrides(this, this.getAttribute('storage-key') ?? '', (this.#overrides ?? {}) as DiagramOverrides);
           emitLayoutChange(this, { nodeId: cur.id, x: cur.x, y: cur.y, overrides: this.#overrides });
           this.queueRender();
@@ -1184,8 +1188,10 @@ class IswdFlowchart extends DiagramElementBase {
         if (!this.#overrides) this.#overrides = { nodes: {}, edges: {} };
         if (!this.#overrides.nodes) this.#overrides.nodes = {};
         if (!this.#overrides.nodes[node.id]) this.#overrides.nodes[node.id] = {};
-        if (label) this.#overrides.nodes[node.id].label = label;
-        if (hue != null && Number.isFinite(hue)) this.#overrides.nodes[node.id].hue = hue;
+        // `nodes[node.id]` existe: la linea anterior lo inicializa.
+        const nodo = this.#overrides.nodes[node.id]!;
+        if (label) nodo.label = label;
+        if (hue != null && Number.isFinite(hue)) nodo.hue = hue;
         saveOverrides(this, this.getAttribute('storage-key') ?? '', this.#overrides);
         emitLayoutChange(this, { nodeId: node.id, overrides: this.#overrides });
         this.queueRender();

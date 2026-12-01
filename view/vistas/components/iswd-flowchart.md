@@ -161,9 +161,9 @@ Documentación de cabecera preservada desde fuente:
 > Propiedades: payload, spec, layout, turtle, hiddenGroups
 > Eventos: iswc-render, iswc-turtle-state, iswc-open-viewer, iswc-toggle-group
 
-## Estilo ISWC (actividad)
+## Estilo paradigm (actividad)
 
-`diagram-style="iswc"` carga el tema `themes/iswc-flow.json` (`kind: "flowchart"`) y pinta un diagrama de actividad estilo Visual Paradigm:
+`diagram-style="paradigm"` carga el tema `themes/paradigm-flow.json` (`kind: "flowchart"`) y pinta un diagrama de actividad estilo Visual Paradigm:
 
 - Acciones: rectángulo de ángulos rectos, relleno `primary` de la paleta ISWC (`#7ACFF4`), borde fino `slate`, texto centrado `ink`.
 - `shape: "start"`: círculo relleno. `shape: "end"`: anillo con punto (bullseye). Funcionan también en el estilo clásico.

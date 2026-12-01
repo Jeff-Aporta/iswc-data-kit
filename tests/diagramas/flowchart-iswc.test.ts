@@ -54,22 +54,22 @@ const contraste = (a: string, b: string): number => {
   return (x! + 0.05) / (y! + 0.05);
 };
 
-await loadStylesDiagram('iswc');
+await loadStylesDiagram('paradigm');
 
 // ── Tema ───────────────────────────────────────────────────────────────
 
-denoTest('estilo iswc trae tema flowchart y sus colores salen de los tokens de la paleta', () => {
-  const t = styleThemeFor('iswc', 'flowchart');
+denoTest('estilo paradigm trae tema flowchart y sus colores salen de los tokens de la paleta', () => {
+  const t = styleThemeFor('paradigm', 'flowchart');
   assertEquals(t?.kind, 'flowchart');
   const p = flowPaint(t!);
   // El celeste de las acciones es el `primary` de la paleta iswc (el mismo del DER/componentes).
-  assertEquals(p.actionFill, styleThemeFor('iswc', 'er')?.cluster?.palettes?.primary);
+  assertEquals(p.actionFill, styleThemeFor('paradigm', 'er')?.cluster?.palettes?.primary);
   assertEquals(p.decisionFill, p.actionFill);
   assert(!p.actionFill.startsWith('primary') && p.actionBorder.startsWith('#'), 'tokens sin resolver');
 });
 
 denoTest('contraste AA del texto de acciones y etiquetas en claro y oscuro', () => {
-  const t = styleThemeFor('iswc', 'flowchart')!;
+  const t = styleThemeFor('paradigm', 'flowchart')!;
   for (const dark of [false, true]) {
     const p = flowPaint(pickThemeMode(t, dark));
     assert(contraste(p.actionText, p.actionFill) >= 4.5, `${dark ? 'oscuro' : 'claro'}: texto/acción ${contraste(p.actionText, p.actionFill).toFixed(2)}`);

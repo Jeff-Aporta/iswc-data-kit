@@ -324,8 +324,10 @@ function classGeometry(cls: ClassSpecClass, maxMembers?: number): { w: number; h
   let cursor = 0;
   const dividerYs: number[] = [];
   for (let i = 0; i < sections.length; i++) {
-    sections[i].y = cursor;
-    cursor += sections[i].h;
+    const seccion = sections[i];
+    if (!seccion) continue; // el índice siempre cae dentro del arreglo.
+    seccion.y = cursor;
+    cursor += seccion.h;
     if (i < sections.length - 1) dividerYs.push(cursor);
   }
   const h = snapDiagramGrid(cursor);

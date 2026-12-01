@@ -13,3 +13,10 @@ entienden, el SVG que dibujan y los estilos que comparten.
 
 - `tests/gobernanza/scss-simple.test.ts` — el lienzo del diagrama no se copia a mano.
 - `tests/diagramas/diagram-styles-layout.test.ts` — el tema y el layout.
+
+## Cajas negras de navegador
+
+Las que renderizan de verdad (A8, T4, L3) usan **Edge headless**, el navegador de pruebas del repo
+(`tests/_shared/navegador.ts`; nunca el Chrome del usuario ni el Chromium de Playwright). En una máquina
+**sin Edge** no se pueden hacer: la prueba se **salta con el motivo visible** en el reporte (`skip`), no es
+un fallo del código. Con Edge, la caja negra corre de verdad.

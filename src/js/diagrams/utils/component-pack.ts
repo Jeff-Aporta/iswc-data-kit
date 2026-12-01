@@ -73,7 +73,8 @@ export function packDiagram(packages: Paquete[], components: Componente[], edges
       if (ungroup.has(c.package)) c.package = undefined;
     }
     for (let i = packages.length - 1; i >= 0; i--) {
-      if (ungroup.has(packages[i].id)) packages.splice(i, 1);
+      const pkg = packages[i];
+      if (pkg && ungroup.has(pkg.id)) packages.splice(i, 1);
     }
   }
   const gaps = resolvePackingGaps(opts);
@@ -608,6 +609,7 @@ export function pointInOrtho(pts: readonly Punto[], x: number, y: number): boole
   for (let k = 0; k < m; k++) {
     const a = pts[k];
     const b = pts[(k + 1) % m];
+    if (!a || !b) continue;
     if (Math.abs(a.y - b.y) < 0.2) continue;
     const y0 = Math.min(a.y, b.y);
     const y1 = Math.max(a.y, b.y);
@@ -623,8 +625,8 @@ export function orthoPolysOverlap(a: readonly Punto[], b: readonly Punto[]): boo
   const ys = [...new Set([...a, ...b].map((p) => p.y))].sort((u, v) => u - v);
   for (let i = 0; i < xs.length - 1; i++) {
     for (let j = 0; j < ys.length - 1; j++) {
-      const cx = (xs[i] + xs[i + 1]) / 2;
-      const cy = (ys[j] + ys[j + 1]) / 2;
+      const cx = ((xs[i] ?? 0) + (xs[i + 1] ?? 0)) / 2;
+      const cy = ((ys[j] ?? 0) + (ys[j + 1] ?? 0)) / 2;
       if (pointInOrtho(a, cx, cy) && pointInOrtho(b, cx, cy)) return true;
     }
   }
@@ -641,10 +643,12 @@ function occupyRects(rects: readonly Caja[], convex: boolean) {
   const occ = Array.from({ length: col }, () => Array(row).fill(false));
   for (const r of rects) {
     for (let i = 0; i < col; i++) {
+      const fila = occ[i];
+      if (!fila) continue;
       for (let j = 0; j < row; j++) {
-        const cx = (xs[i] + xs[i + 1]) / 2;
-        const cy = (ys[j] + ys[j + 1]) / 2;
-        if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) occ[i][j] = true;
+        const cx = ((xs[i] ?? 0) + (xs[i + 1] ?? 0)) / 2;
+        const cy = ((ys[j] ?? 0) + (ys[j + 1] ?? 0)) / 2;
+        if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h) fila[j] = true;
       }
     }
   }
@@ -659,23 +663,29 @@ function fillOrthoConvex(occ: boolean[][]): void {
     let a = -1;
     let b = -1;
     for (let i = 0; i < col; i++) {
-      if (!occ[i][j]) continue;
+      if (!occ[i]?.[j]) continue;
       if (a < 0) a = i;
       b = i;
     }
     if (a < 0) continue;
-    for (let i = a; i <= b; i++) occ[i][j] = true;
+    for (let i = a; i <= b; i++) {
+      const fila = occ[i];
+      if (!fila) continue;
+      fila[j] = true;
+    }
   }
   for (let i = 0; i < col; i++) {
+    const fila = occ[i];
+    if (!fila) continue;
     let a = -1;
     let b = -1;
     for (let j = 0; j < row; j++) {
-      if (!occ[i][j]) continue;
+      if (!fila[j]) continue;
       if (a < 0) a = j;
       b = j;
     }
     if (a < 0) continue;
-    for (let j = a; j <= b; j++) occ[i][j] = true;
+    for (let j = a; j <= b; j++) fila[j] = true;
   }
 }
 
@@ -685,12 +695,17 @@ function occupyOutline(xs: readonly number[], ys: readonly number[], occ: readon
   const h: number[][] = Array.from({ length: col }, () => Array(row + 1).fill(0));
   const v: number[][] = Array.from({ length: col + 1 }, () => Array(row).fill(0));
   for (let i = 0; i < col; i++) {
+    const filaH = h[i];
+    const filaV = v[i];
+    const filaV1 = v[i + 1];
+    const celda = occ[i];
+    if (!filaH || !filaV || !filaV1 || !celda) continue;
     for (let j = 0; j < row; j++) {
-      if (!occ[i][j]) continue;
-      h[i][j] ^= 1;
-      h[i][j + 1] ^= 1;
-      v[i][j] ^= 1;
-      v[i + 1][j] ^= 1;
+      if (!celda[j]) continue;
+      filaH[j] = (filaH[j] ?? 0) ^ 1;
+      filaH[j + 1] = (filaH[j + 1] ?? 0) ^ 1;
+      filaV[j] = (filaV[j] ?? 0) ^ 1;
+      filaV1[j] = (filaV1[j] ?? 0) ^ 1;
     }
   }
   return walkOutline(xs, ys, h, v);
@@ -704,10 +719,12 @@ function distToRect(x: number, y: number, r: Caja): number {
 
 function cellInConvex(xs: readonly number[], ys: readonly number[], occ: readonly boolean[][], x: number, y: number): boolean {
   for (let i = 0; i < occ.length; i++) {
-    if (x < xs[i] || x >= xs[i + 1]) continue;
-    for (let j = 0; j < occ[i].length; j++) {
-      if (!occ[i][j]) continue;
-      if (y >= ys[j] && y < ys[j + 1]) return true;
+    if (x < (xs[i] ?? 0) || x >= (xs[i + 1] ?? 0)) continue;
+    const fila = occ[i];
+    if (!fila) continue;
+    for (let j = 0; j < fila.length; j++) {
+      if (!fila[j]) continue;
+      if (y >= (ys[j] ?? 0) && y < (ys[j + 1] ?? 0)) return true;
     }
   }
   return false;
@@ -721,8 +738,10 @@ function connectIslands(occ: boolean[][], blocked: readonly boolean[][]): void {
   const islands: Array<Array<[number, number]>> = [];
   const dirs: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let i = 0; i < col; i++) {
+    const fila = occ[i];
+    if (!fila) continue;
     for (let j = 0; j < row; j++) {
-      if (!occ[i][j] || seen.has(key(i, j))) continue;
+      if (!fila[j] || seen.has(key(i, j))) continue;
       const stack: Array<[number, number]> = [[i, j]];
       const cells: Array<[number, number]> = [];
       seen.add(key(i, j));
@@ -735,7 +754,7 @@ function connectIslands(occ: boolean[][], blocked: readonly boolean[][]): void {
           const ni = ci + di;
           const nj = cj + dj;
           if (ni < 0 || nj < 0 || ni >= col || nj >= row) continue;
-          if (!occ[ni][nj] || seen.has(key(ni, nj))) continue;
+          if (!occ[ni]?.[nj] || seen.has(key(ni, nj))) continue;
           seen.add(key(ni, nj));
           stack.push([ni, nj]);
         }
@@ -769,7 +788,8 @@ function connectIslands(occ: boolean[][], blocked: readonly boolean[][]): void {
     if (!hit) continue;
     let cur: [number, number] | null | undefined = hit;
     while (cur) {
-      occ[cur[0]][cur[1]] = true;
+      const fila = occ[cur[0]];
+      if (fila) fila[cur[1]] = true;
       main.add(key(cur[0], cur[1]));
       cur = prev.get(key(cur[0], cur[1]));
     }
@@ -813,8 +833,8 @@ export function layoutPackageOutlines(packages: readonly Paquete[], components: 
   const owner: Array<Array<string | null>> = Array.from({ length: col }, () => Array(row).fill(null));
   for (let i = 0; i < col; i++) {
     for (let j = 0; j < row; j++) {
-      const cx = (xs[i] + xs[i + 1]) / 2;
-      const cy = (ys[j] + ys[j + 1]) / 2;
+      const cx = ((xs[i] ?? 0) + (xs[i + 1] ?? 0)) / 2;
+      const cy = ((ys[j] ?? 0) + (ys[j + 1] ?? 0)) / 2;
       const claim = groups.filter((g) => cellInConvex(g.conv.xs, g.conv.ys, g.conv.occ, cx, cy));
       if (!claim.length) continue;
       if (claim.length === 1) { owner[i]![j] = claim[0]!.p.id; continue; }
@@ -865,46 +885,50 @@ export function layoutPackageOutlines(packages: readonly Paquete[], components: 
 function walkOutline(xs: readonly number[], ys: readonly number[], h: readonly number[][], v: readonly number[][]): Punto[] {
   let i0 = -1;
   let j0 = -1;
-  for (let j = 0; j < h[0].length; j++) {
+  for (let j = 0; j < (h[0]?.length ?? 0); j++) {
     for (let i = 0; i < h.length; i++) {
-      if (h[i][j]) { i0 = i; j0 = j; break; }
+      if (h[i]?.[j]) { i0 = i; j0 = j; break; }
     }
     if (i0 >= 0) break;
   }
   if (i0 < 0) return [];
-  const pts = [];
+  const pts: Punto[] = [];
   let i = i0;
   let j = j0;
   let dir = 'E';
   for (let n = 0; n < 800; n++) {
-    pts.push({ x: xs[i], y: ys[j] });
+    pts.push({ x: xs[i] ?? 0, y: ys[j] ?? 0 });
     if (dir === 'E') {
-      if (!h[i]?.[j]) break;
-      h[i][j] = 0;
+      const filaH = h[i];
+      if (!filaH?.[j]) break;
+      filaH[j] = 0;
       i += 1;
-      if (j > 0 && v[i][j - 1]) dir = 'N';
+      if (j > 0 && v[i]?.[j - 1]) dir = 'N';
       else if (h[i]?.[j]) dir = 'E';
       else if (v[i]?.[j]) dir = 'S';
       else break;
     } else if (dir === 'S') {
-      if (!v[i]?.[j]) break;
-      v[i][j] = 0;
+      const filaV = v[i];
+      if (!filaV?.[j]) break;
+      filaV[j] = 0;
       j += 1;
       if (h[i]?.[j]) dir = 'E';
       else if (v[i]?.[j]) dir = 'S';
       else if (i > 0 && h[i - 1]?.[j]) dir = 'W';
       else break;
     } else if (dir === 'W') {
-      if (!h[i - 1]?.[j]) break;
-      h[i - 1][j] = 0;
+      const filaH = i > 0 ? h[i - 1] : undefined;
+      if (!filaH?.[j]) break;
+      filaH[j] = 0;
       i -= 1;
       if (v[i]?.[j]) dir = 'S';
       else if (i > 0 && h[i - 1]?.[j]) dir = 'W';
       else if (j > 0 && v[i]?.[j - 1]) dir = 'N';
       else break;
     } else {
-      if (!v[i]?.[j - 1]) break;
-      v[i][j - 1] = 0;
+      const filaV = j > 0 ? v[i] : undefined;
+      if (!filaV?.[j - 1]) break;
+      filaV[j - 1] = 0;
       j -= 1;
       if (i > 0 && h[i - 1]?.[j]) dir = 'W';
       else if (j > 0 && v[i]?.[j - 1]) dir = 'N';
@@ -912,7 +936,7 @@ function walkOutline(xs: readonly number[], ys: readonly number[], h: readonly n
       else break;
     }
     if (dir === 'E' && i === i0 && j === j0 && n > 0) {
-      pts.push({ x: xs[i], y: ys[j] });
+      pts.push({ x: xs[i] ?? 0, y: ys[j] ?? 0 });
       break;
     }
   }
@@ -921,16 +945,21 @@ function walkOutline(xs: readonly number[], ys: readonly number[], h: readonly n
 
 function simplifyOrtho(pts: readonly Punto[]): Punto[] {
   if (pts.length < 2) return pts.slice();
-  const out = [pts[0]];
+  const primero = pts[0];
+  if (!primero) return [];
+  const out: Punto[] = [primero];
   for (let k = 1; k < pts.length; k++) {
-    const a = out[out.length - 1];
     const b = pts[k];
+    const a = out[out.length - 1];
+    if (!a || !b) continue;
     if (Math.abs(a.x - b.x) < 0.2 && Math.abs(a.y - b.y) < 0.2) continue;
     if (out.length >= 2) {
       const p = out[out.length - 2];
-      const sameH = Math.abs(p.y - a.y) < 0.2 && Math.abs(a.y - b.y) < 0.2;
-      const sameV = Math.abs(p.x - a.x) < 0.2 && Math.abs(a.x - b.x) < 0.2;
-      if (sameH || sameV) out.pop();
+      if (p) {
+        const sameH = Math.abs(p.y - a.y) < 0.2 && Math.abs(a.y - b.y) < 0.2;
+        const sameV = Math.abs(p.x - a.x) < 0.2 && Math.abs(a.x - b.x) < 0.2;
+        if (sameH || sameV) out.pop();
+      }
     }
     out.push(b);
   }
@@ -939,7 +968,9 @@ function simplifyOrtho(pts: readonly Punto[]): Punto[] {
 
 export function outlineToPath(pts: readonly Punto[]): string {
   if (!pts?.length) return '';
-  return `M${pts[0].x},${pts[0].y} ` + pts.slice(1).map((p) => `L${p.x},${p.y}`).join(' ') + ' Z';
+  const primero = pts[0];
+  if (!primero) return '';
+  return `M${primero.x},${primero.y} ` + pts.slice(1).map((p) => `L${p.x},${p.y}`).join(' ') + ' Z';
 }
 
 function inflateBox(c: Caja, pad: number): Caja {
@@ -962,7 +993,10 @@ function segmentoEsDiagonal(x1: number, y1: number, x2: number, y2: number) {
 
 export function pathHasDiagonal(pts: readonly Punto[]): boolean {
   for (let i = 0; i < pts.length - 1; i++) {
-    if (segmentoEsDiagonal(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y)) return true;
+    const a = pts[i];
+    const b = pts[i + 1];
+    if (!a || !b) continue;
+    if (segmentoEsDiagonal(a.x, a.y, b.x, b.y)) return true;
   }
   return false;
 }
@@ -997,6 +1031,7 @@ function rutaChoca(puntos: readonly Punto[], obstaculos: readonly Caja[]): boole
   for (let i = 0; i < puntos.length - 1; i++) {
     const a = puntos[i];
     const b = puntos[i + 1];
+    if (!a || !b) continue;
     for (const c of obstaculos) {
       if (segmentoCortaCaja(a.x, a.y, b.x, b.y, c)) return true;
     }
