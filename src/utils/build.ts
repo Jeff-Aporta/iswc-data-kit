@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@52668c5a62af3fb836e5795ce7dcef4fbdc8401f/dist/cdn/build/construir-app.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/build/construir-app.ts';
 import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO } from '../js/kit-tags.ts';
 
 const fuente = (rel: string) => (rel.startsWith('js/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
