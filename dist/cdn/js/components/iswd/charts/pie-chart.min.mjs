@@ -1,0 +1,1 @@
+import{a as i}from"../../../../_chunks/chunk-UWPLOSZE.mjs";import"../../../../_chunks/chunk-WH6KWZBA.mjs";import"../../../../_chunks/chunk-GVS3VYQ3.mjs";window.__isDefineTypedChart?.("iswc-pie-chart","pie",i);

@@ -5,16 +5,21 @@
 //   W-COMP-08  cada tag registrado tiene .ts, .scss, .md y .json con su mismo nombre en la misma carpeta
 //   W-COMP-08  cada .md lleva front matter (name, description) y los H2 de la ficha; la Anatomía nunca se excluye
 //   W-COMP-08  cada .json es iswc-preview/v1 del mismo tag y está en la galería; si el .md declara API, trae controles
+//
+// Los componentes TRANSVERSALES que publica la LIB (los gráficos `iswc-*`, que llegaron de `iswc-base`) tienen otra
+// forma: viven en su dominio (`src/js/components/<prefijo>/<dominio>/`), su módulo no se llama como el tag y su
+// documentación es la del kit. El guardián de esos va aparte (`graficos.test.ts`), con lo mínimo: los cuatro
+// archivos, la ficha `iswc-preview/v1` y su línea en la galería.
 import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
-import { APP_TAGS, PREFIJO, VIEW_TAGS } from '../../src/js/kit-tags.ts';
+import { VIEW_TAGS } from '../../src/js/kit-tags.ts';
 
 const raiz = new URL('../../', import.meta.url);
 const SECCIONES = ['Anatomía', 'Atributos observados', 'Props', 'Eventos', 'Slots', 'Ejemplos'];
 
 const componentes: { tag: string; base: URL }[] = [
-  ...APP_TAGS.map((tag) => ({ tag, base: new URL(`src/js/components/${PREFIJO}/${tag}`, raiz) })),
   ...Object.entries(VIEW_TAGS).flatMap(([vista, tags]) => tags.map((tag) => ({ tag, base: new URL(`view/${vista}/components/${tag}`, raiz) }))),
 ];
+
 
 const leer = (base: URL, ext: string): Promise<string | null> => Deno.readTextFile(new URL(`${base.href}.${ext}`)).catch(() => null);
 
