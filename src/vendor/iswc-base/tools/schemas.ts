@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8 dist/cdn/vendor-distributions/shared/schemas.ts
+// @vendor is-webcomponents@52668c5a62af3fb836e5795ce7dcef4fbdc8401f dist/cdn/vendor-distributions/shared/schemas.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/schemas.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/src/vendor-distributions/README.md
@@ -971,7 +971,7 @@ export type HostAttrs = Record<string, string>;
 
 /** Job sintético: el tool arma el HTML y carga el .min.js. */
 export type SyntheticDiagramJob = {
-  /** Tag del custom element. Default: iswd-component-diagram */
+  /** Tag del custom element. Default: iswc-component-diagram */
   tag?: string;
   /**
    * URL del módulo ESM del componente.
@@ -986,10 +986,12 @@ export type SyntheticDiagramJob = {
    * un valor que no existe hace fallar el render con el error (ver `RefObj.resolver`).
    */
   payloadBase?: string;
-  /** Atributos del host (`theme="iswc-cd"`, `min-gap="72"`…). */
+  /** Atributos del host (`theme="paradigm-cd"`, `min-gap="72"`…). */
   attrs?: HostAttrs;
   /** CSS extra en el documento (opcional). */
   css?: string;
+  /** Import map de la página host: para componentes de PLUGIN, que importan el kit por alias (`@jeff-aporta/iswc-base/`, `zod`…). */
+  importMap?: Record<string, string>;
 };
 
 /** Job sobre una página ya existente (HTML del ISS, preview, etc.). */
@@ -1114,11 +1116,13 @@ export const EditableLoteSchema = z.object({
   slug: z.string().optional(),
   /** Módulo de docs al que pertenece (entra en la huella). */
   module: z.string().optional(),
-  /** Custom element del kit (`iswd-flowchart`, `iswd-er-diagram`…). */
+  /** Custom element del kit (`iswc-flowchart`, `iswc-er-diagram`…). */
   tag: z.string(),
   /** Módulo relativo a `<kit>/dist/cdn/` (`diagrams/flowchart.min.mjs`). */
   script: z.string(),
   attrs: z.record(z.string(), z.string()).optional(),
+  /** Import map de la página host (componentes de plugin: alias del kit y `zod`). */
+  importMap: z.record(z.string(), z.string()).optional(),
   /** Payload declarativo; puede llevar referencias `{ path, query, actions }` relativas al editable. */
   payload: z.unknown(),
   oficial: z.boolean().optional(),
@@ -1253,3 +1257,32 @@ export interface RenderShellMeta {
   headExtra?: string;
 }
 // ===== @fin render-shell =====
+
+// ===== @seccion demo-compartida =====
+/**
+ * Contratos del guardián de la demo compartida (`demo-compartida.ts`): la demo de una app tiene que
+ * estar armada con los componentes del kit y su catálogo tiene que cubrir sus componentes.
+ * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/17-demo-compartida.md
+ */
+
+/** Qué mira el guardián de la demo compartida. */
+export interface OpcionesVerificarDemo {
+  /** Raíz de la app. */
+  raiz: string;
+  /** HTML de la demo (por defecto `view/demo/index.html`). */
+  html?: string;
+  /** Catálogo de la demo (por defecto `view/demo/manifest.json`). */
+  manifest?: string;
+  /** Módulo con el registro de tags (por defecto `src/js/kit-tags.ts`). */
+  registro?: string;
+}
+
+/** Lo que devuelve el guardián: fallas (rojo), avisos (informativos) y los tags sin demo. */
+export interface ResultadoVerificarDemo {
+  ok: boolean;
+  fallas: string[];
+  avisos: string[];
+  /** Tags registrados que no están en el catálogo (detalle de W-DEMO-03). */
+  faltantes: string[];
+}
+// ===== @fin demo-compartida =====

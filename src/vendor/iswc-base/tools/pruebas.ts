@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8 dist/cdn/vendor-distributions/shared/testing/pruebas.ts
+// @vendor is-webcomponents@52668c5a62af3fb836e5795ce7dcef4fbdc8401f dist/cdn/vendor-distributions/shared/testing/pruebas.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-10-14T01:16:34.698Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/pruebas.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/skills/iswc-foundation/references/07-pruebas-y-gate.md

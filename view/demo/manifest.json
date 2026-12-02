@@ -74,5 +74,69 @@
   {
     "tag": "iswd-er-editor",
     "file": "../editores/components/iswd-er-editor.json?v=00840c61"
+  },
+  {
+    "tag": "iswc-bar-chart",
+    "file": "../../src/js/components/iswd/charts/bar-chart.json?v=117930dd"
+  },
+  {
+    "tag": "iswc-bubble-chart",
+    "file": "../../src/js/components/iswd/charts/bubble-chart.json?v=70a09612"
+  },
+  {
+    "tag": "iswc-chart",
+    "file": "../../src/js/components/iswd/charts/chart.json?v=f93cdd97"
+  },
+  {
+    "tag": "iswc-doughnut-chart",
+    "file": "../../src/js/components/iswd/charts/doughnut-chart.json?v=c34d6745"
+  },
+  {
+    "tag": "iswc-funnel-chart",
+    "file": "../../src/js/components/iswd/charts/funnel-chart.json?v=daf7648a"
+  },
+  {
+    "tag": "iswc-line-chart",
+    "file": "../../src/js/components/iswd/charts/line-chart.json?v=7e91758c"
+  },
+  {
+    "tag": "iswc-pie-chart",
+    "file": "../../src/js/components/iswd/charts/pie-chart.json?v=464063e2"
+  },
+  {
+    "tag": "iswc-polar-area-chart",
+    "file": "../../src/js/components/iswd/charts/polar-area-chart.json?v=2ce685e1"
+  },
+  {
+    "tag": "iswc-radar-chart",
+    "file": "../../src/js/components/iswd/charts/radar-chart.json?v=03e8de1b"
+  },
+  {
+    "tag": "iswc-scatter-chart",
+    "file": "../../src/js/components/iswd/charts/scatter-chart.json?v=9ff55e21"
+  },
+  {
+    "tag": "iswc-sparkline",
+    "file": "../../src/js/components/iswd/charts/sparkline.json?v=380aba07"
+  },
+  {
+    "tag": "iswc-treemap",
+    "file": "../../src/js/components/iswd/charts/treemap.json?v=87256929"
+  },
+  {
+    "tag": "iswc-waterfall-chart",
+    "file": "../../src/js/components/iswd/charts/waterfall-chart.json?v=b70aea88"
+  },
+  {
+    "tag": "iswc-heatmap",
+    "file": "../../src/js/components/iswd/data-viz/heatmap.json?v=1d0507ef"
+  },
+  {
+    "tag": "iswc-map-marker",
+    "file": "../../src/js/components/iswd/data-viz/map-marker.json?v=41c2a005"
+  },
+  {
+    "tag": "iswc-maps",
+    "file": "../../src/js/components/iswd/data-viz/maps.json?v=30973924"
   }
 ]

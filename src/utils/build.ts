@@ -8,10 +8,10 @@
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8/dist/cdn/build/construir-app.ts';
-import { KIT_TAGS, mapaRutas, PREFIJO } from '../js/kit-tags.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@52668c5a62af3fb836e5795ce7dcef4fbdc8401f/dist/cdn/build/construir-app.ts';
+import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO } from '../js/kit-tags.ts';
 
 const fuente = (rel: string) => (rel.startsWith('js/') ? `src/${rel}` : rel).replace(/\.js$/, '.ts');
 const raiz = join(import.meta.dirname!, '..', '..');
@@ -26,7 +26,14 @@ const opts = {
     { archivo: 'view/estudio/view.html', kit: ['iswc-button', 'iswc-icon', 'iswc-theme-toggle'], app: ['src/js/diagrams/utils/diagram-studio.ts'] },
     { archivo: 'view/estudio/edit.html', kit: ['iswc-button', 'iswc-icon', 'iswc-theme-toggle'], app: ['src/js/diagrams/utils/diagram-studio.ts'] },
   ],
-  plugin: { app: 'diagrams', repo: 'Jeff-Aporta/iswc-diagrams', titulo: 'Diagramas ISWC' },
+  plugin: {
+    app: 'diagrams',
+    repo: 'Jeff-Aporta/iswc-diagrams',
+    titulo: 'Diagramas ISWC',
+    // Tags que la LIB publica SIN el prefijo de la app (los gráficos `iswc-*`, que el kit no renombra):
+    // el manifiesto los declara en `registra` y el loader del kit los reconoce por esa lista.
+    registra: [...APP_TAGS],
+  },
 };
 
 /**
@@ -48,12 +55,33 @@ function recursos(): void {
     if (!existsSync(origen)) continue;
     for (const f of readdirSync(origen).filter((n) => n.endsWith('.json'))) cpSync(join(origen, f), join(raiz, 'dist/cdn/view', carpeta, 'components', f));
   }
+  // Las fichas de los componentes transversales (los gráficos `iswc-*`): van junto a su módulo, como las de las vistas.
+  const fichasApp = join(raiz, 'src/js/components', PREFIJO);
+  if (existsSync(fichasApp)) {
+    const copiar = (dir: string): void => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) { copiar(p); continue; }
+        if (!e.name.endsWith('.json')) continue;
+        const destino = join(raiz, 'dist/cdn', relative(join(raiz, 'src'), p));
+        mkdirSync(dirname(destino), { recursive: true });
+        cpSync(p, destino);
+      }
+    };
+    copiar(fichasApp);
+  }
   // El manifiesto va también a `dist/cdn/`: el estudio lo lee desde la raíz publicada del plugin y de ahí saca
   // la URL de cada ficha CON su `?v=` (sin él, un origen mutable sirve una ficha vieja desde la caché).
   const manifiesto = join(raiz, 'view/demo/manifest.json');
   if (existsSync(manifiesto)) {
     mkdirSync(join(raiz, 'dist/cdn/view/demo'), { recursive: true });
-    cpSync(manifiesto, join(raiz, 'dist/cdn/view/demo/manifest.json'));
+    // En el árbol PUBLICADO las rutas del catálogo son relativas a `dist/cdn/`: las de `src/` pierden el prefijo
+    // (el módulo se publica en `js/components/…`, no en `src/js/components/…`).
+    const publicado = (JSON.parse(readFileSync(manifiesto, 'utf8')) as { tag: string; file: string }[]).map((e) => ({
+      ...e,
+      file: e.file.replace(/(\.\.\/\.\.\/)src\//, '$1'),
+    }));
+    writeFileSync(join(raiz, 'dist/cdn/view/demo/manifest.json'), `${JSON.stringify(publicado, null, 2)}\n`);
   }
 }
 

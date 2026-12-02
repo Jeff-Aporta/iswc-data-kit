@@ -20,7 +20,7 @@
  * estilo elegido abre la galería con ese estilo.
  */
 import { guardarEstado, leerEstado } from './estado-galeria.js';
-import { tagsArranque } from '../kit-tags.js';
+import { tagsDiagramas } from '../kit-tags.js';
 
 /** El estilo de los diagramas: el de Visual Paradigm (nombre canónico, S-D7 del kit). */
 const ESTILO = 'paradigm';
@@ -31,8 +31,8 @@ const ETIQUETA = 'paradigm';
 /** Texto para el `title` y el `aria-label` (el interruptor no cabe con texto largo). */
 const AYUDA = 'Estilo de los diagramas: paradigm (Visual Paradigm)';
 
-/** Selector de los tags de la app (del registro único, `kit-tags.ts`). */
-const SELECTOR = tagsArranque().join(',');
+/** Selector de los tags de la app (del registro único, `kit-tags.ts`): los diagramas de las vistas. */
+const SELECTOR = tagsDiagramas().join(',');
 
 /** Los `iswd-*` que hay ahora mismo en la página (la ficha abierta). */
 function diagramas(): HTMLElement[] {
