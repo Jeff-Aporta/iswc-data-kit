@@ -16,14 +16,6 @@
     "file": "../../src/js/components/iswdt/data/kanban.json?v=a863636d"
   },
   {
-    "tag": "iswc-kanban-card",
-    "file": "../../src/js/components/iswdt/data/kanban-card.json?v=a21249b8"
-  },
-  {
-    "tag": "iswc-kanban-column",
-    "file": "../../src/js/components/iswdt/data/kanban-column.json?v=a8c87c1e"
-  },
-  {
     "tag": "iswc-meta-list",
     "file": "../../src/js/components/iswdt/data/meta-list.json?v=03f8e4bb"
   },
@@ -50,6 +42,14 @@
   {
     "tag": "iswc-transfer",
     "file": "../../src/js/components/iswdt/data/transfer.json?v=96405140"
+  },
+  {
+    "tag": "iswc-kanban-card",
+    "file": "../../src/js/components/iswdt/data/kanban-card.json?v=a21249b8"
+  },
+  {
+    "tag": "iswc-kanban-column",
+    "file": "../../src/js/components/iswdt/data/kanban-column.json?v=a8c87c1e"
   },
   {
     "tag": "iswc-transfer-item",
