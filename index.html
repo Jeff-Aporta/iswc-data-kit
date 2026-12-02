@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark" data-palette="delfin" data-icons="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/assets/iconify/">
+<html lang="es" data-theme="dark" data-palette="delfin" data-icons="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/assets/iconify/">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,81 +13,81 @@
   <meta property="og:description" content="Galería de los componentes iswdt-* (plugin del kit ISWC).">
   <!-- Misma demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida (montarGaleria), SPA con
        la selección en ?s=. La lib solo aporta su catálogo: view/demo/manifest.json → definiciones iswc-preview/v1. -->
-  <link rel="icon" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/assets/favicon.svg" type="image/svg+xml">
   <!-- La precarga (import map, modulepreload y el registrador) la escribe `deno task build` entre las marcas: no editar a mano. -->
   <!-- iswc:precarga:inicio -->
-  <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/lib/zod.min.mjs"}}</script>
-  <meta name="iswc-precargado" content="40b8c21e95cf6e98055422b810c39817286df051">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-3QO2YPKQ.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-4D2MTW43.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-5XFYD3KA.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-AUREHYP3.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-CMZVHIC2.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-ELVOU3UX.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-GTH5CESO.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-LSGXYJ4R.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-W47BDGNZ.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-ZD2GZ5SX.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-ZDKJGQIW.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/actions/button.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/actions/context-menu.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/actions/dropdown-item.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/feedback/empty-state.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/checkbox.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/color-picker.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/date-picker.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/input.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/option.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/select.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/forms/textarea.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/isp/grid-layout.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/layout/dialog.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/media/icon.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/components/navigation/tab-group.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/attrs.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/dom.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/iswc-element.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/loader.min.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/position.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/prefs.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/props-element.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/svg-chart-engine.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/feedback/theme-toggle.min.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/feedback/toast.min.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/lib/zod.min.mjs">
-  <link rel="modulepreload" href="./dist/cdn/_chunks/chunk-H7FZWHGN.mjs">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/ag-grid.min.mjs?v=w8p5ka">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/data-grid.min.mjs?v=eqydls">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/gauge.min.mjs?v=h60u5s">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/kanban.min.mjs?v=x16qje">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/meta-list.min.mjs?v=mfasmo">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/pivot-table.min.mjs?v=dvfavh">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/spreadsheet.min.mjs?v=vd7xqk">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/stat-group.min.mjs?v=u54rgk">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/stat.min.mjs?v=n9x4qs">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/trace-log.min.mjs?v=9idff9">
-  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/transfer.min.mjs?v=ejgadu">
+  <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/lib/zod.min.mjs"}}</script>
+  <meta name="iswc-precargado" content="82e3aa705ba0b5608ee234ad677c75598199a1da">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-3QO2YPKQ.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-4D2MTW43.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-5XFYD3KA.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-AUREHYP3.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-CMZVHIC2.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-ELVOU3UX.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-GTH5CESO.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-LSGXYJ4R.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-W47BDGNZ.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-ZD2GZ5SX.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-ZDKJGQIW.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/actions/button.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/actions/context-menu.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/actions/dropdown-item.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/feedback/empty-state.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/checkbox.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/color-picker.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/date-picker.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/input.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/option.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/select.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/forms/textarea.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/isp/grid-layout.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/layout/dialog.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/media/icon.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/components/navigation/tab-group.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/attrs.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/dom.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/iswc-element.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/loader.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/position.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/prefs.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/props-element.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/svg-chart-engine.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/feedback/theme-toggle.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/feedback/toast.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/lib/zod.min.mjs">
+  <link rel="modulepreload" href="./dist/cdn/_chunks/chunk-VVGWCRS3.mjs">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/ag-grid.min.mjs?v=ige49d">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/data-grid.min.mjs?v=de8vxx">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/gauge.min.mjs?v=tjb9rg">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/kanban.min.mjs?v=tbcbyq">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/meta-list.min.mjs?v=7rfceg">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/pivot-table.min.mjs?v=ghc6am">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/spreadsheet.min.mjs?v=1bulo6">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/stat-group.min.mjs?v=5si5po">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/stat.min.mjs?v=7xe63p">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/trace-log.min.mjs?v=1ztmd7">
+  <link rel="modulepreload" href="./dist/cdn/js/components/iswdt/data/transfer.min.mjs?v=ld33td">
   <link rel="modulepreload" href="./dist/cdn/js/kit-tags.min.mjs?v=qdab8f">
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/is-base.min.css"></noscript>
-  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/palettes.min.css"></noscript>
-  <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/loader.min.mjs"></script>
-  <script type="module" src="./dist/cdn/iswdtLoader.min.mjs?v=dxzqvk"></script>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/is-base.min.css"></noscript>
+  <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/palettes.min.css"></noscript>
+  <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/loader.min.mjs"></script>
+  <script type="module" src="./dist/cdn/iswdtLoader.min.mjs?v=5dhiaj"></script>
   <!-- iswc:precarga:fin -->
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/core/loader.min.mjs">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/preview/doc-demo-host.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/core/loader.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/preview/doc-demo-host.min.mjs">
   <script type="module">
-    const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@40b8c21e95cf6e98055422b810c39817286df051/dist/cdn/';
+    const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/';
     // 1. Host del kit: configura el loader, tema/paleta y el shell <iswc-doc-demo> (igual que la demo del kit).
     await import(kit + 'preview/doc-demo-host.min.mjs');
     const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
     // 2. El registrador del plugin: registra sus tags en el loader del kit.
-    await import('./dist/cdn/iswdtLoader.min.mjs?v=dxzqvk');
+    await import('./dist/cdn/iswdtLoader.min.mjs?v=5dhiaj');
     // 3. El catálogo de la lib (el manifiesto de las fichas).
     const manifest = new URL('view/demo/manifest.json', location.href);
     // Los tags del plugin cargan EN PARALELO (cada uno se activa al llegar): la galería se monta sin esperar a todos.
