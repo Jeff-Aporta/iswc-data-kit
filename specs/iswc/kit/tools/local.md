@@ -1,3 +1,9 @@
+---
+title: /iswc-base:local
+tags: [iswc-diagrams, specs]
+aliases: [local]
+---
+
 <!-- Copia de skills/iswc-base/tools/local.md del kit Jeff-Aporta/is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8. No editar: se refresca con `deno task vendor:iswc`. -->
 <!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/local.md -->
 # `/iswc-base:local`
@@ -131,5 +137,5 @@ Cuando el usuario pida "actualiza a la última versión" / "trae el último SHA"
 
 ## Ver también
 
-- [`../../is-cdn-install/SKILL.md`](../../is-cdn-install/SKILL.md) — mecánica de espejos y resolución de `<ref>` cuando se usa CDN puro (sin local).
-- [`build.md`](build.md) — bootstrap general de una app nueva.
+- [[transversales/iswc-diagrams/specs/iswc/kit/SKILL|../../is-cdn-install/SKILL.md]] — mecánica de espejos y resolución de `<ref>` cuando se usa CDN puro (sin local).
+- [[transversales/iswc-diagrams/specs/iswc/kit/tools/build|build.md]] — bootstrap general de una app nueva.

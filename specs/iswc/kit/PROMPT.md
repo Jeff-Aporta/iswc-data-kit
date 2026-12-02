@@ -1,3 +1,9 @@
+---
+title: ISWC (Instrucciones para LLM)
+tags: [iswc-diagrams, specs]
+aliases: [PROMPT, prompt]
+---
+
 <!-- Copia de skills/iswc-base/PROMPT.md del kit Jeff-Aporta/is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8. No editar: se refresca con `deno task vendor:iswc`. -->
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/PROMPT.md -->
 # ISWC (Instrucciones para LLM)

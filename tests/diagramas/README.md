@@ -1,3 +1,9 @@
+---
+title: tests/diagramas — los diagramas
+tags: [iswc-diagrams, tests]
+aliases: [README, readme]
+---
+
 # tests/diagramas — los diagramas
 
 Los diagramas (flujo, clases, estados, ER, Gantt, sankey…) y su contrato: el payload que

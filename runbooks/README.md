@@ -1,3 +1,9 @@
+---
+title: runbooks — tareas aprendidas de este repo
+tags: [iswc-diagrams, runbooks]
+aliases: [README, readme]
+---
+
 # runbooks — tareas aprendidas de este repo
 
 Runbooks = encargos repetibles ya resueltos, escritos para que **cualquier modelo** los ejecute igual
@@ -6,7 +12,7 @@ verificación explícita, qué hacer si falla, rutas PC/VPS e informe de formato
 
 | Runbook | Cuándo usarlo | Scripts |
 | --- | --- | --- |
-| [`gate-verde-iswc.md`](gate-verde-iswc.md) | El gate del repo sale rojo: el typecheck ve el kit `iswc-base` **sin tipos** (import map que no resuelve los `.ts`) o las cajas negras de navegador fallan porque **no hay Edge** en la máquina. | [`scripts/gate-verde-iswc/import-map.mjs`](scripts/gate-verde-iswc/import-map.mjs) · [`scripts/gate-verde-iswc/navegador.mjs`](scripts/gate-verde-iswc/navegador.mjs) |
+| [[gate-verde-iswc|gate-verde-iswc.md]] | El gate del repo sale rojo: el typecheck ve el kit `iswc-base` **sin tipos** (import map que no resuelve los `.ts`) o las cajas negras de navegador fallan porque **no hay Edge** en la máquina. | [`scripts/gate-verde-iswc/import-map.mjs`](scripts/gate-verde-iswc/import-map.mjs) · [`scripts/gate-verde-iswc/navegador.mjs`](scripts/gate-verde-iswc/navegador.mjs) |
 
 ## Reglas de todos los runbooks
 

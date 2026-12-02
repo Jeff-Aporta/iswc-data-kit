@@ -1,6 +1,9 @@
 ---
 name: nueva-vista
 description: Crear una vista view/<v>/ en una app ISWC (shell, página aislada, demo, utils y registro). Úsala cuando nace un dominio nuevo de la app.
+title: Nueva vista view/<v>/
+tags: [iswc-diagrams, specs]
+aliases: [nueva-vista]
 ---
 
 # Nueva vista `view/<v>/`
@@ -29,4 +32,4 @@ view/<v>/
    `src/js/core` o `src/js/dominio`).
 7. Pruebas: `tests/vistas/` (utils) y `tests/e2e/` (UI); `deno task test:all` en verde.
 
-Siguiente: [`nuevo-componente.md`](nuevo-componente.md).
+Siguiente: [[transversales/iswc-diagrams/specs/iswc/nuevo-componente|nuevo-componente.md]].

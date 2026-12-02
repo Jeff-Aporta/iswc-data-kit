@@ -1,3 +1,9 @@
+---
+title: AGENTS.md — ISWC Diagrams
+tags: [iswc-diagrams, raiz]
+aliases: [AGENTS, agents]
+---
+
 # AGENTS.md — ISWC Diagrams
 
 Punto de entrada para cualquier agente. App de web components sobre el kit **iswc-base**, creada con
@@ -6,10 +12,10 @@ todas las apps iswc.
 
 ## Antes de tocar código
 
-1. [`specs/README.md`](specs/README.md) → [`specs/especificar-what.md`](specs/especificar-what.md).
-   Componentes del kit disponibles: [`specs/iswc/kit/catalog.md`](specs/iswc/kit/catalog.md) (no reinventes ninguno).
+1. [[transversales/iswc-diagrams/specs/README|specs/README.md]] → [[transversales/iswc-diagrams/specs/especificar-what|specs/especificar-what.md]].
+   Componentes del kit disponibles: [[transversales/iswc-diagrams/specs/iswc/kit/catalog|specs/iswc/kit/catalog.md]] (no reinventes ninguno).
 2. La spec fundación del área (`specs/foundation/NN-*.md`).
-3. La skill de la tarea en [`specs/iswc/`](specs/iswc/README.md) (componente, demo, vista, pin).
+3. La skill de la tarea en [[transversales/iswc-diagrams/specs/iswc/README|specs/iswc/]] (componente, demo, vista, pin).
 
 ## Comandos
 

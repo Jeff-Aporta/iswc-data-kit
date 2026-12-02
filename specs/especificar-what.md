@@ -1,6 +1,9 @@
 ---
 name: especificar-what
 description: Cómo se escriben specs y pruebas en una app ISWC (estándar común). Úsala antes de escribir o cambiar una spec, una prueba o un comportamiento observable.
+title: Specs y pruebas WHAT (estándar ISWC)
+tags: [iswc-diagrams, specs]
+aliases: [especificar-what]
 ---
 
 # Specs y pruebas WHAT (estándar ISWC)

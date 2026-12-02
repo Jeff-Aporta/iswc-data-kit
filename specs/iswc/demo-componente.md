@@ -1,6 +1,9 @@
 ---
 name: demo-componente
 description: Escribir el playground .json (iswc-preview/v1) y registrar un componente en la galería de la app. Úsala al crear un componente o al cambiar su API pública.
+title: Demo de componente (<tag>.json + galería)
+tags: [iswc-diagrams, specs]
+aliases: [demo-componente]
 ---
 
 # Demo de componente (`<tag>.json` + galería)
@@ -59,4 +62,4 @@ y lo monta con `<iswc-preview-component>` del kit. Lo que no valida se avisa y n
 - La ficha `.md` y el `.json` cuentan lo mismo: si cambias la API pública, cambian los dos.
 - Cada vista tiene además su `demo/index.html` con las sub-piezas aisladas y datos de muestra.
 
-Siguiente: [`nuevo-componente.md`](nuevo-componente.md) · [`nueva-vista.md`](nueva-vista.md).
+Siguiente: [[transversales/iswc-diagrams/specs/iswc/nuevo-componente|nuevo-componente.md]] · [[transversales/iswc-diagrams/specs/iswc/nueva-vista|nueva-vista.md]].

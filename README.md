@@ -1,3 +1,9 @@
+---
+title: ISWC Diagrams (iswd-)
+tags: [iswc-diagrams, raiz]
+aliases: [README, readme]
+---
+
 # ISWC Diagrams (`iswd-*`)
 
 Diagramas de web components (vanilla, sin framework) para el ecosistema ISWC: flujo, secuencia, clases, estados, ER,
@@ -49,9 +55,9 @@ deno task serve        # http://127.0.0.1:4310/  (galería: /view/demo/)
 deno task test:all     # build → check → pin → test:health → test:e2e (cooldown)
 ```
 
-- Agentes: [`AGENTS.md`](AGENTS.md). Specs: [`specs/README.md`](specs/README.md).
+- Agentes: [[transversales/iswc-diagrams/AGENTS|AGENTS.md]]. Specs: [[transversales/iswc-diagrams/specs/README|specs/README.md]].
 - Subir el kit: `deno task pin --nuevo=<sha40|ultimo>` → `deno task vendor:ISWC` → `deno task vendor:scss` → build.
-- Tareas aprendidas (runbooks): [`runbooks/README.md`](runbooks/README.md) — p. ej. cómo dejar el gate en verde
+- Tareas aprendidas (runbooks): [[transversales/iswc-diagrams/runbooks/README|runbooks/README.md]] — p. ej. cómo dejar el gate en verde
   cuando el typecheck ve el kit sin tipos o cuando las cajas negras no tienen Edge.
 
 ## El import map de `deno.json` (typecheck con los tipos del kit)

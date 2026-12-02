@@ -1,3 +1,9 @@
+---
+title: /iswc-base:runtime — APIs sin custom element
+tags: [iswc-diagrams, specs]
+aliases: [runtime]
+---
+
 <!-- Copia de skills/iswc-base/tools/runtime.md del kit Jeff-Aporta/is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8. No editar: se refresca con `deno task vendor:iswc`. -->
 <!-- @vendor 2026-10-14T16:13:19.844Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/runtime.md -->
 # `/iswc-base:runtime` — APIs sin custom element
@@ -5,8 +11,8 @@
 Herramientas del kit que **no** son tags `iswc-*`. Los agentes deben conocerlas
 igual que el catálogo de componentes: no reinventar loader, hydrate MD, caché ni `IswcUi`.
 
-Índice compacto (siempre en la skill): sección **Módulos API** de [`../SKILL.md`](../SKILL.md).  
-Inventario: [`../catalog.md`](../catalog.md) § Módulos API.
+Índice compacto (siempre en la skill): sección **Módulos API** de [[transversales/iswc-diagrams/specs/iswc/kit/SKILL|../SKILL.md]].  
+Inventario: [[transversales/iswc-diagrams/specs/iswc/kit/catalog|../catalog.md]] § Módulos API.
 
 ---
 

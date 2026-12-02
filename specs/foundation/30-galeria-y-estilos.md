@@ -1,3 +1,9 @@
+---
+title: 30 — Galería y estilos de los diagramas
+tags: [iswc-diagrams, specs]
+aliases: [galeria-y-estilos]
+---
+
 # 30 — Galería y estilos de los diagramas
 
 > Alcance: la galería (la SPA de la demo) y el estilo visual de los diagramas. Fuera: el comportamiento de

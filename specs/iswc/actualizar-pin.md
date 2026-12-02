@@ -1,6 +1,9 @@
 ---
 name: actualizar-pin
 description: Subir el kit iswc-base a otro SHA en una app ISWC (pin congelado + vendor + gate). Úsala para alinear la app con la última versión del kit, periódicamente.
+title: Actualizar el pin del kit
+tags: [iswc-diagrams, specs]
+aliases: [actualizar-pin]
 ---
 
 # Actualizar el pin del kit

@@ -1,7 +1,13 @@
+---
+title: 70 — Pruebas, gate y sync
+tags: [iswc-diagrams, specs]
+aliases: [pruebas-gate-y-sync]
+---
+
 # 70 — Pruebas, gate y sync
 
 > Alcance: el sistema común de pruebas del kit, la batería `test:all` y el sync al entregable.
-> Cómo se escriben specs y pruebas: [`../especificar-what.md`](../especificar-what.md).
+> Cómo se escriben specs y pruebas: [[transversales/iswc-diagrams/specs/especificar-what|../especificar-what.md]].
 
 ## 1. Propósito (WHAT)
 

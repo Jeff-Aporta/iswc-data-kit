@@ -1,3 +1,9 @@
+---
+title: 10 — Plataforma, build y pines
+tags: [iswc-diagrams, specs]
+aliases: [plataforma]
+---
+
 # 10 — Plataforma, build y pines
 
 > Alcance: qué es ISWC Diagrams, cómo arranca la página, las tareas de Deno, el build a `dist/cdn/` y los

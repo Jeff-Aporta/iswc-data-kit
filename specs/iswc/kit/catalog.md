@@ -1,8 +1,14 @@
+---
+title: Catálogo iswc- (inventario completo)
+tags: [iswc-diagrams, specs]
+aliases: [catalog]
+---
+
 <!-- Copia de skills/iswc-base/catalog.md del kit Jeff-Aporta/is-webcomponents@2a651e44bbd1316b96942f14f26ff1c6175ac2c8. No editar: se refresca con `deno task vendor:iswc`. -->
 # Catálogo iswc-* (inventario completo)
 
 Fuente viva: regenerar con `node scripts/sync-skill-catalog.mjs`.
-Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools/runtime.md).
+Skill general: [[transversales/iswc-diagrams/specs/iswc/kit/SKILL|SKILL.md]] · Runtime sin tag: [[transversales/iswc-diagrams/specs/iswc/kit/tools/runtime|tools/runtime.md]].
 
 ## Categorías
 

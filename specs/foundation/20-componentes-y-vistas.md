@@ -1,3 +1,9 @@
+---
+title: 20 — Componentes, vistas y kit
+tags: [iswc-diagrams, specs]
+aliases: [componentes-y-vistas]
+---
+
 # 20 — Componentes, vistas y kit
 
 > Alcance: cómo se define un componente `iswd-*`, cómo se registra, cómo se define una vista

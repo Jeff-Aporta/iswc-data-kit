@@ -1,3 +1,9 @@
+---
+title: demo · lo que la galería añade al shell del kit
+tags: [iswc-diagrams, src]
+aliases: [README, readme]
+---
+
 # demo · lo que la galería añade al shell del kit
 
 La galería es la SPA del kit (`<iswc-doc-demo>` + `montarGaleria`): una ficha por
@@ -35,5 +41,5 @@ interno de antes— resuelve en silencio. El registro y los alias viven en
 
 ## Documentos relacionados
 
-- [`../../diagrams/README.md`](../diagrams/README.md) — los diagramas (los `iswd-*`).
-- [`../../../specs/README.md`](../../../specs/README.md) — las specs de la app.
+- [[transversales/iswc-diagrams/src/js/diagrams/README|../../diagrams/README.md]] — los diagramas (los `iswd-*`).
+- [[transversales/iswc-diagrams/specs/README|../../../specs/README.md]] — las specs de la app.
