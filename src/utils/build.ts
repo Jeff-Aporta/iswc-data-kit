@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/build/construir-app.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/build/construir-app.ts';
 import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque } from '../js/kit-tags.ts';
 
 // La ruta publicada de un tag (en `RUTAS`) no lleva extensión: aquí se pasa a su fuente `.ts`.

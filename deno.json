@@ -18,15 +18,15 @@
     "sloppy-imports"
   ],
   "imports": {
-    "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82e3aa705ba0b5608ee234ad677c75598199a1da/dist/cdn/",
+    "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/",
     "@jeff-aporta/iswc-diagrams/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-diagrams@1d56c75e0b649046728e04ec0acde4d71659607b/dist/cdn/",
     "iswc:css": "./src/utils/iswc-css-vacio.ts",
     "esbuild": "npm:esbuild@0.28.1",
     "zod": "npm:zod@4.4.3",
     "sass": "npm:sass@1.105.1",
     "@std/http/file-server": "jsr:@std/http@1/file-server",
-    "@iswc/component-schemas": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/82e3aa705ba0b5608ee234ad677c75598199a1da/src/previews/_kit/schemas/component.schemas.ts",
-    "@iswc/loader-schemas": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/82e3aa705ba0b5608ee234ad677c75598199a1da/src/cdn/schemas/loader.schemas.ts"
+    "@iswc/component-schemas": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/3852636ef32d8a7198f3224b9df90b372eefafa5/src/previews/_kit/schemas/component.schemas.ts",
+    "@iswc/loader-schemas": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/3852636ef32d8a7198f3224b9df90b372eefafa5/src/cdn/schemas/loader.schemas.ts"
   },
   "tasks": {
     "vendor:scss": "deno run -A scripts/vendor/vendor-scss.mjs",
