@@ -66,6 +66,9 @@ Es la vista de QA del plugin: si los tres se ven bien a la vez, la LIB está bie
 
 ## 7. Notas
 
-- [W-PANEL-13] está sembrada como prueba de estructura mientras no hay e2e de navegador en esta LIB:
-  el gate actual no tiene `tests/e2e/`, así que la comprobación de la vista se hace con el typecheck
-  y con el guardián de componentes.
+- [W-PANEL-13] (la vista en el navegador) **queda declarada y pendiente**: esta LIB no tiene `tests/e2e/`
+  todavia, asi que la vista no se abre todavia en un navegador de pruebas. Lo que la cubre hoy son los
+  guardianes genericos (`tests/vistas/contrato-componentes.test.ts`: los cuatro archivos y la ficha del
+  shell; `tests/vistas/demo-compartida.test.ts`: su linea en la galeria) y el typecheck de `view/`.
+  Cuando la LIB tenga e2e, se siembra el caso minimo que abre `view/panel/index.html` y comprueba que
+  pintan los tres bloques.
