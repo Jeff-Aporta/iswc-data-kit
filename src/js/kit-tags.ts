@@ -46,8 +46,15 @@ export const PREFIJO = 'iswdt';
  */
 export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item'];
 
-/** Componentes por vista del plugin. */
-export const VIEW_TAGS: Record<string, readonly string[]> = {};
+/**
+ * Componentes por vista del plugin.
+ *
+ * `panel` es la vista propia de la LIB (estandar `iswc-foundation`): el shell `<iswdt-panel>` compone
+ * los componentes de datos (indicadores, tabla y metadatos) para poder auditarlos juntos.
+ */
+export const VIEW_TAGS: Record<string, readonly string[]> = {
+  panel: ['iswdt-panel'],
+};
 
 export type AppTag = string;
 export type Vista = string;

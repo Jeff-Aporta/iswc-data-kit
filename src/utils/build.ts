@@ -11,12 +11,14 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { stop } from 'esbuild';
 import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/build/construir-app.ts';
-import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque } from '../js/kit-tags.ts';
+import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
 
 // La ruta publicada de un tag (en `RUTAS`) no lleva extensión: aquí se pasa a su fuente `.ts`.
 const fuente = (rel: string) => `${rel.startsWith('js/') ? `src/${rel}` : rel}.ts`;
 // El módulo que el HTML importa al arrancar (`import('./dist/cdn/js/kit-tags.min.mjs')`).
 const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
+// Las páginas de la vista `panel` (la vista aislada y su demo): mismo arranque que la raíz.
+const PAGINAS_PANEL = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.panel, MODULO_ARRANQUE] };
 const raiz = join(import.meta.dirname!, '..', '..');
 const version = (JSON.parse(Deno.readTextFileSync(join(raiz, 'deno.json'))) as { version?: string }).version ?? '0.1.0';
 
@@ -28,6 +30,9 @@ const opts = {
   html: [
     // La demo del plugin es la raíz (index.html): el shell compartido del kit (iswc-doc-demo + montarGaleria).
     { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
+    // Las vistas propias de la LIB (estándar iswc-foundation): `view/<vista>/index.html` y su demo.
+    { archivo: 'view/panel/index.html', ...PAGINAS_PANEL },
+    { archivo: 'view/panel/demo/index.html', ...PAGINAS_PANEL },
   ],
   // `registra`: los tags que el plugin publica y que NO llevan su prefijo (`iswc-*` los del ecosistema: el kit
   // no renombra tags). Sin esta lista el build los rechaza; el registro del kit (`scripts/plugins.json`) tiene

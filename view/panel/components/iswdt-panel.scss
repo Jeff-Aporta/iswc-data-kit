@@ -1,0 +1,27 @@
+@use 'kit' as *;
+/* <iswdt-panel> — el shell de la vista `panel`: los indicadores, la tabla y los metadatos, uno debajo de otro. */
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--iswc-text);
+  font-family: var(--iswc-sans);
+}
+:host([hidden]) { @include oculto; }
+
+.cabecera { margin: 0 0 .75em; }
+.titulo { margin: 0; font-size: 1.15em; font-weight: 650; line-height: 1.3; }
+
+.kpis { margin-block: .75em; }
+
+.tabla {
+  --iswc-grid-height: 22rem;
+  margin-block: .75em;
+}
+
+.meta { margin-block: .75em; }
+
+@media (max-width: 36em) {
+  .tabla { --iswc-grid-height: 16rem; }
+}

@@ -54,5 +54,9 @@
   {
     "tag": "iswc-transfer-item",
     "file": "../../src/js/components/iswdt/data/transfer-item.json?v=46881e62"
+  },
+  {
+    "tag": "iswdt-panel",
+    "file": "../../view/panel/components/iswdt-panel.json?v=05c84bc6"
   }
 ]

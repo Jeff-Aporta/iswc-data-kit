@@ -17,7 +17,7 @@ const CellValueSchema = z.unknown();
 export type CellValue = z.infer<typeof CellValueSchema>;
 
 /** Una fila: mapa columna -> valor. */
-const RowSchema = z.record(z.string(), CellValueSchema);
+export const RowSchema = z.record(z.string(), CellValueSchema);
 export type Row = z.infer<typeof RowSchema>;
 
 /**
@@ -137,7 +137,7 @@ interface PreProcessEditParams {
  * esquema puede describir. Los callbacks van en la interfaz de abajo porque
  * se refers a la propia columna (y zod no puede expresar esa recursion).
  */
-const ColumnDefSchema = z.object({
+export const ColumnDefSchema = z.object({
   field: z.string().optional(),
   type: ColumnTypeNameSchema.optional(),
   headerName: z.string().optional(),
