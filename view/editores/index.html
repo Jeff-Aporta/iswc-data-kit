@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editores · ISWC Diagrams</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --dim:#5b6470; --line:#d8dee4; --code:#f2f4f7; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --dim:#9198a1; --line:#30363d; --code:#161b22; } }
+  body { margin: 0 auto; padding: 2rem 1.25rem 4rem; max-width: 64rem; background: var(--bg); color: var(--fg);
+         font: 16px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.15rem; margin: 2.5rem 0 .5rem; border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
+  p.sub { color: var(--dim); margin: 0 0 1.5rem; }
+  ul { padding-left: 1.1rem; }
+  li { margin: .3rem 0; }
+  a { color: inherit; }
+  code { background: var(--code); padding: .1rem .35rem; border-radius: .3rem; font-size: .9em; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  .pie { color: var(--dim); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Editores: los componentes que dejan editar</h1>
+  <p class="sub">Un editor es un diagrama que además se puede modificar con el ratón. Recibe el mismo
+  <code>payload</code> que el diagrama que monta y devuelve los cambios por eventos; el documento, quien lo
+  monta decide dónde se guarda.</p>
+
+  <h2>El editor de hoy</h2>
+  <table>
+    <thead>
+      <tr><th>Tag</th><th>Qué hace</th><th>Doc</th><th>Ficha</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>iswd-er-editor</code></td>
+        <td>Editor visual del diagrama entidad-relación: monta <code>iswd-er-diagram</code> y añade
+            selección, arrastre y conexión de entidades.</td>
+        <td><a href="components/iswd-er-editor.md">md</a></td>
+        <td><a href="components/iswd-er-editor.json">json</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Dónde seguir</h2>
+  <ul>
+    <li><a href="../vistas/index.html">Vista <code>vistas</code></a>: los componentes que solo dibujan.</li>
+    <li><a href="../estudio/index.html">Estudio</a>: el editor de ER dentro del editor de diagramas.</li>
+    <li><a href="../demo/index.html">Galería de componentes</a>: el ejemplo vivo de cada componente.</li>
+    <li><a href="../../docs/index.html">Documentación del repo</a>: el índice completo.</li>
+  </ul>
+  <p class="pie">El registro de estos tags vive en <code>VIEW_TAGS.editores</code> de
+  <code>src/js/kit-tags.ts</code>.</p>
+</main>
+</body>
+</html>

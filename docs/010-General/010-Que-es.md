@@ -1,0 +1,37 @@
+---
+title: Qué es iswc-diagrams
+Estado: vigente
+Autor: Jeff Aporta
+tags: [docs, general]
+aliases: [que es, general]
+---
+
+# Qué es iswc-diagrams
+
+Diagramas de web components (vanilla, sin framework) para el ecosistema ISWC: flujo, secuencia, clases, estados, ER, componentes, bloques, Gantt, línea de tiempo, mapa mental, org chart, Sankey, cu…
+
+## Cómo se usa
+
+| Comando | Qué hace |
+|---|---|
+| `deno task vendor:scss` | deno run -A scripts/vendor/vendor-scss.mjs |
+| `deno task build:scss` | deno run -A scripts/build/build-scss.mjs |
+| `deno task icons` | deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ asset |
+| `deno task build` | deno task icons ; deno task vendor:scss && deno task build:scss && deno run -A src/utils/b |
+| `deno task dev` | deno run -A src/utils/build.ts --watch |
+| `deno task serve` | deno run -A jsr:@std/http@1/file-server -p 4310 --host 127.0.0.1 |
+| `deno task check` | deno check src/js/ view/ |
+| `deno task pin` | deno run -A src/vendor/iswc-base/tools/pin-update.mjs --repo=Jeff-Aporta/is-webcomponents  |
+| `deno task vendor:ISWC` | deno run -A scripts/vendor/vendor-iswc-tools.mjs |
+| `deno task test` | deno task build && deno run -A scripts/gate/test-health.mjs |
+| `deno task test:health` | deno run -A scripts/gate/test-health.mjs |
+| `deno task test:e2e` | deno run -A scripts/gate/e2e/run.ts |
+| `deno task test:all` | deno run -A scripts/gate/run-test-all.mjs |
+| `deno task test:all:halt` | deno run -A scripts/gate/run-test-all.mjs --halt |
+| `deno task sync:entregable` | deno run -A scripts/gate/sync-to-entregable.mjs |
+
+## Qué manda
+
+- [El estándar de estructura](../../agents/specs/estandar-homogenizacion.md): `docs/`, `agents/` y `AGENTS.md`.
+- [El índice de la documentación](../README.md).
+- `AGENTS.md` (en la raíz): el índice maestro, sin huérfanos.
