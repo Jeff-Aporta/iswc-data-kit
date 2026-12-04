@@ -17,9 +17,9 @@ Diagramas de web components (vanilla, sin framework) para el ecosistema ISWC: fl
 
 | Sección | Qué contiene |
 |---|---|
-| [010-General](010-General/) | 1 documento(s) |
-| [020-Vistas](020-Vistas/) | 1 documento(s) |
-| [999-Adjuntos](999-Adjuntos/) | 0 documento(s) |
+| [010-General](010-General/) | 1 documento |
+| [020-Vistas](020-Vistas/) | 1 documento |
+| [999-Adjuntos](999-Adjuntos/) | 0 documentos (lo que no es guía de uso) |
 
 ## Documentos
 
