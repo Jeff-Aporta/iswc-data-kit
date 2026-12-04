@@ -30,8 +30,8 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
 1. **Inventario de UI.** Listar cada componente de framework usado
    (`<Button>`, `<Dialog>`, `<DataGrid>`, `<Select>`, iconos, toasts, etc.)
    y su rol. No tocar lógica de negocio todavía.
-2. **Mapear cada uno a `is-*`.** Usar [[transversales/iswc-diagrams/specs/iswc/kit/reference|../reference.md]]
-   (mapa intención → componente) y [[transversales/iswc-diagrams/specs/iswc/kit/catalog|../catalog.md]]
+2. **Mapear cada uno a `is-*`.** Usar [[transversales/iswc-diagrams/agents/specs/iswc/kit/reference|../reference.md]]
+   (mapa intención → componente) y [[transversales/iswc-diagrams/agents/specs/iswc/kit/catalog|../catalog.md]]
    (inventario por categoría). Si no hay tag exacto, buscar el más cercano;
    solo si de verdad no existe, dejarlo para un wrapper de dominio mínimo.
 3. **Reemplazar los componentes de framework** uno a uno por el tag `is-*`
@@ -42,8 +42,8 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
    (traduce) → tags `is-*` (pintan). Nada de UI genérica reimplementada
    en el wrapper de dominio.
 5. **Bootstrap CDN o local.** Sustituir el entrypoint del framework por el
-   bootstrap de [[transversales/iswc-diagrams/specs/iswc/kit/tools/build|build.md]] (CDN) o por copia local vía
-   [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|local.md]] si la app necesita funcionar sin red.
+   bootstrap de [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/build|build.md]] (CDN) o por copia local vía
+   [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|local.md]] si la app necesita funcionar sin red.
 6. **Eliminar dependencias de framework** del gestor de paquetes de la app
    consumidora una vez migrados todos los componentes: quitar React/MUI/
    Svelte/Vue/etc., el bundler asociado (Vite/webpack/CRA…) y sus configs,
@@ -63,5 +63,5 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
 
 ## Ver también
 
-- [[transversales/iswc-diagrams/specs/iswc/kit/tools/build|build.md]] — cómo estructurar el HTML/bootstrap resultante.
-- [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|local.md]] — si la app migrada necesita servir el kit sin CDN.
+- [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/build|build.md]] — cómo estructurar el HTML/bootstrap resultante.
+- [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|local.md]] — si la app migrada necesita servir el kit sin CDN.

@@ -23,7 +23,7 @@ description: >-
 Usa el kit **solo por CDN** (jsDelivr o GitHub Pages). Prohibido `npm
 install`, `npx`, `yarn`, `pnpm`, `bun`, y bundlers (`vite`, `webpack`, …)
 para consumir el kit — no hay paquete publicado y no hace falta build step.
-Prompt completo, listo para copiar: [[transversales/iswc-diagrams/specs/iswc/kit/PROMPT|PROMPT.md]].
+Prompt completo, listo para copiar: [[transversales/iswc-diagrams/agents/specs/iswc/kit/PROMPT|PROMPT.md]].
 
 **Antes de escribir HTML/CSS/JS**, lee en orden:
 
@@ -38,10 +38,10 @@ Comandos tipo slash, uno por archivo en [`tools/`](tools/):
 
 | Comando | Uso |
 | --- | --- |
-| [[transversales/iswc-diagrams/specs/iswc/kit/tools/build|/iswc-base:build]] | Fundar o extender una app con `iswc-*` por CDN (o local). |
-| [[transversales/iswc-diagrams/specs/iswc/kit/tools/migrate|/iswc-base:migrate]] | Convertir un frontend con framework (React/MUI/Svelte/…) a vanilla + `iswc-*`. |
-| [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|/iswc-base:local]] | Vendorizar el kit y bootear local-first, con CDN como fallback. |
-| [[transversales/iswc-diagrams/specs/iswc/kit/tools/runtime|/iswc-base:runtime]] | APIs **sin** tag: loader, IswcUi, md-lite/hydrate/fences, response-cache, sync-pins. |
+| [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/build|/iswc-base:build]] | Fundar o extender una app con `iswc-*` por CDN (o local). |
+| [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/migrate|/iswc-base:migrate]] | Convertir un frontend con framework (React/MUI/Svelte/…) a vanilla + `iswc-*`. |
+| [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|/iswc-base:local]] | Vendorizar el kit y bootear local-first, con CDN como fallback. |
+| [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/runtime|/iswc-base:runtime]] | APIs **sin** tag: loader, IswcUi, md-lite/hydrate/fences, response-cache, sync-pins. |
 
 ## Apps sobre el kit: estándar `iswc-foundation` (obligatorio)
 
@@ -56,7 +56,7 @@ deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcompone
 ```
 
 Deja el esqueleto completo con un hola mundo, el pin fijo, las specs y skills sembradas
-(`specs/iswc/`) y los casos base de prueba.
+(`agents/specs/iswc/`) y los casos base de prueba.
 
 ## Cómo documentar un componente
 
@@ -93,7 +93,7 @@ Local: `dist/cdn/skills/<name>/SKILL.md` vía jsDelivr o Pages una vez la app ya
 
 Cada `.min.js` del CDN abre con un comentario que enlaza **la guía de ese componente** y **esta skill**.
 
-Inventario completo (tags + APIs): [[transversales/iswc-diagrams/specs/iswc/kit/catalog|catalog.md]] · Mapa intención→componente: [[transversales/iswc-diagrams/specs/iswc/kit/reference|reference.md]] · Runtime sin tag: [[transversales/iswc-diagrams/specs/iswc/kit/tools/runtime|tools/runtime.md]].
+Inventario completo (tags + APIs): [[transversales/iswc-diagrams/agents/specs/iswc/kit/catalog|catalog.md]] · Mapa intención→componente: [[transversales/iswc-diagrams/agents/specs/iswc/kit/reference|reference.md]] · Runtime sin tag: [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/runtime|tools/runtime.md]].
 App de referencia: apps consumidoras vanilla (`tk-*` sobre `iswc-*`), por ejemplo jagudeloe/frontend-webcomponents.
 
 ## Regla de reuso
@@ -104,7 +104,7 @@ propio para botones, formularios, tablas, charts, toasts, diálogos, iconos, lay
 1. Clasificar la intención (categoría).
 2. Buscar el tag en el catálogo de esta skill.
 3. Abrir la guía del módulo y confirmar la API. No inventar props ni eventos.
-4. Usar el tag `iswc-*` (o el módulo API de [[transversales/iswc-diagrams/specs/iswc/kit/tools/runtime|runtime]] si no hay tag). Solo crear dominio (`tk-*`, `app-*`) que **traduzca datos** al kit.
+4. Usar el tag `iswc-*` (o el módulo API de [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/runtime|runtime]] si no hay tag). Solo crear dominio (`tk-*`, `app-*`) que **traduzca datos** al kit.
 
 Si no hay tag exacto, usar el más cercano. Si no hay ninguno, se **crea un componente**: nunca HTML suelto.
 
@@ -167,7 +167,7 @@ Guía: [`diagram-studio.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-we
 ## Bootstrap CDN (apps consumidoras)
 
 Por defecto pin por **commit SHA** (sustituir `{{SHA}}` por la punta actual de
-`main`; ver [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|tools/local.md]] para resolverlo y refrescarlo).
+`main`; ver [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|tools/local.md]] para resolverlo y refrescarlo).
 Excepción: apps que declaran seguimiento continuo (por ejemplo `jagudeloe/frontend-webcomponents`) pueden usar `@main`.
 
 ```html
@@ -205,7 +205,7 @@ fija los valores iniciales.
 - CSS de documento: `loadCSSBase` + `loadCSSPalettesDefault`. El CSS de cada `is-*` lo carga el propio tag.
 - Cargar solo los tags de la vista. `load('actions')` expande a cada `.min.js` de la categoría (no hay bundle). `load('all')` pide todos los tags, no un archivo único.
 - Tema: `data-theme` / `data-palette` en `<html>`. Tokens: `--iswc-text`, `--iswc-bg`, `--iswc-border`, `--iswc-accent`, etc.
-- Si la app prefiere no depender de red: usar [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|/iswc-base:local]] (vendoriza JS y CSS, arranque local con fallback a CDN).
+- Si la app prefiere no depender de red: usar [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|/iswc-base:local]] (vendoriza JS y CSS, arranque local con fallback a CDN).
 
 ## Arquitectura de apps (patrón jagudeloe / r2admin)
 
@@ -257,7 +257,7 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/2a651e
 ## Qué no hacer
 
 - Reimplementar botón, modal, tabla, toast, tag, skeleton, spinner, tree, tabs, stepper o chart.
-- Traer MUI, React, Iconify o Chart.js directo cuando el kit cubre el caso (si vienes de uno de estos, ver [[transversales/iswc-diagrams/specs/iswc/kit/tools/migrate|/iswc-base:migrate]]).
+- Traer MUI, React, Iconify o Chart.js directo cuando el kit cubre el caso (si vienes de uno de estos, ver [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/migrate|/iswc-base:migrate]]).
 - Usar o documentar `iswc-popup` (eliminado).
 - Meter CSS de un componente del kit en el `<head>` (solo tema y paletas).
 - Meter el CSS del wrapper de dominio como string dentro del `.ts` (usar el `.css` hermano: `adoptCss` en apps externas; en el kit, `static css` del molde `IswcElement`).
@@ -289,9 +289,9 @@ Antes de cambiar el repo del kit, leer [`specs/lessons.md`](https://raw.githubus
 
 ## Fundar o migrar una app
 
-- **App nueva o extender una existente:** seguir [[transversales/iswc-diagrams/specs/iswc/kit/tools/build|/iswc-base:build]].
-- **Migrar desde React, MUI, Svelte u otro framework:** seguir [[transversales/iswc-diagrams/specs/iswc/kit/tools/migrate|/iswc-base:migrate]].
-- **Servir el kit sin depender de CDN en runtime:** seguir [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|/iswc-base:local]].
+- **App nueva o extender una existente:** seguir [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/build|/iswc-base:build]].
+- **Migrar desde React, MUI, Svelte u otro framework:** seguir [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/migrate|/iswc-base:migrate]].
+- **Servir el kit sin depender de CDN en runtime:** seguir [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|/iswc-base:local]].
 - **Build de una app Deno (`.ts` → `.mjs` optimizado):** no se escribe ni se copia; `src/utils/build.ts` llama a
   `construirApp` del kit desde la URL del pin (`dist/cdn/build/construir-app.ts`): splitting con chunks propios,
   registrador, `deps.json`, `?v=` y bloque de precarga de cada HTML. Paso a paso en
@@ -305,7 +305,7 @@ Resumen de fundación: HTML con bootstrap CDN, `data-theme` y `data-palette`, sh
 <!-- apis:inicio -->
 
 APIs y módulos **sin** tag `iswc-*`. Misma obligación de reuso que el catálogo de componentes.
-Detalle operativo: [[transversales/iswc-diagrams/specs/iswc/kit/tools/runtime|tools/runtime.md]].
+Detalle operativo: [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/runtime|tools/runtime.md]].
 
 | API / módulo | CDN o ruta | Resumen | Guía |
 | --- | --- | --- | --- |

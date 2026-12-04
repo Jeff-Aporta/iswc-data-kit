@@ -11,8 +11,8 @@ aliases: [runtime]
 Herramientas del kit que **no** son tags `iswc-*`. Los agentes deben conocerlas
 igual que el catálogo de componentes: no reinventar loader, hydrate MD, caché ni `IswcUi`.
 
-Índice compacto (siempre en la skill): sección **Módulos API** de [[transversales/iswc-diagrams/specs/iswc/kit/SKILL|../SKILL.md]].  
-Inventario: [[transversales/iswc-diagrams/specs/iswc/kit/catalog|../catalog.md]] § Módulos API.
+Índice compacto (siempre en la skill): sección **Módulos API** de [[transversales/iswc-diagrams/agents/specs/iswc/kit/SKILL|../SKILL.md]].  
+Inventario: [[transversales/iswc-diagrams/agents/specs/iswc/kit/catalog|../catalog.md]] § Módulos API.
 
 ---
 

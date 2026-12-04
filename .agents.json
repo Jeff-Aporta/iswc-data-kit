@@ -1,0 +1,4 @@
+{
+  "excepciones": ["scripts"],
+  "nota": "scripts/ es el pipeline del producto (build, vendor y gate): lo invocan las tareas de deno.json y usa rutas relativas a src/, assets/ y view/. No se mueve."
+}

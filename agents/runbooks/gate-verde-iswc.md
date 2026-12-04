@@ -18,9 +18,10 @@ disparadores:
 
 # Runbook: gate-verde-iswc
 
-> Ubicación: este runbook vive en el **repo de la app** (`<repo>/runbooks/`), como permite el estándar
-> (`specs/estandar-agentes.md` §5: "si el proceso es de un repo de app, en `<repo>/runbooks/` y el perfil lo
-> enlaza"). El perfil `dsh-iswc` lo enlaza desde `perfiles/dsh-iswc/runbooks/`.
+> Ubicación: este runbook vive en el **repo de la app** (`<repo>/agents/runbooks/`), como permite el estándar
+> (`dsh-perfiles/specs/estandar-agentes.md` §5: "si el proceso es de un repo de app, en `<repo>/runbooks/` y el perfil lo
+> enlaza"; con el estándar `agents/` la carpeta es `<repo>/agents/runbooks/`). El perfil `dsh-iswc` lo enlaza desde
+> `perfiles/dsh-iswc/runbooks/`.
 
 Encargo: dejar `deno task test:all` en verde en una app ISWC (kit `iswc-base` por CDN; tipo de proyecto LIB o APP).
 
@@ -86,7 +87,7 @@ cd <repo-de-la-app> && DENO_DIR=/tmp/deno-cache deno task test:health 2>&1 | gre
 ### Paso 3 — Import map: que Deno vea los tipos del kit
 
 ```bash
-node runbooks/scripts/gate-verde-iswc/import-map.mjs --repo=<repo-de-la-app>
+node agents/runbooks/scripts/gate-verde-iswc/import-map.mjs --repo=<repo-de-la-app>
 ```
 
 **Verificación**: el script imprime `{"ok": true, "entradas": N, "errores_check": 0}`.
@@ -111,7 +112,7 @@ mínimo **local al fichero** (interfaz), sin copiar el kit.
 ### Paso 5 — Cajas negras sin navegador: que se salten, no que fallen
 
 ```bash
-node runbooks/scripts/gate-verde-iswc/navegador.mjs --repo=<repo-de-la-app>
+node agents/runbooks/scripts/gate-verde-iswc/navegador.mjs --repo=<repo-de-la-app>
 ```
 
 **Verificación**: el script dice si hay navegador (`navegador: true`) o si las cajas negras se van a saltar

@@ -13,9 +13,9 @@ Referencia viva: `<iswd-hola>` (`view/hola/components/`). Copia su forma.
 ## 1. Antes de escribir
 
 0. **Todo es componente**: cualquier estructura de UI (figura, fila de metadatos, pie, paginador, caja vacía) es un componente; nunca HTML suelto en vistas, renders ni `index.html`.
-1. ¿El kit ya lo resuelve? Busca la intención en [[transversales/iswc-diagrams/specs/iswc/kit/catalog|kit/catalog.md]] y [[transversales/iswc-diagrams/specs/iswc/kit/reference|kit/reference.md]] (intención → componente). Botones, campos, diálogos, tablas, toasts, iconos, formatos: **siempre `iswc-*`**. Un `iswd-*` traduce datos de la app a esos controles.
+1. ¿El kit ya lo resuelve? Busca la intención en [[transversales/iswc-diagrams/agents/specs/iswc/kit/catalog|kit/catalog.md]] y [[transversales/iswc-diagrams/agents/specs/iswc/kit/reference|kit/reference.md]] (intención → componente). Botones, campos, diálogos, tablas, toasts, iconos, formatos: **siempre `iswc-*`**. Un `iswd-*` traduce datos de la app a esos controles.
 2. ¿Dónde vive? Si lo usa una sola vista → `view/<vista>/components/`; si lo usan varias → `src/js/components/iswd/`. Una vista no importa componentes de otra.
-3. Escribe su WHAT en la spec fundación (`specs/foundation/20-…` o la del dominio) con IDs `[W-CAT-NN]`.
+3. Escribe su WHAT en la spec fundación (`agents/specs/foundation/20-…` o la del dominio) con IDs `[W-CAT-NN]`.
 
 ## 2. Los cuatro archivos hermanos (mismo nombre base, misma carpeta)
 
@@ -26,7 +26,7 @@ Los exige `tests/vistas/contrato-componentes.test.ts`: un tag de `kit-tags.ts` s
 | `iswd-<x>.ts` | Lógica de pintado y eventos. Nada de CSS dentro. Lógica de dominio en `utils/` |
 | `iswd-<x>.scss` | Estilos: `@use "tokens" as t; @use "mixins" as m;`, colores solo `--iswc-*`, anidado, `prefers-reduced-motion` si anima |
 | `iswd-<x>.md` | Ficha: front matter `name`/`description` y H2 exactos `Anatomía`, `Atributos observados`, `Props`, `Eventos`, `Slots`, `Ejemplos` (excluir con `<!-- exclude: X -->`; Anatomía nunca) |
-| `iswd-<x>.json` | Playground `iswc-preview/v1` (ver [[transversales/iswc-diagrams/specs/iswc/demo-componente|demo-componente.md]]) |
+| `iswd-<x>.json` | Playground `iswc-preview/v1` (ver [[transversales/iswc-diagrams/agents/specs/iswc/demo-componente|demo-componente.md]]) |
 
 ## 3. El `.ts`
 

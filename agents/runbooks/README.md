@@ -7,7 +7,7 @@ aliases: [README, readme]
 # runbooks — tareas aprendidas de este repo
 
 Runbooks = encargos repetibles ya resueltos, escritos para que **cualquier modelo** los ejecute igual
-(estándar de agentes, `specs/estandar-agentes.md` §5). Cada uno: pasos numerados, un script por acción,
+(estándar de agentes, `dsh-perfiles/specs/estandar-agentes.md` §5). Cada uno: pasos numerados, un script por acción,
 verificación explícita, qué hacer si falla, rutas PC/VPS e informe de formato fijo.
 
 | Runbook | Cuándo usarlo | Scripts |

@@ -62,4 +62,4 @@ y lo monta con `<iswc-preview-component>` del kit. Lo que no valida se avisa y n
 - La ficha `.md` y el `.json` cuentan lo mismo: si cambias la API pública, cambian los dos.
 - Cada vista tiene además su `demo/index.html` con las sub-piezas aisladas y datos de muestra.
 
-Siguiente: [[transversales/iswc-diagrams/specs/iswc/nuevo-componente|nuevo-componente.md]] · [[transversales/iswc-diagrams/specs/iswc/nueva-vista|nueva-vista.md]].
+Siguiente: [[transversales/iswc-diagrams/agents/specs/iswc/nuevo-componente|nuevo-componente.md]] · [[transversales/iswc-diagrams/agents/specs/iswc/nueva-vista|nueva-vista.md]].

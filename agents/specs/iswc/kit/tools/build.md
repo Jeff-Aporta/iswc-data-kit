@@ -9,7 +9,7 @@ aliases: [build]
 # `/iswc-base:build`
 
 Fundar una app nueva o extender una existente reusando el kit `is-*` por
-CDN (o por copia local si la app ya corrió [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|/iswc-base:local]]).
+CDN (o por copia local si la app ya corrió [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|/iswc-base:local]]).
 
 ## Cuándo usarlo
 
@@ -20,8 +20,8 @@ CDN (o por copia local si la app ya corrió [[transversales/iswc-diagrams/specs/
 ## Pasos
 
 1. **Leer antes de escribir código:**
-   - [[transversales/iswc-diagrams/specs/iswc/kit/SKILL|../../is-cdn-install/SKILL.md]] — bootstrap, espejos, pin.
-   - [[transversales/iswc-diagrams/specs/iswc/kit/SKILL|../SKILL.md]] — arquitectura de capas (kit / dominio / shell).
+   - [[transversales/iswc-diagrams/agents/specs/iswc/kit/SKILL|../../is-cdn-install/SKILL.md]] — bootstrap, espejos, pin.
+   - [[transversales/iswc-diagrams/agents/specs/iswc/kit/SKILL|../SKILL.md]] — arquitectura de capas (kit / dominio / shell).
    - `specs/componentes.md` — índice de categorías.
 2. **Scaffold del HTML** con bootstrap CDN mínimo:
 
@@ -38,10 +38,10 @@ CDN (o por copia local si la app ya corrió [[transversales/iswc-diagrams/specs/
    </html>
    ```
 
-   Si la app ya usa copia local (ver [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|local.md]]), apunta los `<link>`/`<script>`
+   Si la app ya usa copia local (ver [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|local.md]]), apunta los `<link>`/`<script>`
    a `vendor/iswc-base/...` en vez de jsDelivr.
 3. **Reusar tags existentes.** Para cada control visual: clasificar intención —
-   abrir [[transversales/iswc-diagrams/specs/iswc/kit/catalog|../catalog.md]] o [[transversales/iswc-diagrams/specs/iswc/kit/reference|../reference.md]] — confirmar API en el MD del módulo
+   abrir [[transversales/iswc-diagrams/agents/specs/iswc/kit/catalog|../catalog.md]] o [[transversales/iswc-diagrams/agents/specs/iswc/kit/reference|../reference.md]] — confirmar API en el MD del módulo
    (`src/components/<cat>/<modulo>.md`) — usar el tag. No inventar props/eventos.
 4. **Arquitectura de capas** (patrón jagudeloe / r2admin):
 
@@ -72,5 +72,5 @@ CDN (o por copia local si la app ya corrió [[transversales/iswc-diagrams/specs/
 
 ## Ver también
 
-- [[transversales/iswc-diagrams/specs/iswc/kit/tools/migrate|migrate.md]] — cuando la app de partida ya tiene un framework (React/MUI/Svelte/…).
-- [[transversales/iswc-diagrams/specs/iswc/kit/tools/local|local.md]] — cuando conviene servir el kit sin depender de CDN.
+- [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/migrate|migrate.md]] — cuando la app de partida ya tiene un framework (React/MUI/Svelte/…).
+- [[transversales/iswc-diagrams/agents/specs/iswc/kit/tools/local|local.md]] — cuando conviene servir el kit sin depender de CDN.
