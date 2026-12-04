@@ -1,4 +1,10 @@
-# specs/ — Datos ISWC
+---
+title: agents/specs/ — Datos ISWC
+tags: [iswc-datos, specs]
+aliases: [README, readme]
+---
+
+# agents/specs/ — Datos ISWC
 
 **Normativo**: [`FOUNDATION.md`](FOUNDATION.md), [`W2H.md`](W2H.md) y [`foundation/`](foundation/README.md).
 Si algo en otra parte contradice a `foundation/`, gana `foundation/`.

@@ -84,8 +84,14 @@ for (const [rel, kit] of ARCHIVOS) {
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, `${JSON.stringify(deps)}\n`);
 }
-// Skill general del kit (índice de todos los componentes) en specs/iswc/kit/, fijada al pin.
+// Skill general del kit (índice de todos los componentes) en agents/specs/iswc/kit/, fijada al pin.
 const SKILL_KIT = ['SKILL.md', 'catalog.md', 'reference.md', 'PROMPT.md', 'tools/build.md', 'tools/local.md', 'tools/migrate.md', 'tools/runtime.md'];
+/** El índice maestro (AGENTS.md) lee `description:` en UNA línea: si el kit la trae plegada (`>-`),
+ *  se aplana aquí para que la copia no rompa el índice (y no haya que editar la copia a mano). */
+const aplanarDescription = (md) => md.replace(
+  /^description:[ \t]*>-[ \t]*\r?\n((?:[ \t]+[^\r\n]*\r?\n)+)/m,
+  (_, bloque) => `description: "${bloque.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join(' ')}"\n`,
+);
 const fijar = (md) => md
   .replaceAll('Jeff-Aporta/is-webcomponents', REPO)
   .replace(new RegExp(`(github\.com/${REPO}/(?:blob|tree))/main/`, 'g'), `$1/${pin}/`)
@@ -96,9 +102,9 @@ for (const rel of SKILL_KIT) {
   const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${pin}/skills/iswc-base/${rel}`);
   if (!r.ok) { console.warn(`[vendor:iswc] sin skills/iswc-base/${rel} en ${pin.slice(0, 12)} (${r.status})`); continue; }
   texto = await r.text();
-  const destino = join(ROOT, 'specs', 'iswc', 'kit', rel);
+  const destino = join(ROOT, 'agents', 'specs', 'iswc', 'kit', rel);
   mkdirSync(dirname(destino), { recursive: true });
-  writeFileSync(destino, `<!-- Copia de skills/iswc-base/${rel} del kit ${REPO}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${fijar(texto)}`);
+  writeFileSync(destino, `<!-- Copia de skills/iswc-base/${rel} del kit ${REPO}@${pin}. No editar: se refresca con \`deno task vendor:iswc\`. -->\n${fijar(aplanarDescription(texto))}`);
 }
 
 console.log(`[vendor:iswc] ${ARCHIVOS.length} archivos + deps.json <- is-webcomponents@${pin.slice(0, 12)}`);

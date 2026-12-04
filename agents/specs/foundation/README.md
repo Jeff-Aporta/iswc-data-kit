@@ -1,4 +1,4 @@
-# specs/foundation — specs fundación de Datos ISWC (normativas)
+# agents/specs/foundation — specs fundación de Datos ISWC (normativas)
 
 Desde estas specs se reconstruye la app ([`../FOUNDATION.md`](../FOUNDATION.md)); se mantienen con
 [`../W2H.md`](../W2H.md). Prioridad: WHAT > HOW WEAK > HOW STRONG. Reglas de redacción:
