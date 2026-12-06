@@ -7,7 +7,7 @@
  * grid, y se colocan con computePosition.
  */
 
-import { computePosition } from '@jeff-aporta/iswc-base/core/position.js';
+import { computePosition } from '@jeff-aporta/iswc-base/core/position.min.mjs';
 import { AGGREGATION_FNS, operatorNeedsInput } from './grid-types.js';
 import type { ColumnDef, FilterRule, Operator } from '../schemas/grid-types.schemas';
 import type { GridPopoverEl, MenuItem, RenderColumnsPanelOpts, RenderFilterPanelOpts } from "../schemas/grid-ui.schemas";

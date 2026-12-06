@@ -33,7 +33,8 @@ export const KIT_TAGS = [
  * Shell crítico: tags del kit que se ven en el primer pintado. El build lee su cierre de módulos en
  * `src/vendor/iswc-base/deps.json` (`tags[tag]`) y emite un `<link rel="modulepreload">` por ruta en cada HTML.
  */
-export const SHELL_CRITICO = ['iswc-theme-toggle', 'iswc-toast'] as const satisfies readonly (typeof KIT_TAGS)[number][];
+// Vacio: theme-toggle y toast viven en la LIB iswc-ui (protocolo 17), ya no estan en el deps.json del kit; el loader los pide por tag.
+export const SHELL_CRITICO = [] as const satisfies readonly (typeof KIT_TAGS)[number][];
 
 export const PREFIJO = 'iswdt';
 

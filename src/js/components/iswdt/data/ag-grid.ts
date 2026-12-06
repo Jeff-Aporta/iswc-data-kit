@@ -91,13 +91,12 @@
 
 import {
   getComponentPrefs, removeComponentPrefs, replaceComponentPrefs,
-} from '@jeff-aporta/iswc-base/core/prefs.js';
-import type { PrefsEntry } from '@jeff-aporta/iswc-base/core/schemas/prefs.schemas.js';
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import '@jeff-aporta/iswc-base/components/forms/checkbox.js';
-import '@jeff-aporta/iswc-base/components/forms/input.js';
-import '@jeff-aporta/iswc-base/components/forms/select.js';
-import '@jeff-aporta/iswc-base/components/forms/option.js';
+} from '@jeff-aporta/iswc-base/core/prefs.min.mjs';
+import type { PrefsEntry } from '@jeff-aporta/iswc-base/core/schemas/prefs.schemas.ts';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-checkbox', 'iswc-input', 'iswc-select', 'iswc-option'].map((t) => pedirTag(t)));
 
 import { Density, SelectionMode, DEFAULT_PAGE_SIZE } from './utils/datagrid-core/types.js';
 import { selectAll as selectAllCore, clearSelection as clearSelectionCore } from './utils/datagrid-core/selection.js';

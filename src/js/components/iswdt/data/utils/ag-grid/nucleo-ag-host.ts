@@ -6,7 +6,7 @@
 import type { RendererCelda, ContextoCelda, Decoracion, Desinstalar, EvaluadorFiltro, Exportador, FilaDisplay, Flotante, GridPlugin, ModeloFilas, PanelEstado, PanelLateral, PresentacionCelda, PresentacionFila, ProveedorMenu, RendererMontable, TransformadorFilas } from './contrato.schemas.js';
 import type { GridHost } from './nucleo-tipos.schemas.js';
 import type { PiezasNucleo, PuertosNucleo } from './nucleo-ag-host.schemas.js';
-import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.js';
+import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { cellText, getCellValue } from '../datagrid-core/value-formatter';
 import { headerCheckboxState, selectAll, clearSelection } from '../datagrid-core/selection';
 import { crearApiAg } from './nucleo-api-ag.js';

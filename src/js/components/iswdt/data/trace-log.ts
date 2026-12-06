@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/data/trace-log.md
-import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { copyText, crearNodo } from '@jeff-aporta/iswc-base/core/dom.js';
-import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.js';
+import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { copyText, crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { TraceLogPropsSchema } from './schemas/trace-log.schemas.js';
 import type { TraceEvento, TraceFiltro, TraceLogProps, TraceNivel, TraceTextos } from './schemas/trace-log.schemas.js';
 import css from 'iswc:css';

@@ -1,5 +1,5 @@
 // @contexto INDICE.md · src/components/data/spreadsheet.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { parseWorkbookDoc } from './schemas/spreadsheet.schemas.js';
 import type { CellStyle, ChartDef, MacroDef, SpreadsheetChangeDetail, SpreadsheetSelectDetail, WorkbookDoc } from './schemas/spreadsheet.schemas.js';
 import { cellName, colName, inRect, normalize, parseCell, parseRange, quoteSheet, rangeName } from './utils/spreadsheet/address.js';
@@ -28,15 +28,9 @@ import { displayValue } from './utils/spreadsheet/values.js';
 import type { Scalar } from './utils/spreadsheet/values.schemas.js';
 import { readXlsx } from './utils/spreadsheet/xlsx-read.js';
 import { writeXlsx } from './utils/spreadsheet/xlsx-write.js';
-import '@jeff-aporta/iswc-base/components/actions/context-menu.js';
-import '@jeff-aporta/iswc-base/components/forms/checkbox.js';
-import '@jeff-aporta/iswc-base/components/forms/color-picker.js';
-import '@jeff-aporta/iswc-base/components/forms/input.js';
-import '@jeff-aporta/iswc-base/components/forms/option.js';
-import '@jeff-aporta/iswc-base/components/forms/select.js';
-import '@jeff-aporta/iswc-base/components/forms/textarea.js';
-import '@jeff-aporta/iswc-base/components/layout/dialog.js';
-import '@jeff-aporta/iswc-base/components/navigation/tab-group.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-context-menu', 'iswc-checkbox', 'iswc-color-picker', 'iswc-input', 'iswc-option', 'iswc-select', 'iswc-textarea', 'iswc-dialog', 'iswc-tab-group'].map((t) => pedirTag(t)));
 import type { Selection, Edit, Pointing, Drag, Clip, ValueEl } from './spreadsheet.schemas.js';
 import css from 'iswc:css';
 import type { SpreadsheetEventos } from './schemas/spreadsheet.schemas.js';
@@ -2194,7 +2188,7 @@ class IswcSpreadsheet extends IswcElement {
   }
 
   async #macroEditor(preset?: { name: string; code: string }): Promise<void> {
-    await import('@jeff-aporta/iswc-base/components/code/code.js');
+    await pedirTag('iswc-code');
     const list = (): string => this.#doc.macros.map((m) => `<button class="mc-item" data-load="${esc(m.name)}"><iswc-icon icon="mdi:script-text-outline"></iswc-icon>${esc(m.name)}${m.shortcut ? `<kbd>${esc(m.shortcut)}</kbd>` : ''}</button>`).join('') || '<p class="dlg-status">Sin macros todavía.</p>';
     const first: Partial<MacroDef> = preset ?? this.#doc.macros[0] ?? { name: 'MiMacro', code: '# Escribe aquí tu macro\nformato(seleccion(), {negrita: verdadero})\n' };
     this.#openDialog({

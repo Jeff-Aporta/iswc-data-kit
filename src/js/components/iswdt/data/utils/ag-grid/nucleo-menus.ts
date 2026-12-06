@@ -8,8 +8,10 @@
  */
 import type { MenuKit } from './nucleo-menus.schemas.js';
 import type { ContextoMenu, GridHost, ItemMenu, ProveedorMenu } from './contrato.schemas.js';
-import '@jeff-aporta/iswc-base/components/actions/context-menu.js';
-import '@jeff-aporta/iswc-base/components/media/icon.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-context-menu'].map((t) => pedirTag(t)));
+import '@jeff-aporta/iswc-base/media/icon.min.mjs';
 
 function fusionarPorId(base: ItemMenu[], extra: ItemMenu[]): ItemMenu[] {
   const salida = base.slice();

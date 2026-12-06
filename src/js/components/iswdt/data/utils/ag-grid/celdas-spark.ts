@@ -10,7 +10,7 @@
  * dentro del SVG se deformaria al estirarse.
  */
 import type { Punto, Curva, Caja } from './celdas-spark.schemas.js';
-import { pathArea, pathLine } from '@jeff-aporta/iswc-base/core/svg-chart-engine.js';
+import { pathArea, pathLine } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { aEm, escaparHtml, limpiarCss } from './celdas-html.js';
 import type { EstiloPunto, OpcionesSparkline } from './celdas.schemas.js';
 

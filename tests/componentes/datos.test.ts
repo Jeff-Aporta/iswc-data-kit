@@ -10,7 +10,9 @@
 //               —`iswc-kanban-card`— tiene la suya aparte);
 //   W-DATOS-03  el tag está en la galería (`view/demo/manifest.json`);
 //   W-DATOS-04  el manifiesto publicado del plugin lo declara en `registra`: es lo que el loader del kit usa para
-//               enrutar un tag que no lleva el prefijo de la app (los tags NO se renombran).
+//               enrutar un tag que no lleva el prefijo de la app (los tags NO se renombran);
+//   W-DATOS-05  lo publicado (`dist/cdn/js`) importa del kit SOLO rutas que el kit publica (`.min.mjs`, `.min.css`, `.ts`
+//               de tipos): nunca `components/…` ni `.js` (el kit no los publica: el import da 404 por CDN).
 import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
 import { APP_TAGS, RUTAS } from '../../src/js/kit-tags.ts';
 
@@ -86,6 +88,28 @@ export default definirPruebas([
       const man = JSON.parse(texto) as { registra?: string[] };
       const declara = new Set(man.registra ?? []);
       for (const tag of APP_TAGS) expect(`${tag} registra`, declara.has(tag), 'el manifiesto del plugin no lo declara en «registra»');
+    },
+  },
+  {
+    nombre: 'W-DATOS-05 lo publicado importa del kit solo rutas que el kit publica',
+    categoria: 'what',
+    async correr({ expect }) {
+      const malas: string[] = [];
+      const caminar = (dir: URL): void => {
+        for (const e of Deno.readDirSync(dir)) {
+          const u = new URL(e.name + (e.isDirectory ? '/' : ''), dir);
+          if (e.isDirectory) caminar(u);
+          else if (e.name.endsWith('.mjs')) {
+            const t = Deno.readTextFileSync(u);
+            for (const m of t.matchAll(/is-webcomponents@[0-9a-f]{40}\/dist\/cdn\/([^"'\s)?`]+)/g)) {
+              const ruta = m[1] ?? '';
+              if (/^components\//.test(ruta) || (/\.js$/.test(ruta) && !/\.min\.mjs$/.test(ruta))) malas.push(`${e.name}: ${ruta}`);
+            }
+          }
+        }
+      };
+      caminar(new URL('dist/cdn/js/', raiz));
+      expect('rutas del kit', malas.length === 0, `rutas que el kit no publica: ${[...new Set(malas)].slice(0, 8).join(', ')}`);
     },
   },
 ]);

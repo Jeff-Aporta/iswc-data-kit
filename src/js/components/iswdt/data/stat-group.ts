@@ -1,11 +1,13 @@
 // @contexto INDICE.md · src/components/data/stat-group.md
-import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.js';
-import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.js';
+import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { StatGroupPropsSchema } from './schemas/stat-group.schemas.js';
 import type { StatGroupItem, StatGroupProps } from './schemas/stat-group.schemas.js';
 import './stat.js';
-import '@jeff-aporta/iswc-base/components/isp/grid-layout.js';
-import { define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-grid-layout'].map((t) => pedirTag(t)));
+import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 
 /**

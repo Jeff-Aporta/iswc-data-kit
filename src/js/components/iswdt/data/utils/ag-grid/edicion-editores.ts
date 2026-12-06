@@ -10,12 +10,9 @@ import { fechaAIso, filtrarOpciones, isoAFecha, normalizarOpciones, pasoNumero, 
 import type { ColDefAg } from './contrato.schemas.js';
 import type { Parametros } from './edicion-apoyo.schemas.js';
 import type { BusquedaLista, OpcionLista, ReglasValidacion, TipoValidacion } from './edicion.schemas.js';
-import '@jeff-aporta/iswc-base/components/forms/input.js';
-import '@jeff-aporta/iswc-base/components/forms/textarea.js';
-import '@jeff-aporta/iswc-base/components/forms/select.js';
-import '@jeff-aporta/iswc-base/components/forms/option.js';
-import '@jeff-aporta/iswc-base/components/forms/checkbox.js';
-import '@jeff-aporta/iswc-base/components/forms/date-picker.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-input', 'iswc-textarea', 'iswc-select', 'iswc-option', 'iswc-checkbox', 'iswc-date-picker'].map((t) => pedirTag(t)));
 
 const FILAS_LARGO = 10;
 const COLS_LARGO = 60;

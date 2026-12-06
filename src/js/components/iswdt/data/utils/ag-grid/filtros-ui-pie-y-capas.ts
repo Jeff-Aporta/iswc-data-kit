@@ -9,7 +9,9 @@ import type { DefPanelEstado, EstadoOverlay, FuncionAgregado, PanelEstadoVivo, R
 import type { MotorFiltros } from './filtros-motor.js';
 import type { GridHost, PanelEstado } from './contrato.schemas.js';
 import type { RowNode } from '../../schemas/datagrid-types.schemas';
-import '@jeff-aporta/iswc-base/components/feedback/empty-state.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-empty-state'].map((t) => pedirTag(t)));
 
 const DEFECTO: DefPanelEstado[] = [{ statusPanel: 'agTotalAndFilteredRowCountComponent', align: 'left' }, { statusPanel: 'agSelectedRowCountComponent', align: 'center' }, { statusPanel: 'agAggregationComponent', align: 'right' }];
 const NUMERO = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });

@@ -1,8 +1,8 @@
 // @contexto INDICE.md · src/components/data/data-grid.md
-import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.js';
-import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.js';
+import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
-import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.js';
+import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { AGGREGATION_FNS, LOGIC, filterTest, operatorNeedsInput, toDate } from './utils/grid-types.js';
 import type { CellValue, ColumnDef, FilterRule, Operator, Row } from "./schemas/grid-types.schemas.js";
 import type { FilterModel, SortModelItem } from "./schemas/grid-data.schemas.js";
@@ -36,11 +36,9 @@ import {
 } from './utils/grid-ui.js';
 import type { FilterPanelModel, GridPopoverEl } from "./schemas/grid-ui.schemas.js";
 import type { ResolvedColumn } from "./schemas/grid-data.schemas.js";
-import '@jeff-aporta/iswc-base/components/actions/dropdown-item.js';
-import '@jeff-aporta/iswc-base/components/forms/input.js';
-import '@jeff-aporta/iswc-base/components/forms/select.js';
-import '@jeff-aporta/iswc-base/components/forms/option.js';
-import '@jeff-aporta/iswc-base/components/forms/checkbox.js';
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-dropdown-item', 'iswc-input', 'iswc-select', 'iswc-option', 'iswc-checkbox'].map((t) => pedirTag(t)));
 import css from 'iswc:css';
 import type { DataGridEventos } from './schemas/data-grid.schemas.js';
 
