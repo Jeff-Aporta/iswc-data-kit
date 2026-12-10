@@ -74,6 +74,10 @@ parent.addEventListener('iswc-event', (e) => {
 
 <!-- /eventos -->
 
+## Variantes
+
+`variant` (también en `<iswc-kanban>`, que la propaga): `accent` (default: superficie + barra superior del color) · `plain` (transparente; el color solo en el punto del título y la línea del encabezado) · `outlined` (borde del color) · `soft` (teñido suave) · `filled-outlined` (teñido + borde) · `filled` (encabezado relleno del color). El color es el atributo `accent`. Mismo catálogo que iswc-card, iswc-callout, iswc-stat e iswc-data-grid.
+
 ## Comportamiento
 
 Recibe tarjetas arrastradas y emite `iswc-kanban-move` con `{ card, from, to }`.

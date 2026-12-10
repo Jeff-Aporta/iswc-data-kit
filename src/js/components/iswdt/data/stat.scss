@@ -67,3 +67,16 @@
 /* Sin contenido no se pinta la caja (ni el cuadro del ícono ni la píldora de tendencia). */
 .icon[hidden], .trend[hidden], .helper[hidden], .foot[hidden] { display: none; }
 .helper { color: var(--muted); }
+
+
+/* ── Variantes (catálogo común: plain · outlined · soft · filled · filled-outlined · accent). Default: filled
+   (superficie sólida). El tono es el de `color` (brand si no hay). ── */
+.stat { --_tono: var(--brand); }
+.stat[data-color="success"] { --_tono: var(--success); }
+.stat[data-color="warning"] { --_tono: var(--warning); }
+.stat[data-color="danger"] { --_tono: var(--danger); }
+:host([variant="plain"]) .stat { background: transparent; border-color: transparent; padding-inline: 0; }
+:host([variant="outlined"]) .stat { background: transparent; }
+:host([variant="soft"]) .stat { background: color-mix(in srgb, var(--_tono) 10%, transparent); border-color: transparent; }
+:host([variant="filled-outlined"]) .stat { background: color-mix(in srgb, var(--_tono) 10%, transparent); border-color: color-mix(in srgb, var(--_tono) 55%, transparent); }
+:host([variant="accent"]) .stat { border-inline-start: 0.25em solid var(--_tono); border-start-start-radius: 0; border-end-start-radius: 0; }

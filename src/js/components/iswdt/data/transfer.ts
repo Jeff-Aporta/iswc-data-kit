@@ -50,10 +50,10 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
         <div class="list" part="list" role="listbox" aria-multiselectable="true"></div>
       </div>
       <div class="controls" part="controls">
-        <iswc-button class="ctrl" data-action="to-target" variant="outlined" color="text" aria-label="Mover todos a destino" title="Mover todos a destino">
+        <iswc-button class="ctrl" data-action="to-target" variant="soft" color="neutral" padding="square" aria-label="Mover todos a destino" title="Mover todos a destino">
           <iswc-icon slot="start" icon="mdi:chevron-double-right" aria-hidden="true"></iswc-icon>
         </iswc-button>
-        <iswc-button class="ctrl" data-action="to-source" variant="outlined" color="text" aria-label="Mover todos a origen" title="Mover todos a origen">
+        <iswc-button class="ctrl" data-action="to-source" variant="soft" color="neutral" padding="square" aria-label="Mover todos a origen" title="Mover todos a origen">
           <iswc-icon slot="start" icon="mdi:chevron-double-left" aria-hidden="true"></iswc-icon>
         </iswc-button>
       </div>

@@ -230,3 +230,16 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: ninguno expl
 - [CSS](./kanban.scss)
 - [Índice de categoría](../../../specs/componentes.md)
 - [Preview](./kanban.json)
+
+## Disposición, selección, historial y guardado
+
+- `layout`: `row` (default, columnas lado a lado) · `column` (apiladas; antes `orientation="row"`, que sigue funcionando) · `grid` (rejilla que se acomoda al ancho).
+- `variant` en el tablero baja a las columnas y de ahí a las tarjetas: cada tarjeta es el fondo de la página con un poco del tono de su columna (`accent`), y hover/selección suben la mezcla. En `soft` y `plain` las tarjetas son translúcidas.
+- Selección (`selection`: `multiple` default · `single` · `none`): clic selecciona; Ctrl/⌘+clic suma o quita; Shift+clic selecciona el lote desde la última; Ctrl+`select-all-key` (default `a`) selecciona todo; Esc, un clic en el fondo del tablero, un clic fuera de él o que el tablero pierda el foco limpian la selección (misma UX que un explorador de archivos). Arrastrar una tarjeta seleccionada mueve todo el lote.
+- Historial: Ctrl+Z deshace, Ctrl+Y o Ctrl+Shift+Z rehace. API `undo()`, `redo()`, `canUndo`, `canRedo`, `clearHistory()`.
+- `toolbar`: barra con deshacer, rehacer, contador de selección, autoguardado y Guardar (slots `toolbar-start` y `toolbar-end`).
+- Guardado: el tablero no persiste nada, avisa. `save()` o Ctrl+S emiten `iswc-kanban-save` `{ state, reason: 'manual' | 'auto' }`; con `autosave` se emite solo tras cada cambio (`autosave-delay`, default 800 ms). `dirty` y `toJSON()` dan el estado.
+- API de selección: `selected`, `select(cards, add?)`, `selectAll()`, `clearSelection()`.
+- Eventos: `iswc-kanban-selection-change` `{ selected }`, `iswc-kanban-history-change` `{ canUndo, canRedo, size }`, `iswc-kanban-save`.
+
+Funciones SCSS reutilizables (kit base, `@use 'mixins' as *`): `tono-mix($tono, $pct, $base)`, `tono-alfa($tono, $pct)`, `@include tono-superficie($tono, $suave)` y `@include tono-estado(hover | sel | activo)`.

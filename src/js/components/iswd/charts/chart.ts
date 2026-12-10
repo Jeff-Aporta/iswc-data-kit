@@ -349,7 +349,8 @@ class IswcChart extends withStyleAttrs(IswcElement) {
     const basis = Math.min(width, height);
     // La escala por font-size del host se suma a la de geometría: 16px es el tamaño base del kit.
     const escalaHost = (parseFloat(getComputedStyle(this).fontSize) || 16) / 16;
-    const fontPx = Math.max(11, Math.min(26, 13 * (basis / 220) ** 0.55)) * escalaHost;
+    // Piso 14.4 px (factor 0.9): en gráficas chicas los ticks bajaban a ~9 px, ilegibles.
+    const fontPx = Math.max(14.4, Math.min(26, 13 * (basis / 220) ** 0.55)) * escalaHost;
     // Es un factor, no un tamaño: texto, leyenda y tooltip siguen en em y responden al font-size
     // del contexto en cuanto cambia; la sonda de 1em dispara además el re-maquetado.
     this.#wrap.style.setProperty('--chart-geo', ((fontPx / escalaHost) / 16).toFixed(4));

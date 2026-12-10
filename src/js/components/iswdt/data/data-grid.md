@@ -70,9 +70,9 @@ import './data-grid.js';
 | `disable-multiple-sorting` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `edit-mode` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `editable` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
-| `show-toolbar` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
-| `toolbar-tools` | boolean (`false` oculta Columnas/Filtros/Densidad/Exportar) | Default visible cuando hay toolbar. |
-| `quick-filter` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
+| `show-toolbar` | boolean | Obsoleto: la barra aparece sola cuando hay búsqueda o herramientas. |
+| `toolbar-tools` | "" | lista (`columns filters density export`) | Opt-in. Sin el atributo no hay herramientas; vacío = todas. |
+| `quick-filter` | boolean | Opt-in: muestra la búsqueda. `filterable` = búsqueda + Filtros. |
 | `header-filters` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `hide-footer` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `hide-footer-selected-count` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
@@ -354,6 +354,42 @@ Tres piezas opcionales; el consumidor usa las que necesite:
   todo el resumen, encima la fila de agregados y encima las filas congeladas de abajo.
 - Las celdas del pie respetan las columnas congeladas (se quedan en su sitio al desplazar en horizontal).
 - CSS parts: `summary-rows` (el bloque) y `summary-row` (cada fila, con `data-fn`).
+
+## Variantes
+
+| `variant` | Aspecto |
+| --- | --- |
+| `plain` (default) | Transparente y sin marco: se funde con su entorno. Encabezado, filas fijas y resumen son vidrio (fondo del entorno al 82 % + desenfoque). |
+| `outlined` | Transparente con marco y esquinas. |
+| `filled` | Superficie sólida elevada. |
+
+`--iswc-grid-surface` fija el color del entorno que usa el vidrio (útil si el grid está sobre una tarjeta).
+
+## Sticky por fila
+
+Cada fila fija (`pinnedRows.top` / `pinnedRows.bottom`) y cada fila de resumen (`summaryModel`) decide si se pega, su clase y su estilo:
+
+```js
+grid.getStickyRowProps = ({ zone, row, fn, index }) => {
+  if (zone === 'summary' && fn === 'avg') return { sticky: false };          // el promedio fluye con el scroll
+  if (zone === 'top') return { className: 'fila-meta', style: 'font-weight:600' };
+};
+```
+
+Devuelve `{ sticky?: boolean (default true), className?, style? }`. Las filas con `sticky: false` se pintan en `::part(pinned-top-flow)` / `::part(pinned-bottom-flow)`, junto a su zona, y se desplazan con el cuerpo.
+
+## Pie y paginación
+
+El pie va fuera de las filas, igual que la barra de búsqueda pero abajo: conteo a la izquierda y `<iswc-pagination layout="range">` a la derecha («Filas por página», «1–30 de 106», primera, anterior, siguiente y última).
+
+| Qué | API |
+| --- | --- |
+| Activar | `pagination` o `page-size` |
+| Tamaño y opciones | `page-size`, `page-size-options="10,25,50"` |
+| Página por código | `grid.page = 2` (0-based), `grid.pageCount`, `grid.paginationModel = { page, pageSize }` |
+| Ocultar la UI y paginar solo por código | `pagination-ui="false"` o `grid.paginationUi = false` |
+| Recortar la UI | `hide-page-size`, `hide-first-last`, `hide-footer` |
+| Estilo | `::part(pagination)`, `::part(pagination-base)`; escala con `font-size` y usa `currentColor` |
 
 ## Comportamiento
 

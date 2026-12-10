@@ -9,8 +9,8 @@
   box-sizing: border-box;
   /* Tipografía: todo en em, escala con el font-size del contexto. */
   font-family: var(--iswc-sans);
-  --chart-tick-size: 0.6875em;
-  --chart-legend-size: 0.75em;
+  --chart-tick-size: 0.8em;
+  --chart-legend-size: 0.85em;
   --chart-title-size: 0.875em;
   --chart-tooltip-size: 0.75em;
   /* Geometría de marks — unitless (px), legibles desde JS */

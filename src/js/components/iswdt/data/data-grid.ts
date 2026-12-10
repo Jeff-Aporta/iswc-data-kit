@@ -38,7 +38,7 @@ import type { FilterPanelModel, GridPopoverEl } from "./schemas/grid-ui.schemas.
 import type { ResolvedColumn } from "./schemas/grid-data.schemas.js";
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
-void Promise.all(['iswc-dropdown-item', 'iswc-input', 'iswc-select', 'iswc-option', 'iswc-checkbox'].map((t) => pedirTag(t)));
+void Promise.all(['iswc-dropdown-item', 'iswc-input', 'iswc-select', 'iswc-option', 'iswc-checkbox', 'iswc-pagination', 'iswc-button', 'iswc-icon'].map((t) => pedirTag(t)));
 import css from 'iswc:css';
 import type { DataGridEventos } from './schemas/data-grid.schemas.js';
 
@@ -70,7 +70,8 @@ import type { DataGridEventos } from './schemas/data-grid.schemas.js';
  * Attrs: density, row-height, header-height, auto-height, pagination, page-size,
  * page-size-options, pagination-mode, row-count, sorting-mode, sorting-order,
  * filter-mode, selection-mode, checkbox-selection, cell-selection, editable,
- * edit-mode, show-toolbar, toolbar-tools, quick-filter, header-filters, hide-footer,
+ * variant (plain | outlined | filled; default plain, transparente),
+ * edit-mode, toolbar-tools (opt-in: "" = todas o lista), quick-filter (opt-in), header-filters, hide-footer,
  * hide-footer-selected-count, virtualize, overscan, loading, loading-color,
  * list-view, tree-data, row-reorder, detail-height, tab-navigation, clipboard,
  * undo-redo, aggregation-position, disable-column-menu, disable-column-filter,
@@ -158,22 +159,21 @@ function aEm(u: number): string {
       <div part="toolbar" class="toolbar" hidden>
         <slot name="toolbar-start"></slot>
         <div class="tool-search" hidden>
-          <span class="tool-ico" aria-hidden="true">${ICONS.search}</span>
-          <iswc-input type="search" class="quick" part="quick-filter" aria-label="Buscar"></iswc-input>
+          <iswc-input type="search" class="quick" part="quick-filter" aria-label="Buscar"><iswc-icon slot="start" icon="mdi:magnify" aria-hidden="true"></iswc-icon></iswc-input>
         </div>
         <span class="tool-gap"></span>
         <slot name="toolbar-end"></slot>
-        <iswc-button variant="plain" color="text" class="tool" data-tool="columns" part="toolbar-button" aria-haspopup="dialog">
-          <span aria-hidden="true">${ICONS.columns}</span><span class="tool-text"></span>
+        <iswc-button variant="text" color="neutral" class="tool" data-tool="columns" part="toolbar-button" aria-haspopup="dialog">
+          <iswc-icon class="tool-ico" icon="mdi:view-column-outline" aria-hidden="true"></iswc-icon><span class="tool-text"></span>
         </iswc-button>
-        <iswc-button variant="plain" color="text" class="tool" data-tool="filters" part="toolbar-button" aria-haspopup="dialog">
-          <span aria-hidden="true">${ICONS.filter}</span><span class="tool-text"></span><span class="badge" hidden></span>
+        <iswc-button variant="text" color="neutral" class="tool" data-tool="filters" part="toolbar-button" aria-haspopup="dialog">
+          <iswc-icon class="tool-ico" icon="mdi:filter-variant" aria-hidden="true"></iswc-icon><span class="tool-text"></span><span class="badge" hidden></span>
         </iswc-button>
-        <iswc-button variant="plain" color="text" class="tool" data-tool="density" part="toolbar-button" aria-haspopup="menu">
-          <span aria-hidden="true">${ICONS.density}</span><span class="tool-text"></span>
+        <iswc-button variant="text" color="neutral" class="tool" data-tool="density" part="toolbar-button" aria-haspopup="menu">
+          <iswc-icon class="tool-ico" icon="mdi:format-line-spacing" aria-hidden="true"></iswc-icon><span class="tool-text"></span>
         </iswc-button>
-        <iswc-button variant="plain" color="text" class="tool" data-tool="export" part="toolbar-button" aria-haspopup="menu">
-          <span aria-hidden="true">${ICONS.export}</span><span class="tool-text"></span>
+        <iswc-button variant="text" color="neutral" class="tool" data-tool="export" part="toolbar-button" aria-haspopup="menu">
+          <iswc-icon class="tool-ico" icon="mdi:tray-arrow-down" aria-hidden="true"></iswc-icon><span class="tool-text"></span>
         </iswc-button>
       </div>
 
@@ -184,9 +184,11 @@ function aEm(u: number): string {
           <div class="filter-head" part="header-filters" hidden role="row"></div>
         </div>
         <div class="pinned-top" part="pinned-top" role="rowgroup" hidden></div>
+        <div class="pinned-top-flow" part="pinned-top-flow" role="rowgroup" hidden></div>
         <div class="body" part="body" role="rowgroup">
           <div class="rows" role="none"></div>
         </div>
+        <div class="pinned-bottom-flow summary-flow" part="pinned-bottom-flow" role="rowgroup" hidden></div>
         <div class="pinned-bottom" part="pinned-bottom" role="rowgroup" hidden></div>
         <div class="agg-row" part="aggregation-row" hidden role="row"></div>
         <div class="summary-rows" part="summary-rows" hidden role="rowgroup"></div>
@@ -199,25 +201,14 @@ function aEm(u: number): string {
           <span class="sel-count" hidden></span>
           <span class="row-count"></span>
         </div>
-        <div class="pager" part="pagination" hidden>
-          <label class="page-size">
-            <span class="page-size-label"></span>
-            <iswc-select class="page-size-select"></iswc-select>
-          </label>
-          <span class="page-info"></span>
-          <iswc-button variant="plain" pill class="page-btn" data-page="first" aria-label="Primera página">«</iswc-button>
-          <iswc-button variant="plain" pill class="page-btn" data-page="prev" aria-label="Página anterior">‹</iswc-button>
-          <span class="page-numbers" role="list" aria-label="Páginas"></span>
-          <iswc-button variant="plain" pill class="page-btn" data-page="next" aria-label="Página siguiente">›</iswc-button>
-          <iswc-button variant="plain" pill class="page-btn" data-page="last" aria-label="Última página">»</iswc-button>
-        </div>
+        <iswc-pagination class="pager" part="pagination" layout="range" exportparts="base: pagination-base" hidden></iswc-pagination>
       </div>
     </div>
   `;
 
   const OBSERVED: readonly string[] = [
     'density', 'row-height', 'header-height', 'auto-height', 'page-size',
-    'page-size-options', 'pagination', 'pagination-mode', 'row-count',
+    'page-size-options', 'pagination', 'pagination-mode', 'row-count', 'pagination-ui', 'hide-page-size', 'hide-first-last',
     'sorting-mode', 'sorting-order', 'filter-mode', 'selection-mode',
     'checkbox-selection', 'cell-selection', 'disable-row-selection-on-click',
     'disable-column-menu', 'disable-column-filter', 'disable-column-sort',
@@ -331,12 +322,20 @@ function aEm(u: number): string {
   /** Localización y etiquetas del componente. */
   type LocaleText = typeof TEXT & Record<string, string | ((n: number) => string)>;
 
+  type PagerEl = HTMLElement & { page: number; total: number | null; pageSize: number };
+
+  /** Fila fija o de resumen a la que se le pregunta cómo pegarse. */
+  type StickyRowParams = { zone: 'top' | 'bottom' | 'summary'; row?: Row; fn?: string; index: number };
+  /** sticky (default true) · className · style (texto CSS inline) · offset extra en em (solo sticky). */
+  type StickyRowProps = { sticky?: boolean; className?: string; style?: string };
+
   /** Hooks públicos del grid (lo que el consumidor puede inyectar). */
   type Hooks = {
     getRowId?: (row: Row) => CellValue;
     getRowHeight?: (row: Row) => number;
     getRowClassName?: (params: { row: Row; id: CellValue; index: number }) => string;
     getCellClassName?: (params: { value: CellValue; row: Row; id: CellValue; field: string }) => string;
+    getStickyRowProps?: (params: StickyRowParams) => StickyRowProps | null | void;
     getTreeDataPath?: (row: Row) => readonly string[];
     getDetailPanelContent?: (params: { row: Row; id: CellValue }) => Node | string | { html?: string } | null;
     isRowSelectable?: (params: { row: Row; id: CellValue }) => boolean;
@@ -351,6 +350,7 @@ function aEm(u: number): string {
     getRowHeight?: (row: Row) => number;
     getRowClassName?: (params: { row: Row; id: CellValue; index: number }) => string;
     getCellClassName?: (params: { value: CellValue; row: Row; id: CellValue; field: string }) => string;
+    getStickyRowProps?: (params: StickyRowParams) => StickyRowProps | null | void;
     getTreeDataPath?: (row: Row) => readonly string[];
     getDetailPanelContent?: (params: { row: Row; id: CellValue }) => Node | string | { html?: string } | null;
     isRowSelectable?: (params: { row: Row; id: CellValue }) => boolean;
@@ -385,13 +385,16 @@ function aEm(u: number): string {
     #rowsEl!: HTMLElement;
     #aggRow!: HTMLElement;
     #summaryRows!: HTMLElement;
+    #pinnedTopFlow!: HTMLElement;
+    /** Filas fijas del fondo y de resumen que no se pegan: fluyen antes de la zona pegada. */
+    #bottomFlowRows: HTMLElement[] = [];
+    #bottomFlow!: HTMLElement;
     #overlay!: HTMLElement;
     #footer!: HTMLElement;
     #selCount!: HTMLElement;
     #rowCount!: HTMLElement;
     #pager!: HTMLElement;
-    #pageInfo!: HTMLElement;
-    #pageSizeSelect!: HTMLElement;
+    #pageSizeSelect!: PagerEl;
     #menu!: GridPopoverEl;
     #columnsPanel!: GridPopoverEl;
     #filterPanel!: GridPopoverEl;
@@ -476,13 +479,14 @@ function aEm(u: number): string {
       this.#rowsEl = $('.rows');
       this.#aggRow = $('.agg-row');
       this.#summaryRows = $('.summary-rows');
+      this.#pinnedTopFlow = $('.pinned-top-flow');
+      this.#bottomFlow = $('.pinned-bottom-flow');
       this.#overlay = $('.overlay');
       this.#footer = $('.footer');
       this.#selCount = $('.sel-count');
       this.#rowCount = $('.row-count');
       this.#pager = $('.pager');
-      this.#pageInfo = $('.page-info');
-      this.#pageSizeSelect = $('.page-size-select');
+      this.#pageSizeSelect = $('.pager') as unknown as PagerEl;
 
       this.#menu = createPopover('menu');
       this.#columnsPanel = createPopover('panel columns-panel');
@@ -514,7 +518,16 @@ function aEm(u: number): string {
       this.#rowsEl.addEventListener('dragover', this.#onRowDragOver);
       this.#rowsEl.addEventListener('drop', this.#onRowDrop);
       this.#footer.addEventListener('click', this.#onFooterClick);
-      this.#pageSizeSelect.addEventListener('iswc-change', this.#onPageSizeChange);
+      // El pie de paginación es <iswc-pagination layout="range">: sus eventos mueven el modelo del grid.
+      this.#pageSizeSelect.addEventListener('iswc-page-change', (e) => {
+        e.stopPropagation();
+        this.page = (e as CustomEvent<{ page: number }>).detail.page - 1;
+      });
+      this.#pageSizeSelect.addEventListener('iswc-page-size-change', (e) => {
+        e.stopPropagation();
+        this.paginationModel = { page: 0, pageSize: (e as CustomEvent<{ pageSize: number }>).detail.pageSize };
+        this.#emitPagination();
+      });
       this.#menu.addEventListener('click', this.#onMenuClick);
       this.#columnsPanel.addEventListener('change', this.#onColumnsPanelChange);
       this.#columnsPanel.addEventListener('input', this.#onColumnsPanelSearch);
@@ -675,6 +688,30 @@ function aEm(u: number): string {
       this.#refresh();
     }
 
+    /** Página actual (0-based). Asignarla navega y emite `iswc-page-change`. */
+    get page(): number { return this.#page; }
+    set page(v: number) {
+      const pages = this.pageCount;
+      const p = Math.max(0, Math.min(pages - 1, Math.floor(Number(v) || 0)));
+      if (p === this.#page) return;
+      this.#page = p;
+      this.#refresh();
+      this.#emitPagination();
+    }
+
+    /** Total de páginas con el tamaño actual. */
+    get pageCount(): number {
+      const total = this.rowCount ?? this.#leafRows.length;
+      return Math.max(1, Math.ceil(total / this.pageSize));
+    }
+
+    /** Muestra la UI de paginación en el pie (default true). `pagination-ui="false"` la oculta y todo queda por API. */
+    get paginationUi(): boolean { return this.getAttribute('pagination-ui') !== 'false'; }
+    set paginationUi(v: boolean) {
+      if (v) this.removeAttribute('pagination-ui');
+      else this.setAttribute('pagination-ui', 'false');
+    }
+
     get paginationModel(): PaginationModel {
       return { page: this.#page, pageSize: this.pageSize };
     }
@@ -744,6 +781,23 @@ function aEm(u: number): string {
     set getRowId(fn: Hooks['getRowId']) { this.#hooks.getRowId = fn; this.#refresh(); }
     set getRowHeight(fn: Hooks['getRowHeight']) { this.#hooks.getRowHeight = fn; this.#refresh(); }
     set getRowClassName(fn: Hooks['getRowClassName']) { this.#hooks.getRowClassName = fn; this.#refresh(); }
+    /** Sticky por fila: cada fila fija (top/bottom) o de resumen decide si se pega, su clase y su estilo. */
+    get getStickyRowProps(): Hooks['getStickyRowProps'] { return this.#hooks.getStickyRowProps; }
+    set getStickyRowProps(fn: Hooks['getStickyRowProps']) { this.#hooks.getStickyRowProps = fn; this.#refresh(); }
+
+    /** Aplica clase y estilo del hook y dice si la fila va en la zona pegada. */
+    #stickyProps(el: HTMLElement, params: StickyRowParams): boolean {
+      const p = this.#hooks.getStickyRowProps?.(params) || {};
+      if (p.className) {
+        const nombres = p.className.split(/\s+/).filter(Boolean);
+        el.classList.add(...nombres);
+        // Las filas viven en el shadow DOM: la clase también va como part, para estilarla con ::part(nombre).
+        for (const n of nombres) el.part.add(n);
+      }
+      if (p.style) el.style.cssText += ';' + p.style;
+      el.dataset.sticky = p.sticky === false ? 'false' : 'true';
+      return p.sticky !== false;
+    }
     set getCellClassName(fn: Hooks['getCellClassName']) { this.#hooks.getCellClassName = fn; this.#refresh(); }
     set getTreeDataPath(fn: Hooks['getTreeDataPath']) { this.#hooks.getTreeDataPath = fn; this.#refresh(); }
     set getDetailPanelContent(fn: Hooks['getDetailPanelContent']) { this.#hooks.getDetailPanelContent = fn; this.#refresh(); }
@@ -842,6 +896,19 @@ function aEm(u: number): string {
     get listView(): boolean { return this.hasAttribute('list-view'); }
     set listView(v: boolean) { this.toggleAttribute('list-view', !!v); }
 
+    /** Herramientas pedidas por `toolbar-tools` (más `filters` si el grid es `filterable`). */
+    #herramientas(): Set<string> {
+      const todas = ['columns', 'filters', 'density', 'export'];
+      const raw = this.getAttribute('toolbar-tools');
+      const set = new Set<string>();
+      if (raw !== null && raw !== 'false') {
+        const pedidas = raw.trim() === '' || raw.trim() === 'true' ? todas : raw.split(/[\s,]+/).filter((t) => todas.includes(t));
+        for (const t of pedidas) set.add(t);
+      }
+      if (this.filterable) set.add('filters');
+      return set;
+    }
+
     get filterable(): boolean { return this.hasAttribute('filterable'); }
     set filterable(v: boolean) { this.toggleAttribute('filterable', !!v); }
 
@@ -849,10 +916,10 @@ function aEm(u: number): string {
      * Botones Columnas / Filtros / Densidad / Exportar de la toolbar.
      * `toolbar-tools="false"` los oculta (la búsqueda sigue gobernada por `quick-filter`).
      */
-    get toolbarTools(): boolean { return this.getAttribute('toolbar-tools') !== 'false'; }
+    get toolbarTools(): boolean { return this.#herramientas().size > 0; }
     set toolbarTools(v: boolean) {
-      if (v) this.removeAttribute('toolbar-tools');
-      else this.setAttribute('toolbar-tools', 'false');
+      if (v) this.setAttribute('toolbar-tools', '');
+      else this.removeAttribute('toolbar-tools');
     }
 
     get selectable(): boolean { return this.hasAttribute('selectable'); }
@@ -1262,9 +1329,13 @@ function aEm(u: number): string {
       this.#base.toggleAttribute('data-auto-height', this.hasAttribute('auto-height'));
       this.#base.toggleAttribute('data-cell-selection', this.cellSelection);
 
-      const showToolbar = this.hasAttribute('show-toolbar') || this.filterable;
+      // Todo es opt-in (10-dic-2026): sin atributos el grid es solo la tabla. La búsqueda sale con
+      // `quick-filter`; cada herramienta con `toolbar-tools` ("" = todas, o lista "columns filters
+      // density export"). `filterable` equivale a búsqueda + filtros.
+      const tools = this.#herramientas();
       const showSearch = this.hasAttribute('quick-filter') || this.filterable;
-      const showTools = this.toolbarTools;
+      const showTools = tools.size > 0;
+      const showToolbar = showSearch || showTools;
       const search = this.#toolbar.querySelector<HTMLElement>('.tool-search');
       if (search) search.hidden = !showSearch;
       for (const [tool, label] of [['columns', 'columns'], ['filters', 'filters'], ['density', 'density'], ['export', 'export']] as const) {
@@ -1274,7 +1345,7 @@ function aEm(u: number): string {
         const span = btn.querySelector<HTMLElement>('.tool-text');
         if (span) span.textContent = labelText;
         btn.title = labelText;
-        const hideTool = !showTools || (tool === 'filters' && this.hasAttribute('disable-column-filter'));
+        const hideTool = !tools.has(tool) || (tool === 'filters' && this.hasAttribute('disable-column-filter'));
         btn.hidden = hideTool;
       }
       // Si no hay búsqueda ni tools, la barra no aporta nada: ocultarla.
@@ -1283,9 +1354,6 @@ function aEm(u: number): string {
       quickEl.placeholder = this.#text.quickFilter;
       this.#footer.hidden = this.hasAttribute('hide-footer');
       this.#filterHead.hidden = !this.hasAttribute('header-filters');
-      this.#pageSizeSelect.setAttribute('aria-label', this.#text.rowsPerPage);
-      const pageSizeLabel = this.#footer.querySelector<HTMLElement>('.page-size-label');
-      if (pageSizeLabel) pageSizeLabel.textContent = this.#text.rowsPerPage;
       this.#viewport.setAttribute('role', this.#isGrouped() ? 'treegrid' : 'grid');
     }
 
@@ -1616,20 +1684,27 @@ function aEm(u: number): string {
     }
 
     #renderPinnedRows(cols: ColumnDef[]): void {
+      this.#bottomFlowRows = [];
       for (const [zone, el] of [['top', this.#pinnedTop], ['bottom', this.#pinnedBottom]] as const) {
         const rows = this.#pinnedRowsModel[zone] || [];
-        el.hidden = rows.length === 0;
-        if (!rows.length) continue;
-        const frag = document.createDocumentFragment();
+        const pegadas: HTMLElement[] = [];
+        const sueltas: HTMLElement[] = [];
         rows.forEach((row: Row, i: number) => {
           const node: GridNode = {
             kind: 'leaf', row, id: this.#idOf(row), depth: 0,
             pinned: zone, baseHeight: this.rowHeight,
           };
-          frag.appendChild(this.#renderRow(node, cols, { flow: true, index: i }));
+          const fila = this.#renderRow(node, cols, { flow: true, index: i });
+          (this.#stickyProps(fila, { zone, row, index: i }) ? pegadas : sueltas).push(fila);
         });
-        el.replaceChildren(frag);
+        el.hidden = pegadas.length === 0;
+        el.replaceChildren(...pegadas);
         el.style.width = this.#rowWidth;
+        if (zone === 'top') {
+          this.#pinnedTopFlow.hidden = sueltas.length === 0;
+          this.#pinnedTopFlow.replaceChildren(...sueltas);
+          this.#pinnedTopFlow.style.width = this.#rowWidth;
+        } else this.#bottomFlowRows.push(...sueltas);
       }
     }
 
@@ -1706,7 +1781,12 @@ function aEm(u: number): string {
       if (node.pinned) rowEl.dataset.pinned = node.pinned;
       if (row && this.#hooks.getRowClassName) {
         const cls = this.#hooks.getRowClassName({ row, id: node.id, index });
-        if (cls) rowEl.classList.add(...String(cls).split(/\s+/));
+        if (cls) {
+          const nombres = String(cls).split(/\s+/).filter(Boolean);
+          rowEl.classList.add(...nombres);
+          // También como part: desde fuera del shadow DOM se estilan con ::part(nombre).
+          for (const n of nombres) rowEl.part.add(n);
+        }
       }
 
       const ctx = this.#ctx();
@@ -1944,7 +2024,7 @@ function aEm(u: number): string {
     /** Pie fijo de resumen: una fila por función; apila las filas fijas del fondo (agregados y filas fijadas). */
     #renderSummaryRows(cols: ColumnDef[]): void {
       const filas = this.#summaryAgg;
-      this.#summaryRows.hidden = filas.length === 0;
+      const pegadas: HTMLElement[] = [];
       const ctx = this.#ctx();
       const frag = document.createDocumentFragment();
       const etiquetaEn = cols.find((c: ColumnDef) => !Object.hasOwn(this.#summaryModel, c.field ?? ''));
@@ -1965,9 +2045,15 @@ function aEm(u: number): string {
           else if (col === etiquetaEn) { cell.textContent = AGGREGATION_FNS[fila.fn]?.label || fila.fn; cell.classList.add('summary-label'); }
           row.appendChild(cell);
         }
-        frag.appendChild(row);
+        if (this.#stickyProps(row, { zone: 'summary', fn: fila.fn, index: filas.indexOf(fila) })) pegadas.push(row);
+        else this.#bottomFlowRows.push(row);
       }
-      this.#summaryRows.replaceChildren(frag);
+      void frag;
+      this.#summaryRows.hidden = pegadas.length === 0;
+      this.#summaryRows.replaceChildren(...pegadas);
+      this.#bottomFlow.hidden = this.#bottomFlowRows.length === 0;
+      this.#bottomFlow.replaceChildren(...this.#bottomFlowRows);
+      this.#bottomFlow.style.width = this.#rowWidth;
       // Las filas fijas del fondo se apilan: resumen abajo del todo, encima los agregados y encima las filas fijadas.
       const alto = (el: HTMLElement) => (el.hidden ? 0 : el.offsetHeight / this.#pxU);
       const hResumen = alto(this.#summaryRows);
@@ -1990,59 +2076,19 @@ function aEm(u: number): string {
       this.#selCount.textContent = this.#text.selected(selected);
       this.#rowCount.textContent = this.#text.total(totalRows);
 
-      this.#pager.hidden = !this.pagination;
-      if (!this.pagination) return;
+      // La UI de paginación es opcional (`pagination-ui="false"`); el modelo sigue mandando por API.
+      const pager = this.#pageSizeSelect;
+      pager.hidden = !this.pagination || !this.paginationUi;
+      if (pager.hidden) return;
       const size = this.pageSize;
-      const pages = Math.max(1, Math.ceil(totalRows / size));
-      const from = totalRows ? this.#page * size + 1 : 0;
-      const to = Math.min(totalRows, (this.#page + 1) * size);
-      this.#pageInfo.textContent = `${from}–${to} / ${totalRows}`;
-
       const sizeChoices = [...new Set([...this.pageSizeOptions, size])].sort((a: number, b: number) => a - b);
-      const currentOpts = this.#pageSizeSelect.querySelectorAll<HTMLOptionElement>('iswc-option, option');
-      const current = [...currentOpts].map((o: HTMLOptionElement) => Number(o.value)).join(',');
-      if (current !== sizeChoices.join(',')) {
-        this.#pageSizeSelect.replaceChildren(...sizeChoices.map((n: number) => {
-          const opt = document.createElement('iswc-option') as HTMLOptionElement;
-          opt.value = String(n);
-          opt.textContent = String(n);
-          return opt;
-        }));
-      }
-      (this.#pageSizeSelect as unknown as HTMLElement & { value: string }).value = String(size);
-      const firstBtn = this.#pager.querySelector<HTMLButtonElement>('[data-page="first"]')!;
-      firstBtn.disabled = this.#page === 0;
-      const prevBtn = this.#pager.querySelector<HTMLButtonElement>('[data-page="prev"]')!;
-      prevBtn.disabled = this.#page === 0;
-      const nextBtn = this.#pager.querySelector<HTMLButtonElement>('[data-page="next"]')!;
-      nextBtn.disabled = this.#page >= pages - 1;
-      const lastBtn = this.#pager.querySelector<HTMLButtonElement>('[data-page="last"]')!;
-      lastBtn.disabled = this.#page >= pages - 1;
-      // Pintar los botones numéricos de página con aria-current en el activo.
-      const numWrap = this.#pager.querySelector<HTMLElement>('.page-numbers');
-      if (numWrap) {
-        const buttons: HTMLElement[] = [];
-        for (let p = 0; p < pages; p++) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'page-num';
-          b.dataset.page = String(p);
-          b.setAttribute('aria-label', `Página ${p + 1}`);
-          b.textContent = String(p + 1);
-          if (p === this.#page) {
-            b.setAttribute('aria-current', 'page');
-            b.classList.add('iswc-current');
-          }
-          b.addEventListener('click', () => {
-            if (p === this.#page) return;
-            this.#page = p;
-            this.#refresh();
-            this.#emitPagination();
-          });
-          buttons.push(b);
-        }
-        numWrap.replaceChildren(...buttons);
-      }
+      const opts = sizeChoices.join(' ');
+      if (pager.getAttribute('elements-per-page') !== opts) pager.setAttribute('elements-per-page', opts);
+      if (pager.getAttribute('page-size') !== String(size)) pager.setAttribute('page-size', String(size));
+      if (pager.getAttribute('total') !== String(totalRows)) pager.setAttribute('total', String(totalRows));
+      if (pager.getAttribute('page') !== String(this.#page + 1)) pager.setAttribute('page', String(this.#page + 1));
+      pager.toggleAttribute('hide-page-size', this.hasAttribute('hide-page-size'));
+      pager.toggleAttribute('hide-first-last', this.hasAttribute('hide-first-last'));
     }
 
     #renderOverlay(): void {
@@ -3374,27 +3420,7 @@ function aEm(u: number): string {
       emit(this, 'iswc-page-change', detail);
     }
 
-    #onFooterClick = (e: PointerEvent): void => {
-      const btn = $closest<HTMLElement>(e, '[data-page]') as HTMLButtonElement | null;
-      if (!btn || btn.disabled) return;
-      const total = this.rowCount ?? this.#leafRows.length;
-      const pages = Math.max(1, Math.ceil(total / this.pageSize));
-      const map: Record<string, number> = {
-        first: 0, prev: this.#page - 1, next: this.#page + 1, last: pages - 1,
-      };
-      const target = btn.dataset.page ?? '';
-      this.#page = Math.max(0, Math.min(pages - 1, map[target] ?? 0));
-      this.#refresh();
-      this.#emitPagination();
-    };
-
-    #onPageSizeChange: () => void = () => {
-      const select = this.#pageSizeSelect as unknown as { value: string };
-      this.setAttribute('page-size', select.value);
-      this.#page = 0;
-      this.#refresh();
-      this.#emitPagination();
-    };
+    #onFooterClick = (_e: PointerEvent): void => {};
 
     #onDocPointerDown = (e: PointerEvent): void => {
       if (!this.#openPop) return;

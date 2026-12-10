@@ -23,10 +23,28 @@
 
 :host([hidden]) { @include oculto; }
 
+/* Variantes (mismo vocabulario que iswc-button), 10-dic-2026:
+   plain (default) · transparente, sin marco: toma el fondo de su entorno. Encabezado, filas fijas y resumen
+                     son vidrio (fondo del entorno al 82 % + desenfoque) para tapar lo que pasa por debajo.
+   outlined        · transparente con marco y esquinas.
+   filled          · superficie sólida elevada (el aspecto clásico).
+   --iswc-grid-surface fija el color de "entorno" del vidrio si el grid vive sobre una tarjeta de otro tono. */
+:host(:not([variant="filled"])) {
+  --iswc-grid-bg: transparent;
+  --iswc-grid-header-bg: color-mix(in srgb, var(--iswc-grid-surface, var(--iswc-bg, Canvas)) 82%, transparent);
+  .base { border-color: transparent; border-radius: 0; }
+  :is(.head, .pinned-top, .pinned-bottom, .agg-row, .summary-rows) { backdrop-filter: blur(0.5em); -webkit-backdrop-filter: blur(0.5em); }
+  .toolbar, .footer { background: transparent; }
+}
+:host([variant="outlined"]) .base { border-color: var(--iswc-grid-border); border-radius: var(--iswc-grid-radius); }
+
+
 .base {
   position: relative;
   display: flex;
   flex-direction: column;
+  block-size: 100%;
+  max-block-size: 100%;
   min-inline-size: 0;
   border: 1px solid var(--iswc-grid-border);
   border-radius: var(--iswc-grid-radius);
@@ -49,40 +67,26 @@
 
 /* ── Toolbar ──────────────────────────────────────────────────────────── */
 
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; padding: 0.5em 0.6em; border-block-end: 1px solid var(--iswc-grid-border); background: var(--iswc-grid-bg); }
+/* Barra discreta (10-dic-2026): sin fondo propio, herramientas como botones de texto con ícono; en
+   anchos chicos solo queda el ícono (el rótulo sigue en title/aria). */
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25em; padding: 0.5em 0.6em; border-block-end: 1px solid var(--iswc-grid-border); background: color-mix(in srgb, var(--iswc-grid-header-bg, var(--iswc-grid-bg)) 60%, transparent); container-type: inline-size; &[hidden] { display: none; }; }
 .tool-gap { flex: 1; }
-.tool { white-space: nowrap; flex: 0 0 auto; font-size: 0.9em; --iswc-button-gap: 0.4em; }
-.tool > :first-child { margin-inline-end: 0.4em; }
-.tool-search { position: relative; display: flex; align-items: center; min-inline-size: min(12em, 100%); flex: 1 1 12em; }
-.tool-ico { flex: 0 0 auto; margin-inline-end: 0.35em; opacity: 0.6; pointer-events: none; }
+.tool-search { position: relative; display: flex; align-items: center; min-inline-size: 6em; flex: 1 1 8em; max-inline-size: 18em; }
+.tool .tool-ico { font-size: 1.15em; opacity: 0.85; margin-inline-end: 0.35em; }
+@container (max-width: 34em) { .tool .tool-text { display: none; } }
 
 /* iswc-input ya trae su borde y relleno. */
 .quick { flex: 1 1 auto; min-inline-size: 0; }
 
-.tool {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  padding: 0.35em 0.6em;
-  border: 1px solid transparent;
-  border-radius: var(--iswc-radius-sm);
-  background: transparent;
-  color: var(--iswc-grid-accent);
-  font: inherit;
-  font-size: 0.9em;
-  cursor: pointer;
-  white-space: nowrap;
-
-  &:hover { background: var(--iswc-grid-row-hover); }
-  &:focus-visible { outline: 0.143em solid var(--iswc-focus, var(--iswc-grid-accent)); outline-offset: 1px; }
-  &[hidden] { display: none; }
-}
+.tool { white-space: nowrap; flex: 0 0 auto; font-size: 0.9em; &[hidden] { display: none; } }
 
 .badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 1em; background: var(--iswc-grid-accent); color: #fff; font-size: 0.75em; line-height: 1.4; text-align: center; }
 
 /* ── Viewport ─────────────────────────────────────────────────────────── */
 
-.viewport { position: relative; overflow: auto; block-size: var(--iswc-grid-height); outline: none; overscroll-behavior: contain; }
+/* Alto: sin alto en el host vale --iswc-grid-height; con alto (o en un contenedor flex/grid) la tabla lo llena y
+   barra, pie y resumen quedan dentro del borde. */
+.viewport { position: relative; overflow: auto; flex: 1 1 var(--iswc-grid-height); min-block-size: 0; outline: none; overscroll-behavior: contain; }
 .head { position: sticky; inset-block-start: 0; z-index: 4; background: var(--iswc-grid-header-bg); }
 .group-rows { display: flex; flex-direction: column; }
 
@@ -277,6 +281,11 @@
 .agg-row,
 .summary-rows  { inset-block-end: 0; }
 
+/* Filas fijas que el hook getStickyRowProps deja sin pegar: fluyen con el scroll, con el mismo aspecto. */
+:is(.pinned-top-flow, .pinned-bottom-flow) { position: relative; z-index: 1; &[hidden] { display: none; }; }
+:is(.pinned-top-flow, .pinned-bottom-flow) .row { background: var(--iswc-grid-header-bg); }
+:is(.pinned-top-flow, .pinned-bottom-flow) .summary-row { font-weight: 600; font-variant-numeric: tabular-nums; }
+
 :is(.pinned-top, .pinned-bottom) .row {
   background: var(--iswc-grid-header-bg);
 }
@@ -342,53 +351,15 @@
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
 
-.footer { display: flex; align-items: center; justify-content: space-between; gap: 0.75em; padding: 0.4em 0.75em; border-block-start: 1px solid var(--iswc-grid-border); font-size: 0.85em; color: var(--iswc-text-soft, inherit); &[hidden] { display: none; }; }
+/* Pie fuera de las filas (como la barra de búsqueda, pero abajo): conteo a la izquierda y paginación
+   estilo tabla a la derecha. Escala con font-size del grid y usa currentColor suave. */
+.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25em 1em; min-block-size: 2.75em; padding: 0.15em 0.75em; border-block-start: 1px solid var(--iswc-grid-border); background: var(--iswc-grid-header-bg, var(--iswc-grid-bg)); font-size: 0.85em; color: var(--iswc-text-soft, inherit); &[hidden] { display: none; }; }
 .foot-left { display: flex; gap: 0.75em; align-items: center; }
 .sel-count { color: var(--iswc-grid-accent); font-weight: 600; }
-.pager { display: flex; align-items: center; gap: 0.5em; &[hidden] { display: none; }; }
-.page-size { display: flex; align-items: center; gap: 0.35em; }
-.page-size-select { block-size: 1.9em; border: 1px solid var(--iswc-control-border); border-radius: var(--iswc-radius-sm); background: var(--iswc-control-bg); color: inherit; font: inherit; font-size: 0.9em; }
-
-.page-btn {
-  inline-size: 2em;
-  block-size: 2em;
-  border: 1px solid var(--iswc-grid-border);
-  border-radius: var(--iswc-radius-sm);
-  background: var(--iswc-control-bg);
-  color: inherit;
-  font-size: 1.05em;
-  line-height: 1;
-  cursor: pointer;
-
-  &:hover:not(:disabled) { background: var(--iswc-grid-row-hover); }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 0.143em solid var(--iswc-focus, var(--iswc-grid-accent)); outline-offset: 1px; }
-}
-
-.page-numbers { display: inline-flex; gap: 0.25em; list-style: none; padding: 0; margin: 0; }
-
-.page-num {
-  min-inline-size: 2em;
-  block-size: 2em;
-  padding: 0 0.5em;
-  border: 1px solid var(--iswc-grid-border);
-  border-radius: var(--iswc-radius-sm);
-  background: var(--iswc-control-bg);
-  color: inherit;
-  font: inherit;
-  font-size: 0.9em;
-  cursor: pointer;
-
-  /* El JS pinta el actual con `iswc-current` y/o `aria-current="page"`. */
-  &:is(.iswc-current, [aria-current="page"]) {
-    background: var(--iswc-grid-accent);
-    color: var(--iswc-on-brand);
-    border-color: var(--iswc-grid-accent);
-  }
-
-  &:hover:not(.iswc-current):not([aria-current="page"]) { background: var(--iswc-grid-row-hover); }
-  &:focus-visible { outline: 0.143em solid var(--iswc-focus, var(--iswc-grid-accent)); outline-offset: 1px; }
-}
+.pager { flex: 1 1 auto; inline-size: auto; &[hidden] { display: none; }; }
+.footer { container-type: inline-size; }
+/* Angosto: el conteo cede su lugar a la paginación (el rango ya dice el total). */
+@container (max-width: 30em) { .foot-left:has(+ .pager:not([hidden])) .row-count { display: none; } }
 
 /* ── Popovers (menú de columna, paneles) ──────────────────────────────── */
 

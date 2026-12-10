@@ -142,6 +142,10 @@ No expone.
 
 No declara integración form-associated propia en este módulo.
 
+## Variantes
+
+`variant`: `filled` (default, superficie sólida) · `plain` (transparente) · `outlined` (marco, sin fondo) · `soft` (teñido suave del tono) · `filled-outlined` (teñido + borde) · `accent` (barra del tono). Catálogo común con iswc-card, iswc-callout, iswc-kanban e iswc-data-grid.
+
 ## Comportamiento
 
 Documentación de cabecera preservada desde fuente:
