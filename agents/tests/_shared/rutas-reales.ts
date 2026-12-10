@@ -1,5 +1,5 @@
 // @contexto INDICE.md · tests/_shared/README.md
-// rutas-reales.ts — layout `iswc` de los flujos reales del ISS (labs/iss-ayudascpia-flujos/payloads/ruta-*.json y
+// rutas-reales.ts — layout `iswc` de los flujos reales del ISS (agents/tests/fixtures/flujos/ruta-*.json y
 // sus derivados, p. ej. el vector de A10), calculado UNA vez por versión del código y compartido entre archivos.
 //
 // Medido 6-nov-2026 (TEMU-JEFF, 2 núcleos): las 24 rutas tardan ~127 s solas (ruta-conversacion-turno ~50 s: A* de
@@ -38,7 +38,7 @@ export const TIMEOUT_RUTAS_REALES = 300_000;
 const PRESUPUESTO_CPU_MS = 600_000;
 
 const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
-const PAYLOADS = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+const PAYLOADS = new URL('../fixtures/flujos/', import.meta.url);
 const ENTRADA = join(RAIZ, 'src/js/diagrams/utils/flowchart-spec.ts');
 const CACHE = join(RAIZ, '.tmp/rutas-reales');
 const ALIAS = '@jeff-aporta/iswc-base/';

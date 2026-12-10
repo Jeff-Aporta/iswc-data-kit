@@ -115,7 +115,7 @@ denoTest('índices: I8 las entidades de la entrada no llevan número', () => {
 });
 
 denoTest('índices: I9 sin huecos en ningún nivel (rutas reales)', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const huecos: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;

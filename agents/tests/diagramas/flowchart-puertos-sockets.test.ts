@@ -1,7 +1,7 @@
 // @contexto INDICE.md · agents/tests/diagramas/README.md
 /**
  * Guardianes WHAT de puertos y sockets del flujo iswc, sobre las rutas reales del lab
- * (`labs/iss-ayudascpia-flujos/payloads/ruta-*.json`):
+ * (`agents/tests/fixtures/flujos/ruta-*.json`):
  *   P1 una entrada y una salida nunca comparten puerto: en ningún nodo el punto por donde LLEGA
  *      una arista continua coincide con el punto por donde SALE otra.
  *   P2 las salidas de un mismo nodo parten de puntos distintos (salvo las que convergen en abanico
@@ -26,7 +26,7 @@ before(async () => prepararLayouts((await payloadsRutas()).map((r) => r.payload)
 const denoTest = denoTestCon(test);
 
 
-const DIR = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+const DIR = new URL('../fixtures/flujos/', import.meta.url);
 
 /** Cada ruta real del lab: su spec resuelto y su layout. */
 async function rutas(): Promise<Array<{ nombre: string; spec: FlowResolvedSpec; L: FlowLayout }>> {

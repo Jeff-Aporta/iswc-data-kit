@@ -20,7 +20,7 @@ const denoTest = denoTestCon(test);
 
 
 // Datos versionados del kit (proyecto hermético): payloads del lab y fixture del ISS.
-const DIR = new URL('../../../labs/iss-ayudascpia-secuencias/payloads/', import.meta.url);
+const DIR = new URL('../fixtures/secuencias/', import.meta.url);
 /** Alto de la pestaña y ancho mínimo que ocupa (título + condición); etiqueta de modo a la derecha. */
 const TAB_H = 18;
 const TAB_W_MIN = 60;

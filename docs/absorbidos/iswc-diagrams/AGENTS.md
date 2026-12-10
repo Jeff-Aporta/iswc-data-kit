@@ -44,17 +44,6 @@ todas las apps iswc.
 
 ## Subproyectos
 
-- [README](labs/README.md) — labs — las pruebas de campo
-- [NOTES](labs/icon-cdn-bench/NOTES.md) — Mide cuánto tarda en llegar un **lote** de íconos SVG desde cada raíz candidata, con varias peticiones
-- [2026-10-09-19-02-c24-semilla-repetida](labs/icon-cdn-bench/resultados/2026-10-09-19-02-c24-semilla-repetida.md) — Jeff-Aporta/is-webcomponents@eab3227d6a0666bcb2c1f053901c14effb02ca13 · set `mdi` · 24 en vuelo · Deno 2.9.0
-- [2026-10-09-19-08-16-c6](labs/icon-cdn-bench/resultados/2026-10-09-19-08-16-c6.md) — Jeff-Aporta/is-webcomponents@eab3227d6a0666bcb2c1f053901c14effb02ca13 · set `mdi` · 6 en vuelo · Deno 2.9.0
-- [2026-10-09-19-08-23-c6](labs/icon-cdn-bench/resultados/2026-10-09-19-08-23-c6.md) — Jeff-Aporta/is-webcomponents@eab3227d6a0666bcb2c1f053901c14effb02ca13 · set `mdi` · 6 en vuelo · Deno 2.9.0
-- [NOTES](labs/iss-ayudascpia-clases/NOTES.md) — Inicio:** 2026-10-07
-- [NOTES](labs/iss-ayudascpia-componentes/NOTES.md) — Inicio:** 2026-10-05
-- [NOTES](labs/iss-ayudascpia-der/NOTES.md) — Inicio:** 2026-10-06
-- [NOTES](labs/iss-ayudascpia-flujos/NOTES.md) — Inicio:** 2026-10-09
-- [NOTES](labs/iss-ayudascpia-secuencias/NOTES.md) — Inicio:** 2026-10-07
-- [NOTES](labs/rieles-curvos/NOTES.md) — Matriz de estilos de riel sobre diagramas reales del ISS (flujo con carriles, secuencia, clases,
 - [README](src/js/components/iswd/charts/README.md) — Graficos de canvas: series, ejes y tooltips dibujados a mano.
 - [bar-chart](src/js/components/iswd/charts/bar-chart.md) — tag: iswc-bar-chart
 - [bubble-chart](src/js/components/iswd/charts/bubble-chart.md) — tag: iswc-bubble-chart

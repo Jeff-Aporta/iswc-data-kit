@@ -1,7 +1,7 @@
 // @contexto INDICE.md · agents/tests/diagramas/README.md
 /**
  * Guardianes WHAT de conectores y rieles del flujo iswc (rutas reales del lab
- * `labs/iss-ayudascpia-flujos/payloads/ruta-*.json` y casos mínimos):
+ * `agents/tests/fixtures/flujos/ruta-*.json` y casos mínimos):
  *   C1 paralelismo: la arista que inicia una bifurcación llega CENTRADA a su barra (de una salen
  *      varias); la reunión de ramas (2+ entradas, una salida) es un ⦿, no una barra.
  *   C2 auto-cruce prohibido: ninguna arista se corta ni se pisa a sí misma.
@@ -30,7 +30,7 @@ before(async () => prepararLayouts((await payloadsRutas()).map((r) => r.payload)
 const denoTest = denoTestCon(test);
 
 
-const DIR = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+const DIR = new URL('../fixtures/flujos/', import.meta.url);
 
 async function rutas(): Promise<Array<{ nombre: string; L: FlowLayout }>> {
   const out: Array<{ nombre: string; L: FlowLayout }> = [];

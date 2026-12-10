@@ -399,7 +399,7 @@ denoTest('comentario: C2 con x/y fijados a mano manda esa posición', () => {
 denoTest('combinado: G3 el grupo abraza a TODOS sus miembros (y sus insignias) en sus posiciones finales', async () => {
   // Ruta de un solo controller: sus clases comparten carril con los pasos y van en un grupo «Clases»
   // (con más de un controller, las clases tienen su propia columna y no hace falta recuadro).
-  const d = await editable(new URL('../../../labs/iss-ayudascpia-flujos/payloads/ruta-conversacion-borrado.json', import.meta.url));
+  const d = await editable(new URL('../fixtures/flujos/ruta-conversacion-borrado.json', import.meta.url));
   const L = computeFlowchartLayout(resolveFlowchartSpec(d.payload)!, null, { style: 'iswc', embeds: { ctl: { w: 300, h: 110 }, 'ctl-pojo': { w: 230, h: 110 }, api: { w: 230, h: 80 } } });
   for (const g of L.contexts ?? []) {
     for (const id of g.members ?? []) {
@@ -486,7 +486,7 @@ denoTest('combinado: H1 las acciones iswc tienen un ancho homogéneo (el de la m
 });
 
 denoTest('combinado: U4 abanico: los usos a un mismo destino comparten punta y corren por vías paralelas propias', async () => {
-  const j = await editable(new URL('../../../labs/iss-ayudascpia-flujos/payloads/ruta-conversacion-turno.json', import.meta.url));
+  const j = await editable(new URL('../fixtures/flujos/ruta-conversacion-turno.json', import.meta.url));
   const L = layoutRuta(j.payload);
   // El destino con más usos de la ruta (hoy Chat Completions: clasifica y título).
   const usos = L.edges.filter((e) => e.kind === 'dashed');
@@ -506,7 +506,7 @@ denoTest('combinado: U4 abanico: los usos a un mismo destino comparten punta y c
 
 
 denoTest('etiquetas: E2 en las rutas reales del ISS ningún texto de arista se monta sobre otro', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const choques: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -524,7 +524,7 @@ denoTest('etiquetas: E2 en las rutas reales del ISS ningún texto de arista se m
 });
 
 denoTest('combinado: F1 la respuesta desde el fin sale por abajo (no por un costado donde llegan ramas)', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
     const j = await editable(new URL(f.name, dir));
@@ -539,7 +539,7 @@ denoTest('combinado: F1 la respuesta desde el fin sale por abajo (no por un cost
 });
 
 denoTest('etiquetas: E3 en las rutas reales ningún texto de arista queda bajo un nodo', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const choques: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -557,7 +557,7 @@ denoTest('etiquetas: E3 en las rutas reales ningún texto de arista queda bajo u
 });
 
 denoTest('combinado: U5 en las rutas reales, los usos a un mismo destino y costado llegan a UNA sola punta', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const malos: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -579,7 +579,7 @@ denoTest('combinado: U5 en las rutas reales, los usos a un mismo destino y costa
 });
 
 denoTest('combinado: D1 en las rutas reales, a un rombo se entra por arriba (sus costados son salidas de rama)', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const malas: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -596,7 +596,7 @@ denoTest('combinado: D1 en las rutas reales, a un rombo se entra por arriba (sus
 });
 
 denoTest('combinado: K1 a un componente que expone interfaz se llega por -(O- (socket), nunca con flecha', async () => {
-  const j = await editable(new URL('../../../labs/iss-ayudascpia-flujos/payloads/ruta-conversacion-turno.json', import.meta.url));
+  const j = await editable(new URL('../fixtures/flujos/ruta-conversacion-turno.json', import.meta.url));
   const spec = resolveFlowchartSpec(j.payload)!;
   // La ruta real más cara (~60-70 s de CPU): la del before(), no otro cálculo.
   const L = layoutRuta(j.payload);
@@ -632,7 +632,7 @@ function crucesDeFlujo(L: FlowLayout): string[] {
 }
 
 denoTest('combinado: X1 en las rutas reales ninguna arista del flujo atraviesa una caja ajena', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const malos: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -644,7 +644,7 @@ denoTest('combinado: X1 en las rutas reales ninguna arista del flujo atraviesa u
 });
 
 denoTest('combinado: H2 los componentes de un mismo carril tienen un ancho homogéneo (el del más ancho)', async () => {
-  const j = await editable(new URL('../../../labs/iss-ayudascpia-flujos/payloads/ruta-conversacion-turno.json', import.meta.url));
+  const j = await editable(new URL('../fixtures/flujos/ruta-conversacion-turno.json', import.meta.url));
   const spec = resolveFlowchartSpec(j.payload)!;
   // Todos los componentes (propios y de terceros) comparten la columna de componentes.
   const carril = spec.nodes.find((n) => n.id === 'ai-op')!.lane;
@@ -656,7 +656,7 @@ denoTest('combinado: H2 los componentes de un mismo carril tienen un ancho homog
 });
 
 denoTest('combinado: X2 en las rutas reales ningún recuadro de grupo abraza un nodo que no es suyo', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const malos: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -673,7 +673,7 @@ denoTest('combinado: X2 en las rutas reales ningún recuadro de grupo abraza un 
 });
 
 denoTest('combinado: X3 en las rutas reales ningún riel pasa por encima del título de un grupo', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const malos: string[] = [];
   for await (const f of Deno.readDir(dir)) {
     if (!f.name.startsWith('ruta-')) continue;
@@ -698,7 +698,7 @@ denoTest('combinado: X3 en las rutas reales ningún riel pasa por encima del tí
 });
 
 denoTest('combinado: X4 en las rutas reales ningún riel corre encima de otro (los que comparten ruta van separados por delta)', async () => {
-  const dir = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+  const dir = new URL('../fixtures/flujos/', import.meta.url);
   const malos: string[] = [];
   const solapa = (a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }, d: { x: number; y: number }): boolean => {
     if (a.x === b.x && c.x === d.x && Math.abs(a.x - c.x) < 1) return Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y)) - Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y)) > 8;

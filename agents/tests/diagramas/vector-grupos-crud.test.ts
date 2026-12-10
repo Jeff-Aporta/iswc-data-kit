@@ -25,7 +25,7 @@ const denoTest = denoTestCon(test);
 
 
 // Datos versionados del kit (proyecto hermético): payloads del lab y fixture del ISS.
-const DIR = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+const DIR = new URL('../fixtures/flujos/', import.meta.url);
 const dentro = (n: Caja, c: Caja): boolean => n.x >= c.x && n.y >= c.y && n.x + n.w <= c.x + c.w && n.y + n.h <= c.y + c.h;
 const toca = (n: Caja, c: Caja): boolean => n.x < c.x + c.w && c.x < n.x + n.w && n.y < c.y + c.h && c.y < n.y + n.h;
 

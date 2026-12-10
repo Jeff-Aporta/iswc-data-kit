@@ -40,5 +40,4 @@ Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que
 
 ## Qué NO es una vista aquí
 
-`view/demo/` es la **galería** (el catálogo de componentes), no una vista. `labs/` son las pruebas de
-campo. Las dos están fuera de la espina documental y no se indexan en este `docs/`.
+`view/demo/` es la **galería** (el catálogo de componentes), no una vista. Está fuera de la espina documental y no se indexa en este `docs/`.

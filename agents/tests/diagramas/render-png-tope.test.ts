@@ -7,7 +7,7 @@
  *   T1 un lienzo grande (20000x20000 a escala 2 = 1600 Mpx) queda en ≤ 36 Mpx, con la proporción
  *      conservada, y rozando el tope (no se encoge de más).
  *   T2 un lienzo pequeño no se toca (k = 1, mismas medidas) y un eje desconocido tampoco.
- *   T3 el lienzo de clases del ISS (labs) ya rasterizado respeta el tope: su IHDR mide ≤ 36 Mpx.
+ *   T3 el lienzo de clases de ejemplo ya rasterizado respeta el tope: su IHDR mide ≤ 36 Mpx.
  *   T4 caja negra: un flujo pequeño renderizado a PNG con el bundle de `dist/cdn` sale con contenido
  *      (bytes muy por encima de un PNG vacío) y con las medidas que anuncia `pngCanvasSize` x 2.
  *      Requiere `deno task build` y el navegador de pruebas (Edge); sin ellos se SALTA con el motivo visible.
@@ -31,7 +31,7 @@ const denoTest = denoTestCon(test);
 // Raíz del repo (antes './' = tests/diagramas/: no hallaba dist/ y el caso se saltaba en silencio).
 const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
 const BUNDLE = 'dist/cdn/view/vistas/components/iswd-flowchart.min.mjs';
-const CLASES_PNG = 'labs/iss-ayudascpia-clases/out/clases.png';
+const CLASES_PNG = 'agents/tests/fixtures/clases.png';
 const ESCALA = 2;
 
 /** Ancho y alto del IHDR de un PNG (bytes 16..24, big-endian). */
@@ -62,7 +62,7 @@ denoTest('png-tope: T2 un lienzo pequeño o con un eje desconocido no se toca', 
 });
 
 denoTest({
-  name: 'png-tope: T3 el PNG de clases del ISS (labs) mide ≤ 36 Mpx',
+  name: 'png-tope: T3 el PNG de clases de ejemplo mide ≤ 36 Mpx',
   ignore: !existsSync(`${RAIZ}${CLASES_PNG}`),
   fn() {
     const { w, h } = medidasPng(readFileSync(`${RAIZ}${CLASES_PNG}`));

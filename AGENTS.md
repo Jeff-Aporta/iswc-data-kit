@@ -37,7 +37,6 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 ## Subproyectos
 
-- [README](labs/README.md) — Los labs son experimentos que no forman parte del kit: miden, comprueban o enseñan algo puntual.
 - [README](src/js/components/iswdt/data/README.md) — Datos: tablas, rejillas, tableros y hojas de calculo.
 - [ag-grid](src/js/components/iswdt/data/ag-grid.md) — tag: iswc-ag-grid
 - [ag-grid.paridad](src/js/components/iswdt/data/ag-grid.paridad.md) — Spec de paridad, escrita con palabras propias a partir del comportamiento

@@ -19,7 +19,7 @@ before(async () => prepararLayouts((await payloadsRutas()).map((r) => r.payload)
 const denoTest = denoTestCon(test);
 
 
-const DIR = new URL('../../../labs/iss-ayudascpia-flujos/payloads/', import.meta.url);
+const DIR = new URL('../fixtures/flujos/', import.meta.url);
 
 async function rutas(): Promise<Array<{ nombre: string; payload: Record<string, unknown> }>> {
   const out: Array<{ nombre: string; payload: Record<string, unknown> }> = [];

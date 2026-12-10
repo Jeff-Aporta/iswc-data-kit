@@ -36,7 +36,7 @@ const denoTest = denoTestCon(test);
 
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-// Fixtures: payloads de flujo estables (copias de los primeros labs), independientes de lo que el lab regenere.
+// Fixtures: payloads de flujo estables (copias estables en fixtures).
 const LAB = join(ROOT, 'agents', 'tests', 'fixtures');
 const labPayload = (slug: string): unknown => JSON.parse(readFileSync(join(LAB, `${slug}.json`), 'utf8')).payload;
 
