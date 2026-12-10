@@ -28,8 +28,8 @@ view/vistas/
   valida contra su esquema Zod (`src/js/consts/schemas/`). Un diagrama que no valida avisa por consola y
   no se pinta.
 - **Galería**: cada componente tiene su ficha y su línea en `view/demo/manifest.json`.
-- **Pruebas**: el contrato de los componentes, en `tests/vistas/contrato-componentes.test.ts`; el
-  comportamiento de cada diagrama, en `tests/diagramas/`.
+- **Pruebas**: el contrato de los componentes, en `agents/tests/vistas/contrato-componentes.test.ts`; el
+  comportamiento de cada diagrama, en `agents/tests/diagramas/`.
 
 Lo que **no** se hace aquí: el shell de una vista, la navegación o el estado de la aplicación. Un
 componente de esta vista se pinta y avisa; quien lo monta es el estudio u otra app.

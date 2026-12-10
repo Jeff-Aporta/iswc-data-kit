@@ -33,7 +33,7 @@ view/estudio/
 - **Registro**: los dos módulos que usa el estudio están declarados en `src/js/kit-tags.ts`
   (`VIEW_TAGS.vistas` y `VIEW_TAGS.editores`), y las páginas se construyen en `src/utils/build.ts`
   (la lista `html`).
-- **Pruebas**: el contrato del JSON y de la URL, en `tests/diagramas/`; el build de las páginas, en el
+- **Pruebas**: el contrato del JSON y de la URL, en `agents/tests/diagramas/`; el build de las páginas, en el
   gate (`deno task test:all`).
 
 Lo que **no** se hace aquí: lógica de dibujo, esquemas de los diagramas ni componentes nuevos. Eso

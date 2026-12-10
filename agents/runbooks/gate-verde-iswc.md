@@ -95,7 +95,7 @@ node agents/runbooks/scripts/gate-verde-iswc/import-map.mjs --repo=<repo-de-la-a
 - `errores_check` no baja → el generador del repo no recorre el grafo completo: mira su `real()` y su bucle
   (los módulos sin remapeo también se recorren).
 - sigue habiendo `TS2307` → falta una clave: el especificador que aparece en el error es EXACTO el que falta.
-- `ok: false` con `motivo: "sin generador"` → el repo no tiene `scripts/gen-import-map.mjs`: se hace a mano
+- `ok: false` con `motivo: "sin generador"` → el repo no tiene `agents/scripts/gen-import-map.mjs`: se hace a mano
   (mismo criterio: clave exacta → fuente `.ts` del kit en el mismo SHA).
 
 ### Paso 4 — Los errores de tipos que queden (narrowing, sin trampas)
@@ -121,7 +121,7 @@ node agents/runbooks/scripts/gate-verde-iswc/navegador.mjs --repo=<repo-de-la-ap
 - `navegador: false` → **no es un error**: en el PC (Windows, con Edge) las cajas negras corren de verdad. En el
   VPS se saltan con el motivo visible en el reporte.
 - hay Edge pero el test sigue en rojo → el test no consulta la disponibilidad: se le añade el `skip` con motivo
-  (`hayNavegadorDePruebas()` en `tests/_shared/navegador.ts` + `skip` con motivo en `deno-test.ts`).
+  (`hayNavegadorDePruebas()` en `agents/tests/_shared/navegador.ts` + `skip` con motivo en `deno-test.ts`).
 
 ### Paso 6 — Gate completo
 

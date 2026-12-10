@@ -3,7 +3,7 @@
  * import-map.mjs — comprueba (y repara) el import map de una app ISWC para que `deno task check` vea los TIPOS del kit.
  *
  * QUE HACE:
- *   1. Si el repo tiene `scripts/gen-import-map.mjs`, lo ejecuta (modo lectura) y cuenta las entradas.
+ *   1. Si el repo tiene `agents/scripts/gen-import-map.mjs`, lo ejecuta (modo lectura) y cuenta las entradas.
  *   2. Comprueba que el `imports` de `deno.json` mapea los módulos del kit a sus fuentes `.ts` (no a los `.min.mjs`).
  *   3. Mide el typecheck: `deno task check` → nº de errores.
  *
@@ -26,7 +26,7 @@ if (!repo || !existsSync(repo)) {
 }
 
 const denoJson = join(repo, 'deno.json');
-const generador = join(repo, 'scripts', 'gen-import-map.mjs');
+const generador = join(repo, 'agents', 'scripts', 'gen-import-map.mjs');
 const out = { ok: true, codigo: 0, repo, entradas: 0, mapea_a_ts: false, errores_check: 0, avisos: [] };
 
 /** Corre un comando en el repo y devuelve su salida (o '' si falla). */

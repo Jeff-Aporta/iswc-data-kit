@@ -3,7 +3,7 @@
  * navegador.mjs — dice si esta máquina tiene el navegador de pruebas (Edge) y qué cajas negras se saltarian.
  *
  * QUE HACE:
- *   1. Busca Edge en las rutas del sistema (las del helper `tests/_shared/navegador.ts`).
+ *   1. Busca Edge en las rutas del sistema (las del helper `agents/tests/_shared/navegador.ts`).
  *   2. Si no lo encuentra, se lo pregunta a Playwright (que lo busca tambien en su cache).
  *   3. Lista los ficheros de test que usan el navegador (cajas negras) y si consultan la disponibilidad
  *      (los que la consultan se saltan con motivo; los que no, fallan en rojo).
@@ -77,7 +77,7 @@ function ficheros(dir, out2 = []) {
   }
   return out2;
 }
-const tests = ficheros(join(repo, 'tests'));
+const tests = ficheros(join(repo, 'agents', 'tests'));
 for (const f of tests) {
   const t = readFileSync(f, 'utf8');
   if (!/lanzarChromium|chromium\.launch|renderDiagramBatch|renderizarLote/.test(t)) continue;

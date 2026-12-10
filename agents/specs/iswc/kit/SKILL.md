@@ -130,7 +130,7 @@ padre lleva su propio `.md` y `.json`, y su `.json` declara de dónde salen los 
 `deno task audit` validan cada tag de `src/manifest.ts` con la misma regla
 (`tests/.audit/motor/validators/cuatro-archivos.ts`): los cuatro archivos, frontmatter con rutas reales,
 secciones de la ficha y demo con `controls`. Un tag registrado fuera del manifest también falla. En las
-apps lo hace `tests/vistas/contrato-componentes.test.ts`. Los contratos por carpeta añaden lo suyo:
+apps lo hace `agents/tests/vistas/contrato-componentes.test.ts`. Los contratos por carpeta añaden lo suyo:
 `contrato-controles`, `contrato-anatomia` y `contrato-estructura`.
 
 **Todo control interactivo cumple lo mismo:**
@@ -308,12 +308,12 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/40b8c2
 - Usar `iswc-split-panel` con un porcentaje alto como sidebar fijo de app (preferir grid CSS).
 - Buscar fuentes del kit en la raíz del repo (`components/`, `styles/`): viven en **`src/`**.
 - Lógica de preview como string o `eval`: en el kit, `IswcComponentPreview.mount()` más el registry.
-- Ignorar `tests/` en git: los `*.test.mjs` se commitean (solo los artefactos van en gitignore).
+- Ignorar `agents/tests/` en git: los `*.test.mjs` se commitean (solo los artefactos van en gitignore).
 - Usar `npm`, `npx` o un bundler para instalar o servir el kit en la app consumidora.
 
 ## Kit: carta de leyes
 
-Antes de cambiar el repo del kit, leer [`specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/40b8c21e95cf6e98055422b810c39817286df051/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `tests/*.test.mjs`.
+Antes de cambiar el repo del kit, leer [`specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/40b8c21e95cf6e98055422b810c39817286df051/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `agents/tests/*.test.mjs`.
 
 ## Checklist pre-entrega
 

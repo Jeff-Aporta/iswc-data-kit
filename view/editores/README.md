@@ -26,8 +26,8 @@ view/editores/
 - **Contrato**: el editor monta el diagrama que edita (`iswd-er-diagram`), así que recibe el mismo
   `payload` que él y devuelve los cambios por eventos.
 - **Galería**: el editor tiene su ficha y su línea en `view/demo/manifest.json`.
-- **Pruebas**: el contrato de los componentes, en `tests/vistas/contrato-componentes.test.ts`; el
-  comportamiento del ER, en `tests/diagramas/`.
+- **Pruebas**: el contrato de los componentes, en `agents/tests/vistas/contrato-componentes.test.ts`; el
+  comportamiento del ER, en `agents/tests/diagramas/`.
 
 Lo que **no** se hace aquí: la app que guarda el documento ni la navegación. Quien monta el editor
 decide qué hacer con lo que cambia.

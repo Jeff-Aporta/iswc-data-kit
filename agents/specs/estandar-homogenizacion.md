@@ -21,7 +21,7 @@ aliases: [estandar-homogenizacion, estructura, docs agents]
    no es guia de uso) y un `.md` es un tema.
 2. **`agents/`**: el material de los agentes, separado del de las personas. `specs/` (el QUE: comportamiento,
    contratos, criterios de aceptacion), `runbooks/` (el COMO: pasos numerados, verificacion por paso, que
-   hacer si falla, rutas PC/VPS e informe fijo) y `scripts/` (las herramientas: con `--ayuda`, salida JSON y
+   hacer si falla, rutas PC/VPS e informe fijo) y `agents/scripts/` (las herramientas: con `--ayuda`, salida JSON y
    codigos 0/1/2). Lo que ya vivia en `specs/` o `runbooks/` de la raiz no se mueve: se indexa.
 3. **`AGENTS.md`**: el indice maestro, **sin huerfanos**. Todo `.md` de la espina documental (raiz, `docs/`,
    `agents/`, `specs/`, `runbooks/`) tiene que estar enlazado. La tabla sale de los ficheros reales: no se

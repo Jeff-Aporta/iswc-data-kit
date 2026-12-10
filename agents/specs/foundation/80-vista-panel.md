@@ -59,16 +59,16 @@ Es la vista de QA del plugin: si los tres se ven bien a la vez, la LIB está bie
 ## 6. Pruebas (WHAT / HOW WEAK)
 
 - [W-PANEL-11] El shell de la vista tiene sus cuatro archivos, su ficha con las seis secciones y su
-  demo con playground en la galería (`tests/vistas/contrato-componentes.test.ts`).
-- [W-PANEL-12] El catálogo de la galería cubre el shell de la vista (`tests/vistas/demo-compartida.test.ts`).
+  demo con playground en la galería (`agents/tests/vistas/contrato-componentes.test.ts`).
+- [W-PANEL-12] El catálogo de la galería cubre el shell de la vista (`agents/tests/vistas/demo-compartida.test.ts`).
 - [W-PANEL-13] La vista abre sola, pinta los tres bloques con la muestra y se ve igual en claro y en
-  oscuro (`tests/e2e/panel.test.ts`).
+  oscuro (`agents/tests/e2e/panel.test.ts`).
 
 ## 7. Notas
 
-- [W-PANEL-13] (la vista en el navegador) **queda declarada y pendiente**: esta LIB no tiene `tests/e2e/`
+- [W-PANEL-13] (la vista en el navegador) **queda declarada y pendiente**: esta LIB no tiene `agents/tests/e2e/`
   todavia, asi que la vista no se abre todavia en un navegador de pruebas. Lo que la cubre hoy son los
-  guardianes genericos (`tests/vistas/contrato-componentes.test.ts`: los cuatro archivos y la ficha del
-  shell; `tests/vistas/demo-compartida.test.ts`: su linea en la galeria) y el typecheck de `view/`.
+  guardianes genericos (`agents/tests/vistas/contrato-componentes.test.ts`: los cuatro archivos y la ficha del
+  shell; `agents/tests/vistas/demo-compartida.test.ts`: su linea en la galeria) y el typecheck de `view/`.
   Cuando la LIB tenga e2e, se siembra el caso minimo que abre `view/panel/index.html` y comprueba que
   pintan los tres bloques.

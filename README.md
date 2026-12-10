@@ -43,8 +43,8 @@ iswc-data-kit/
 │   ├── utils/build.ts          ← build (construirApp con `plugin`)
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
 ├── view/demo/                  ← galería de componentes (manifest.json)
-├── scripts/{build,gate,vendor}/
-├── tests/<area>/*.test.ts      ← pruebas (formato común del kit)
+├── agents/scripts/{build,gate,vendor}/
+├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── agents/specs/               ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
 └── dist/cdn/                   ← artefactos del build (se versionan: es lo que se sirve)
 ```
@@ -59,7 +59,7 @@ iswc-data-kit/
 5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 6. Pines fijos: un SHA de 40 hex del kit en toda la LIB; tools vendorizadas al mismo SHA. Nunca `@main`.
 7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
-8. Specs WHAT primero; pruebas de caja negra en `tests/` con el formato común del kit.
+8. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
 9. Hecho = `deno task test:all` en verde.
 
 Agentes: `AGENTS.md` → `agents/specs/README.md` → `agents/specs/iswc/` (nuevo-componente, demo-componente, nueva-vista, actualizar-pin).

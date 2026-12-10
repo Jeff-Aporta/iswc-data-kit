@@ -62,7 +62,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 ## Excepciones
 
-- `scripts/` no se mueve: scripts/ es el pipeline del producto (build, gate y vendor): lo invocan las tareas de deno.json y usa rutas relativas a src/, assets/ y view/. No se mueve.
+- `agents/scripts/` no se mueve: agents/scripts/ es el pipeline del producto (build, gate y vendor): lo invocan las tareas de deno.json y usa rutas relativas a src/, assets/ y view/. No se mueve.
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
@@ -70,7 +70,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 0. [`docs/README.md`](docs/README.md): el índice de la documentación del repo (y su visor en
    [`docs/index.html`](docs/index.html)). El material de los agentes está en `agents/`
-   ([`specs/`](agents/specs/README.md), [`runbooks/`](agents/runbooks/README.md), [`scripts/`](agents/scripts/README.md)).
+   ([`specs/`](agents/specs/README.md), [`runbooks/`](agents/runbooks/README.md), [`agents/scripts/`](agents/scripts/README.md)).
 1. [`agents/specs/README.md`](agents/specs/README.md) → [`agents/specs/especificar-what.md`](agents/specs/especificar-what.md).
    Componentes del kit disponibles: [`agents/specs/iswc/kit/catalog.md`](agents/specs/iswc/kit/catalog.md) (no reinventes ninguno).
 2. La spec fundación del área (`agents/specs/foundation/NN-*.md`).
@@ -101,13 +101,12 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 6. Pines fijos: un SHA de 40 hex del kit en toda la LIB; tools vendorizadas al mismo SHA. Nunca `@main`.
 7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
-8. Specs WHAT primero; pruebas de caja negra en `tests/` con el formato común del kit.
+8. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
 9. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
    API). Un id armado en ejecución va en `extra` de `assets/dl.js`. Detalle: `10-iconos.md` del estándar.
 10. Hecho = `deno task test:all` en verde.
-11. Estructura: lo de los agentes vive bajo `agents/` (`specs/`, `runbooks/`, `skills/`, `scripts/`); este
-    `AGENTS.md` es el índice maestro y no deja ningún `.md` huérfano. `scripts/` de la raíz es el pipeline
-    del producto (excepción declarada en `.agents.json`).
+11. Estructura: lo de los agentes vive bajo `agents/` (`specs/`, `runbooks/`, `skills/`, `agents/scripts/`); este
+    `AGENTS.md` es el índice maestro y no deja ningún `.md` huérfano. También `agents/scripts/` y `agents/tests/` van en `agents/`.
 
 ## Layout
 
@@ -130,12 +129,12 @@ iswc-datos/
 ├── view/
 │   ├── demo/                   ← galería de componentes (manifest.json)
 │   └── panel/                  ← vista propia (shell `iswdt-panel` + su demo)
-├── scripts/{build,gate,vendor}/ ← pipeline del producto (build, gate, vendor): NO se mueve
-├── tests/<area>/*.test.ts      ← pruebas (formato común del kit)
+├── agents/scripts/{build,gate,vendor}/ ← pipeline del producto (build, gate, vendor): NO se mueve
+├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── agents/                     ← material de los agentes
 │   ├── specs/                  ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
 │   ├── runbooks/               ← los encargos repetibles (el CÓMO)
-│   └── scripts/                ← las herramientas
+│   └── agents/scripts/                ← las herramientas
 ├── docs/                       ← documentación: README.md (índice) + index.html (visor) + 010-General/
 └── dist/cdn/                   ← artefactos del build (se versionan: es lo que se sirve)
 ```
