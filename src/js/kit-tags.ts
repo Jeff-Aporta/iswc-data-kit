@@ -23,7 +23,9 @@ export const KIT_TAGS = [
   'iswc-card',
   'iswc-code',
   'iswc-dialog',
+  'iswc-drawer',
   'iswc-icon',
+  'iswc-split-panel',
   'iswc-tag',
   'iswc-theme-toggle',
   'iswc-toast',
@@ -45,7 +47,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item'];
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-heatmap', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-pie-chart', 'iswc-polar-area-chart', 'iswc-radar-chart', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-treemap', 'iswc-waterfall-chart'];
 
 /**
  * Componentes por vista del plugin.
@@ -55,6 +57,8 @@ export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'i
  */
 export const VIEW_TAGS: Record<string, readonly string[]> = {
   panel: ['iswdt-panel'],
+  vistas: ['iswd-flowchart', 'iswd-sequence-diagram', 'iswd-diagram-lightbox', 'iswd-class-diagram', 'iswd-state-diagram', 'iswd-er-diagram', 'iswd-block-diagram', 'iswd-component-diagram', 'iswd-mindmap', 'iswd-gantt', 'iswd-timeline', 'iswd-org-chart', 'iswd-sankey-diagram', 'iswd-quadrant-chart', 'iswd-venn-diagram', 'iswd-use-case-diagram', 'iswd-swimlane-diagram', 'iswd-journey-map'],
+  editores: ['iswd-er-editor'],
 };
 
 export type AppTag = string;
@@ -79,6 +83,22 @@ export const RUTAS: Record<string, string> = {
   'iswc-trace-log': 'js/components/iswdt/data/trace-log',
   'iswc-transfer-item': 'js/components/iswdt/data/transfer',
   'iswc-transfer': 'js/components/iswdt/data/transfer',
+  'iswc-bar-chart': 'js/components/iswd/charts/bar-chart',
+  'iswc-bubble-chart': 'js/components/iswd/charts/bubble-chart',
+  'iswc-chart': 'js/components/iswd/charts/chart',
+  'iswc-doughnut-chart': 'js/components/iswd/charts/doughnut-chart',
+  'iswc-funnel-chart': 'js/components/iswd/charts/funnel-chart',
+  'iswc-heatmap': 'js/components/iswd/data-viz/heatmap',
+  'iswc-line-chart': 'js/components/iswd/charts/line-chart',
+  'iswc-map-marker': 'js/components/iswd/data-viz/maps',
+  'iswc-maps': 'js/components/iswd/data-viz/maps',
+  'iswc-pie-chart': 'js/components/iswd/charts/pie-chart',
+  'iswc-polar-area-chart': 'js/components/iswd/charts/polar-area-chart',
+  'iswc-radar-chart': 'js/components/iswd/charts/radar-chart',
+  'iswc-scatter-chart': 'js/components/iswd/charts/scatter-chart',
+  'iswc-sparkline': 'js/components/iswd/charts/sparkline',
+  'iswc-treemap': 'js/components/iswd/charts/treemap',
+  'iswc-waterfall-chart': 'js/components/iswd/charts/waterfall-chart',
 };
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es del plugin. */
@@ -102,3 +122,6 @@ export function mapaRutas(): Record<string, string> {
 
 /** Tags que el plugin pide al arrancar (transversales + todas las vistas). */
 export const tagsArranque = (): string[] => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
+
+/** Tags de las VISTAS de diagramas (`iswd-*`): el interruptor de estilo del shell solo manda sobre ellos. */
+export const tagsDiagramas = (): string[] => Object.entries(VIEW_TAGS).filter(([vista]) => vista !== 'panel').flatMap(([, tags]) => [...tags]);

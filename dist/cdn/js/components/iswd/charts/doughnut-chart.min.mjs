@@ -1,0 +1,1 @@
+import{b as o}from"../../../../_chunks/chunk-YHFOE5H5.mjs";import"../../../../_chunks/chunk-CVBNBIKB.mjs";import"../../../../_chunks/chunk-S7CNNWAZ.mjs";window.__isDefineTypedChart?.("iswc-doughnut-chart","doughnut",o);

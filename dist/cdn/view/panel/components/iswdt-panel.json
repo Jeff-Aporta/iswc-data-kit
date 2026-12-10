@@ -1,0 +1,125 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswdt-panel",
+  "category": "datos",
+  "title": "&lt;iswdt-panel&gt;",
+  "titleHtml": false,
+  "storageKey": "docs-iswdt-panel",
+  "description": "Shell de la vista `panel`: indicadores, tabla y metadatos con los componentes de la LIB.",
+  "sections": [
+    {
+      "id": "uso",
+      "title": "Uso",
+      "lede": [
+        "El panel junta los componentes de datos de la LIB (indicadores, tabla y metadatos) para",
+        "revisarlos juntos. Los datos llegan por la prop `datos` o por un",
+        "<code>&lt;script type=\"application/json\"&gt;</code> hijo."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": "<iswdt-panel id=\"panel-demo\"></iswdt-panel>",
+          "target": "#panel-demo",
+          "props": {
+            "datos": {
+              "titulo": "Panel de ventas · Q4",
+              "kpis": [
+                { "id": "ingresos", "label": "Ingresos", "value": "1.249.000", "helper": "vs. trimestre anterior", "trend": "+12,5 %", "trendDirection": "up" },
+                { "id": "pedidos", "label": "Pedidos", "value": "3.842", "helper": "310 al dia", "trend": "+4,1 %", "trendDirection": "up" },
+                { "id": "ticket", "label": "Ticket medio", "value": "325", "helper": "por pedido", "trend": "-1,8 %", "trendDirection": "down" }
+              ],
+              "columnas": [
+                { "field": "cliente", "headerName": "Cliente", "type": "string" },
+                { "field": "pedido", "headerName": "Pedido", "type": "string" },
+                { "field": "importe", "headerName": "Importe", "type": "number", "align": "right" },
+                { "field": "estado", "headerName": "Estado", "type": "string" }
+              ],
+              "filas": [
+                { "cliente": "Talleres Norte", "pedido": "P-1042", "importe": 12400, "estado": "Entregado" },
+                { "cliente": "Distribuciones Sur", "pedido": "P-1043", "importe": 8650, "estado": "En camino" },
+                { "cliente": "Cooperativa Vega", "pedido": "P-1044", "importe": 23100, "estado": "Pendiente" }
+              ],
+              "meta": [
+                {
+                  "title": "Informe",
+                  "rows": [
+                    { "label": "Periodo", "value": "octubre - diciembre" },
+                    { "label": "Moneda", "value": "EUR", "mono": true }
+                  ]
+                }
+              ]
+            }
+          },
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:titulo",
+              "label": "titulo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datos",
+      "title": "Los datos",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<p>La prop <code>datos</code> y el JSON hijo tienen la misma forma: <code>{ titulo, kpis, columnas, filas, meta }</code>. Todo lo que no encaja en el schema se descarta: el panel no inventa datos.</p>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Clave",
+            "Que pinta",
+            "Componente"
+          ],
+          "rows": [
+            [
+              "<code>kpis</code>",
+              "La fila de indicadores.",
+              "<code>iswc-stat-group</code>"
+            ],
+            [
+              "<code>columnas</code> + <code>filas</code>",
+              "La tabla.",
+              "<code>iswc-data-grid</code>"
+            ],
+            [
+              "<code>meta</code>",
+              "Los metadatos (grupos de clave → valor).",
+              "<code>iswc-meta-list</code>"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "Nombre",
+            "Tipo",
+            "Notas"
+          ],
+          "rows": [
+            [
+              "<code>titulo</code>",
+              "string",
+              "El titulo de la cabecera. Si no viene, se usa el <code>titulo</code> de los datos."
+            ],
+            [
+              "<code>datos</code>",
+              "<code>PanelDatos | null</code>",
+              "Se parsea con Zod; lo que no encaja se descarta."
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 ---
-title: iswc-datos · Documentación
+title: iswc-data-kit · Documentación
 Estado: vigente
 Autor: Jeff Aporta
 tags: [docs, indice]
 aliases: [README, readme]
 ---
 
-# iswc-datos · Documentación
+# iswc-data-kit · Documentación
 
 Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib` (estándar **iswc-foundation**): misma estructura, mismas tareas y mismas reglas que las apps iswc.
 

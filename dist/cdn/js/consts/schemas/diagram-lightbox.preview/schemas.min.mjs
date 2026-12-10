@@ -1,0 +1,1 @@
+import{z as e}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@692a88bd57aa8f83d3beccb83c7b74157e6f6cc3/dist/cdn/lib/zod.min.mjs";var o=e.intersection(e.custom(()=>!0),e.object({payload:e.unknown(),open:e.boolean()})),i=e.custom(()=>!0);

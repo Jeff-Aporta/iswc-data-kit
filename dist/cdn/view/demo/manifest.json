@@ -1,62 +1,202 @@
 [
   {
     "tag": "iswc-ag-grid",
-    "file": "../../src/js/components/iswdt/data/ag-grid.json?v=cb4866e4"
+    "file": "../../js/components/iswdt/data/ag-grid.json?v=cb4866e4"
   },
   {
     "tag": "iswc-data-grid",
-    "file": "../../src/js/components/iswdt/data/data-grid.json?v=bab0e8d4"
+    "file": "../../js/components/iswdt/data/data-grid.json?v=bab0e8d4"
   },
   {
     "tag": "iswc-gauge",
-    "file": "../../src/js/components/iswdt/data/gauge.json?v=24d98c88"
+    "file": "../../js/components/iswdt/data/gauge.json?v=24d98c88"
   },
   {
     "tag": "iswc-kanban",
-    "file": "../../src/js/components/iswdt/data/kanban.json?v=a863636d"
+    "file": "../../js/components/iswdt/data/kanban.json?v=a863636d"
   },
   {
     "tag": "iswc-meta-list",
-    "file": "../../src/js/components/iswdt/data/meta-list.json?v=03f8e4bb"
+    "file": "../../js/components/iswdt/data/meta-list.json?v=03f8e4bb"
   },
   {
     "tag": "iswc-pivot-table",
-    "file": "../../src/js/components/iswdt/data/pivot-table.json?v=4020ee51"
+    "file": "../../js/components/iswdt/data/pivot-table.json?v=4020ee51"
   },
   {
     "tag": "iswc-spreadsheet",
-    "file": "../../src/js/components/iswdt/data/spreadsheet.json?v=154d39a9"
+    "file": "../../js/components/iswdt/data/spreadsheet.json?v=154d39a9"
   },
   {
     "tag": "iswc-stat-group",
-    "file": "../../src/js/components/iswdt/data/stat-group.json?v=ec2be7a0"
+    "file": "../../js/components/iswdt/data/stat-group.json?v=ec2be7a0"
   },
   {
     "tag": "iswc-stat",
-    "file": "../../src/js/components/iswdt/data/stat.json?v=5eb3d6b6"
+    "file": "../../js/components/iswdt/data/stat.json?v=5eb3d6b6"
   },
   {
     "tag": "iswc-trace-log",
-    "file": "../../src/js/components/iswdt/data/trace-log.json?v=3730db6e"
+    "file": "../../js/components/iswdt/data/trace-log.json?v=3730db6e"
   },
   {
     "tag": "iswc-transfer",
-    "file": "../../src/js/components/iswdt/data/transfer.json?v=96405140"
+    "file": "../../js/components/iswdt/data/transfer.json?v=96405140"
   },
   {
     "tag": "iswc-kanban-card",
-    "file": "../../src/js/components/iswdt/data/kanban-card.json?v=a21249b8"
+    "file": "../../js/components/iswdt/data/kanban-card.json?v=a21249b8"
   },
   {
     "tag": "iswc-kanban-column",
-    "file": "../../src/js/components/iswdt/data/kanban-column.json?v=a8c87c1e"
+    "file": "../../js/components/iswdt/data/kanban-column.json?v=a8c87c1e"
   },
   {
     "tag": "iswc-transfer-item",
-    "file": "../../src/js/components/iswdt/data/transfer-item.json?v=46881e62"
+    "file": "../../js/components/iswdt/data/transfer-item.json?v=46881e62"
   },
   {
     "tag": "iswdt-panel",
     "file": "../../view/panel/components/iswdt-panel.json?v=05c84bc6"
+  },
+  {
+    "tag": "iswd-flowchart",
+    "file": "../vistas/components/iswd-flowchart.json?v=a7e0e9da"
+  },
+  {
+    "tag": "iswd-sequence-diagram",
+    "file": "../vistas/components/iswd-sequence-diagram.json?v=0ef41404"
+  },
+  {
+    "tag": "iswd-diagram-lightbox",
+    "file": "../vistas/components/iswd-diagram-lightbox.json?v=cd051aa3"
+  },
+  {
+    "tag": "iswd-class-diagram",
+    "file": "../vistas/components/iswd-class-diagram.json?v=d7fc02a1"
+  },
+  {
+    "tag": "iswd-state-diagram",
+    "file": "../vistas/components/iswd-state-diagram.json?v=3f601ddb"
+  },
+  {
+    "tag": "iswd-er-diagram",
+    "file": "../vistas/components/iswd-er-diagram.json?v=2142b0ca"
+  },
+  {
+    "tag": "iswd-block-diagram",
+    "file": "../vistas/components/iswd-block-diagram.json?v=31e08945"
+  },
+  {
+    "tag": "iswd-component-diagram",
+    "file": "../vistas/components/iswd-component-diagram.json?v=591f4ebc"
+  },
+  {
+    "tag": "iswd-mindmap",
+    "file": "../vistas/components/iswd-mindmap.json?v=d5b095fc"
+  },
+  {
+    "tag": "iswd-gantt",
+    "file": "../vistas/components/iswd-gantt.json?v=2a48ff8c"
+  },
+  {
+    "tag": "iswd-timeline",
+    "file": "../vistas/components/iswd-timeline.json?v=1cd50d0b"
+  },
+  {
+    "tag": "iswd-org-chart",
+    "file": "../vistas/components/iswd-org-chart.json?v=02c7b413"
+  },
+  {
+    "tag": "iswd-sankey-diagram",
+    "file": "../vistas/components/iswd-sankey-diagram.json?v=caec0f76"
+  },
+  {
+    "tag": "iswd-quadrant-chart",
+    "file": "../vistas/components/iswd-quadrant-chart.json?v=aa456dac"
+  },
+  {
+    "tag": "iswd-venn-diagram",
+    "file": "../vistas/components/iswd-venn-diagram.json?v=ea855751"
+  },
+  {
+    "tag": "iswd-use-case-diagram",
+    "file": "../vistas/components/iswd-use-case-diagram.json?v=9b437422"
+  },
+  {
+    "tag": "iswd-swimlane-diagram",
+    "file": "../vistas/components/iswd-swimlane-diagram.json?v=e4bff90c"
+  },
+  {
+    "tag": "iswd-journey-map",
+    "file": "../vistas/components/iswd-journey-map.json?v=b4b49160"
+  },
+  {
+    "tag": "iswd-er-editor",
+    "file": "../editores/components/iswd-er-editor.json?v=00840c61"
+  },
+  {
+    "tag": "iswc-bar-chart",
+    "file": "../../js/components/iswd/charts/bar-chart.json?v=117930dd"
+  },
+  {
+    "tag": "iswc-bubble-chart",
+    "file": "../../js/components/iswd/charts/bubble-chart.json?v=70a09612"
+  },
+  {
+    "tag": "iswc-chart",
+    "file": "../../js/components/iswd/charts/chart.json?v=f93cdd97"
+  },
+  {
+    "tag": "iswc-doughnut-chart",
+    "file": "../../js/components/iswd/charts/doughnut-chart.json?v=c34d6745"
+  },
+  {
+    "tag": "iswc-funnel-chart",
+    "file": "../../js/components/iswd/charts/funnel-chart.json?v=daf7648a"
+  },
+  {
+    "tag": "iswc-line-chart",
+    "file": "../../js/components/iswd/charts/line-chart.json?v=7e91758c"
+  },
+  {
+    "tag": "iswc-pie-chart",
+    "file": "../../js/components/iswd/charts/pie-chart.json?v=464063e2"
+  },
+  {
+    "tag": "iswc-polar-area-chart",
+    "file": "../../js/components/iswd/charts/polar-area-chart.json?v=2ce685e1"
+  },
+  {
+    "tag": "iswc-radar-chart",
+    "file": "../../js/components/iswd/charts/radar-chart.json?v=03e8de1b"
+  },
+  {
+    "tag": "iswc-scatter-chart",
+    "file": "../../js/components/iswd/charts/scatter-chart.json?v=9ff55e21"
+  },
+  {
+    "tag": "iswc-sparkline",
+    "file": "../../js/components/iswd/charts/sparkline.json?v=380aba07"
+  },
+  {
+    "tag": "iswc-treemap",
+    "file": "../../js/components/iswd/charts/treemap.json?v=87256929"
+  },
+  {
+    "tag": "iswc-waterfall-chart",
+    "file": "../../js/components/iswd/charts/waterfall-chart.json?v=b70aea88"
+  },
+  {
+    "tag": "iswc-heatmap",
+    "file": "../../js/components/iswd/data-viz/heatmap.json?v=1d0507ef"
+  },
+  {
+    "tag": "iswc-map-marker",
+    "file": "../../js/components/iswd/data-viz/map-marker.json?v=41c2a005"
+  },
+  {
+    "tag": "iswc-maps",
+    "file": "../../js/components/iswd/data-viz/maps.json?v=30973924"
   }
 ]

@@ -1,0 +1,2173 @@
+[
+  {
+    "nombre": "iswd-flowchart",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-flowchart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-flowchart-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-flowchart",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-flowchart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-flowchart-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-flowchart",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-flowchart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-flowchart-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-sequence-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-sequence-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "button#openViewer Abrir el visor 90x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-sequence-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/thumb-up.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/thumb-down.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/store.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/file-document-outline.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/bank-outline.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-sequence-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-sequence-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "button#openViewer Abrir el visor 90x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-sequence-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/thumb-up.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/thumb-down.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/store.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/file-document-outline.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/bank-outline.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-sequence-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-sequence-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-sequence-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/thumb-up.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/thumb-down.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/store.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/file-document-outline.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/bank-outline.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-diagram-lightbox",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-diagram-lightbox",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21"
+    ],
+    "fueraDePantalla": [
+      "pre[Código en html, 10 líneas] <iswd-diagram-lightbox id=\"lb\" derecha=554",
+      "div <iswd-diagram-lightbox id=\"lb\" derecha=540",
+      "span iswd-diagram-lightbox derecha=533",
+      "div <script type=\"module\"> derecha=540",
+      "div const lb = document.getElement derecha=540",
+      "div lb.payload = { preset: 'tk1437 derecha=540",
+      "div lb.open = true; derecha=540",
+      "div // O abrirlo con un click: derecha=540",
+      "div lb.addEventListener('iswc-shar derecha=540",
+      "div console.log('Compartir:', e.de derecha=540",
+      "div }); derecha=540",
+      "div </script> derecha=540"
+    ],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "textarea ",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-diagram-lightbox-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-diagram-lightbox",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-diagram-lightbox",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-diagram-lightbox-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-diagram-lightbox",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-diagram-lightbox",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-diagram-lightbox-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-class-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-class-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-class-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-class-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-class-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-class-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-class-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-class-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-class-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-state-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-state-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-state-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-state-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-state-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-state-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-state-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-state-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-state-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-er-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-er-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-er-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-er-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-er-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-er-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-er-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-er-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-er-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-block-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-block-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-block-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-block-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-block-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-block-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-block-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-block-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-block-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-component-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-component-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-component-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-component-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-component-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-component-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-component-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-component-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-component-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-mindmap",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-mindmap",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-mindmap-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-mindmap",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-mindmap",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-mindmap-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-mindmap",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-mindmap",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-mindmap-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-gantt",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-gantt",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-gantt-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-gantt",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-gantt",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-gantt-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-gantt",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-gantt",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-gantt-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-timeline",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-timeline",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-timeline-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-timeline",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-timeline",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-timeline-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-timeline",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-timeline",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-timeline-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-org-chart",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-org-chart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 4x4",
+      "button[Plegar] − 5x5",
+      "button[Plegar] − 5x5",
+      "button[Plegar] − 5x5",
+      "button[Plegar] − 5x5",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [
+      "pre[Código en javascript, 21 líneas] // Datos (script hijo o propie derecha=840",
+      "div // Datos (script hijo o propie derecha=826",
+      "div // [ derecha=826",
+      "div // { id, title, name, parent derecha=826",
+      "span // { id, title, name, parent derecha=454",
+      "div // ... derecha=826",
+      "div // ] derecha=826",
+      "div  derecha=826",
+      "div const org = document.querySele derecha=826",
+      "span ' derecha=397",
+      "div org.collapse(id); // o .expand derecha=826",
+      "div org.payload = [...]; // altern derecha=826",
+      "span // alternativa al <script type derecha=540",
+      "div  derecha=826",
+      "div org.addEventListener('iswc-sel derecha=826"
+    ],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "b Aureliano Babilonia",
+      "b Renata Remedios «Meme»",
+      "b El niño de la profecía",
+      "b Amaranta Úrsula",
+      "b Aureliano Segundo",
+      "b José Arcadio Segundo",
+      "b Remedios, la bella",
+      "b José Arcadio",
+      "b Aureliano Centeno",
+      "b Aureliano Buendía",
+      "b José Arcadio Buendía",
+      "b Pedro Castaño",
+      "b Carolina Méndez"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-org-chart-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-org-chart",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-org-chart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 8x8",
+      "button[Plegar] − 9x9",
+      "button[Plegar] − 9x9",
+      "button[Plegar] − 9x9",
+      "button[Plegar] − 9x9",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [
+      "pre[Código en javascript, 21 líneas] // Datos (script hijo o propie derecha=995",
+      "div // Datos (script hijo o propie derecha=981",
+      "div // [ derecha=981",
+      "div // { id, title, name, parent derecha=981",
+      "div // ... derecha=981",
+      "div // ] derecha=981",
+      "div  derecha=981",
+      "div const org = document.querySele derecha=981",
+      "div org.collapse(id); // o .expand derecha=981",
+      "div org.payload = [...]; // altern derecha=981",
+      "div  derecha=981",
+      "div org.addEventListener('iswc-sel derecha=981",
+      "div org.addEventListener('iswc-tog derecha=981",
+      "span , derecha=823",
+      "div org.addEventListener('iswc-ope derecha=981"
+    ],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-org-chart-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-org-chart",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-org-chart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-org-chart-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-sankey-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-sankey-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-sankey-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-sankey-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-sankey-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-sankey-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-sankey-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-sankey-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-sankey-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-quadrant-chart",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-quadrant-chart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-quadrant-chart-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-quadrant-chart",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-quadrant-chart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-quadrant-chart-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-quadrant-chart",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-quadrant-chart",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-quadrant-chart-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-venn-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-venn-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-venn-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-venn-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-venn-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-venn-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-venn-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-venn-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-venn-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-use-case-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-use-case-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-use-case-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-use-case-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-use-case-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-use-case-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-use-case-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-use-case-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-use-case-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-swimlane-diagram",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-swimlane-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-swimlane-diagram-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-swimlane-diagram",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-swimlane-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-swimlane-diagram-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-swimlane-diagram",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-swimlane-diagram",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-swimlane-diagram-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-journey-map",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-journey-map",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-journey-map-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-journey-map",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-journey-map",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir visor 78x20",
+      "a Abrir editor 85x20"
+    ],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-journey-map-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-journey-map",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-journey-map",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-journey-map-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-er-editor",
+    "vista": "movil",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-er-editor",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 108x30",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  19x19",
+      "button  19x21",
+      "a Abrir editor (API) 127x20",
+      "a Abrir visor 78x20",
+      "button[Modo editar]  34x34",
+      "button[Modo conectar]  34x34",
+      "button[Agregar entidad]  34x34",
+      "button[Agregar relación]  34x34",
+      "button[Duplicar]  34x34",
+      "button[Borrar selección]  34x34",
+      "button[Deshacer]  34x34",
+      "button[Rehacer]  34x34",
+      "button[Reducir zoom]  34x34",
+      "button[Restablecer zoom]  34x34",
+      "button[Aumentar zoom]  34x34",
+      "button[Copiar JSON]  34x34",
+      "button[Descargar JSON]  34x34",
+      "button[Copiar SVG]  34x34",
+      "button[Descargar SVG]  34x34",
+      "input  42x30",
+      "input  42x30",
+      "input  99x30",
+      "input  99x30",
+      "input  99x30"
+    ],
+    "fueraDePantalla": [
+      "h3 Propiedades derecha=412",
+      "div Vacía · haz clic en una entida derecha=412",
+      "fieldset Estilo Relleno  derecha=412",
+      "legend Estilo derecha=412",
+      "label Relleno derecha=471",
+      "span Relleno derecha=421",
+      "label Borde derecha=471",
+      "span Borde derecha=421",
+      "label Grosor del borde derecha=471",
+      "input  derecha=471",
+      "label Radio derecha=471",
+      "input  derecha=471",
+      "label Opacidad derecha=471",
+      "input  derecha=471",
+      "fieldset Aristas Ruta  derecha=412"
+    ],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-er-editor-movil.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-er-editor",
+    "vista": "tablet",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-er-editor",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [
+      "a Jeff-Aporta/iswc-diagrams 164x15",
+      "iswc-check-icon-button#btn[Cambiar a tema claro]  40x40",
+      "button  40x40",
+      "a Abrir editor (API) 127x20",
+      "a Abrir visor 78x20",
+      "button[Modo editar]  34x34",
+      "button[Modo conectar]  34x34",
+      "button[Agregar entidad]  34x34",
+      "button[Agregar relación]  34x34",
+      "button[Duplicar]  34x34",
+      "button[Borrar selección]  34x34",
+      "button[Deshacer]  34x34",
+      "button[Rehacer]  34x34",
+      "button[Reducir zoom]  34x34",
+      "button[Restablecer zoom]  34x34",
+      "button[Aumentar zoom]  34x34",
+      "button[Copiar JSON]  34x34",
+      "button[Descargar JSON]  34x34",
+      "button[Copiar SVG]  34x34",
+      "button[Descargar SVG]  34x34",
+      "input  42x30",
+      "input  42x30",
+      "input  99x30",
+      "input  99x30",
+      "input  99x30"
+    ],
+    "fueraDePantalla": [
+      "label Relleno derecha=827",
+      "input  derecha=827",
+      "label Borde derecha=827",
+      "input  derecha=827",
+      "label Grosor del borde derecha=827",
+      "input  derecha=827",
+      "label Radio derecha=827",
+      "input  derecha=827",
+      "label Opacidad derecha=827",
+      "input  derecha=827"
+    ],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-er-editor-tablet.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg"
+    ]
+  },
+  {
+    "nombre": "iswd-er-editor",
+    "vista": "escritorio",
+    "url": "http://127.0.0.1:4377/view/demo/#iswd-er-editor",
+    "desbordeHorizontal": false,
+    "tactilesPequenos": [],
+    "fueraDePantalla": [],
+    "imagenesRotas": [],
+    "textoCortado": [
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo",
+      "span Listo"
+    ],
+    "captura": "D:\\VPS\\transversales\\iswc-full\\base\\iswc-diagrams\\docs\\capturas\\auditoria-2026-11-29\\antes\\iswd-er-editor-escritorio.png",
+    "consola": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "red": [
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/weather-sunny.svg",
+      "404 http://127.0.0.1:4377/assets/iconify/mdi/close.svg"
+    ]
+  }
+]

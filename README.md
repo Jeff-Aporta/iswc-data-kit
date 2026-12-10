@@ -1,10 +1,12 @@
-# Datos ISWC
+# iswc-data-kit — Kit de datos ISWC
 
 Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib`
 (estándar **iswc-foundation**): misma estructura, mismas tareas y mismas reglas que las apps iswc.
 
 - **Kit**: `Jeff-Aporta/is-webcomponents` pineado a `40b8c21e95cf6e98055422b810c39817286df051`.
-- **Repo**: `Jeff-Aporta/iswc-datos` · **Prefijo de tags**: `iswdt-`.
+- **Repo**: `Jeff-Aporta/iswc-data-kit` · **Prefijos de tags**: `iswdt-` (principal), `iswd-` (diagramas). Los tags `iswc-*` no cambiaron de nombre.
+- **Publicación**: https://jeff-aporta.github.io/iswc-data-kit/ · loader único `dist/cdn/iswdtLoader.min.mjs` (alias `iswdLoader.min.mjs`, que importa el loader único).
+- **Contenido (consolidación de dic-2026)**: reúne `iswc-datos` (data-grid, ag-grid, gauge, kanban, pivot, spreadsheet…; vista `panel`) e `iswc-diagrams` (gráficos `iswc-*-chart`, 18 diagramas `iswd-*`, editor ER, estudio visor/editor). Los README/AGENTS originales de los absorbidos están en `docs/absorbidos/`.
 - **Demo**: la raíz (`index.html`) — el shell compartido del kit (`<iswc-doc-demo>` + `montarGaleria`).
 
 ## Comandos
@@ -25,7 +27,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 ## Layout
 
 ```
-iswc-datos/
+iswc-data-kit/
 ├── index.html                  ← la demo (shell del kit + catálogo de la LIB)
 ├── deno.json · tsconfig.json   ← `iswc.host`: dónde se publica
 ├── assets/                     ← dl.js (rutas) · iconify/<set>/<n>.svg

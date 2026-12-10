@@ -1,0 +1,44 @@
+---
+title: Las tres vistas de ISWC Diagrams
+Estado: vigente
+Autor: Jeff Aporta
+tags: [iswc-diagrams, docs, vistas]
+aliases: [vistas, estudio]
+---
+
+# Las tres vistas de ISWC Diagrams
+
+Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que cualquier app carga con
+`iswcLoader.loadPlugin`. Sus "vistas" son las carpetas de `view/`, y cada una se abre por su
+`index.html` y se documenta en su `README.md`.
+
+| Vista | Qué es | Página | Componentes |
+| --- | --- | --- | --- |
+| `vistas` | los que **dibujan**: cada diagrama es un tag que recibe el JSON y pinta un SVG | [`view/vistas/index.html`](../../view/vistas/index.html) | 17 diagramas + `iswd-diagram-lightbox` |
+| `editores` | los que además **dejan editar** con el ratón | [`view/editores/index.html`](../../view/editores/index.html) | `iswd-er-editor` |
+| `estudio` | la app que **abre un diagrama por enlace** (`?kind=` y `json=` en base64url), en modo visor o editor | [`view/estudio/index.html`](../../view/estudio/index.html) | — (monta los de las otras dos) |
+
+## El contrato que comparten
+
+1. Un diagrama es un **JSON** (`payload`) validado contra un esquema Zod de
+   `src/js/consts/schemas/`. Un diagrama que no valida avisa por consola y no se pinta.
+2. Cada componente tiene sus **cuatro archivos** (`.ts`, `.scss`, `.md`, `.json`) y su línea en la
+   galería (`view/demo/manifest.json`).
+3. Los tags se declaran **una sola vez**, en `src/js/kit-tags.ts` (`VIEW_TAGS.vistas` y
+   `VIEW_TAGS.editores`), y el build los publica en `dist/cdn/view/<vista>/components/`.
+4. El estudio (`view/estudio/`) es el que **monta** los componentes: el visor los pinta, el editor los
+   deja cambiar y el JSON en vivo se puede compartir por enlace.
+
+## Dónde está cada cosa
+
+- **Contrato y estado de cada vista**: su `README.md` (`view/<vista>/README.md`).
+- **Doc de cada componente**: `view/<vista>/components/<tag>.md` (con su ficha `.json` al lado).
+- **Esquemas del JSON**: `src/js/consts/schemas/`.
+- **Lógica compartida** (specs, layout, routing, temas): `src/js/diagrams/`.
+- **Cómo se construye y se publica**: [`docs/010-General/010-Que-es.md`](../010-General/010-Que-es.md)
+  y el `README.md` de la raíz.
+
+## Qué NO es una vista aquí
+
+`view/demo/` es la **galería** (el catálogo de componentes), no una vista. `labs/` son las pruebas de
+campo. Las dos están fuera de la espina documental y no se indexan en este `docs/`.

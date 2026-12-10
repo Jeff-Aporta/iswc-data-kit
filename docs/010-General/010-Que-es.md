@@ -1,12 +1,12 @@
 ---
-title: Qué es iswc-datos
+title: Qué es iswc-data-kit
 Estado: vigente
 Autor: Jeff Aporta
 tags: [docs, general]
 aliases: [que es, general]
 ---
 
-# Qué es iswc-datos
+# Qué es iswc-data-kit
 
 Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib` (estándar **iswc-foundation**): misma estructura, mismas tareas y mismas reglas que las apps iswc.
 

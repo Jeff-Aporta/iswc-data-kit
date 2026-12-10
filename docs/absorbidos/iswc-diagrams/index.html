@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-palette="delfin" data-icons="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/assets/iconify/">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISWC Diagrams</title>
+  <meta name="description" content="Galería de los diagramas iswd-* (plugin de diagramas del kit ISWC).">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://jeff-aporta.github.io/iswc-diagrams/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ISWC Diagrams">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:title" content="ISWC Diagrams">
+  <meta property="og:description" content="Galería de los diagramas iswd-* (plugin de diagramas del kit ISWC).">
+  <!-- Misma demo que la del kit (iswc-base/index.html): shell <iswc-doc-demo> + galería compartida (montarGaleria), SPA con
+       la selección en ?s=. La app solo aporta su catálogo: view/demo/manifest.json → definiciones iswc-preview/v1. -->
+  <link rel="icon" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/assets/favicon.svg" type="image/svg+xml">
+  <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/lib/zod.min.mjs"}}</script>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/core/loader.min.mjs">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/preview/doc-demo-host.min.mjs">
+  <script type="module">
+    const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@3852636ef32d8a7198f3224b9df90b372eefafa5/dist/cdn/';
+    // 1. Host del kit: configura el loader, tema/paleta y el shell <iswc-doc-demo> (igual que la demo del kit).
+    await import(kit + 'preview/doc-demo-host.min.mjs');
+    const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
+    // 2. El plugin iswd-*: registra sus tags en el loader del kit.
+    await import('./dist/cdn/iswdLoader.min.mjs');
+    // 3. El catálogo de la app (el manifiesto de las fichas).
+    const manifest = new URL('view/demo/manifest.json', location.href);
+    // Los iswd-* cargan EN PARALELO (cada uno se activa al llegar): la galería se monta sin esperar los 19.
+    fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('iswd:', e));
+    await customElements.whenDefined('iswc-doc-demo');
+    await document.querySelector('iswc-doc-demo').whenReady();
+    // 4. Opción de la app en el shell del kit: el interruptor de estilo de los diagramas
+    //    (paradigm = el de Visual Paradigm, antes insoft; o el estilo por defecto). El estado
+    //    viaja en `?s=` como el resto, y el interruptor se aplica a todos los iswd-* de la ficha.
+    const { montarEstiloDiagramas } = await import('./dist/cdn/js/demo/estilo-diagrama.min.mjs');
+    await montarEstiloDiagramas();
+    // 5. La galería compartida con el catálogo de la app.
+    const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
+    await montarGaleria({ manifest, categorias: { diagrams: 'Diagramas', editores: 'Editores', 'data-viz': 'Gráficos' } });
+  </script>
+</head>
+<body>
+  <iswc-doc-demo
+    brand="ISWC Diagrams"
+    brand-icon="mdi:sitemap-outline"
+    brand-href="./"
+    sheets-cache="iswd-gallery-sheets"
+    storage-key-nav="iswd-gallery-nav"
+  ></iswc-doc-demo>
+</body>
+</html>
