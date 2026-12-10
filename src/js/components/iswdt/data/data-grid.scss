@@ -86,7 +86,10 @@
 
 /* Alto: sin alto en el host vale --iswc-grid-height; con alto (o en un contenedor flex/grid) la tabla lo llena y
    barra, pie y resumen quedan dentro del borde. */
-.viewport { position: relative; overflow: auto; flex: 1 1 var(--iswc-grid-height); min-block-size: 0; outline: none; overscroll-behavior: contain; }
+.viewport { position: relative; overflow: auto; display: flex; flex-direction: column; flex: 1 1 var(--iswc-grid-height); min-block-size: 0; outline: none; overscroll-behavior: contain; }
+/* Con alto fijo, el cuerpo crece y el pie (summary, pinned-bottom, agg) queda al fondo aunque haya pocas filas. */
+.viewport > * { flex: 0 0 auto; }
+.viewport > .body { flex: 1 0 auto; }
 .head { position: sticky; inset-block-start: 0; z-index: 4; background: var(--iswc-grid-header-bg); }
 .group-rows { display: flex; flex-direction: column; }
 
