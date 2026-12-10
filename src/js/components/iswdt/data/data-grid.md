@@ -107,6 +107,7 @@ import './data-grid.js';
 | `columnGroupingModel` | lectura/escritura | Declarada por clase. |
 | `rowGroupingModel` | lectura/escritura | Declarada por clase. |
 | `aggregationModel` | lectura/escritura | Declarada por clase. |
+| `summaryModel` | lectura/escritura | Pie fijo de resumen: `{ campo: ['sum','avg', …] }`. Una fila pegada al fondo por función. |
 | `pivotModel` | lectura/escritura | Declarada por clase. |
 | `listViewColumn` | lectura/escritura | Declarada por clase. |
 | `paginationModel` | lectura/escritura | Declarada por clase. |
@@ -334,6 +335,25 @@ No expone.
 ### IntegraciÃ³n con formularios
 
 No declara integraciÃ³n form-associated propia en este mÃ³dulo.
+
+## Pie fijo, columnas y filas congeladas (como en Excel)
+
+Tres piezas opcionales; el consumidor usa las que necesite:
+
+| Qué | Propiedad | Ejemplo |
+| --- | --- | --- |
+| **Pie fijo de resumen** (suma, promedio…) | `summaryModel` | `grid.summaryModel = { ms: ['sum', 'avg'], tokens: ['sum', 'avg'] }` |
+| **Columnas congeladas** a izquierda y derecha | `pinnedColumns` | `grid.pinnedColumns = { left: ['n', 'agente'], right: ['tokens'] }` |
+| **Filas congeladas** arriba y abajo | `pinnedRows` | `grid.pinnedRows = { top: [filaTotal], bottom: [filaMeta] }` |
+
+- `summaryModel` pinta **una fila por función** (en el orden de primera aparición), pegada al fondo aunque se haga
+  scroll, con el nombre de la función («suma», «media») en la primera columna sin resumen. Las funciones son las de
+  `aggregationModel` (`sum`, `avg`, `min`, `max`, `size`…), se calculan sobre las filas FILTRADAS y usan el
+  `valueFormatter` de su columna: para sumar duraciones o tokens, la columna lleva el NÚMERO y el formateador el texto.
+- Es independiente de `aggregationModel` (una función por columna, con su menú) y se pueden usar juntos: abajo del
+  todo el resumen, encima la fila de agregados y encima las filas congeladas de abajo.
+- Las celdas del pie respetan las columnas congeladas (se quedan en su sitio al desplazar en horizontal).
+- CSS parts: `summary-rows` (el bloque) y `summary-row` (cada fila, con `data-fn`).
 
 ## Comportamiento
 

@@ -189,6 +189,7 @@ function aEm(u: number): string {
         </div>
         <div class="pinned-bottom" part="pinned-bottom" role="rowgroup" hidden></div>
         <div class="agg-row" part="aggregation-row" hidden role="row"></div>
+        <div class="summary-rows" part="summary-rows" hidden role="rowgroup"></div>
       </div>
 
       <div class="overlay" part="overlay" hidden></div>
@@ -383,6 +384,7 @@ function aEm(u: number): string {
     #body!: HTMLElement;
     #rowsEl!: HTMLElement;
     #aggRow!: HTMLElement;
+    #summaryRows!: HTMLElement;
     #overlay!: HTMLElement;
     #footer!: HTMLElement;
     #selCount!: HTMLElement;
@@ -411,6 +413,7 @@ function aEm(u: number): string {
     #widthOverrides: Record<string, number> = {};
     #groupingModel: string[] = [];
     #aggregationModel: Record<string, string> = {};
+    #summaryModel: Record<string, string[]> = {};
     #pivotModel: PivotModel | null = null;
     #pivot: { rows: Row[]; columns: ColumnDef[] } | null = null;
     #columnGroups: Array<Record<string, CellValue>> = [];
@@ -430,6 +433,7 @@ function aEm(u: number): string {
     #offsets = new Float64Array(1);
     #leafRows: Row[] = [];
     #footerAgg: Record<string, { fn: string; value: CellValue }> = {};
+    #summaryAgg: { fn: string; values: Record<string, { fn: string; value: CellValue }> }[] = [];
     #widths: Record<string, number> = {};
     #stickyLeft: Record<string, number> = {};
     #stickyRight: Record<string, number> = {};
@@ -471,6 +475,7 @@ function aEm(u: number): string {
       this.#body = $('.body');
       this.#rowsEl = $('.rows');
       this.#aggRow = $('.agg-row');
+      this.#summaryRows = $('.summary-rows');
       this.#overlay = $('.overlay');
       this.#footer = $('.footer');
       this.#selCount = $('.sel-count');
@@ -641,6 +646,20 @@ function aEm(u: number): string {
     get aggregationModel(): Record<string, string> { return { ...this.#aggregationModel }; }
     set aggregationModel(v: Record<string, string> | null | undefined) {
       this.#aggregationModel = { ...(v || {}) };
+      this.#refresh();
+    }
+
+    /**
+     * PIE FIJO DE RESUMEN (10-dic-2026): { campo: ['sum', 'avg', ...] }. Pinta UNA fila pegada al fondo del grid por
+     * cada función (en el orden en que aparece por primera vez), con su nombre en la primera columna sin resumen. Es
+     * independiente de aggregationModel (que admite una sola función por columna y la muestra con su menú).
+     * Las funciones son las de AGGREGATION_FNS (sum, avg, min, max, size…) y se calculan sobre las filas filtradas.
+     */
+    get summaryModel(): Record<string, string[]> { return Object.fromEntries(Object.entries(this.#summaryModel).map(([k, v]) => [k, [...v]])); }
+    set summaryModel(v: Record<string, string | string[]> | null | undefined) {
+      const out: Record<string, string[]> = {};
+      for (const [k, fns] of Object.entries(v || {})) out[k] = (Array.isArray(fns) ? fns : [fns]).filter((f) => !!AGGREGATION_FNS[f]);
+      this.#summaryModel = out;
       this.#refresh();
     }
 
@@ -1187,6 +1206,7 @@ function aEm(u: number): string {
         : visibleRows.map((row: Row) => ({ kind: 'leaf' as const, row, id: this.#idOf(row), depth: 0 }));
 
       this.#footerAgg = aggregateRows(rows, this.#aggregationModel, this.#activeCols, ctx);
+      this.#summaryAgg = this.#summaryFns().map((fn) => ({ fn, values: aggregateRows(rows, Object.fromEntries(Object.entries(this.#summaryModel).filter(([, fns]) => fns.includes(fn)).map(([k]) => [k, fn])), this.#activeCols, ctx) }));
       this.#measure();
       this.#renderAll(totalRows);
     }
@@ -1282,6 +1302,7 @@ function aEm(u: number): string {
       this.#renderPinnedRows(cols);
       this.#renderBody(cols);
       this.#renderAggRow(cols);
+      this.#renderSummaryRows(cols);
       this.#renderFooter(totalRows);
       this.#renderOverlay();
       this.#syncFilterBadge();
@@ -1911,6 +1932,56 @@ function aEm(u: number): string {
       }
       this.#aggRow.replaceChildren(frag);
       this.#aggRow.style.width = this.#rowWidth;
+    }
+
+    /** Las funciones del pie de resumen, en orden de primera aparición. */
+    #summaryFns(): string[] {
+      const out: string[] = [];
+      for (const fns of Object.values(this.#summaryModel)) for (const f of fns) if (!out.includes(f)) out.push(f);
+      return out;
+    }
+
+    /** Pie fijo de resumen: una fila por función; apila las filas fijas del fondo (agregados y filas fijadas). */
+    #renderSummaryRows(cols: ColumnDef[]): void {
+      const filas = this.#summaryAgg;
+      this.#summaryRows.hidden = filas.length === 0;
+      const ctx = this.#ctx();
+      const frag = document.createDocumentFragment();
+      const etiquetaEn = cols.find((c: ColumnDef) => !Object.hasOwn(this.#summaryModel, c.field ?? ''));
+      for (const fila of filas) {
+        const row = document.createElement('div');
+        row.className = 'row summary-row';
+        row.setAttribute('role', 'row');
+        row.setAttribute('part', 'summary-row');
+        row.dataset.fn = fila.fn;
+        row.style.width = this.#rowWidth;
+        for (const col of cols) {
+          const cell = document.createElement('div');
+          cell.className = 'cell agg-cell summary-cell';
+          cell.setAttribute('role', 'gridcell');
+          this.#applyCellGeometry(cell, col);
+          const agg = fila.values[col.field ?? ''];
+          if (agg) cell.textContent = this.#formatSummary(agg, col, ctx);
+          else if (col === etiquetaEn) { cell.textContent = AGGREGATION_FNS[fila.fn]?.label || fila.fn; cell.classList.add('summary-label'); }
+          row.appendChild(cell);
+        }
+        frag.appendChild(row);
+      }
+      this.#summaryRows.replaceChildren(frag);
+      // Las filas fijas del fondo se apilan: resumen abajo del todo, encima los agregados y encima las filas fijadas.
+      const alto = (el: HTMLElement) => (el.hidden ? 0 : el.offsetHeight / this.#pxU);
+      const hResumen = alto(this.#summaryRows);
+      this.#aggRow.style.insetBlockEnd = aEm(hResumen);
+      this.#pinnedBottom.style.insetBlockEnd = aEm(hResumen + alto(this.#aggRow));
+    }
+
+    /** El valor de una celda del resumen, con el formato de su columna (sin el prefijo de la función). */
+    #formatSummary(agg: { fn: string; value: CellValue }, col: ColumnDef, ctx: { grid: IswcDataGrid; api: IswcDataGrid }): string {
+      if (agg.value == null || Number.isNaN(agg.value as number)) return '';
+      const proxyRow: Row = col?.field ? { [col.field]: agg.value } : {};
+      const text = formattedValue(agg.value, proxyRow, col, ctx);
+      if (text != null && text !== '' && text !== '!') return String(text);
+      return typeof agg.value === 'number' ? agg.value.toLocaleString('es-CO', { maximumFractionDigits: 2 }) : String(agg.value);
     }
 
     #renderFooter(totalRows: number): void {
