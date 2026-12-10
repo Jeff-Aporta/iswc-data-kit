@@ -3,7 +3,9 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { ocultarSlotsVacios } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import css from 'iswc:css';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-void Promise.all(['iswc-button', 'iswc-icon', 'iswc-switch'].map((t) => pedirTag(t)));
+import { dialogoAvance, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
+import type { EventoTablero, FichaDetalle, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
+void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
 import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.schemas.js';
 
 /**
@@ -85,18 +87,59 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
         <div class="meta" part="meta"></div>
         <div class="content"><slot></slot></div>
       </div>
+      <button type="button" class="nota" part="note" hidden><iswc-icon name="mdi:note-text-outline"></iswc-icon><span class="mq"><span class="mq-txt"></span></span></button>
+      <div class="tiempo" part="timer" hidden>
+        <div class="t-fila"><iswc-icon name="mdi:timer-outline"></iswc-icon><span class="t-usado"></span><span class="t-resta"></span></div>
+        <iswc-progress-bar class="t-barra" label="Tiempo de la etapa"></iswc-progress-bar>
+      </div>
+      <div class="acciones" part="actions" hidden>
+        <slot name="actions"></slot>
+        <span class="acc-fin">
+          <iswc-button class="rechazar" variant="text" color="danger" padding="square" size="small" title="Rechazar" aria-label="Rechazar" hidden><iswc-icon name="mdi:close-circle-outline"></iswc-icon></iswc-button>
+          <iswc-button class="siguiente" variant="soft" color="brand" size="small" part="next" hidden><iswc-icon slot="end" name="mdi:arrow-right"></iswc-icon><span class="sig-txt"></span></iswc-button>
+        </span>
+      </div>
       <div class="footer" part="footer" hidden><slot name="footer"></slot></div>
     </div>
   `;
 
-  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection'];
-  const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant'];
-  const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow'];
+  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'move-dialog'];
+  const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label'];
+  const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected'];
+  /** Tarjeta con su estado de flujo (propiedades de IswcKanbanCard). */
+  type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; members: CardFlujo[]; estimates: Record<string, number>; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean): void };
+  /** Argumento del gancho beforeMove del consumidor. */
+  type AvanceKanban = { cards: HTMLElement[]; from: string; to: string; via: 'next' | 'drag' | 'api' };
 
   type Pos = { col: HTMLElement | null; sig: Node | null };
   type Movimiento = { cards: HTMLElement[]; antes: Pos[]; despues: Pos[] };
   // Historial de cada tablero (las columnas registran aquí sus movimientos).
   const historiales = new WeakMap<HTMLElement, (m: Movimiento) => void>();
+  /** Pila visual de las tarjetas del lote para setDragImage (máx. 4 visibles + contador). */
+  const fantasmaDe = (origen: HTMLElement, lote: HTMLElement[]): HTMLElement => {
+    const ancho = origen.getBoundingClientRect().width;
+    const caja = document.createElement('div');
+    caja.style.cssText = 'position:fixed;inset-block-start:-200vh;inset-inline-start:0;display:flex;flex-direction:column;gap:.375em;padding:1.5em 0;' +
+      'inline-size:' + ancho + 'px;mask-image:linear-gradient(transparent,#000 1.5em,#000 calc(100% - 1.5em),transparent);pointer-events:none;';
+    const visibles = [origen, ...lote.filter((c) => c !== origen)].slice(0, 4);
+    for (const c of visibles) {
+      const copia = c.cloneNode(true) as HTMLElement;
+      copia.removeAttribute('id');
+      copia.classList.remove('iswc-dragging');
+      // El clon no está en su columna: se le copian tono y variante calculados.
+      const cs = getComputedStyle(c);
+      copia.style.setProperty('--iswc-kanban-accent', cs.getPropertyValue('--iswc-kanban-accent'));
+      copia.dataset.variant = c.dataset.variant || 'accent';
+      caja.appendChild(copia);
+    }
+    if (lote.length > visibles.length) {
+      const mas = document.createElement('div');
+      mas.textContent = '+' + (lote.length - visibles.length);
+      mas.style.cssText = 'align-self:center;font:600 .8em system-ui;padding:.2em .7em;border-radius:99em;background:var(--iswc-color-brand,#3b82f6);color:#fff;';
+      caja.appendChild(mas);
+    }
+    return caja;
+  };
   const posDe = (c: HTMLElement): Pos => ({ col: c.parentElement, sig: c.nextSibling });
 
   class IswcKanban extends IswcElement {
@@ -122,23 +165,54 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
           <span class="sel-info" part="selection-info"></span>
           <span class="spacer"></span>
           <slot name="toolbar-end"></slot>
-          <label class="auto"><iswc-switch class="auto-sw" size="small"></iswc-switch><span>Autoguardado</span></label>
-          <iswc-button class="save" variant="soft" color="brand" size="small" title="Guardar (Ctrl+S)"><iswc-icon slot="start" name="mdi:content-save-outline"></iswc-icon>Guardar</iswc-button>
+          <iswc-button class="save" variant="plain" color="neutral" padding="square" title="Guardar (Ctrl+S)" aria-label="Guardar"><iswc-icon name="mdi:content-save-outline"></iswc-icon></iswc-button>
+          <iswc-dropdown class="cfg" placement="bottom-end">
+            <iswc-button slot="trigger" variant="plain" color="neutral" padding="square" title="Configuración" aria-label="Configuración"><iswc-icon name="mdi:cog-outline"></iswc-icon></iswc-button>
+            <iswc-dropdown-item class="auto-item" type="checkbox" value="autosave">Autoguardado</iswc-dropdown-item>
+          </iswc-dropdown>
         </div>
-        <div class="board" part="board"><slot></slot></div>`;
+        <div class="board" part="board"><slot></slot></div>
+        <div class="rechazados" part="rejected-strip" hidden>
+          <button type="button" class="rch-titulo" part="rejected-title"><iswc-icon name="mdi:cancel"></iswc-icon><span>Rechazados</span><span class="rch-n"></span></button>
+          <div class="rch-lista"><slot name="rejected"></slot></div>
+        </div>`;
       this.#barra = sh.querySelector<HTMLElement>('.toolbar')!;
       historiales.set(this, (m) => this.#registrar(m));
       sh.querySelector('.undo')!.addEventListener('click', () => this.undo());
       sh.querySelector('.redo')!.addEventListener('click', () => this.redo());
       sh.querySelector('.save')!.addEventListener('click', () => this.save());
-      sh.querySelector('.auto-sw')!.addEventListener('change', (e) => this.toggleAttribute('autosave', !!(e.target as HTMLInputElement).checked));
+      sh.querySelector('.rch-titulo')!.addEventListener('click', () => this.openDetail('rechazos'));
+      // Pedidos de las tarjetas (botones propios del kit dentro de cada una).
+      this.addEventListener('iswc-kanban-next-request', (e) => { e.stopPropagation(); void this.next((e as CustomEvent).detail.card); });
+      this.addEventListener('iswc-kanban-reject-request', (e) => { e.stopPropagation(); void this.openReject((e as CustomEvent).detail.card); });
+      // Doble clic en una tarjeta: «iswc-kanban-card-open» (cancelable). Si nadie lo cancela, abre el detalle.
+      this.addEventListener('dblclick', (e) => {
+        const card = (e.target as HTMLElement).closest?.('iswc-kanban-card') as CardFlujo | null;
+        if (!card || card.parentElement?.parentElement !== this) return;
+        if (e.composedPath().some((n) => (n as HTMLElement).classList?.contains('acciones'))) return;
+        const ev = new CustomEvent('iswc-kanban-card-open', { detail: { card, stage: this.stageOf(card.parentElement) }, cancelable: true, bubbles: true, composed: true });
+        if (this.dispatchEvent(ev)) this.openDetail(card.rejection ? 'rechazos' : 'notas');
+      });
+      this.addEventListener('iswc-kanban-note-click', (e) => { const c = (e as CustomEvent).detail.card as CardFlujo; this.openDetail(c.rejection ? 'rechazos' : 'notas'); });
+      // Menú de configuración (como el engranaje de un editor): por ahora, autoguardado.
+      sh.querySelector('.cfg')!.addEventListener('iswc-dropdown-item-select', (e) => {
+        const item = (e as CustomEvent).detail?.item ?? e.target;
+        if ((item as HTMLElement).getAttribute?.('value') === 'autosave') this.toggleAttribute('autosave', !this.hasAttribute('autosave'));
+      });
       this.addEventListener('click', (e) => this.#clic(e));
       this.addEventListener('keydown', (e) => this.#tecla(e));
       // Perder el foco (Tab, otra ventana del documento) deselecciona, como en un explorador de archivos.
       this.addEventListener('focusout', (e) => {
         const rel = e.relatedTarget as Node | null;
         if (rel && (this.contains(rel) || this.shadowRoot!.contains(rel))) return;
-        this.clearSelection();
+        // Sin destino: puede ser un arrastre (la tarjeta enfocada cambió de columna) o que la pestaña o la
+        // ventana perdió el foco. Ninguno de los dos es "salir del tablero": se decide un tick después.
+        setTimeout(() => {
+          if (dragCard || !document.hasFocus()) return;
+          const activo = document.activeElement;
+          if (activo && (activo === this || this.contains(activo))) return;
+          this.clearSelection();
+        }, 0);
       });
     }
     // Clic fuera del tablero deselecciona.
@@ -151,12 +225,15 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       this.#mo = new MutationObserver(() => this.#sync());
       this.#mo.observe(this, { childList: true });
       document.addEventListener('pointerdown', this.#fuera, true);
+      this.#reloj = setInterval(() => this.#tic(), 1000) as unknown as number;
+      queueMicrotask(() => this.#tic());
     }
     override disconnectedCallback(): void {
       super.disconnectedCallback();
       this.#mo?.disconnect();
       this.#mo = null;
       document.removeEventListener('pointerdown', this.#fuera, true);
+      clearInterval(this.#reloj);
     }
     override attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
       super.attributeChangedCallback(name, oldVal, newVal);
@@ -182,15 +259,16 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
         if (v && (!col.hasAttribute('variant') || col.dataset.variantHeredada)) { col.setAttribute('variant', v); col.dataset.variantHeredada = '1'; }
       }
       this.#barra.hidden = !this.hasAttribute('toolbar');
-      const sw = this.shadowRoot!.querySelector<HTMLElement & { checked: boolean }>('.auto-sw');
-      if (sw) sw.checked = this.hasAttribute('autosave');
+      this.shadowRoot!.querySelector('.auto-item')?.toggleAttribute('checked', this.hasAttribute('autosave'));
       this.#pintarBarra();
     }
     #pintarBarra() {
       const sh = this.shadowRoot!;
       sh.querySelector('.undo')?.toggleAttribute('disabled', !this.canUndo);
       sh.querySelector('.redo')?.toggleAttribute('disabled', !this.canRedo);
-      sh.querySelector('.save')?.toggleAttribute('disabled', !this.#sucio);
+      const save = sh.querySelector<HTMLElement>('.save');
+      save?.toggleAttribute('disabled', !this.#sucio || this.hasAttribute('autosave'));
+      if (save) save.title = this.hasAttribute('autosave') ? 'Autoguardado activo' : 'Guardar (Ctrl+S)';
       const n = this.selected.length;
       const info = sh.querySelector('.sel-info');
       if (info) info.textContent = n ? n + (n === 1 ? ' seleccionada' : ' seleccionadas') : '';
@@ -214,6 +292,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
     #marcar(c: HTMLElement, on: boolean) { c.toggleAttribute('selected', on); c.setAttribute('aria-selected', String(on)); }
     #avisarSeleccion() { this.#pintarBarra(); emit(this, 'iswc-kanban-selection-change', { selected: this.selected }); }
     #clic(e: MouseEvent) {
+      if (e.composedPath().some((n) => (n as HTMLElement).classList?.contains('acciones') || (n as HTMLElement).classList?.contains('nota'))) return;
       const card = e.composedPath().find((n) => (n as HTMLElement).tagName === 'ISWC-KANBAN-CARD') as HTMLElement | undefined;
       if (this.selection === 'none') return;
       if (!card) {
@@ -229,7 +308,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       } else if (e.shiftKey && this.#ancla && this.selection === 'multiple') {
         const todas = this.#cards;
         const [a, b] = [todas.indexOf(this.#ancla), todas.indexOf(card)].sort((x, y) => x - y);
-        if (a >= 0) { for (const c of todas.slice(a, b + 1)) this.#marcar(c, true); this.#avisarSeleccion(); }
+        if (a !== undefined && b !== undefined && a >= 0) { for (const c of todas.slice(a, b + 1)) this.#marcar(c, true); this.#avisarSeleccion(); }
       } else this.select(card);
     }
     #tecla(e: KeyboardEvent) {
@@ -251,10 +330,10 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
     #registrar(m: Movimiento) { this.#pila.push(m); this.#rehacer = []; this.#cambio(); }
     #aplicar(m: Movimiento, pos: Pos[]) {
       for (let i = m.cards.length - 1; i >= 0; i--) {
-        const p = pos[i];
+        const p = pos[i]!;
         if (!p.col) continue;
         const sig = p.sig && p.sig.parentNode === p.col ? p.sig : null;
-        p.col.insertBefore(m.cards[i], sig);
+        p.col.insertBefore(m.cards[i]!, sig);
       }
       for (const col of this.#columnas) (col as HTMLElement & { refreshBadge?: () => void }).refreshBadge?.();
     }
@@ -269,6 +348,269 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
         clearTimeout(this.#tAuto);
         this.#tAuto = setTimeout(() => this.save('auto'), Number(this.getAttribute('autosave-delay')) || 800) as unknown as number;
       }
+    }
+
+    // ── Flujo: etapas, avance, tiempos, rechazos, grupos ─────────────────────────────────────────
+    #reloj = 0;
+    #bitacora: EventoTablero[] = [];
+    #recordado = new Map<string, number>();
+    /** Gancho del consumidor antes de cada cambio de etapa: devuelve false para cancelar o { note, files }. */
+    beforeMove: ((a: AvanceKanban) => ResultadoAvance | Promise<ResultadoAvance>) | null = null;
+    /** Bitácora de eventos (avances, alertas, rechazos, recordatorios). */
+    get log(): EventoTablero[] { return [...this.#bitacora]; }
+    #anotar(type: string, text: string, card?: HTMLElement) {
+      this.#bitacora.push({ at: Date.now(), type, text, card: card?.getAttribute('heading') || undefined });
+      if (this.#bitacora.length > 500) this.#bitacora.shift();
+    }
+    /** Id de etapa de una columna: stage, id o título. */
+    stageOf(col: Element | null): string { return col ? col.getAttribute('stage') || col.id || col.getAttribute('title') || '' : ''; }
+    /** Etapas en orden: atributo flow (ids separados por coma) o el orden de las columnas. */
+    get stages(): string[] {
+      const f = this.getAttribute('flow');
+      return f ? f.split(',').map((x) => x.trim()).filter(Boolean) : this.#columnas.map((c) => this.stageOf(c));
+    }
+    columnOf(stage: string): HTMLElement | null { return this.#columnas.find((c) => this.stageOf(c) === stage) ?? null; }
+    stageName(stage: string): string { return this.columnOf(stage)?.getAttribute('title') || stage; }
+    nextStage(stage: string): string | null { const e = this.stages; const i = e.indexOf(stage); return i >= 0 && i < e.length - 1 ? e[i + 1] ?? null : null; }
+    #presupuesto(card: CardFlujo, stage: string): number {
+      const propio = card.estimates?.[stage];
+      if (propio != null) return Number(propio);
+      return Number(this.columnOf(stage)?.getAttribute('sla')) || 0;
+    }
+    /** Todas las tarjetas: en columnas, rechazadas y las agrupadas dentro de unidades. */
+    get #todas(): CardFlujo[] {
+      const vistas = [...this.querySelectorAll<CardFlujo>('iswc-kanban-card')];
+      return [...vistas, ...vistas.flatMap((c) => c.members ?? [])];
+    }
+    /** El diálogo por defecto del avance (nota y adjuntos), para usarlo desde un beforeMove propio. */
+    promptMove(a: AvanceKanban): Promise<ResultadoAvance> {
+      const nombres = a.cards.map((c) => c.getAttribute('heading')).join(', ');
+      return dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(a.to), nombres + ' · de ' + this.stageName(a.from) + ' a ' + this.stageName(a.to));
+    }
+    /** Avanza una tarjeta (o el lote seleccionado de su columna) a la etapa siguiente. */
+    async next(card: HTMLElement): Promise<boolean> {
+      const desde = this.stageOf(card.parentElement);
+      const hacia = this.nextStage(desde);
+      if (!hacia) return false;
+      const lote = card.hasAttribute('selected') ? this.selected.filter((c) => c.parentElement === card.parentElement) : [card];
+      return this.move(lote.length ? lote : [card], hacia, { via: 'next' });
+    }
+    /**
+     * Cambia de etapa. Pasa por la regla de grupo, el gancho beforeMove (o el diálogo con nota si hay
+     * move-dialog), registra tiempos y notas, deja historial y emite iswc-kanban-stage-change.
+     */
+    async move(cards: HTMLElement[], to: string | HTMLElement, opts: { via?: 'next' | 'drag' | 'api'; before?: Node | null } = {}): Promise<boolean> {
+      const via = opts.via ?? 'api';
+      const destino = typeof to === 'string' ? this.columnOf(to) : to;
+      if (!destino) return false;
+      const etapa = this.stageOf(destino);
+      let lote = (cards as CardFlujo[]).filter((c) => !c.rejection && c.parentElement !== destino);
+      if (!lote.length) return false;
+      const desde = this.stageOf(lote[0]!.parentElement);
+      // Regla de grupo: entran todas juntas y solo si todas están listas en la etapa anterior.
+      if (destino.hasAttribute('requires-group')) {
+        const previa = this.stages[this.stages.indexOf(etapa) - 1];
+        const grupos = [...new Set(lote.map((c) => c.getAttribute('group')).filter(Boolean))] as string[];
+        const completo: CardFlujo[] = [];
+        for (const g of grupos) {
+          const miembros = this.#todas.filter((c) => c.getAttribute('group') === g && !c.rejection && !c.hasAttribute('unit') && c.isConnected);
+          const faltan = miembros.filter((c) => this.stageOf(c.parentElement) !== previa);
+          if (faltan.length) {
+            const nombres = faltan.map((c) => c.getAttribute('heading')).join(', ');
+            this.#anotar('bloqueo', 'No pasa a ' + this.stageName(etapa) + ': faltan ' + nombres);
+            emit(this, 'iswc-kanban-blocked', { cards: lote, to: etapa, missing: faltan, reason: 'group-incomplete' });
+            return false;
+          }
+          completo.push(...miembros);
+        }
+        if (grupos.length) lote = completo;
+      }
+      // Una unidad que entra a una columna ungroup se abre en sus tarjetas (heredan el tiempo vivido juntas).
+      // En cualquier otra etapa sigue siendo una sola unidad.
+      const abiertas: CardFlujo[] = [];
+      if (destino.hasAttribute('ungroup')) {
+        lote = lote.flatMap((c) => {
+          if (!c.hasAttribute('unit') || !c.members?.length) return [c];
+          abiertas.push(c);
+          return c.members.map((m) => { const mm = m as CardFlujo; mm.track = [...mm.track, ...c.track.map((t) => ({ ...t }))]; mm.notes = [...mm.notes, ...c.notes]; return mm; });
+        });
+      }
+      let res: ResultadoAvance = {};
+      if (this.beforeMove) res = await this.beforeMove({ cards: lote, from: desde, to: etapa, via });
+      else if (this.hasAttribute('move-dialog')) {
+        const nombres = lote.map((c) => c.getAttribute('heading')).join(', ');
+        res = await dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(etapa), nombres + ' · de ' + this.stageName(desde) + ' a ' + this.stageName(etapa));
+      }
+      if (res === false) {
+        // Cancelado: las tarjetas abiertas vuelven a ser solo miembros (su tiempo queda en la unidad).
+        for (const u of abiertas) for (const m of u.members as CardFlujo[]) { m.track = m.track.slice(0, m.track.length - u.track.length); m.notes = m.notes.slice(0, m.notes.length - u.notes.length); }
+        this.#anotar('cancelado', 'Cancelado el paso a ' + this.stageName(etapa));
+        return false;
+      }
+      for (const u of abiertas) { u.remove(); u.members = []; }
+      const ahora = Date.now();
+      const antes = lote.map(posDe);
+      const nota: NotaPaso = { at: ahora, from: desde, to: etapa, text: res?.note || '', files: res?.files || [] };
+      for (const c of lote) {
+        const t = c.track.at(-1);
+        if (t && !t.leave) t.leave = ahora;
+        c.track.push({ stage: etapa, enter: ahora, budget: this.#presupuesto(c, etapa) });
+        c.notes.push(nota);
+        c.classList.remove('iswc-fx-pulse', 'iswc-fx-radar', 'iswc-fx-danger', 'iswc-fx-warning');
+        destino.insertBefore(c, opts.before && opts.before.parentNode === destino ? opts.before : null);
+      }
+      let movidas: HTMLElement[] = lote;
+      if (destino.hasAttribute('requires-group')) movidas = this.#agrupar(lote, destino, etapa, nota);
+      else if (abiertas.length) this.clearHistory();
+      else this.#registrar({ cards: lote, antes, despues: lote.map(posDe) });
+      for (const col of this.#columnas) (col as HTMLElement & { refreshBadge?: () => void }).refreshBadge?.();
+      this.#anotar('etapa', lote.map((c) => c.getAttribute('heading')).join(', ') + ': ' + this.stageName(desde) + ' → ' + this.stageName(etapa) + (nota.text ? ' · «' + nota.text + '»' : ''));
+      emit(this, 'iswc-kanban-stage-change', { cards: movidas, from: desde, to: etapa, note: nota.text, files: nota.files, via });
+      this.#tic();
+      return true;
+    }
+    /** Junta en una unidad las tarjetas dadas que comparten grupo, en su columna actual (p. ej. un pedido que entra). */
+    unite(cards: HTMLElement[]): HTMLElement[] {
+      const lista = cards as CardFlujo[];
+      const col = lista[0]?.parentElement;
+      if (!col) return [];
+      const etapa = this.stageOf(col);
+      const ahora = Date.now();
+      const r = this.#agrupar(lista, col, etapa, { at: ahora, from: '', to: etapa, text: '', files: [] });
+      this.#tic();
+      return r;
+    }
+    /** Junta las tarjetas de cada grupo en una unidad (una sola tarjeta que lleva a las demás). */
+    #agrupar(lote: CardFlujo[], destino: HTMLElement, etapa: string, nota: NotaPaso): HTMLElement[] {
+      const unidades: HTMLElement[] = [];
+      const grupos = new Map<string, CardFlujo[]>();
+      for (const c of lote) { const g = c.getAttribute('group') || ''; grupos.set(g, [...(grupos.get(g) ?? []), c]); }
+      for (const [g, miembros] of grupos) {
+        if (!g) { unidades.push(...miembros); continue; }
+        const u = document.createElement('iswc-kanban-card') as CardFlujo;
+        u.setAttribute('unit', '');
+        u.setAttribute('group', g);
+        u.setAttribute('heading', miembros[0]!.getAttribute('group-label') || g);
+        u.setAttribute('meta', miembros.length + ' en una sola unidad');
+        u.innerHTML = '<ul class="iswc-kanban-unidad">' + miembros.map((m) => '<li>' + (m.getAttribute('heading') || '') + '</li>').join('') + '</ul>';
+        destino.insertBefore(u, miembros[0]!);
+        for (const m of miembros) { const t = m.track.at(-1); if (t && !t.leave) t.leave = nota.at; m.remove(); }
+        u.members = miembros;
+        u.track = [{ stage: etapa, enter: nota.at, budget: Number(destino.getAttribute('sla')) || 0 }];
+        u.notes = [nota];
+        unidades.push(u);
+        this.#anotar('grupo', 'Grupo ' + (u.getAttribute('heading') || g) + ' pasa como una unidad (' + miembros.length + ')');
+        emit(this, 'iswc-kanban-group', { unit: u, members: miembros, stage: etapa });
+      }
+      // Agrupar no se deshace con Ctrl+Z.
+      this.clearHistory();
+      return unidades;
+    }
+    /** Rechaza una tarjeta: deja de contar tiempo, no avanza y pasa a la franja de rechazados. */
+    reject(card: HTMLElement, r: Partial<Rechazo> & { reason: string }) {
+      const c = card as CardFlujo;
+      const rechazo: Rechazo = { by: r.by || 'admin', reason: r.reason, note: r.note || '', at: r.at || Date.now() };
+      const t = c.track.at(-1);
+      if (t && !t.leave) t.leave = rechazo.at;
+      const desde = this.stageOf(c.parentElement);
+      c.rejection = rechazo;
+      c.setAttribute('rejected', '');
+      c.removeAttribute('selected');
+      c.classList.remove('iswc-fx-pulse', 'iswc-fx-radar', 'iswc-fx-danger', 'iswc-fx-warning');
+      c.slot = 'rejected';
+      this.appendChild(c);
+      for (const col of this.#columnas) (col as HTMLElement & { refreshBadge?: () => void }).refreshBadge?.();
+      this.#anotar('rechazo', (c.getAttribute('heading') || '') + ' rechazada por ' + (rechazo.by === 'cliente' ? 'el cliente' : 'administración') + ': ' + rechazo.reason, c);
+      emit(this, 'iswc-kanban-reject', { card: c, from: desde, ...rechazo });
+      this.#tic();
+    }
+    /** Abre el diálogo de rechazo y rechaza si se confirma. */
+    async openReject(card: HTMLElement): Promise<boolean> {
+      const r = await dialogoRechazo(this.shadowRoot!, card.getAttribute('heading') || '');
+      if (!r) return false;
+      this.reject(card, r);
+      return true;
+    }
+    /** Métricas por tarjeta: tramos por etapa, tiempo usado y estimado total (suma de etapas del flujo). */
+    metrics(): FichaDetalle[] {
+      const ahora = Date.now();
+      return this.#todas.map((c) => {
+        const usado = (c.track ?? []).reduce((s, t) => s + ((t.leave ?? ahora) - t.enter) / 1000, 0);
+        const estimado = this.stages.reduce((s, e) => s + this.#presupuesto(c, e), 0);
+        const t = c.track?.at(-1);
+        const restante = t && !t.leave && t.budget ? t.budget - (ahora - t.enter) / 1000 : null;
+        return { heading: c.getAttribute('heading') || '', stage: c.rejection ? '' : (t?.stage ?? this.stageOf(c.parentElement)), note: c.getAttribute('note') || '', notes: c.notes ?? [], rechazo: c.rejection, tramos: c.track ?? [], estimado, usado, restante };
+      });
+    }
+    /** Diálogo de detalle (pestañas Notas · Rechazos · Métricas) abierto en «tab». */
+    openDetail(tab: 'notas' | 'rechazos' | 'metricas' = 'notas') {
+      return dialogoDetalle(this.shadowRoot!, this.metrics(), this.#bitacora, tab, (s) => this.stageName(s));
+    }
+    /** Cada segundo: tramos, cronómetros, alertas, recordatorios y franja de rechazados. */
+    #tic() {
+      const ahora = Date.now();
+      const conBoton = this.hasAttribute('next-button');
+      const rechazable = this.hasAttribute('rejectable');
+      for (const c of this.querySelectorAll<CardFlujo>(':scope > iswc-kanban-column > iswc-kanban-card')) {
+        if (!c.track) continue;
+        const etapa = this.stageOf(c.parentElement);
+        let t = c.track.at(-1);
+        if (!t || t.stage !== etapa || t.leave) {
+          if (t && !t.leave) t.leave = ahora;
+          t = { stage: etapa, enter: ahora, budget: this.#presupuesto(c, etapa) };
+          c.track.push(t);
+        }
+        const sig = this.nextStage(etapa);
+        c.setControls(conBoton && sig ? (this.columnOf(etapa)?.getAttribute('next-label') || '') : null, rechazable);
+        if (!t.budget) { c.setTimer(null); continue; }
+        const usado = (ahora - t.enter) / 1000;
+        const columna = this.columnOf(etapa);
+        // no-alerts: etapas con factores externos (p. ej. el reparto) muestran el tiempo pero nunca alertan.
+        const sinAlertas = !!columna?.hasAttribute('no-alerts');
+        const aviso = Number(columna?.getAttribute('warn')) || 0.75;
+        const estado = sinAlertas ? 'ok' : usado > t.budget ? 'over' : usado > t.budget * aviso ? 'warn' : 'ok';
+        c.setTimer(usado, t.budget, estado);
+        // Solo pulso (titila hacia el tono); sin aura de radar.
+        c.classList.toggle('iswc-fx-pulse', estado !== 'ok');
+        c.classList.toggle('iswc-fx-warning', estado === 'warn');
+        c.classList.toggle('iswc-fx-danger', estado === 'over');
+        const marca = t as Tramo & { avisado?: string; repetido?: number };
+        // overdue-repeat (s): mientras siga vencida, el aviso de retraso se repite cada tanto.
+        const repetir = Number(columna?.getAttribute('overdue-repeat')) * 1000;
+        if (estado === 'over' && repetir && marca.avisado === 'over' && ahora - (marca.repetido ?? ahora) >= repetir) {
+          marca.repetido = ahora;
+          const tarde = Math.round(usado - t.budget);
+          this.#anotar('retraso', (c.getAttribute('heading') || '') + ' sigue con retraso en ' + this.stageName(etapa) + ' (' + reloj(tarde) + ' tarde)', c);
+          emit(this, 'iswc-kanban-overdue', { card: c, stage: etapa, used: usado, budget: t.budget, repeat: true, late: tarde });
+        }
+        if (estado !== 'ok' && marca.avisado !== estado) {
+          marca.avisado = estado;
+          if (estado === 'over') marca.repetido = ahora;
+          this.#anotar(estado === 'over' ? 'vencida' : 'aviso', (c.getAttribute('heading') || '') + (estado === 'over' ? ' superó el tiempo de ' : ' está por vencer en ') + this.stageName(etapa), c);
+          emit(this, estado === 'over' ? 'iswc-kanban-overdue' : 'iswc-kanban-warning', { card: c, stage: etapa, used: usado, budget: t.budget });
+        }
+      }
+      // Recordatorios periódicos por columna (p. ej. pendientes sin atender).
+      for (const col of this.#columnas) {
+        const cada = Number(col.getAttribute('reminder')) * 1000;
+        if (!cada) continue;
+        const cards = [...col.querySelectorAll<HTMLElement>(':scope > iswc-kanban-card')];
+        const etapa = this.stageOf(col);
+        if (!cards.length) { this.#recordado.delete(etapa); continue; }
+        const ultimo = this.#recordado.get(etapa) ?? ahora;
+        if (!this.#recordado.has(etapa)) this.#recordado.set(etapa, ahora);
+        else if (ahora - ultimo >= cada) {
+          this.#recordado.set(etapa, ahora);
+          this.#anotar('recordatorio', cards.length + ' en ' + this.stageName(etapa) + ' sin atender');
+          emit(this, 'iswc-kanban-reminder', { stage: etapa, column: col, cards });
+          col.classList.add('iswc-fx-pulse', 'iswc-fx-warning');
+          setTimeout(() => col.classList.remove('iswc-fx-pulse', 'iswc-fx-warning'), 3300);
+        }
+      }
+      const rech = this.querySelectorAll(':scope > iswc-kanban-card[rejected]').length;
+      const franja = this.shadowRoot!.querySelector<HTMLElement>('.rechazados')!;
+      franja.hidden = !rech;
+      franja.querySelector('.rch-n')!.textContent = String(rech);
     }
 
     // ── Guardado ───────────────────────────────────────────────────────────────
@@ -351,6 +693,11 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
           const r = c.getBoundingClientRect();
           return horizontal ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
         });
+        const tableroFlujo = tablero as (HTMLElement & { move?: (c: HTMLElement[], t: HTMLElement, o: object) => Promise<boolean> }) | null;
+        if (tableroFlujo?.move && grupo.some((c) => c.parentElement !== this)) {
+          void tableroFlujo.move(grupo, this, { via: 'drag', before: after ?? null });
+          return;
+        }
         for (const c of grupo) this.insertBefore(c, after ?? null);
         this.#sync();
         for (const col of tablero?.querySelectorAll<HTMLElement & { refreshBadge?: () => void }>(':scope > iswc-kanban-column') ?? []) col.refreshBadge?.();
@@ -407,10 +754,24 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
     #meta!: HTMLElement;
     #tag!: HTMLElement;
     #footer!: HTMLElement;
+    /** Tramos de tiempo por etapa (los llena el tablero). */
+    track: Tramo[] = [];
+    /** Notas de cada paso (las llena el tablero). */
+    notes: NotaPaso[] = [];
+    /** Rechazo, si lo hubo. */
+    rejection: Rechazo | null = null;
+    /** Tarjetas que esta unidad agrupa. */
+    members: HTMLElement[] = [];
+    /** Estimado propio por etapa en segundos: { preparacion: 90 } (atributo estimates en JSON). */
+    get estimates(): Record<string, number> { try { return JSON.parse(this.getAttribute('estimates') || '{}'); } catch { return {}; } }
+    set estimates(v: Record<string, number>) { this.setAttribute('estimates', JSON.stringify(v)); }
     constructor() {
       super();
       const shadow = this.shadowRoot!;
       shadow.appendChild(CARD_TEMPLATE.content.cloneNode(true));
+      shadow.querySelector('.siguiente')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-next-request', { card: this }); });
+      shadow.querySelector('.rechazar')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-reject-request', { card: this }); });
+      shadow.querySelector('.nota')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-note-click', { card: this }); });
       this.#root = shadow.querySelector<HTMLElement>('.card')!;
       this.#cover = shadow.querySelector<HTMLElement>('.cover')!;
       this.#heading = shadow.querySelector<HTMLElement>('.heading')!;
@@ -423,7 +784,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       this.setAttribute('role', 'listitem');
       this.setAttribute('aria-grabbed', 'false');
       if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
-      this.dataset.variant = this.parentElement?.getAttribute('variant') || 'accent';
+      this.dataset.variant ||= this.parentElement?.getAttribute('variant') || 'accent';
       this.#sync();
       // Transferible entre stacks vía HTML5 drag & drop.
       this.setAttribute('draggable', 'true');
@@ -435,9 +796,22 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
         }
         this.setAttribute('aria-grabbed', 'true');
         this.classList.add('iswc-dragging');
+        // Lote: el fantasma muestra todas las seleccionadas juntas, desvanecidas arriba y abajo.
+        const tablero = this.closest<HTMLElement & { selected?: HTMLElement[] }>('iswc-kanban');
+        const lote = this.hasAttribute('selected') ? tablero?.selected ?? [] : [];
+        if (lote.length > 1 && e.dataTransfer) {
+          for (const c of lote) c.classList.add('iswc-dragging');
+          const fantasma = fantasmaDe(this, lote);
+          document.body.appendChild(fantasma);
+          e.dataTransfer.setDragImage(fantasma, fantasma.offsetWidth / 2, Math.min(40, fantasma.offsetHeight / 2));
+          setTimeout(() => fantasma.remove(), 0);
+        }
       });
       this.addEventListener('dragend', () => {
         dragCard = null;
+        for (const c of document.querySelectorAll('iswc-kanban-card.iswc-dragging')) if (c !== this) c.classList.remove('iswc-dragging');
+        // El foco vuelve a la tarjeta movida: el teclado (Ctrl+Z, Esc) sigue en el tablero.
+        this.focus({ preventScroll: true });
         this.setAttribute('aria-grabbed', 'false');
         this.classList.remove('iswc-dragging');
       });
@@ -451,9 +825,45 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       this.#sync();
     }
 
+    /** Pinta el cronómetro: usado, restante y barra. null lo oculta. */
+    setTimer(usado: number | null, budget = 0, estado = 'ok') {
+      const caja = this.shadowRoot!.querySelector<HTMLElement>('.tiempo')!;
+      caja.hidden = usado == null;
+      if (usado == null) return;
+      const resta = budget - usado;
+      caja.dataset.estado = estado;
+      caja.querySelector('.t-usado')!.textContent = reloj(usado) + ' / ' + reloj(budget);
+      caja.querySelector('.t-resta')!.textContent = resta >= 0 ? 'quedan ' + reloj(resta) : 'tarde ' + reloj(-resta);
+      const barra = caja.querySelector<HTMLElement>('.t-barra')!;
+      barra.setAttribute('value', String(Math.max(0, Math.round((resta / budget) * 100))));
+      barra.setAttribute('color', estado === 'over' ? 'danger' : estado === 'warn' ? 'warning' : 'success');
+    }
+    /** Muestra el botón siguiente (con rótulo opcional) y el de rechazo. */
+    setControls(siguiente: string | null, rechazable: boolean) {
+      const sh = this.shadowRoot!;
+      const sig = sh.querySelector<HTMLElement>('.siguiente')!;
+      const off = siguiente == null || this.hasAttribute('rejected');
+      sig.hidden = off;
+      if (!off) {
+        sh.querySelector('.sig-txt')!.textContent = siguiente || '';
+        sig.toggleAttribute('padding', !siguiente);
+        if (!siguiente) sig.setAttribute('padding', 'square');
+        sig.title = siguiente || 'Siguiente etapa';
+        sig.setAttribute('aria-label', siguiente || 'Siguiente etapa');
+      }
+      sh.querySelector<HTMLElement>('.rechazar')!.hidden = !rechazable || this.hasAttribute('rejected') || this.hasAttribute('unit');
+      const propias = sh.querySelector<HTMLSlotElement>('slot[name="actions"]')!.assignedElements().length;
+      sh.querySelector<HTMLElement>('.acciones')!.hidden = off && sh.querySelector<HTMLElement>('.rechazar')!.hidden && !propias;
+    }
     #sync() {
       const heading = this.getAttribute('heading') || '';
       const meta = this.getAttribute('meta') || '';
+      const nota = this.hasAttribute('rejected') && this.rejection ? 'Motivo: ' + this.rejection.reason + (this.rejection.note ? ' · ' + this.rejection.note : '') : this.getAttribute('note') || '';
+      const bNota = this.shadowRoot!.querySelector<HTMLElement>('.nota')!;
+      bNota.hidden = !nota;
+      bNota.querySelector('.mq-txt')!.textContent = nota;
+      bNota.title = nota;
+      if (this.hasAttribute('rejected')) this.shadowRoot!.querySelector<HTMLElement>('.tiempo')!.hidden = true;
       const tag = this.getAttribute('tag') || '';
       const tv = this.getAttribute('tag-color') || 'neutral';
       const cover = this.getAttribute('cover') || '';

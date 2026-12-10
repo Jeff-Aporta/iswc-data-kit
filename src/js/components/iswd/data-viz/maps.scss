@@ -32,6 +32,36 @@
     cursor: grab;
     overflow: hidden;
   }
+  /* Motor leaflet: el lienzo es el mapa; el ícono propio gira con el rumbo. */
+  .canvas.leaflet {
+    cursor: auto;
+    block-size: var(--iswc-maps-height, 28em);
+    z-index: 0;
+    background: var(--iswc-bg-elev);
+    font: inherit;
+    /* Piel minimalista estilo apps de movilidad: calles en grises suaves; en oscuro, invertidas. */
+    .leaflet-tile-pane { filter: grayscale(1) contrast(0.85) brightness(1.06); }
+    &[data-tema="oscuro"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.78) contrast(0.9); }
+    /* Crédito de datos: una línea mínima, casi invisible hasta que se le pasa el cursor. */
+    .leaflet-control-attribution {
+      background: transparent;
+      box-shadow: none;
+      padding: 0 0.4em;
+      font-size: 0.6em;
+      opacity: 0.45;
+      color: var(--iswc-text);
+      &:hover { opacity: 0.9; }
+      a { color: inherit; }
+    }
+  }
+  .iswc-map-icono { background: none; border: 0; }
+  .iswc-map-icono-in {
+    display: grid;
+    place-items: center;
+    line-height: 1;
+    transition: transform 0.25s linear;
+    filter: drop-shadow(0 0.1em 0.15em color-mix(in oklab, var(--iswc-text) 45%, transparent));
+  }
   .tile-iframe {
     inline-size: 100%;
     block-size: 100%;

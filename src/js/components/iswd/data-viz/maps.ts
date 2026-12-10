@@ -5,6 +5,8 @@ import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { Viewport, DragState, TileCfg } from "./schemas/maps/schemas.js";
 import css from 'iswc:css';
+import { MapaLeaflet } from './utils/mapa-leaflet.js';
+import type { OpcionesMarcador, Paso, Punto, Recorrido, Ruta } from './utils/mapa-leaflet.js';
 import type { MapsEventos } from './schemas/maps/schemas.js';
 
 /** Viewport geográfico (lon/lat) usado por <iswc-maps>. */
@@ -27,7 +29,14 @@ import type { MapsEventos } from './schemas/maps/schemas.js';
  * Atributos
  *   viewbox       cuadro inicial: "minLon,minLat,maxLon,maxLat" (default mundo)
  *   zoom          zoom inicial 1..n para vista controlada por JS
- *   engine        svg | tile
+ *   engine        svg | tile | leaflet (Leaflet + teselas OSM + rutas OSRM; API abajo)
+ *   center        "lat,lon" inicial en modo leaflet
+ *
+ * API del modo leaflet (promesas; esperan a que cargue Leaflet)
+ *   addMarker(id, [lat, lon], { html, label, size })  agrega o mueve un marcador (html = emoji, svg…)
+ *   route([lat, lon], [lat, lon], color?)          ruta más rápida por calles → { coords, distance, duration, steps }
+ *   travel(id, ruta, ms, alPaso?, alAvance?)       recorre la ruta girando el marcador según el rumbo
+ *   center([lat, lon], zoom?)
  *   interactive   boolean — false desactiva pan/zoom (mostrar)
  *
  * Marcadores
@@ -102,9 +111,27 @@ import type { MapsEventos } from './schemas/maps/schemas.js';
 
     #engine(): string { return this.getAttribute('engine') || 'svg'; }
 
+    #leaflet: MapaLeaflet | null = null;
+    /** Motor leaflet (se crea una vez; los cambios de atributo no lo rehacen). */
+    #mapa(): MapaLeaflet {
+      if (!this.#leaflet) {
+        const [la, lo] = (this.getAttribute('center') || '4.5339,-75.6811').split(',').map(Number);
+        this.#canvas.classList.add('leaflet');
+        this.#leaflet = new MapaLeaflet(this.shadowRoot!, this.#canvas, [la || 0, lo || 0], Number(this.getAttribute('zoom')) || 14);
+      }
+      return this.#leaflet;
+    }
+    addMarker(id: string, p: Punto, o?: OpcionesMarcador) { return this.#mapa().marcador(id, p, o); }
+    route(desde: Punto, hasta: Punto, color?: string): Promise<Ruta> { return this.#mapa().ruta(desde, hasta, color); }
+    travel(id: string, ruta: Ruta, ms: number, alPaso?: (p: Paso, i: number) => void, alAvance?: (f: number) => void): Recorrido { return this.#mapa().animar(id, ruta, ms, alPaso, alAvance); }
+    center(p: Punto, zoom?: number) { return this.#mapa().centrar(p, zoom); }
+    /** Encuadra todos los marcadores y la ruta (motor leaflet). */
+    fit(margin?: number) { return this.#mapa().encuadrar(margin); }
+
     #render(): void {
-      this.#canvas.innerHTML = '';
       const engine = this.#engine();
+      if (engine === 'leaflet') { this.#mapa(); return; }
+      this.#canvas.innerHTML = '';
       if (engine === 'tile') {
         this.#renderTile();
         return;

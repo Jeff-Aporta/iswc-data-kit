@@ -1,0 +1,287 @@
+// Demo «Pedidos de restaurante» sobre el tablero de flujo iswc-kanban.
+// Todo lo del restaurante vive aquí; el tablero solo sabe de etapas, tiempos, notas y rechazos.
+
+// ── Kits por CDN con SHA fijo; en local (servidor del monorepo) se usan los dist recién compilados. ──
+const SHA = { base: '71727885caceb0839ba1fd0cdaf91347874e0fff', ui: '22a4026bc963012fa9afc2e07290a677e94f4643', datos: 'ce4150cc2253af097877411d6cd7db9bdf8e0037' };
+const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const v = local ? '?v=' + Date.now() : '';
+const RAIZ = {
+  base: local ? new URL('../../../is-webcomponents/dist/cdn/', location.href).href : `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA.base}/dist/cdn/`,
+  ui: local ? new URL('../../../iswc-ui-kit/dist/cdn/js/components/iswu/', location.href).href : `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@${SHA.ui}/dist/cdn/js/components/iswu/`,
+  datos: local ? new URL('../../dist/cdn/js/components/', location.href).href : `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@${SHA.datos}/dist/cdn/js/components/`,
+};
+document.getElementById('hoja-base').href = RAIZ.base + 'is-base.min.css' + v;
+document.getElementById('hoja-paletas').href = RAIZ.base + 'palettes.min.css' + v;
+if (local) document.getElementById('hoja-demo').href = 'pedidos.css' + v;
+await import(RAIZ.base + 'media/icon.min.mjs' + v);
+const { notificar, pedirPermisoNotificaciones, permisoNotificaciones } = await import(RAIZ.base + 'core/notificar.min.mjs' + v);
+const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'forms/switch', 'forms/input', 'forms/select', 'forms/option', 'forms/textarea', 'forms/file-input', 'forms/pin-input', 'layout/dialog', 'navigation/tab-group', 'feedback/progress-bar', 'feedback/toast'];
+await Promise.all(ui.map((c) => import(RAIZ.ui + c + '.min.mjs' + v)));
+await Promise.all(['iswdt/data/kanban', 'iswd/data-viz/maps'].map((c) => import(RAIZ.datos + c + '.min.mjs' + v)));
+
+// ── Almacenamiento: DER en el navegador (localStorage) con caducidad de 15 minutos. ──
+const VIDA = 15 * 60 * 1000;
+const almacen = await abrirAlmacen();
+async function abrirAlmacen() {
+  // Cuando DER publique su almacén de navegador, su URL con SHA va aquí y se usa su interfaz de tablas.
+  const DER = globalThis.DER_ALMACEN_URL;
+  if (DER) {
+    try {
+      const m = await import(DER);
+      return m;
+    } catch { /* sin red: almacén mínimo de abajo */ }
+  }
+  // Almacén mínimo con la misma forma (tabla = clave, filas = arreglo JSON, caducidad por fila).
+  const clave = (t) => 'iswc-demo-pedidos:' + t;
+  const vivas = (filas) => filas.filter((f) => !f._expira || f._expira > Date.now());
+  return {
+    leer(t) { try { return vivas(JSON.parse(localStorage.getItem(clave(t)) || '[]')); } catch { return []; } },
+    escribir(t, filas, ttl = VIDA) { localStorage.setItem(clave(t), JSON.stringify(filas.map((f) => ({ ...f, _expira: f._expira ?? Date.now() + ttl })))); },
+    borrar(t) { localStorage.removeItem(clave(t)); },
+    purgar() { for (const t of ['pedidos', 'tarjetas', 'eventos']) { const f = this.leer(t); if (f.length) localStorage.setItem(clave(t), JSON.stringify(f)); else this.borrar(t); } },
+  };
+}
+setInterval(() => almacen.purgar?.(), 30000);
+
+// ── Datos de la demo ──
+const PLATOS = [
+  { nombre: 'Hamburguesa', emoji: '🍔', precio: 24000 },
+  { nombre: 'Perro caliente', emoji: '🌭', precio: 16000 },
+  { nombre: 'Pizza', emoji: '🍕', precio: 32000 },
+];
+const NOTAS = ['Sin salsa', 'Sin cebolla, por favor; el cliente es alérgico y pidió que se cambie la tabla de cortar antes de prepararla.', '', 'Bien asada', '', 'Extra queso y sin piña'];
+const CLIENTES = ['Ana Gómez', 'Luis Pérez', 'Marta Ríos', 'Carlos Ruiz'];
+// Armenia (Quindío): restaurante en el centro y clientes en distintos barrios.
+const RESTAURANTE = [4.5339, -75.6757];
+const DESTINOS = [[4.5530, -75.6596], [4.5452, -75.6612], [4.5168, -75.6905], [4.5402, -75.6895]];
+const azar = (a, b) => Math.round(a + Math.random() * (b - a));
+const elegir = (l) => l[Math.floor(Math.random() * l.length)];
+
+const tablero = document.getElementById('tablero');
+const toaster = document.createElement('iswc-toast');
+document.body.appendChild(toaster);
+const avisar = (msg, variant = 'neutral', duration = 5000) => toaster.create?.(msg, { variant, duration });
+
+let pedido = null;
+const recorridos = new Map();
+
+// ── Crear o restaurar el pedido ──
+function nuevoPedido() {
+  for (const r of recorridos.values()) r.stop();
+  recorridos.clear();
+  for (const c of tablero.querySelectorAll('iswc-kanban-card')) c.remove();
+  tablero.clearHistory();
+  const id = String(azar(100, 999));
+  const domicilio = document.getElementById('sw-domicilio').checked;
+  pedido = { id, codigo: String(azar(0, 9999)).padStart(4, '0'), domicilio, cliente: elegir(CLIENTES), destino: elegir(DESTINOS), creado: Date.now() };
+  const n = azar(3, 5);
+  for (let i = 0; i < n; i++) {
+    const p = i < 3 ? PLATOS[i] : elegir(PLATOS);
+    crearPlato({ id: id + '-' + i, nombre: p.nombre, emoji: p.emoji, precio: p.precio, nota: elegir(NOTAS), prep: azar(10, 120), stage: 'pendiente', track: [], notes: [] });
+  }
+  // En Pendiente el pedido es una sola unidad: un único «Atendido» lo abre en platos para preparación.
+  const platos = [...tablero.querySelectorAll('iswc-kanban-card')];
+  const [u] = tablero.unite(platos);
+  const notas = platos.filter((p) => p.getAttribute('note')).map((p) => p.getAttribute('heading') + ': ' + p.getAttribute('note'));
+  if (u && notas.length) u.setAttribute('note', notas.join(' · '));
+  aplicarDomicilio();
+  pintarPedido();
+  guardar();
+  avisar(`Entró el pedido #${id} de ${pedido.cliente}`, 'info');
+}
+
+function crearPlato(d) {
+  const c = document.createElement('iswc-kanban-card');
+  c.id = 'plato-' + d.id;
+  c.setAttribute('heading', `${d.emoji} ${d.nombre}`);
+  c.setAttribute('meta', `Pedido #${pedido.id} · prep. ${d.prep} s`);
+  c.setAttribute('tag', '$ ' + d.precio.toLocaleString('es-CO'));
+  c.setAttribute('group', pedido.id);
+  c.setAttribute('group-label', `🧾 Pedido #${pedido.id} · ${pedido.cliente}`);
+  if (d.nota) c.setAttribute('note', d.nota);
+  c.estimates = { preparacion: d.prep };
+  c.dataset.datos = JSON.stringify({ id: d.id, nombre: d.nombre, emoji: d.emoji, precio: d.precio, prep: d.prep, nota: d.nota });
+  c.track = d.track || [];
+  c.notes = d.notes || [];
+  if (d.rejection) {
+    c.rejection = d.rejection;
+    c.setAttribute('rejected', '');
+    c.slot = 'rejected';
+    tablero.appendChild(c);
+  } else if (d.stage) {
+    tablero.columnOf(d.stage)?.appendChild(c);
+  }
+  return c;
+}
+
+function aplicarDomicilio() {
+  // Sin domicilio el flujo termina en «Listo → Entregado» y las columnas de reparto se ocultan.
+  const etapas = pedido.domicilio ? 'pendiente,preparacion,listo,esperando,entregando,entregado' : 'pendiente,preparacion,listo,entregado';
+  tablero.setAttribute('flow', etapas);
+  for (const s of ['esperando', 'entregando']) tablero.columnOf(s).hidden = !pedido.domicilio;
+  tablero.columnOf('listo').setAttribute('next-label', pedido.domicilio ? 'Al repartidor' : 'Entregado');
+  tablero.columnOf('entregado').toggleAttribute('requires-group', !pedido.domicilio);
+}
+
+function pintarPedido() {
+  const resta = Math.max(0, VIDA - (Date.now() - pedido.creado));
+  document.getElementById('info-pedido').innerHTML = `
+    <strong>Pedido #${pedido.id}</strong><span>${pedido.cliente}</span>
+    <span>${pedido.domicilio ? '🛵 A domicilio' : '🏪 Recoge en tienda'}</span>
+    ${pedido.domicilio ? `<span title="Lo tiene el cliente; el repartidor lo pide al entregar">Código del cliente <span class="codigo">${pedido.codigo}</span></span>` : ''}
+    <span class="vence">se borra en ${Math.ceil(resta / 60000)} min</span>`;
+}
+
+// ── Guardar y restaurar (almacén con caducidad) ──
+function serializar(c, stage) {
+  return { ...JSON.parse(c.dataset.datos || '{}'), stage, track: c.track, notes: c.notes, rejection: c.rejection, unit: c.hasAttribute('unit') };
+}
+function guardar() {
+  if (!pedido) return;
+  const tarjetas = [];
+  for (const c of tablero.querySelectorAll('iswc-kanban-card')) {
+    const stage = c.hasAttribute('rejected') ? '' : tablero.stageOf(c.parentElement);
+    if (c.hasAttribute('unit')) tarjetas.push({ unit: true, stage, track: c.track, notes: c.notes, members: c.members.map((m) => serializar(m, '')) });
+    else tarjetas.push(serializar(c, stage));
+  }
+  const expira = pedido.creado + VIDA;
+  almacen.escribir('pedidos', [{ ...pedido, _expira: expira }]);
+  almacen.escribir('tarjetas', tarjetas.map((t) => ({ ...t, _expira: expira })));
+  almacen.escribir('eventos', tablero.log.map((e) => ({ ...e, _expira: expira })));
+}
+function restaurar() {
+  const [p] = almacen.leer('pedidos');
+  const guardadas = almacen.leer('tarjetas');
+  if (!p || !guardadas.length) return false;
+  pedido = p;
+  for (const t of guardadas) {
+    if (t.unit) {
+      const miembros = t.members.map((m) => crearPlato({ ...m, stage: '' }));
+      const u = document.createElement('iswc-kanban-card');
+      u.setAttribute('unit', '');
+      u.setAttribute('group', pedido.id);
+      u.setAttribute('heading', `🧾 Pedido #${pedido.id} · ${pedido.cliente}`);
+      u.setAttribute('meta', miembros.length + ' en una sola unidad');
+      u.innerHTML = '<ul class="iswc-kanban-unidad">' + miembros.map((m) => '<li>' + m.getAttribute('heading') + '</li>').join('') + '</ul>';
+      u.members = miembros;
+      u.track = t.track;
+      u.notes = t.notes;
+      tablero.columnOf(t.stage).appendChild(u);
+      if (t.stage === 'entregando') queueMicrotask(() => iniciarEntrega(u));
+    } else crearPlato(t);
+  }
+  aplicarDomicilio();
+  pintarPedido();
+  return true;
+}
+
+// ── Reglas del restaurante sobre el tablero ──
+tablero.beforeMove = async (a) => {
+  if (a.to === 'entregado' && a.from === 'entregando') return dialogoEntrega(a.cards[0]);
+  return tablero.promptMove(a);
+};
+
+tablero.addEventListener('iswc-kanban-stage-change', (e) => {
+  const { cards, to } = e.detail;
+  if (to === 'entregando') for (const u of cards) iniciarEntrega(u);
+  if (to === 'entregado') {
+    for (const u of cards) { recorridos.get(u)?.stop(); recorridos.delete(u); }
+    avisar(`Pedido #${pedido.id} entregado. ¡Listo!`, 'success');
+  }
+  guardar();
+});
+// Recordatorios y vencimientos: notificación del sistema si hay permiso (el tag evita apilarlos); si no, toast.
+tablero.addEventListener('iswc-kanban-reminder', (e) => notificar('Pedidos sin confirmar', { body: `${e.detail.cards.length} en ${tablero.stageName(e.detail.stage)}`, tag: 'pendientes', tono: 'warning' }));
+tablero.addEventListener('iswc-kanban-overdue', (e) => notificar(e.detail.repeat ? 'Retraso en cocina' : 'Tiempo superado', { body: `${e.detail.card.getAttribute('heading')} en ${tablero.stageName(e.detail.stage)}` + (e.detail.repeat ? ` · ${Math.round(e.detail.late / 60)} min tarde` : ''), tag: 'vencida-' + e.detail.card.id, tono: 'danger' }));
+tablero.addEventListener('iswc-kanban-blocked', (e) => avisar('Aún no: faltan ' + e.detail.missing.map((c) => c.getAttribute('heading')).join(', '), 'warning'));
+tablero.addEventListener('iswc-kanban-group', (e) => e.detail.stage !== 'pendiente' && avisar('Todos los platos listos: el pedido pasa como una sola unidad', 'info'));
+tablero.addEventListener('iswc-kanban-reject', (e) => { avisar(`${e.detail.card.getAttribute('heading')} rechazada: ${e.detail.reason}`, 'danger'); guardar(); });
+tablero.addEventListener('iswc-kanban-save', () => { guardar(); avisar('Pedido guardado', 'success', 2000); });
+
+// ── Entrega: mapa con ruta y moto ──
+async function iniciarEntrega(u) {
+  if (recorridos.has(u)) return;
+  const caja = document.createElement('div');
+  caja.className = 'entrega';
+  caja.innerHTML = `<iswc-maps engine="leaflet" center="${RESTAURANTE.join(',')}" zoom="14"></iswc-maps>
+    <div class="giro">Calculando la ruta…</div>
+    <div class="eta"><span class="eta-real"></span><span class="eta-sim"></span></div>`;
+  u.appendChild(caja);
+  const mapa = caja.querySelector('iswc-maps');
+  await customElements.whenDefined('iswc-maps');
+  await mapa.addMarker('restaurante', RESTAURANTE, { html: '🏪', label: 'Restaurante', size: 32 });
+  await mapa.addMarker('cliente', pedido.destino, { html: '🏠', label: pedido.cliente, size: 32 });
+  await mapa.addMarker('moto', RESTAURANTE, { html: '🛵', label: 'Repartidor', size: 38 });
+  const ruta = await mapa.route(RESTAURANTE, pedido.destino, '#6366f1');
+  // Estimado real de la ruta (como un navegador de tráfico) y viaje simulado acelerado para la prueba.
+  const simulado = 45;
+  caja.querySelector('.eta-real').textContent = `Ruta ${(ruta.distance / 1000).toFixed(1)} km · ETA real ${Math.round(ruta.duration / 60)} min${ruta.exacta ? '' : ' (sin servicio de rutas: línea recta)'}`;
+  caja.querySelector('.eta-sim').textContent = `simulación ${simulado} s`;
+  u.setAttribute('meta', `Entrega a ${pedido.cliente} · ${(ruta.distance / 1000).toFixed(1)} km`);
+  const giro = caja.querySelector('.giro');
+  const r = mapa.travel('moto', ruta, simulado * 1000, (p) => { giro.textContent = '↪ ' + p.text; }, (f) => {
+    if (f >= 1) giro.textContent = '📍 El repartidor llegó: pide el código al cliente';
+  });
+  recorridos.set(u, r);
+}
+
+/** Doble clic en un pedido en reparto: el mismo mapa (con su moto en marcha) pasa a un modal grande y vuelve al cerrar. */
+tablero.addEventListener('iswc-kanban-card-open', (e) => {
+  const caja = e.detail.card.querySelector('.entrega');
+  if (!caja) return;
+  e.preventDefault();
+  const dlg = document.createElement('iswc-dialog');
+  dlg.className = 'dlg-mapa';
+  dlg.setAttribute('label', e.detail.card.getAttribute('heading') || 'Entrega');
+  document.body.appendChild(dlg);
+  dlg.appendChild(caja);
+  dlg.addEventListener('iswc-after-show', () => caja.querySelector('iswc-maps').fit(60));
+  dlg.addEventListener('iswc-after-hide', () => { e.detail.card.appendChild(caja); dlg.remove(); requestAnimationFrame(() => caja.querySelector('iswc-maps').fit(30)); });
+  dlg.show?.() ?? dlg.setAttribute('open', '');
+});
+
+/** Entregar: código de 4 dígitos del cliente, nota y foto opcional. */
+function dialogoEntrega(u) {
+  return new Promise((fin) => {
+    const d = document.createElement('iswc-dialog');
+    d.setAttribute('label', 'Confirmar entrega');
+    d.className = 'dlg-entrega';
+    d.innerHTML = `
+      <p class="pista">Pide al cliente su código de 4 dígitos. Sin el código correcto no se marca entregado.</p>
+      <iswc-pin-input class="codigo" length="4" label="Código del cliente" type="number"></iswc-pin-input>
+      <iswc-textarea class="nota" label="Nota de la entrega (opcional)" rows="2" resize="auto"></iswc-textarea>
+      <iswc-file-input class="foto" label="Foto de evidencia (opcional)" accept="image/*" capture="environment"></iswc-file-input>
+      <div slot="footer" class="pie"><iswc-button class="cancelar" variant="text" color="neutral">Cancelar</iswc-button><iswc-button class="ok" color="success">Entregar</iswc-button></div>`;
+    document.body.appendChild(d);
+    let intentos = 0;
+    let hecho = false;
+    const cerrar = (vv) => { if (hecho) return; hecho = true; fin(vv); d.hide(); };
+    d.addEventListener('iswc-after-hide', () => { cerrar(false); d.remove(); });
+    d.querySelector('.cancelar').addEventListener('click', () => cerrar(false));
+    d.querySelector('.ok').addEventListener('click', async () => {
+      const pin = d.querySelector('.codigo');
+      if (pin.value !== pedido.codigo) {
+        intentos++;
+        pin.setAttribute('invalid', '');
+        avisar(intentos >= 3 ? 'Tres intentos fallidos: verifica con el cliente o con el restaurante' : 'El código no coincide', intentos >= 3 ? 'danger' : 'warning');
+        return;
+      }
+      const archivos = d.querySelector('.foto').files || [];
+      const files = await Promise.all(archivos.map((f) => new Promise((ok) => { const lr = new FileReader(); lr.onload = () => ok({ name: f.name, type: f.type, url: String(lr.result) }); lr.readAsDataURL(f); })));
+      cerrar({ note: d.querySelector('.nota').value?.trim() || 'Entregado con código', files });
+    });
+    requestAnimationFrame(() => d.show());
+  });
+}
+
+// ── Controles ──
+document.getElementById('btn-nuevo').addEventListener('click', nuevoPedido);
+const bAvisos = document.getElementById('btn-avisos');
+const pintarAvisos = () => { const p = permisoNotificaciones(); bAvisos.hidden = p !== 'default'; };
+bAvisos.addEventListener('click', async () => { await pedirPermisoNotificaciones(); pintarAvisos(); });
+pintarAvisos();
+document.getElementById('btn-detalle').addEventListener('click', () => tablero.openDetail('metricas'));
+setInterval(() => { if (pedido) { pintarPedido(); guardar(); if (Date.now() - pedido.creado > VIDA) nuevoPedido(); } }, 5000);
+
+if (!restaurar()) nuevoPedido();
+window.demoPedidos = { tablero, get pedido() { return pedido; }, almacen, nuevoPedido };

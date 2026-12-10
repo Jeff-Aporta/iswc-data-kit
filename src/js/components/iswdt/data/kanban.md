@@ -243,3 +243,18 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: ninguno expl
 - Eventos: `iswc-kanban-selection-change` `{ selected }`, `iswc-kanban-history-change` `{ canUndo, canRedo, size }`, `iswc-kanban-save`.
 
 Funciones SCSS reutilizables (kit base, `@use 'mixins' as *`): `tono-mix($tono, $pct, $base)`, `tono-alfa($tono, $pct)`, `@include tono-superficie($tono, $suave)` y `@include tono-estado(hover | sel | activo)`.
+
+## Flujo de etapas (tiempos, grupos, rechazos, detalle)
+
+Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/pedidos/` (restaurante).
+
+- Etapas: `flow` en el tablero (ids en orden) o el orden de las columnas; cada columna con `stage`, `sla` (s), `warn` (fracción, default 0.75), `reminder` (s, recordatorio periódico si hay tarjetas), `next-label`.
+- `next-button` muestra en cada tarjeta el botón de pasar a la siguiente etapa; `rejectable` el de rechazar; `move-dialog` pide nota y adjuntos en cada paso.
+- `beforeMove = async ({ cards, from, to, via }) => false | { note, files }` deja a la app confirmar, pedir datos o cancelar; `promptMove(a)` reutiliza el diálogo del kit.
+- Grupos: tarjetas con `group` (y `group-label`). `unite(cards)` las junta en una unidad; una columna `requires-group` solo las deja entrar cuando todas están en la etapa anterior y las junta; una columna `ungroup` abre la unidad en sus tarjetas. En las demás etapas la unidad avanza como una sola.
+- Doble clic en una tarjeta: evento `iswc-kanban-card-open` (`{card, stage}`, cancelable); si nadie lo cancela abre el detalle. La app puede cancelarlo y abrir su propia vista (p. ej. el mapa de la entrega en grande).
+- Columnas: `no-alerts` (muestra el tiempo pero nunca alerta; p. ej. el reparto) y `overdue-repeat` (s: repite el aviso de retraso mientras siga vencida).
+- Tiempos: `estimates` por tarjeta (`{ etapa: segundos }`) o el `sla` de la columna; cronómetro, restante y barra; pulso naranja al aviso y pulso rojo al vencer (sin radar) (efectos `iswc-fx-*` del kit base).
+- Nota de la tarjeta (`note`) en marquesina; clic → detalle en «Notas». `reject(card, { by, reason, note })` o el botón → franja de rechazados; clic → detalle en «Rechazos».
+- `openDetail('notas' | 'rechazos' | 'metricas')`, `metrics()`, `log`.
+- Eventos: `iswc-kanban-stage-change`, `-warning`, `-overdue`, `-reminder`, `-blocked`, `-group`, `-reject`.

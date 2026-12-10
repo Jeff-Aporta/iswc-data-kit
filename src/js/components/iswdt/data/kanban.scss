@@ -3,7 +3,7 @@
 
 /* ============ <iswc-kanban> ============ */
 :host { display: block; --accent: var(--brand); }
-:host { display: flex; flex-direction: column; gap: 0.5em; outline: none; }
+:host(iswc-kanban) { display: flex; flex-direction: column; gap: 0.5em; outline: none; }
 .board { display: flex; gap: 0.75em; overflow-x: auto; padding: 0.5em; min-block-size: 25em; }
 
 ::slotted(iswc-kanban-column) {
@@ -15,7 +15,7 @@
 .toolbar { display: flex; align-items: center; gap: 0.25em; padding: 0.25em 0.5em; font-size: 0.9em; border-block-end: 1px solid var(--border); &[hidden] { display: none; } }
 .toolbar .spacer { flex: 1 1 auto; }
 .toolbar .sel-info { font-size: 0.85em; opacity: 0.7; margin-inline-start: 0.5em; }
-.toolbar .auto { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.85em; opacity: 0.85; margin-inline-end: 0.5em; cursor: pointer; }
+.toolbar iswc-button { --iswc-control-height: 2em; }
 
 /* layout="grid": rejilla que se acomoda al ancho. */
 :host([data-layout="grid"]) {
@@ -122,3 +122,190 @@
 :host(:hover) .card { @include tono-estado(hover); }
 :host([selected]) .card { @include tono-estado(sel); }
 :host(:focus-visible) .card { outline: 0.125em solid var(--_ac); outline-offset: 0.125em; }
+
+/* ── Flujo: nota en marquesina, cronómetro, acciones, unidad y rechazados ───────────────────────── */
+.nota {
+  all: unset;
+  box-sizing: border-box;
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-inline-size: 0;
+  padding: 0.25em 0.5em;
+  border-radius: 0.375em;
+  font-size: 0.78em;
+  cursor: pointer;
+  color: var(--_ac);
+  background: tono-alfa(var(--_ac), 10%);
+  &[hidden] { display: none; }
+  &:hover { background: tono-alfa(var(--_ac), 18%); }
+  &:focus-visible { outline: 0.125em solid var(--_ac); }
+  iswc-icon { flex: none; font-size: 1.15em; }
+  .mq {
+    display: block;
+    flex: 1 1 0;
+    inline-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    mask-image: linear-gradient(90deg, transparent, #000 0.75em, #000 calc(100% - 0.75em), transparent);
+  }
+  .mq-txt {
+    display: inline-block;
+    padding-inline-start: 100%;
+    color: var(--fg);
+    animation: kb-marquesina 11s linear infinite;
+  }
+  &:hover .mq-txt { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .mq-txt { animation: none; padding-inline-start: 0; } }
+}
+@keyframes kb-marquesina { to { transform: translateX(-100%); } }
+
+.tiempo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 0.78em;
+  &[hidden] { display: none; }
+  .t-fila {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-variant-numeric: tabular-nums;
+    iswc-icon { opacity: 0.75; }
+  }
+  .t-usado { font-weight: 600; }
+  .t-resta { margin-inline-start: auto; opacity: 0.8; }
+  .t-barra { font-size: 0.7em; }
+  &[data-estado="warn"] .t-resta { color: var(--warning); opacity: 1; font-weight: 600; }
+  &[data-estado="over"] .t-resta { color: var(--danger); opacity: 1; font-weight: 700; }
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  &[hidden] { display: none; }
+  .acc-fin {
+    display: inline-flex;
+    gap: 0.25em;
+    margin-inline-start: auto;
+  }
+  iswc-button[hidden] { display: none; }
+  /* Compactos: la acción no debe pesar más que el contenido de la tarjeta. */
+  iswc-button { --iswc-control-height: 1.75em; font-size: 0.8em; }
+  .siguiente { --iswc-button-padding: 0 0.6em; }
+}
+
+::slotted(ul.iswc-kanban-unidad) { margin: 0; padding-inline-start: 1.1em; }
+
+/* Rechazada: compacta, apagada, con el motivo en la marquesina. */
+:host([rejected]) {
+  .card {
+    padding: 0.4em 0.6em;
+    gap: 0.25em;
+    opacity: 0.85;
+    filter: grayscale(0.4);
+    --_ac: var(--danger);
+  }
+  .meta, .content, .cover, .acciones { display: none; }
+  .heading { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+}
+
+/* Franja inferior de rechazados (tablero). */
+.rechazados {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5em;
+  padding: 0.5em;
+  border-block-start: 1px dashed color-mix(in srgb, var(--danger) 45%, transparent);
+  &[hidden] { display: none; }
+  .rch-titulo {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0 0.6em;
+    border-radius: 0.375em;
+    font-size: 0.85em;
+    font-weight: 600;
+    color: var(--danger);
+    cursor: pointer;
+    &:hover { background: tono-alfa(var(--danger), 10%); }
+    .rch-n {
+      min-inline-size: 1.4em;
+      text-align: center;
+      border-radius: 99em;
+      font-size: 0.8em;
+      background: tono-alfa(var(--danger), 20%);
+    }
+  }
+  .rch-lista {
+    display: flex;
+    gap: 0.5em;
+    overflow-x: auto;
+    flex: 1 1 auto;
+    ::slotted(iswc-kanban-card) { flex: 0 0 15em; }
+  }
+}
+
+/* Diálogos del flujo (viven en el shadow del tablero). */
+.kb-dialogo {
+  --iswc-dialog-width: 36em;
+  iswc-textarea, iswc-file-input, iswc-select, iswc-input { display: block; margin-block-end: 0.75em; }
+  .kb-resumen { margin: 0 0 0.75em; opacity: 0.8; font-size: 0.9em; }
+  .kb-pie { display: flex; justify-content: flex-end; gap: 0.5em; }
+}
+.kb-detalle {
+  --iswc-dialog-width: 48em;
+  .kb-lista { display: flex; flex-direction: column; gap: 0.6em; padding-block: 0.6em; }
+  .kb-ficha {
+    padding: 0.7em 0.85em;
+    border-radius: 0.6em;
+    @include tono-superficie(var(--brand));
+    border: 1px solid var(--_tono-borde);
+    header { display: flex; align-items: baseline; gap: 0.6em; margin-block-end: 0.35em; }
+    p { margin: 0.25em 0; line-height: 1.45; }
+    &.kb-rechazo { @include tono-superficie(var(--danger)); }
+  }
+  .kb-etapa, .kb-cuando { font-size: 0.8em; opacity: 0.7; }
+  .kb-nota-cliente { font-style: italic; }
+  .kb-motivo { font-weight: 600; color: var(--danger); }
+  .kb-paso { padding-inline-start: 0.6em; border-inline-start: 0.15em solid tono-alfa(var(--brand), 40%); margin-block-start: 0.4em; }
+  .kb-adj {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    margin-block-start: 0.3em;
+    img { block-size: 4.5em; border-radius: 0.375em; object-fit: cover; }
+  }
+  .kb-total { display: flex; flex-direction: column; gap: 0.25em; font-size: 0.85em; margin-block-end: 0.4em; }
+  .kb-tramos {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8em;
+    font-variant-numeric: tabular-nums;
+    th, td { text-align: start; padding: 0.2em 0.4em; border-block-end: 1px solid var(--border); }
+    th { opacity: 0.65; font-weight: 500; }
+    .kb-tarde td { color: var(--danger); }
+  }
+  .kb-sub { margin: 0.8em 0 0.3em; font-size: 0.9em; }
+  .kb-eventos {
+    margin: 0;
+    padding-inline-start: 1.2em;
+    font-size: 0.82em;
+    max-block-size: 16em;
+    overflow-y: auto;
+    li { padding-block: 0.15em; }
+    li[data-type="vencida"], li[data-type="rechazo"] { color: var(--danger); }
+    li[data-type="aviso"], li[data-type="bloqueo"] { color: var(--warning); }
+  }
+  .kb-vacio { opacity: 0.65; }
+}
+
+/* El contenido largo (marquesina, nota) nunca ensancha la columna: todo puede encoger. */
+::slotted(iswc-kanban-column) { min-inline-size: 0; }
+:host(iswc-kanban-column), :host(iswc-kanban-card) { min-inline-size: 0; }
+.column, .lane, .card, .body { min-inline-size: 0; }
+.nota { max-inline-size: 100%; box-sizing: border-box; }
