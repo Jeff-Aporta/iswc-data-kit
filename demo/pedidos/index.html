@@ -6,6 +6,14 @@
 <title>Pedidos de restaurante · tablero de flujo ISWC</title>
 <meta name="description" content="Demo del tablero de flujo iswc-kanban: etapas con tiempos, alertas, notas, rechazos, agrupación del pedido y entrega con mapa en Armenia (Quindío).">
 <meta name="robots" content="noindex">
+<!-- La base de datos de la demo: el motor de navegador de DER (IndexedDB, con respaldo en localStorage), por CDN y con el SHA pinado. -->
+<script type="importmap">
+{
+  "imports": {
+    "@der/navegador": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"
+  }
+}
+</script>
 <link rel="stylesheet" id="hoja-base">
 <link rel="stylesheet" id="hoja-paletas">
 <link rel="stylesheet" href="pedidos.css" id="hoja-demo">
@@ -16,7 +24,7 @@
       <span class="logo" aria-hidden="true">🍽️</span>
       <div>
         <h1>Pedidos</h1>
-        <p class="sub">Tablero de flujo · la demo guarda todo en este navegador por 15 minutos</p>
+        <p class="sub">Tablero de flujo · la demo guarda todo en este navegador por 15 minutos (con el motor de DER)</p>
       </div>
     </div>
     <div class="pedido" id="info-pedido"></div>

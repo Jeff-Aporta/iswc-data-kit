@@ -3,6 +3,11 @@
 
 import { LIMITE_PREPARACION_MS, msEnEtapa, reglaCancelacion } from './reglas.js';
 
+// La base de datos es el motor de navegador de DER (por CDN, con el SHA pinado): las mismas entidades
+// y los mismos schemas JSON que usaría un API contra el servidor.
+import { crearMotorNavegador } from '@der/navegador';
+import { ENTIDADES } from './entidades.js';
+
 // ── Kits por CDN con SHA fijo; en local (servidor del monorepo) se usan los dist recién compilados. ──
 const SHA = { base: '71727885caceb0839ba1fd0cdaf91347874e0fff', ui: '22a4026bc963012fa9afc2e07290a677e94f4643', datos: 'ce4150cc2253af097877411d6cd7db9bdf8e0037' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
@@ -34,29 +39,25 @@ const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'form
 await Promise.all(ui.map((c) => import(RAIZ.ui + c + '.min.mjs' + v)));
 await Promise.all(['iswdt/data/kanban', 'iswd/data-viz/maps'].map((c) => import(RAIZ.datos + c + '.min.mjs' + v)));
 
-// ── Almacenamiento: DER en el navegador (localStorage) con caducidad de 15 minutos. ──
+// ── Almacenamiento: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo) ──
+// Las entidades son las MISMAS de un API contra el servidor (los schemas JSON de `entidades.js`).
 const VIDA = 15 * 60 * 1000;
-const almacen = await abrirAlmacen();
-async function abrirAlmacen() {
-  // Cuando DER publique su almacén de navegador, su URL con SHA va aquí y se usa su interfaz de tablas.
-  const DER = globalThis.DER_ALMACEN_URL;
-  if (DER) {
-    try {
-      const m = await import(DER);
-      return m;
-    } catch { /* sin red: almacén mínimo de abajo */ }
-  }
-  // Almacén mínimo con la misma forma (tabla = clave, filas = arreglo JSON, caducidad por fila).
-  const clave = (t) => 'iswc-demo-pedidos:' + t;
-  const vivas = (filas) => filas.filter((f) => !f._expira || f._expira > Date.now());
-  return {
-    leer(t) { try { return vivas(JSON.parse(localStorage.getItem(clave(t)) || '[]')); } catch { return []; } },
-    escribir(t, filas, ttl = VIDA) { localStorage.setItem(clave(t), JSON.stringify(filas.map((f) => ({ ...f, _expira: f._expira ?? Date.now() + ttl })))); },
-    borrar(t) { localStorage.removeItem(clave(t)); },
-    purgar() { for (const t of ['pedidos', 'tarjetas', 'eventos']) { const f = this.leer(t); if (f.length) localStorage.setItem(clave(t), JSON.stringify(f)); else this.borrar(t); } },
-  };
-}
-setInterval(() => almacen.purgar?.(), 30000);
+const motor = crearMotorNavegador({
+  base: 'iswc-demo-pedidos',
+  entidades: ENTIDADES,
+  // la fila caduca 15 minutos después de que se creó el pedido (guardar no renueva la vida)
+  caducidad: { porFila: (_tabla, fila) => (typeof fila.creado === 'number' ? fila.creado + VIDA : null) },
+});
+await motor.abrir();
+
+// La misma interfaz que usaba el guardado propio, pero con el motor de DER detrás.
+const almacen = {
+  async leer(t) { return await motor.listar(t); },
+  async escribir(t, filas) { await motor.limpiar(t); for (const f of filas) await motor.insertar(t, f); },
+  async borrar(t) { await motor.limpiar(t); },
+  async purgar() { await motor.purgar(); },
+};
+setInterval(() => { almacen.purgar(); }, 30000);
 
 // ── Datos de la demo ──
 const PLATOS = [
@@ -81,14 +82,23 @@ let pedido = null;
 const recorridos = new Map();
 
 // ── Crear o restaurar el pedido ──
-function nuevoPedido() {
+async function nuevoPedido() {
   for (const r of recorridos.values()) r.stop();
   recorridos.clear();
   for (const c of tablero.querySelectorAll('iswc-kanban-card')) c.remove();
   tablero.clearHistory();
-  const id = String(azar(100, 999));
   const domicilio = document.getElementById('sw-domicilio').checked;
-  pedido = { id, codigo: String(azar(0, 9999)).padStart(4, '0'), domicilio, cliente: elegir(CLIENTES), destino: elegir(DESTINOS), creado: Date.now(), cancelados: [] };
+  // el motor genera el id del pedido (base 36, como el servidor)
+  const alta = await motor.insertar('pedidos', {
+    codigo: String(azar(0, 9999)).padStart(4, '0'),
+    domicilio,
+    cliente: elegir(CLIENTES),
+    destino: elegir(DESTINOS),
+    creado: Date.now(),
+    cancelados: [],
+  });
+  pedido = { ...alta };
+  const id = pedido.id;
   const n = azar(3, 5);
   for (let i = 0; i < n; i++) {
     const p = i < 3 ? PLATOS[i] : elegir(PLATOS);
@@ -101,7 +111,7 @@ function nuevoPedido() {
   if (u && notas.length) u.setAttribute('note', notas.join(' · '));
   aplicarDomicilio();
   pintarPedido();
-  guardar();
+  await encolarGuardado();
   avisar(`Entró el pedido #${id} de ${pedido.cliente}`, 'info');
 }
 
@@ -150,32 +160,38 @@ function pintarPedido() {
     <span class="vence">se borra en ${Math.ceil(resta / 60000)} min</span>`;
 }
 
-// ── Guardar y restaurar (almacén con caducidad) ──
+// ── Guardar y restaurar (el motor de DER detrás, con caducidad) ──
 function serializar(c, stage) {
   return { ...JSON.parse(c.dataset.datos || '{}'), stage, track: c.track, notes: c.notes, rejection: c.rejection, unit: c.hasAttribute('unit') };
 }
-function guardar() {
+async function guardar() {
   if (!pedido) return;
   const tarjetas = [];
   for (const c of tablero.querySelectorAll('iswc-kanban-card')) {
     const stage = c.hasAttribute('rejected') ? '' : tablero.stageOf(c.parentElement);
-    if (c.hasAttribute('unit')) tarjetas.push({ unit: true, stage, track: c.track, notes: c.notes, members: c.members.map((m) => serializar(m, '')) });
-    else tarjetas.push(serializar(c, stage));
+    if (c.hasAttribute('unit')) tarjetas.push({ id: c.id || 'unidad-' + pedido.id, unit: true, stage, track: c.track, notes: c.notes, members: c.members.map((m) => serializar(m, '')), creado: pedido.creado });
+    else tarjetas.push({ ...serializar(c, stage), creado: pedido.creado });
   }
-  const expira = pedido.creado + VIDA;
-  almacen.escribir('pedidos', [{ ...pedido, _expira: expira }]);
-  almacen.escribir('tarjetas', tarjetas.map((t) => ({ ...t, _expira: expira })));
-  almacen.escribir('eventos', tablero.log.map((e) => ({ ...e, _expira: expira })));
+  await almacen.escribir('pedidos', [{ ...pedido }]);
+  await almacen.escribir('tarjetas', tarjetas);
+  await almacen.escribir('eventos', tablero.log.map((e, i) => ({ id: 'ev-' + pedido.id + '-' + i, evento: { ...e }, creado: pedido.creado })));
 }
-function restaurar() {
-  const [p] = almacen.leer('pedidos');
-  const guardadas = almacen.leer('tarjetas');
+// Los guardados se encolan: el motor borra y reescribe, así que dos guardados a la vez se pisarían.
+let colaGuardado = Promise.resolve();
+function encolarGuardado() {
+  colaGuardado = colaGuardado.then(() => guardar()).catch(() => undefined);
+  return colaGuardado;
+}
+async function restaurar() {
+  const [p] = await almacen.leer('pedidos');
+  const guardadas = await almacen.leer('tarjetas');
   if (!p || !guardadas.length) return false;
   pedido = p;
   for (const t of guardadas) {
     if (t.unit) {
       const miembros = t.members.map((m) => crearPlato({ ...m, stage: '' }));
       const u = document.createElement('iswc-kanban-card');
+      u.id = t.id || 'unidad-' + pedido.id;
       u.setAttribute('unit', '');
       u.setAttribute('group', pedido.id);
       u.setAttribute('heading', `🧾 Pedido #${pedido.id} · ${pedido.cliente}`);
@@ -240,21 +256,21 @@ tablero.canCancel = (card) => {
   return reglaCancelacion({ etapa, atendido, msEnEtapa: msEnEtapa(card), limite: LIMITE_PREPARACION_MS });
 };
 
-tablero.addEventListener('iswc-kanban-stage-change', (e) => {
+tablero.addEventListener('iswc-kanban-stage-change', async (e) => {
   const { cards, to } = e.detail;
   if (to === 'entregando') for (const u of cards) iniciarEntrega(u);
   if (to === 'entregado') {
     for (const u of cards) { recorridos.get(u)?.stop(); recorridos.delete(u); }
     avisar(`Pedido #${pedido.id} entregado. ¡Listo!`, 'success');
   }
-  guardar();
+  await encolarGuardado();
 });
 // Recordatorios y vencimientos: notificación del sistema si hay permiso (el tag evita apilarlos); si no, toast.
 tablero.addEventListener('iswc-kanban-reminder', (e) => notificar('Pedidos sin confirmar', { body: `${e.detail.cards.length} en ${tablero.stageName(e.detail.stage)}`, tag: 'pendientes', tono: 'warning' }));
 tablero.addEventListener('iswc-kanban-overdue', (e) => notificar(e.detail.repeat ? 'Retraso en cocina' : 'Tiempo superado', { body: `${e.detail.card.getAttribute('heading')} en ${tablero.stageName(e.detail.stage)}` + (e.detail.repeat ? ` · ${Math.round(e.detail.late / 60)} min tarde` : ''), tag: 'vencida-' + e.detail.card.id, tono: 'danger' }));
 tablero.addEventListener('iswc-kanban-blocked', (e) => avisar('Aún no: faltan ' + e.detail.missing.map((c) => c.getAttribute('heading')).join(', '), 'warning'));
 tablero.addEventListener('iswc-kanban-group', (e) => e.detail.stage !== 'pendiente' && avisar('Todos los platos listos: el pedido pasa como una sola unidad', 'info'));
-tablero.addEventListener('iswc-kanban-reject', (e) => { avisar(`${e.detail.card.getAttribute('heading')} rechazada: ${e.detail.reason}`, 'danger'); guardar(); });
+tablero.addEventListener('iswc-kanban-reject', async (e) => { avisar(`${e.detail.card.getAttribute('heading')} rechazada: ${e.detail.reason}`, 'danger'); await encolarGuardado(); });
 // Cancelación: el tablero ya dejó el plato fuera del flujo y lo pintó en la franja gris; aquí se guarda.
 let restaurando = false;
 tablero.addEventListener('iswc-kanban-cancelled', (e) => {
@@ -264,9 +280,9 @@ tablero.addEventListener('iswc-kanban-cancelled', (e) => {
   const item = { id: datos.id || card.id, texto: card.getAttribute('heading') || '', by: e.detail.by, reason: e.detail.reason, at: e.detail.at };
   pedido.cancelados = [...(pedido.cancelados || []), item];
   avisar(`${item.texto} cancelada por ${item.by === 'cliente' ? 'el cliente' : 'la administración'}`, 'warning');
-  guardar();
+  encolarGuardado();
 });
-tablero.addEventListener('iswc-kanban-save', () => { guardar(); avisar('Pedido guardado', 'success', 2000); });
+tablero.addEventListener('iswc-kanban-save', async () => { await encolarGuardado(); avisar('Pedido guardado', 'success', 2000); });
 
 // ── Ayudas de la demo (las usa la vista y las pruebas e2e) ──
 /**
@@ -389,7 +405,11 @@ const pintarAvisos = () => { const p = permisoNotificaciones(); bAvisos.hidden =
 bAvisos.addEventListener('click', async () => { await pedirPermisoNotificaciones(); pintarAvisos(); });
 pintarAvisos();
 document.getElementById('btn-detalle').addEventListener('click', () => tablero.openDetail('metricas'));
-setInterval(() => { if (pedido) { pintarPedido(); guardar(); if (Date.now() - pedido.creado > VIDA) nuevoPedido(); } }, 5000);
+setInterval(() => { if (pedido) { pintarPedido(); encolarGuardado(); if (Date.now() - pedido.creado > VIDA) nuevoPedido(); } }, 5000);
 
-if (!restaurar()) nuevoPedido();
-window.demoPedidos = { tablero, get pedido() { return pedido; }, almacen, nuevoPedido, abrirPedido, prepararEntrega };
+// Arranque: se restaura el pedido guardado (o entra uno nuevo) y la app queda lista.
+const watchdog = setTimeout(() => { document.documentElement.setAttribute('data-app-ready', ''); }, 6000);
+if (!(await restaurar())) await nuevoPedido();
+clearTimeout(watchdog);
+document.documentElement.setAttribute('data-app-ready', '');
+window.demoPedidos = { tablero, get pedido() { return pedido; }, almacen, motor, nuevoPedido, abrirPedido, prepararEntrega };

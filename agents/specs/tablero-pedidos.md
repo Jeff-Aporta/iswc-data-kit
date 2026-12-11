@@ -52,7 +52,8 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 
 ### Demo y almacenamiento
 - [W-ST-02] La demo simula un pedido con hamburguesa, perro caliente y pizza: tiempos de preparación aleatorios de 10 s a 120 s y tiempos de etapa de 30 s o 1 min, en Armenia (Quindío).
-- [W-ST-03] Todo lo de la demo se guarda en el navegador y caduca a los 15 minutos.
+- [W-ST-03] Todo lo de la demo se guarda con el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo) y caduca a los 15 minutos: guardar no renueva la vida.
+- [W-ST-05] Los pedidos, sus tarjetas y sus eventos son entidades DER con los MISMOS schemas JSON que usaría un API contra el servidor (columnas, pk y tipos): cambiar de motor (navegador ↔ servidor) es configuración, no código.
 - [W-ST-01] DER ofrece almacenamiento de navegador (localStorage e IndexedDB) con la misma interfaz de tablas y consultas que sus otros motores, con caducidad por registro o por tabla y borrado automático.
 - [W-ST-04] En la demo se puede cancelar un plato mientras **no fue atendido** o si lleva **menos de 2 minutos en preparación**; después, el botón sale deshabilitado con el motivo. Las cancelaciones se guardan con el pedido y se vuelven a aplicar al recargar.
 
@@ -62,13 +63,13 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 ## 3. Guía HOW WEAK
 - Las etapas, tiempos y reglas son datos del consumidor; el tablero no sabe qué es un pedido.
 - Las alertas usan los efectos generales del kit base, no CSS propio del tablero.
-- La demo solo consume el tablero, el diálogo, las pestañas, el mapa y el almacenamiento por CDN.
+- La demo solo consume el tablero, el diálogo, las pestañas, el mapa y el motor de navegador de DER por CDN (con el SHA pinado en el import map): no hay vendor ni copias.
 
 ## 4. Contratos HOW STRONG
 - Efectos: clases `iswc-fx-pulse` y `iswc-fx-radar`, color por `--iswc-fx-color`, presets `iswc-fx-danger|warning|success|info|off`; mixins SCSS `fx-pulse` y `fx-radar` en `_mixins.scss` del kit base.
 - iswc-kanban: atributo `flow` (ids de columnas en orden, o el orden del DOM); `iswc-kanban-column` con `stage`, `sla` (s), `warn` (fracción, default 0.75), `requires-group`; `iswc-kanban-card` con `stage-estimate` (s), `note`, `group`, `rejected`, `cancelled`. Hook `board.beforeMove = async ({ cards, from, to, via }) => { note, files } | false`. Hook `board.canCancel = (card) => ({ permitido, motivo })`. Métodos `cancel(card, { by, reason })` y `cancelOwner(card)`. Eventos `iswc-kanban-stage-change`, `iswc-kanban-overdue`, `iswc-kanban-reminder`, `iswc-kanban-reject`, `iswc-kanban-cancel` (cancelable) e `iswc-kanban-cancelled`.
 - iswc-maps `engine="leaflet"` (Leaflet + teselas OSM) con `route(from, to)` (OSRM público) y `travel(markerId, ruta, ms)`. Ficha del marcador: `addMarker(id, [lat, lon], { html, label, size, role, updatedAt, tooltip, actions, link })`, `updateMarker(id, opciones)` y `actualizar(id, opciones)`; acción `{ label, icon?, point?, href?, target?, rel?, onSelect? }`; evento `iswc-marker-action` `{ id, label, url, point }`.
-- DER: motores `localstorage` e `indexeddb` en el cliente, con `ttl` por tabla/registro.
+- DER: motores `localstorage` e `indexeddb` en el cliente, con `ttl` por tabla/registro. La demo los usa con el bundle ESM de `src/02-controllers/navegador/navegador.js` (import map `@der/navegador`, CDN con el SHA de DER pinado): `crearMotorNavegador({ base, entidades, caducidad })` y `motor.abrir()`.
 
 ## 5. Casos borde y errores
 - Arrastrar a una etapa no contigua: pasa por `beforeMove` igual; el registro de tiempos cierra la etapa de origen y abre la de destino.
@@ -86,6 +87,7 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 - «Esperando repartidor» rechaza la entrada hasta que los tres platos están listos.
 - Código errado no entrega; correcto entrega.
 - Lo guardado desaparece tras su caducidad.
+- E2E del tablero (`agents/tests/e2e/pedidos-der.test.ts`): el pedido entra con el id que da el motor de DER, cambia de etapa, queda guardado en la base del navegador y, tras recargar, sigue en su etapa.
 - Cancelación: se puede sin atender y con menos de 2 minutos en preparación; a los 3 minutos, el botón queda deshabilitado con el motivo; el cancelado sale del flujo, queda tachado en la franja gris y se guarda.
 - Ficha del repartidor: «actualizado hace X», el menú con los dos enlaces de Google Maps y el enlace abierto en pestaña nueva con `noopener`.
 
