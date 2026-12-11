@@ -1,7 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { JourneyPhase, JourneyStep, JourneySpec, JourneyPlotRect, JourneyLayoutStep, JourneyLayoutPhase, JourneyLayoutGridLine, JourneyLayout } from "../../consts/schemas/journey-spec/schemas.js";
+import type { JourneyPhase, JourneyStep, JourneySpec, JourneyPlotRect, JourneyLayoutStep, JourneyLayoutPhase, JourneyLayoutGridLine, JourneyLayout } from "../../consts/schemas/journey-spec.schemas.js";
 
 /**
  * Especificación y layout de mapas de recorrido (user journey), sin Mermaid.

@@ -32,8 +32,8 @@
  * decidir re-empaque y el audit del lab).
  */
 
-import type { Caja, Lado, Punto } from '../../consts/schemas/diagram-uml/schemas.js';
-import type { RouterBox, RouterWorld, RouterEdge, RouterOpts, RouteResult, PortLink, PortPlan, RouterPort } from '../../consts/schemas/component-router/schemas.js';
+import type { Caja, Lado, Punto } from '../../consts/schemas/diagram-uml.schemas.js';
+import type { RouterBox, RouterWorld, RouterEdge, RouterOpts, RouteResult, PortLink, PortPlan, RouterPort } from '../../consts/schemas/component-router.schemas.js';
 import { resolveRoutingCosts, readConsolidate, ROUTING_COSTS_DEFAULTS } from './diagram-routing.js';
 import type { End } from "./schemas.ts";
 

@@ -20,7 +20,7 @@ const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
 // Las páginas de la vista `panel` (la vista aislada y su playground): mismo arranque que la galería.
 const PAGINAS_PANEL = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.panel, MODULO_ARRANQUE] };
 // Páginas «visor» y «editor» de diagramas por enlace (?kind=&json=) (absorbidas de iswc-diagrams): su cierre es el del estudio.
-const PAGINAS_ESTUDIO = { kit: ['iswc-button', 'iswc-icon', 'iswc-theme-toggle'], app: ['src/js/diagrams/utils/diagram-studio.ts'] };
+const PAGINAS_ESTUDIO = { kit: ['iswc-icon'], app: ['src/js/diagrams/utils/diagram-studio.ts'] };
 // Registrador del plugin absorbido (iswc-diagrams → iswd): alias del loader único.
 const ALIAS_LOADERS = ['iswdLoader'];
 const raiz = join(import.meta.dirname!, '..', '..');

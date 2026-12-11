@@ -2,22 +2,22 @@
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { resolveGanttSpec, computeGanttLayout } from '../../../diagrams/utils/gantt-spec.js';
-import type { GanttLayout, GanttSpec } from '../../../consts/schemas/gantt-spec/schemas.js';
+import type { GanttLayout, GanttSpec } from '../../../consts/schemas/gantt-spec.schemas.js';
 // Tipos internos del spec (no exportados) que el renderer necesita; los
 // redefinimos localmente para no tocar la firma del spec.
 import { shapePath } from '../../../diagrams/utils/flowchart-spec.js';
 import { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { DiagramTheme } from '../../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
-import type { TSpanSpec } from '../../../consts/schemas/diagram-labels/schemas.js';
+import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { svgArrowHead } from '../../../diagrams/utils/diagram-edges.js';
-import type { GanttRow, GanttArrow, GanttTick, TurtleState, RowNodeEntry, ArrowNodeEntry } from "../../../consts/schemas/gantt/schemas.js";
+import type { GanttRow, GanttArrow, GanttTick, TurtleState, RowNodeEntry, ArrowNodeEntry } from "../../../consts/schemas/gantt.schemas.js";
 import css from 'iswc:css';
-import type { GanttEventos } from '../../../consts/schemas/gantt/schemas.js';
+import type { GanttEventos } from '../../../consts/schemas/gantt.schemas.js';
 
 /**
  * <iswd-gantt> — diagrama de Gantt en SVG, sin Mermaid.

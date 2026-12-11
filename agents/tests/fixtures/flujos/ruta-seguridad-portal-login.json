@@ -22,7 +22,7 @@
               "label": "TIdentityClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TIdentityClient]": {
@@ -207,7 +207,7 @@
               "label": "TIdentityController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TIdentityController]": {

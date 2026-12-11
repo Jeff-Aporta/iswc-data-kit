@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 
-import type { LightboxLike, PresetLike } from "../../consts/schemas/diagram-lightbox.preview/schemas.js";
+import type { LightboxLike, PresetLike } from "../../consts/schemas/diagram-lightbox.preview.schemas.js";
 export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext): Promise<void> {
   void ctx.main;
   const lb = document.getElementById('lb') as LightboxLike | null;

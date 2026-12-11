@@ -6,8 +6,8 @@
 // Validación STRICT: cualquier campo desconocido lanza error (en consola, sin
 // romper render para no boicotear demos legacy que pasen por aquí).
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
-import type { DiagramGroup, EdgeStyleOverride, BoxSide, EdgeVariant, NodeStyleOverride } from '../../consts/schemas/diagram-base/schemas.js';
-import type { ErRouteKind, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation, ErCardinality, ErDashStyle } from '../../consts/schemas/diagram-er/schemas.js';
+import type { DiagramGroup, EdgeStyleOverride, BoxSide, EdgeVariant, NodeStyleOverride } from '../../consts/schemas/diagram-base.schemas.js';
+import type { ErRouteKind, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation, ErCardinality, ErDashStyle } from '../../consts/schemas/diagram-er.schemas.js';
 
 /* ──────────────── allowlists de campos conocidos ──────────────── */
 

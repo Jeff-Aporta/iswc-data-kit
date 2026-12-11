@@ -118,7 +118,7 @@
   },
   "tasks": {
     "vendor:scss": "deno run -A agents/scripts/vendor/vendor-scss.mjs",
-    "build:scss": "deno run -A agents/scripts/build/build-scss.mjs",
+    "build:scss": "deno run -A agents/scripts/build-scss.mjs",
     "icons": "deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ assets/dl.js",
     "build": "deno task icons ; deno task vendor:scss && deno task build:scss && deno run -A src/utils/build.ts",
     "dev": "deno run -A src/utils/build.ts --watch",

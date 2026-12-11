@@ -51,8 +51,8 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 ## Subproyectos
 
-- [010-Que-es](docs/010-General/010-Que-es.md) — Qué es iswc-data-kit
-- [010-Vistas-y-estudio](docs/020-Vistas/010-Vistas-y-estudio.md) — Las tres vistas de ISWC Diagrams
+- [010-Que-es](docs/010-Que-es.md) — Qué es iswc-data-kit
+- [010-Vistas-y-estudio](docs/010-Vistas-y-estudio.md) — Las tres vistas de ISWC Diagrams
 - [README](docs/README.md) — iswc-data-kit · Documentación
 - [AGENTS](docs/absorbidos/iswc-diagrams/AGENTS.md) — AGENTS.md — ISWC Diagrams
 - [README](docs/absorbidos/iswc-diagrams/README.md) — ISWC Diagrams (iswd-)
@@ -228,7 +228,7 @@ iswc-datos/
 | Documento | Para qué sirve |
 |---|---|
 | [docs/README.md](docs/README.md) | Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib` (estándar **iswc-foundation**): misma estructura, mismas tareas y mismas reglas que las apps iswc. |
-| [docs/010-General/010-Que-es.md](docs/010-General/010-Que-es.md) | Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib` (estándar **iswc-foundation**): misma estructura, mismas tareas y mismas reglas que las apps iswc. |
+| [docs/010-General/010-Que-es.md](docs/010-Que-es.md) | Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `create-iswc-lib` (estándar **iswc-foundation**): misma estructura, mismas tareas y mismas reglas que las apps iswc. |
 
 ### `agents/` (material de los agentes)
 

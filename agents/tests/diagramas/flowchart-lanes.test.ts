@@ -21,7 +21,7 @@ import { RefObj } from '@jeff-aporta/iswc-base/lib/ref-obj.min.mjs';
 import { costoGiros, computeFlowchartLayout, flowchartSpecToJson, resolveFlowchartSpec, flowPaint } from '../../../src/js/diagrams/utils/flowchart-spec.ts';
 import { NESTED_DEFAULT_MAX, embedDiagramOf, embedIsNatural, readNodeEmbed } from '../../../src/js/diagrams/utils/diagram-view.ts';
 import { pathPoints } from '../../../src/js/diagrams/utils/diagram-edges.ts';
-import type { FlowLayout, FlowLayoutNode } from '../../../src/js/consts/schemas/flowchart-spec/schemas.ts';
+import type { FlowLayout, FlowLayoutNode } from '../../../src/js/consts/schemas/flowchart-spec.schemas.ts';
 
 /** Editable del lab con sus referencias { path, query, actions } resueltas (como al exportar). */
 async function editable(url: URL): Promise<{ payload: Record<string, unknown> }> {

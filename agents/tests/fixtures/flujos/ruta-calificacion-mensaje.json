@@ -22,7 +22,7 @@
               "label": "TQualifiedMessageClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TQualifiedMessageClient]": {
@@ -186,7 +186,7 @@
               "label": "TQualifiedMessageController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TQualifiedMessageController]": {
@@ -201,7 +201,7 @@
               "label": "TConversacionController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversacionController]": {
@@ -223,7 +223,7 @@
               "label": "TConversationLogController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversationLogController]": {

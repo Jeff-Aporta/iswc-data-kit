@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 
-import type { LightboxLike } from "../../consts/schemas/lightbox.preview/schemas.js";
+import type { LightboxLike } from "../../consts/schemas/lightbox.preview.schemas.js";
 function asLightbox(el: HTMLElement | null): LightboxLike | null {
   return (el as LightboxLike | null);
 }

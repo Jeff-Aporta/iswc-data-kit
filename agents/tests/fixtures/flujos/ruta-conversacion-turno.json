@@ -22,7 +22,7 @@
               "label": "TConversationClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversationClient]": {
@@ -447,7 +447,7 @@
               "label": "TConversacionController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversacionController]": {
@@ -476,7 +476,7 @@
               "label": "TProviderController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TProviderController]": {
@@ -498,7 +498,7 @@
               "label": "TSysValueController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TSysValueController]": {
@@ -520,7 +520,7 @@
               "label": "TConsultaController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConsultaController]": {
@@ -542,7 +542,7 @@
               "label": "TConversationLogController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversationLogController]": {

@@ -3,17 +3,17 @@ import { layoutNodeLink } from './diagram-layout.js';
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import { routeEdges, planPorts, pointsToPath, simplifyOrthoPath } from './component-router.js';
 import { readRoutingOverride } from './diagram-routing.js';
-import type { RouterEdge, RouterWorld } from '../../consts/schemas/component-router/schemas.js';
-import type { BoxSide, DiagramGroup, EdgeStyleOverride, EdgeVariant, NodeStyleOverride } from '../../consts/schemas/diagram-base/schemas.js';
-import type { Caja, Lado, Punto } from '../../consts/schemas/diagram-uml/schemas.js';
-import type { ErCardinality, ErDashStyle, ErRouteKind, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation, ErLayout } from '../../consts/schemas/diagram-er/schemas.js';
+import type { RouterEdge, RouterWorld } from '../../consts/schemas/component-router.schemas.js';
+import type { BoxSide, DiagramGroup, EdgeStyleOverride, EdgeVariant, NodeStyleOverride } from '../../consts/schemas/diagram-base.schemas.js';
+import type { Caja, Lado, Punto } from '../../consts/schemas/diagram-uml.schemas.js';
+import type { ErCardinality, ErDashStyle, ErRouteKind, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation, ErLayout } from '../../consts/schemas/diagram-er.schemas.js';
 import { resolveTkHue } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { countIconTokens, stripIconTokensPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { applyEdgeActorLayout } from './diagram-edge-actors.js';
 import { assignEdgeHues } from './diagram-edges.js';
 import { wrapLabel } from './component-spec.js';
 import { normalizeErPayload as _archifyNormalize } from './er-archify.js';
-import type { ClusterBox, ClusterRaw } from "../../consts/schemas/er-spec/schemas.js";
+import type { ClusterBox, ClusterRaw } from "../../consts/schemas/er-spec.schemas.js";
 import type { SubLayout } from "./schemas.ts";
 
 /**

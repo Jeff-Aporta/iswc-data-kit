@@ -11,12 +11,12 @@ import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk
 import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { resolveErTheme, themeToDiagramTheme, clusterPalette, entityPaint, edgePaint, findOrphanEntityIds, injectThemeCss, pickThemeMode } from '../../../diagrams/utils/theme.js';
-import { type ErThemeJson } from '../../../consts/schemas/theme/schemas.js';
+import { type ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
 import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/diagram-styles.js';
-import type { DiagramGroup, DiagramTheme } from "../../../consts/schemas/diagram-base/schemas.js";
-import type { ErLayout, ErLayoutEdge, ErLayoutEdgeMark, ErLayoutEntity } from "../../../consts/schemas/diagram-er/schemas.js";
+import type { DiagramGroup, DiagramTheme } from "../../../consts/schemas/diagram-base.schemas.js";
+import type { ErLayout, ErLayoutEdge, ErLayoutEdgeMark, ErLayoutEntity } from "../../../consts/schemas/diagram-er.schemas.js";
 import css from 'iswc:css';
-import type { ErDiagramEventos } from '../../../consts/schemas/er-diagram/schemas.js';
+import type { ErDiagramEventos } from '../../../consts/schemas/er-diagram.schemas.js';
 
 /**
  * <iswd-er-diagram> — diagrama entidad-relación en SVG, sin Mermaid.

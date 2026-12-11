@@ -28,9 +28,9 @@
  *   styleThemeFor(nombre, tipo) — el tema ya cargado para un tipo.
  */
 import { registerErTheme } from './theme.js';
-import type { ErThemeJson } from '../../consts/schemas/theme/schemas.js';
-import { ErThemeJsonSchema } from '../../consts/schemas/theme/schemas.js';
-import type { DiagramStyleKind, DiagramStyleRegistry, DiagramStyleStore } from '../../consts/schemas/diagram-styles/schemas.js';
+import type { ErThemeJson } from '../../consts/schemas/theme.schemas.js';
+import { ErThemeJsonSchema } from '../../consts/schemas/theme.schemas.js';
+import type { DiagramStyleKind, DiagramStyleRegistry, DiagramStyleStore } from '../../consts/schemas/diagram-styles.schemas.js';
 
 const GLOBAL_KEY = '__iswcDiagramStyles';
 const raiz = globalThis as typeof globalThis & { [GLOBAL_KEY]?: DiagramStyleStore };

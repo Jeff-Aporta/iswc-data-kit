@@ -6,9 +6,9 @@ import { scaleLinear, scaleBand, niceTicks, svgEl } from '@jeff-aporta/iswc-base
 import { getCategoricalColors, getFillColors, getStatusColor, resolveColor, withAlpha } from './utils/chart-palette.js';
 import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
-import type { TypedChartFactory, ChartDataPoint, ChartDataset, ChartConfig, LegendEntry, HitRecord, ResolvedOptions, ChartCtx, DrawMarks } from "./schemas/chart/schemas.js";
+import type { TypedChartFactory, ChartDataPoint, ChartDataset, ChartConfig, LegendEntry, HitRecord, ResolvedOptions, ChartCtx, DrawMarks } from "./schemas/chart.schemas.js";
 import css from 'iswc:css';
-import type { ChartEventos, VisorLightbox } from './schemas/chart/schemas.js';
+import type { ChartEventos, VisorLightbox } from './schemas/chart.schemas.js';
 
 /**
  * <iswc-chart> — motor de charts en SVG, sin dependencias.

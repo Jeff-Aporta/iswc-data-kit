@@ -112,7 +112,7 @@ todas las apps iswc.
 ## Dónde está cada cosa
 
 - Índice de la documentación: [`docs/README.md`](docs/README.md) · visor: [`docs/index.html`](docs/index.html)
-  · las tres vistas: [`docs/020-Vistas/010-Vistas-y-estudio.md`](docs/020-Vistas/010-Vistas-y-estudio.md).
+  · las tres vistas: [`docs/020-Vistas/010-Vistas-y-estudio.md`](docs/010-Vistas-y-estudio.md).
 - Cada vista de `view/` tiene su `index.html` (el índice de la vista) y su `README.md` (el alcance y el
   contrato): [`view/vistas/`](view/vistas/README.md) · [`view/editores/`](view/editores/README.md) ·
   [`view/estudio/`](view/estudio/README.md).
@@ -211,7 +211,7 @@ iswc-diagrams/
 |---|---|
 | [docs/README.md](docs/README.md) | Diagramas de web components (vanilla, sin framework) para el ecosistema ISWC: flujo, secuencia, clases, estados, ER, componentes, bloques, Gantt, línea de tiempo, mapa mental, org chart, Sankey, cu… |
 | [docs/010-General/010-Que-es.md](docs/010-General/010-Que-es.md) | Diagramas de web components (vanilla, sin framework) para el ecosistema ISWC: flujo, secuencia, clases, estados, ER, componentes, bloques, Gantt, línea de tiempo, mapa mental, org chart, Sankey, cu… |
-| [docs/020-Vistas/010-Vistas-y-estudio.md](docs/020-Vistas/010-Vistas-y-estudio.md) | Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que cualquier app carga con `iswcLoader.loadPlugin`. Sus "vistas" son las carpetas de `view/`, y cada una se abre por su… |
+| [docs/020-Vistas/010-Vistas-y-estudio.md](docs/010-Vistas-y-estudio.md) | Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que cualquier app carga con `iswcLoader.loadPlugin`. Sus "vistas" son las carpetas de `view/`, y cada una se abre por su… |
 
 ### `agents/` (material de los agentes)
 

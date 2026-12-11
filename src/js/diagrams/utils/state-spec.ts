@@ -7,7 +7,7 @@ import { makeCostGrid, blockRect, applyRectCost, snapDiagramGrid, snapPointAwayF
 import { routeOrthogonal, pixelToGrid, buildOrthogonalPath } from './diagram-routing.js';
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { StateKind, StateDirection, AnchorSide, StateSpec, StateTransitionSpec, StateGroupSpec, StateResolvedSpec, StateLayoutNode, StateLayoutTransition, StateLayout } from "../../consts/schemas/state-spec/schemas.js";
+import type { StateKind, StateDirection, AnchorSide, StateSpec, StateTransitionSpec, StateGroupSpec, StateResolvedSpec, StateLayoutNode, StateLayoutTransition, StateLayout } from "../../consts/schemas/state-spec.schemas.js";
 
 /**
  * Especificación y layout de diagramas de estado (sin Mermaid).

@@ -22,7 +22,7 @@
               "label": "TConversationTicketClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversationTicketClient]": {
@@ -166,7 +166,7 @@
               "label": "TConversationTicketController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversationTicketController]": {
@@ -181,7 +181,7 @@
               "label": "TConversacionController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/diagramas/../fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TConversacionController]": {

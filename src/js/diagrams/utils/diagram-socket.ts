@@ -11,7 +11,7 @@
  */
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { pulsoRadar } from './diagram-layout.js';
-import type { OpcionesSocket } from '../../consts/schemas/diagram-socket/schemas.js';
+import type { OpcionesSocket } from '../../consts/schemas/diagram-socket.schemas.js';
 
 /** Color de relleno estándar de las O (el celeste secundario del kit). */
 const SOCKET_FILL = '#7ACFF4';

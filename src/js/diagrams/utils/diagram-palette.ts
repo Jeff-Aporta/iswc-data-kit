@@ -7,7 +7,7 @@
 import { fijarSerieColores, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 // La paleta de graficos es de esta LIB (los graficos se movieron aqui desde iswc-base): import local.
 import { resolveColor, seriesColor } from '../../components/iswd/charts/utils/chart-palette.js';
-import type { DiagramTheme } from '../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
 import { sequenceThemeDark, sequenceThemeLight } from './sequence-spec.js';
 
 /** Tema del diagrama `el` con la paleta activa, y las series listas para los tonos automáticos. */

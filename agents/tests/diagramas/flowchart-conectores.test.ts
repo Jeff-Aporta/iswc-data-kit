@@ -18,7 +18,7 @@ import { computeFlowchartLayout, resolveFlowchartSpec, CRUD_SQL, PROXIMIDAD, uni
 import { pathPoints, quitarAutoCruces, tieneAutoCruce } from '../../../src/js/diagrams/utils/diagram-edges.ts';
 import { applyRadialCost, makeCostGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import { U } from '../../../src/js/diagrams/utils/diagram-labels.ts';
-import type { FlowLayout } from '../../../src/js/consts/schemas/flowchart-spec/schemas.ts';
+import type { FlowLayout } from '../../../src/js/consts/schemas/flowchart-spec.schemas.ts';
 import { coleccionPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { layoutRuta, payloadsRutas, prepararLayouts, TIMEOUT_RUTAS_REALES } from '../_shared/rutas-reales.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';

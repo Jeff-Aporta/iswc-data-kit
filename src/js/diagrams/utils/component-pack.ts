@@ -12,8 +12,8 @@
  */
 
 import { boundsOf } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
-import type { Arista, Caja, Componente, Lado, OpcionesEmpaque, Paquete, Punto } from '../../consts/schemas/diagram-uml/schemas.js';
-import type { ClusterColumn, GroupConv } from "../../consts/schemas/component-pack/schemas.js";
+import type { Arista, Caja, Componente, Lado, OpcionesEmpaque, Paquete, Punto } from '../../consts/schemas/diagram-uml.schemas.js';
+import type { ClusterColumn, GroupConv } from "../../consts/schemas/component-pack.schemas.js";
 import type { Bloque } from "./schemas.ts";
 
 export const COL_GUTTER = 52;

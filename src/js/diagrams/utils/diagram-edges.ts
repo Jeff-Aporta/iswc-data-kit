@@ -9,8 +9,8 @@
  * REAL del path, no de la dirección global origen→destino.
  */
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { ArrowPoint, SvgArrowHeadOpts, SpreadPoint, SpreadItem, EdgeWithHue, Colored, Edged } from '../../consts/schemas/diagram-edges/schemas.js';
-import { type Run } from '../../consts/schemas/diagram-edges/schemas.js';
+import type { ArrowPoint, SvgArrowHeadOpts, SpreadPoint, SpreadItem, EdgeWithHue, Colored, Edged } from '../../consts/schemas/diagram-edges.schemas.js';
+import { type Run } from '../../consts/schemas/diagram-edges.schemas.js';
 import { tkHueToHex, bg2fontColor } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 
 /** Punto en píxeles. */

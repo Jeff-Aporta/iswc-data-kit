@@ -19,8 +19,8 @@
 //   Stagehand: validación visual (cajas no se solapan, aristas legibles).
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { serializeErPayload, renderErSvg as renderErSvgString } from '../../../diagrams/utils/er-archify.js';
-import type { EdgeStyleOverride } from "../../../consts/schemas/diagram-base/schemas.js";
-import type { ErEditorState, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation } from "../../../consts/schemas/diagram-er/schemas.js";
+import type { EdgeStyleOverride } from "../../../consts/schemas/diagram-base.schemas.js";
+import type { ErEditorState, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation } from "../../../consts/schemas/diagram-er.schemas.js";
 import '@jeff-aporta/iswc-base/actions/context-menu.min.mjs';
 import '@jeff-aporta/iswc-base/layout/split-panel.min.mjs';
 import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.min.mjs';
@@ -28,7 +28,7 @@ import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas/pan-
 import type { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import css from 'iswc:css';
-import type { ErEditorEventos } from '../../../consts/schemas/er-editor/schemas.js';
+import type { ErEditorEventos } from '../../../consts/schemas/er-editor.schemas.js';
 
 const HISTORY_LIMIT = 200;
 

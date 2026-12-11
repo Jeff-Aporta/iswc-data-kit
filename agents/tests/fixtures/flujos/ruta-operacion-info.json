@@ -22,7 +22,7 @@
               "label": "TInfoClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TInfoClient]": {
@@ -162,7 +162,7 @@
               "label": "TInfoController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TInfoController]": {
@@ -177,7 +177,7 @@
               "label": "TErrorController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TErrorController]": {
@@ -199,7 +199,7 @@
               "label": "TSysValueController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TSysValueController]": {

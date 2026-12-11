@@ -17,7 +17,7 @@ import {
 import { roundOrthogonalPath, styledEdgePath, pathPoints } from '../../../src/js/diagrams/utils/diagram-edges.ts';
 import { computeSequenceLayout, resolveSequenceSpec } from '../../../src/js/diagrams/utils/sequence-spec.ts';
 import { lineColor, paletteColor, pickThemeMode, sequencePaint } from '../../../src/js/diagrams/utils/theme.ts';
-import { ErThemeJsonSchema } from '../../../src/js/consts/schemas/theme/schemas.ts';
+import { ErThemeJsonSchema } from '../../../src/js/consts/schemas/theme.schemas.ts';
 import { loadStylesDiagram, styleThemeFor } from '../../../src/js/diagrams/utils/diagram-styles.ts';
 import { coleccionPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { denoTestCon } from '../_shared/deno-test.ts';

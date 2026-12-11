@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 
-import type { OrgSelectDetail, OrgToggleDetail } from "../../consts/schemas/org-chart.preview/schemas.js";
+import type { OrgSelectDetail, OrgToggleDetail } from "../../consts/schemas/org-chart.preview.schemas.js";
 export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext): Promise<void> {
   void ctx.main;
   const log = document.getElementById('log');

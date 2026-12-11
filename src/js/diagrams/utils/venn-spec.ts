@@ -1,7 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { VennSet, VennRegion, VennSpec, VennLayoutCircle, VennLayoutRegion, VennLayout } from "../../consts/schemas/venn-spec/schemas.js";
+import type { VennSet, VennRegion, VennSpec, VennLayoutCircle, VennLayoutRegion, VennLayout } from "../../consts/schemas/venn-spec.schemas.js";
 
 /**
  * Especificación y layout de diagramas de Venn, sin Mermaid.

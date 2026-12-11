@@ -2,24 +2,24 @@
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { resolveFlowchartSpec, computeFlowchartLayout, shapePath, flowPaint, FLOW_LINE_H, FLOW_PILL_ICON, pillStepW, SOCKET, VARS, PUENTE, CRUD_SQL, centroPuente, ejesPuente } from '../../../diagrams/utils/flowchart-spec.js';
-import type { FlowLayoutOptions, FlowPaint, FlowLayout, FlowLayoutNode, FlowLayoutOverrides, FlowResolvedSpec, FlowNodeSpec } from '../../../consts/schemas/flowchart-spec/schemas.js';
+import type { FlowLayoutOptions, FlowPaint, FlowLayout, FlowLayoutNode, FlowLayoutOverrides, FlowResolvedSpec, FlowNodeSpec } from '../../../consts/schemas/flowchart-spec.schemas.js';
 import { hostStyleName, styleThemeFor, ANGULO_AUREO, hexToOklch, oklchToHex, rotarTono } from '../../../diagrams/utils/diagram-styles.js';
 import { pickThemeMode, themeToDiagramTheme, injectThemeCss } from '../../../diagrams/utils/theme.js';
-import type { ErThemeJson } from '../../../consts/schemas/theme/schemas.js';
+import type { ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
 import { cargarFuente, wrapText, buildTspans, ETIQUETA_ICONO, ETIQUETA_LINE_H } from '../../../diagrams/utils/diagram-labels.js';
 import { pathEndDirection, pathPoints, arrowHeadPoints, openArrowHeadPoints, svgArrowHead, edgeStrokeHex, edgeChipFill, edgeChipText, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
 import { tokenizeCode } from '@jeff-aporta/iswc-base/core/code-highlight.min.mjs';
 import { captureEmbeddedDiagram, embedSvgElement, resolveEmbedDiagram } from '../../../diagrams/utils/diagram-view.js';
-import type { EmbedCapture, EmbedSize } from '../../../consts/schemas/diagram-view/schemas.js';
+import type { EmbedCapture, EmbedSize } from '../../../consts/schemas/diagram-view.schemas.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { DiagramTheme } from '../../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/diagram-layout.js';
 import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
-import type { TSpanSpec } from '../../../consts/schemas/diagram-labels/schemas.js';
+import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { pintarSocket } from '../../../diagrams/utils/diagram-socket.js';
 
@@ -31,10 +31,10 @@ import {
   openInlineEditor,
 } from '../../../diagrams/utils/diagram-edit.js';
 import { snapDiagramGrid as snapToGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
-import type { DiagramOverrides } from '../../../consts/schemas/diagram-edit/schemas.js';
-import type { TurtleState, NodeNodeEntry, EdgeNodeEntry, FlowInk } from "../../../consts/schemas/flowchart/schemas.js";
+import type { DiagramOverrides } from '../../../consts/schemas/diagram-edit.schemas.js';
+import type { TurtleState, NodeNodeEntry, EdgeNodeEntry, FlowInk } from "../../../consts/schemas/flowchart.schemas.js";
 import css from 'iswc:css';
-import type { FlowchartEventos } from '../../../consts/schemas/flowchart/schemas.js';
+import type { FlowchartEventos } from '../../../consts/schemas/flowchart.schemas.js';
 /**
  * <iswd-flowchart> — diagrama de flujo en SVG, sin Mermaid.
  *

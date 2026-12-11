@@ -22,7 +22,7 @@
               "label": "TFilesStorageClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TFilesStorageClient]": {
@@ -209,7 +209,7 @@
               "label": "TFileStorageController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TFileStorageController]": {
@@ -224,7 +224,7 @@
               "label": "TGenAlmacenamientoController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TGenAlmacenamientoController]": {

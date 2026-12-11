@@ -1,7 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { QuadrantPoint, QuadrantGroup, QuadrantQuadrants, QuadrantSpec, PlotRect, QuadrantLayoutPoint, QuadrantLayoutQuadrant, QuadrantLayoutAxes, QuadrantLayout } from "../../consts/schemas/quadrant-spec/schemas.js";
+import type { QuadrantPoint, QuadrantGroup, QuadrantQuadrants, QuadrantSpec, PlotRect, QuadrantLayoutPoint, QuadrantLayoutQuadrant, QuadrantLayoutAxes, QuadrantLayout } from "../../consts/schemas/quadrant-spec.schemas.js";
 
 /**
  * Especificación y layout de matrices 2×2 (quadrant chart), sin Mermaid.

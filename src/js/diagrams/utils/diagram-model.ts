@@ -1,6 +1,6 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
-import { DiagramPolicySchema, EdgeKindDefSchema, EdgeStyleSchema, NodeStructureDefSchema } from '../../consts/schemas/diagram-model/schemas.js';
-import type { DiagramKindId, DiagramPolicy, EdgeFamily, EdgeKindDef, EdgeKindDefInput, EdgeStyle, NodeStructureDef, NodeStructureDefInput, PolicyReport, VocabStore } from '../../consts/schemas/diagram-model/schemas.js';
+import { DiagramPolicySchema, EdgeKindDefSchema, EdgeStyleSchema, NodeStructureDefSchema } from '../../consts/schemas/diagram-model.schemas.js';
+import type { DiagramKindId, DiagramPolicy, EdgeFamily, EdgeKindDef, EdgeKindDefInput, EdgeStyle, NodeStructureDef, NodeStructureDefInput, PolicyReport, VocabStore } from '../../consts/schemas/diagram-model.schemas.js';
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 
 /**

@@ -12,10 +12,10 @@ import { countIconTokens, extractLeadingIconToken, hasIconJsonSugar, richTextPla
 import { resolveTkHue } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { diagramHeaderWidth } from './diagram-model.js';
 import { fitContain, nestedMaxSize, readNodeEmbed } from './diagram-view.js';
-import type { EmbedBox, EmbedSize } from '../../consts/schemas/diagram-view/schemas.js';
-import type { DiagramTheme } from '../../consts/schemas/diagram-base/schemas.js';
-import type { SequenceNestedSpec, SequenceActorSpec, SequenceMessageSpec, SequenceAltSpec, SequenceResolvedSpec, LeadingIconToken, FlatMessage, SequenceLayoutActor, SequenceLayoutLifeline, SequenceLayoutMessage, SequenceLayoutAltBox, SequenceLayout, SequenceGroupSpec, SequenceFragmentSpec, SequenceLayoutFragment } from "../../consts/schemas/sequence-spec/schemas.js";
-import { SequenceFragmentSpecSchema } from "../../consts/schemas/sequence-spec/schemas.js";
+import type { EmbedBox, EmbedSize } from '../../consts/schemas/diagram-view.schemas.js';
+import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
+import type { SequenceNestedSpec, SequenceActorSpec, SequenceMessageSpec, SequenceAltSpec, SequenceResolvedSpec, LeadingIconToken, FlatMessage, SequenceLayoutActor, SequenceLayoutLifeline, SequenceLayoutMessage, SequenceLayoutAltBox, SequenceLayout, SequenceGroupSpec, SequenceFragmentSpec, SequenceLayoutFragment } from "../../consts/schemas/sequence-spec.schemas.js";
+import { SequenceFragmentSpecSchema } from "../../consts/schemas/sequence-spec.schemas.js";
 
 /** Ancho px estimado de una etiqueta, descontando tokens {{icon}} y sumando su ancho. */
 const ICON_INLINE_W = 16;

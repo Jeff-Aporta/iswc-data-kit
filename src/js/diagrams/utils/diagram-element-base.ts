@@ -63,7 +63,7 @@
 
 import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { paletteTheme } from './diagram-palette.js';
-import type { DiagramTheme } from '../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
 import { hostStyleName, loadStylesDiagram } from './diagram-styles.js';
 import { svgIconsReady } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { IswcElement } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';

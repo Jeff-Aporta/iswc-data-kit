@@ -6,13 +6,13 @@ import { assignEdgeHues, assignEmitterReceiverPalette } from './diagram-edges.js
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import { routeEdges, planPorts, pointsToPath, simplifyOrthoPath, perimeterPorts } from './component-router.js';
 import { packDiagram, resolvePackingGaps, EDGE_CLEARANCE, GRID_STEP } from './component-pack.js';
-import type { ClassMemberLayout } from '../../consts/schemas/diagram-class/schemas.js';
-import type { DiagramGroup } from '../../consts/schemas/diagram-base/schemas.js';
-import type { Componente, Paquete } from '../../consts/schemas/diagram-uml/schemas.js';
-import type { ClassPackage, ClassLayoutOpts, ClassLayoutSection, ClassSpec, ClassSpecClass, ClassSpecRelation, ClassLayout, ClassLayoutNode, ClassLayoutEdge, ClassRelationKind } from '../../consts/schemas/diagram-class/schemas.js';
+import type { ClassMemberLayout } from '../../consts/schemas/diagram-class.schemas.js';
+import type { DiagramGroup } from '../../consts/schemas/diagram-base.schemas.js';
+import type { Componente, Paquete } from '../../consts/schemas/diagram-uml.schemas.js';
+import type { ClassPackage, ClassLayoutOpts, ClassLayoutSection, ClassSpec, ClassSpecClass, ClassSpecRelation, ClassLayout, ClassLayoutNode, ClassLayoutEdge, ClassRelationKind } from '../../consts/schemas/diagram-class.schemas.js';
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { Point2D } from "../../consts/schemas/class-spec/schemas.js";
+import type { Point2D } from "../../consts/schemas/class-spec.schemas.js";
 
 /**
  * Especificación y layout de diagramas de clases (sin Mermaid).

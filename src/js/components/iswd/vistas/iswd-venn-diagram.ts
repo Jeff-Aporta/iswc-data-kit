@@ -2,19 +2,19 @@
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { resolveVennSpec, computeVennLayout } from '../../../diagrams/utils/venn-spec.js';
-import type { VennLayout, VennSpec } from '../../../consts/schemas/venn-spec/schemas.js';
+import type { VennLayout, VennSpec } from '../../../consts/schemas/venn-spec.schemas.js';
 // `VennLayoutCircle` y `VennLayoutRegion` están declarados pero no exportados
 // en venn-spec.ts. Tipamos localmente para no tocar la firma del spec.
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { DiagramTheme } from '../../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
-import type { TSpanSpec } from '../../../consts/schemas/diagram-labels/schemas.js';
+import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { CircleNodeEntry, RegionNodeEntry } from "../../../consts/schemas/venn-diagram/schemas.js";
+import type { CircleNodeEntry, RegionNodeEntry } from "../../../consts/schemas/venn-diagram.schemas.js";
 import css from 'iswc:css';
-import type { VennDiagramEventos } from '../../../consts/schemas/venn-diagram/schemas.js';
+import type { VennDiagramEventos } from '../../../consts/schemas/venn-diagram.schemas.js';
 
 /**
  * <iswd-venn-diagram> — diagrama de Venn (2 o 3 conjuntos) en SVG, sin Mermaid.

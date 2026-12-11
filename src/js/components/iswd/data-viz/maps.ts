@@ -3,11 +3,11 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { Viewport, DragState, TileCfg } from "./schemas/maps/schemas.js";
+import type { Viewport, DragState, TileCfg } from "./schemas/maps.schemas.js";
 import css from 'iswc:css';
 import { MapaLeaflet } from './utils/mapa-leaflet.js';
 import type { OpcionesMarcador, Paso, Punto, Recorrido, Ruta } from './utils/mapa-leaflet.js';
-import type { MapsEventos } from './schemas/maps/schemas.js';
+import type { MapsEventos } from './schemas/maps.schemas.js';
 
 /** Viewport geográfico (lon/lat) usado por <iswc-maps>. */
 

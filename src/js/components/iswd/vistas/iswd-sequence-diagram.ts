@@ -8,27 +8,27 @@ import {
   resolveSequenceSpec,
   sequenceMessageTooltipText,
 } from '../../../diagrams/utils/sequence-spec.js';
-import type { SequenceLayout, SequenceLayoutAltBox, SequenceLayoutMessage, SequenceResolvedSpec, SequenceLayoutFragment, SequenceNestedSpec, SequenceMessageSpec } from '../../../consts/schemas/sequence-spec/schemas.js';
+import type { SequenceLayout, SequenceLayoutAltBox, SequenceLayoutMessage, SequenceResolvedSpec, SequenceLayoutFragment, SequenceNestedSpec, SequenceMessageSpec } from '../../../consts/schemas/sequence-spec.schemas.js';
 import { captureNodeEmbed, embedStage, embedSvgElement } from '../../../diagrams/utils/diagram-view.js';
-import type { EmbedCapture, EmbedSize } from '../../../consts/schemas/diagram-view/schemas.js';
+import type { EmbedCapture, EmbedSize } from '../../../consts/schemas/diagram-view.schemas.js';
 import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/diagram-styles.js';
 import { injectThemeCss, lineColor, paletteColor, pickThemeMode, resolveErTheme, sequencePaint, themeToDiagramTheme } from '../../../diagrams/utils/theme.js';
-import type { ErThemeJson } from '../../../consts/schemas/theme/schemas.js';
+import type { ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
 import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
-import type { EdgeStyle } from '../../../consts/schemas/diagram-model/schemas.js';
+import type { EdgeStyle } from '../../../consts/schemas/diagram-model.schemas.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import { TK_DIAGRAM_RADIUS_PX } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import { svgIconBadge, hasIconJsonSugar } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { tkHueToHex, contrastFontColor, pastelColor } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { DiagramTheme } from '../../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { wrapText, buildTspans, defaultMeasureTextWidth } from '../../../diagrams/utils/diagram-labels.js';
-import type { TSpanSpec } from '../../../consts/schemas/diagram-labels/schemas.js';
+import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { TurtleState, MsgNode, LifelineNode, ActorNode, PartBox } from "../../../consts/schemas/sequence-diagram/schemas.js";
+import type { TurtleState, MsgNode, LifelineNode, ActorNode, PartBox } from "../../../consts/schemas/sequence-diagram.schemas.js";
 import css from 'iswc:css';
-import type { SequenceDiagramEventos } from '../../../consts/schemas/sequence-diagram/schemas.js';
+import type { SequenceDiagramEventos } from '../../../consts/schemas/sequence-diagram.schemas.js';
 
 /**
  * <iswd-sequence-diagram> — diagrama de secuencia en SVG, sin Mermaid.

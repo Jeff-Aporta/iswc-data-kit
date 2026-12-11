@@ -15,17 +15,17 @@ import { routeOrthogonal, pixelToGrid, buildOrthogonalPath, ROUTING_COSTS_DEFAUL
 import { countIconTokens, extractLeadingIconToken, richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { estimateTextWidth, wrapText, resolverEtiquetas, U } from './diagram-labels.js';
-import type { CajaPuente, LadoPuente, PuertoPuente, AnchorSide, FlowDirection, FlowShape, FlowEdgeKind, FlowOverflow, LeadingIconToken, FlowExclusionZone, FlowNodeSpec, FlowEdgeSpec, FlowGroupSpec, FlowResolvedSpec, FlowLayoutNode, FlowLayoutEdge, FlowLayout, FlowLayoutOverrides, FlowLayoutOptions, FlowSizedNode, FlowPlacement, FlowPlacedNode, FlowPaint, FlowSegment, FlowPoint, FlowLaneSpec, FlowLaneDirection, FlowLayoutLane, FlowLayoutContext, FlowVar, TipoEntidad, FlowBridge } from "../../consts/schemas/flowchart-spec/schemas.js";
-import type { TPuntosRiel } from "../../consts/schemas/diagram-layout/schemas.js";
-import type { ErThemeJson } from "../../consts/schemas/theme/schemas.js";
+import type { CajaPuente, LadoPuente, PuertoPuente, AnchorSide, FlowDirection, FlowShape, FlowEdgeKind, FlowOverflow, LeadingIconToken, FlowExclusionZone, FlowNodeSpec, FlowEdgeSpec, FlowGroupSpec, FlowResolvedSpec, FlowLayoutNode, FlowLayoutEdge, FlowLayout, FlowLayoutOverrides, FlowLayoutOptions, FlowSizedNode, FlowPlacement, FlowPlacedNode, FlowPaint, FlowSegment, FlowPoint, FlowLaneSpec, FlowLaneDirection, FlowLayoutLane, FlowLayoutContext, FlowVar, TipoEntidad, FlowBridge } from "../../consts/schemas/flowchart-spec.schemas.js";
+import type { TPuntosRiel } from "../../consts/schemas/diagram-layout.schemas.js";
+import type { ErThemeJson } from "../../consts/schemas/theme.schemas.js";
 import { perimeterPorts, routeEdges, simplifyOrthoPath } from './component-router.js';
 import { anchoDeComponente } from './component-spec.js';
 import { vectorAFlujo } from './vector-flow-spec.js';
 import { oklchToHex } from './diagram-styles.js';
-import { FlowBridgeSchema, FlowVarSchema, TipoEntidadSchema } from '../../consts/schemas/flowchart-spec/schemas.js';
-import type { RouterEdge, RouterPort } from '../../consts/schemas/component-router/schemas.js';
-import type { Lado } from '../../consts/schemas/diagram-uml/schemas.js';
-import type { EmbedBox } from "../../consts/schemas/diagram-view/schemas.js";
+import { FlowBridgeSchema, FlowVarSchema, TipoEntidadSchema } from '../../consts/schemas/flowchart-spec.schemas.js';
+import type { RouterEdge, RouterPort } from '../../consts/schemas/component-router.schemas.js';
+import type { Lado } from '../../consts/schemas/diagram-uml.schemas.js';
+import type { EmbedBox } from "../../consts/schemas/diagram-view.schemas.js";
 import type { Uso } from "./schemas.ts";
 
 /**

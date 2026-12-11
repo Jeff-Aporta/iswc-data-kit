@@ -144,7 +144,7 @@
               "label": "TTdConsultationController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TTdConsultationController]": {

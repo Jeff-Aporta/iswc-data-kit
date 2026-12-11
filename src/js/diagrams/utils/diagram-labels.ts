@@ -40,11 +40,11 @@
 
 /** Ancho en px que ocupa un caracter promedio en fuentes sans-serif a tamaño
  * dado. Es una aproximación: en runtime se prefiere `getComputedTextLength`. */
-import type { WrapOpts, WrappedLine, WrapResult, TSpanSpec } from '../../consts/schemas/diagram-labels/schemas.js';
+import type { WrapOpts, WrappedLine, WrapResult, TSpanSpec } from '../../consts/schemas/diagram-labels.schemas.js';
 import { ROUTING_COSTS_DEFAULTS } from './diagram-routing.js';
 import { pathPoints } from './diagram-edges.js';
-import type { EmbedBox } from '../../consts/schemas/diagram-view/schemas.js';
-import type { FlowLayoutEdge, FlowLayoutNode, FlowPoint } from '../../consts/schemas/flowchart-spec/schemas.js';
+import type { EmbedBox } from '../../consts/schemas/diagram-view.schemas.js';
+import type { FlowLayoutEdge, FlowLayoutNode, FlowPoint } from '../../consts/schemas/flowchart-spec.schemas.js';
 
 const APPROX_CHAR_WIDTH_RATIO = 0.55;
 

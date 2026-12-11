@@ -119,7 +119,7 @@
               "label": "TCdnController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TCdnController]": {
@@ -134,7 +134,7 @@
               "label": "TSysValueController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TSysValueController]": {

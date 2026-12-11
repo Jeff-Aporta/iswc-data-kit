@@ -19,7 +19,7 @@
  */
 
 import { readIswc, writeIswc } from '@jeff-aporta/iswc-base/core/iswc-storage.min.mjs';
-import type { DiagramOverrides, LayoutChangeDetail, NodeDragMove, NodeDragEnd, NodeDragDestroy, OpenInlineEditorOpts } from "../../consts/schemas/diagram-edit/schemas.js";
+import type { DiagramOverrides, LayoutChangeDetail, NodeDragMove, NodeDragEnd, NodeDragDestroy, OpenInlineEditorOpts } from "../../consts/schemas/diagram-edit.schemas.js";
 const STORAGE_PREFIX = 'diagram:';
 
 /** Override parcial por nodo (posición / label / hue). */

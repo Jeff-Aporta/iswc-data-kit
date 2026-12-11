@@ -22,7 +22,7 @@
               "label": "TPermissionsClient",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TPermissionsClient]": {
@@ -158,7 +158,7 @@
               "label": "TPermissionsController",
               "kind": "class",
               "class": {
-                "path": "../ayudas-ejemplo/docs-experimental/fuentes/codigo.json",
+                "path": "../ayudas-ejemplo/docs-experimental/codigo.json",
                 "query": {
                   "clases": {
                     "[name=TPermissionsController]": {

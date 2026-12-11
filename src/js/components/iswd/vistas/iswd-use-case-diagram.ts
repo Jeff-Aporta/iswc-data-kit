@@ -2,18 +2,18 @@
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { resolveUseCaseSpec, computeUseCaseLayout } from '../../../diagrams/utils/use-case-spec.js';
-import type { UseCaseLayout, UseCaseLayoutActor, UseCaseResolvedSpec } from '../../../consts/schemas/use-case-spec/schemas.js';
+import type { UseCaseLayout, UseCaseLayoutActor, UseCaseResolvedSpec } from '../../../consts/schemas/use-case-spec.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/diagram-edges.js';
-import type { DiagramTheme } from '../../../consts/schemas/diagram-base/schemas.js';
+import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
-import type { TSpanSpec } from '../../../consts/schemas/diagram-labels/schemas.js';
+import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { NodeNodeEntry, LinkNodeEntry } from "../../../consts/schemas/use-case-diagram/schemas.js";
+import type { NodeNodeEntry, LinkNodeEntry } from "../../../consts/schemas/use-case-diagram.schemas.js";
 import css from 'iswc:css';
-import type { UseCaseDiagramEventos } from '../../../consts/schemas/use-case-diagram/schemas.js';
+import type { UseCaseDiagramEventos } from '../../../consts/schemas/use-case-diagram.schemas.js';
 
 /**
  * <iswd-use-case-diagram> — diagrama de casos de uso UML en SVG, sin Mermaid.

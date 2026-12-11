@@ -18,17 +18,7 @@
  * El registro se escribe UNA vez: un componente nuevo entra en `APP_TAGS` (o en su vista) y en `RUTAS`.
  */
 export const KIT_TAGS = [
-  'iswc-button',
-  'iswc-callout',
-  'iswc-card',
-  'iswc-code',
-  'iswc-dialog',
-  'iswc-drawer',
   'iswc-icon',
-  'iswc-split-panel',
-  'iswc-tag',
-  'iswc-theme-toggle',
-  'iswc-toast',
 ] as const;
 
 /**

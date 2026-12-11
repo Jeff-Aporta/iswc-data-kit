@@ -13,10 +13,10 @@
  * Convención del campo: cada nodo parte de 1; un brillo > 1 desincentiva,
  * uno < 1 incentiva; `radius` es hasta dónde llega (px) con caída lineal.
  */
-import { RoutingCostsSchema } from '../../consts/schemas/component-router/schemas.js';
-import type { RoutingCosts, RoutingCostsInput } from '../../consts/schemas/component-router/schemas.js';
+import { RoutingCostsSchema } from '../../consts/schemas/component-router.schemas.js';
+import type { RoutingCosts, RoutingCostsInput } from '../../consts/schemas/component-router.schemas.js';
 import { cellCost, COST_BLOCKED, snapDiagramGrid, TK_DIAGRAM_GRID, applyForbiddenRegions } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
-import type { GridPoint, CostGrid, PixelPoint, RouteOpts, SequenceRoute } from '../../consts/schemas/diagram-routing/schemas.js';
+import type { GridPoint, CostGrid, PixelPoint, RouteOpts, SequenceRoute } from '../../consts/schemas/diagram-routing.schemas.js';
 
 /** Valores por defecto del kit (los publica el build como routing-costs.json). */
 export const ROUTING_COSTS_DEFAULTS: RoutingCosts = RoutingCostsSchema.parse({

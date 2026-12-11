@@ -9,8 +9,8 @@
 //   import { json2css, resolveErTheme } from '…/diagrams/theme.min.mjs'
 //   fetch('…/diagrams/themes/paradigm.json')  // fuente editable
 
-import type { DiagramTheme } from '../../consts/schemas/diagram-base/schemas.js';
-import type { ErThemeJson } from "../../consts/schemas/theme/schemas.js";
+import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
+import type { ErThemeJson } from "../../consts/schemas/theme.schemas.js";
 
 /** Contrato del JSON de tema ER (iswc-diagram-theme/v1). */
 

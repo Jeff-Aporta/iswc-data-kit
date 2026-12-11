@@ -2,10 +2,10 @@
 import { IswcLightbox } from '@jeff-aporta/iswc-base/helpers/lightbox.min.mjs';
 import { getDiagramTag } from '../../../diagrams/utils/diagram-model.js';
 import { expandSequencePayloadForJson } from '../../../diagrams/utils/sequence-spec.js';
-import type { TurtleStateDetail, ToggleGroupDetail, TurtleApi, DiagramHost } from "../../../consts/schemas/diagram-lightbox/schemas.js";
+import type { TurtleStateDetail, ToggleGroupDetail, TurtleApi, DiagramHost } from "../../../consts/schemas/diagram-lightbox.schemas.js";
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
-import type { LightboxKitInstancia, LightboxKitEstaticos } from "../../../consts/schemas/diagram-vistas/schemas.js";
+import type { LightboxKitInstancia, LightboxKitEstaticos } from "../../../consts/schemas/diagram-vistas.schemas.js";
 
 /**
  * <iswd-diagram-lightbox> — colore del lightbox para diagramas.

@@ -4,7 +4,7 @@ import { makeCostGrid, blockRect, snapPointAwayFromSide, snapDiagramGrid } from 
 import { routeOrthogonal, pixelToGrid, gridPathToSvg, buildOrthogonalPath } from './diagram-routing.js';
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { GanttGroup, GanttTask, GanttSpec, GanttRow, GanttArrow, GanttTick, GanttLayout, GanttOpts } from "../../consts/schemas/gantt-spec/schemas.js";
+import type { GanttGroup, GanttTask, GanttSpec, GanttRow, GanttArrow, GanttTick, GanttLayout, GanttOpts } from "../../consts/schemas/gantt-spec.schemas.js";
 
 /**
  * Especificación y layout de diagramas Gantt (sin Mermaid).

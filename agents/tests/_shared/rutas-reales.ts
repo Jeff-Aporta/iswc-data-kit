@@ -20,7 +20,7 @@ import process from 'node:process';
 import { RefObj } from '@jeff-aporta/iswc-base/lib/ref-obj.min.mjs';
 import { computeFlowchartLayout } from '../../../src/js/diagrams/utils/flowchart-spec.ts';
 import { resolveFlowchartSpec } from '../../../src/js/diagrams/utils/flowchart-spec.ts';
-import type { FlowLayout } from '../../../src/js/consts/schemas/flowchart-spec/schemas.ts';
+import type { FlowLayout } from '../../../src/js/consts/schemas/flowchart-spec.schemas.ts';
 
 /**
  * Timeout de los archivos con rutas reales (igual que antes). El cálculo de las rutas ya NO corre dentro de un

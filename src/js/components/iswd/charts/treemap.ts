@@ -2,14 +2,14 @@
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { resolveTreemapSpec, computeTreemapLayout } from './utils/treemap-spec.js';
-import type { TreemapSpec, TreemapLayout } from "./schemas/treemap-spec/schemas.js";
+import type { TreemapSpec, TreemapLayout } from "./schemas/treemap-spec.schemas.js";
 import { tkHueToCss } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { fontOn, temaTreemap } from './utils/chart-palette.js';
 import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import css from 'iswc:css';
-import type { TreemapEventos } from './schemas/treemap/schemas.js';
-import type { VisorLightbox } from './schemas/chart/schemas.js';
+import type { TreemapEventos } from './schemas/treemap.schemas.js';
+import type { VisorLightbox } from './schemas/chart.schemas.js';
 
 /**
  * <iswc-treemap> — treemap anidado en SVG (algoritmo squarified), sin librerías.
@@ -48,7 +48,7 @@ class IswcTreemap extends IswcElement {
   #mounted = false;
   #mo: MutationObserver | null = null; #themeObs: MutationObserver | null = null;
   #renderQueued: Promise<void> | false = false;
-  #nodeNodes = new Map<string, { n: import('./schemas/treemap-spec/schemas.js').TreemapLayoutNode; g: SVGElement }>();
+  #nodeNodes = new Map<string, { n: import('./schemas/treemap-spec.schemas.js').TreemapLayoutNode; g: SVGElement }>();
   #hoverId: string | null = null;
   #ownLightbox: VisorLightbox | null = null;
   #ro: ResizeObserver | null = null;
