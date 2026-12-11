@@ -406,7 +406,7 @@ para poder restaurarlas por teclado.
 
 - [JavaScript](./ag-grid.ts)
 - [CSS](./ag-grid.css)
-- [Ãndice de categoría](../../specs/componentes.md)
+- [Ãndice de categoría](../../agents/specs/componentes.md)
 - [Preview](./ag-grid.json)
 
 ## Checker
@@ -418,6 +418,6 @@ deno run -A --no-check scripts/docs-consistency.selfcheck.mjs
 
 ## Navegación
 
-- [Ãndice data](../../specs/componentes.md)
-- [Ãndice global](../../specs/componentes.md)
+- [Ãndice data](../../agents/specs/componentes.md)
+- [Ãndice global](../../agents/specs/componentes.md)
 - Preview: `components/data/ag-grid.json`

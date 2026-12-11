@@ -283,5 +283,5 @@ contenido. Recomendaciones:
 
 - [JavaScript](./heatmap.ts)
 - [CSS](./heatmap.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./heatmap.json)

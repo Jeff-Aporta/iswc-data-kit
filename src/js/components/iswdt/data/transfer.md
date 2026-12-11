@@ -218,5 +218,5 @@ Cada elemento se enfoca con Tab y pasa a la otra lista con Enter o Espacio; el f
 
 - [JavaScript](./transfer.ts)
 - [CSS](./transfer.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./transfer.json)

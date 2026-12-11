@@ -319,5 +319,5 @@ Tags del módulo: `<iswc-pivot-table>`.
 - [JavaScript](./pivot-table.ts)
 - [CSS](./pivot-table.scss)
 - [Partial de cabeceras pegadas](./_sticky.css)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./pivot-table.json)

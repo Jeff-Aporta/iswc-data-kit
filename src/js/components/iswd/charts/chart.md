@@ -258,5 +258,5 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: `aria-presse
 
 - [JavaScript](./chart.ts)
 - [CSS](./chart.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./chart.json)

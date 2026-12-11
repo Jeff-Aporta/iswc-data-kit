@@ -208,5 +208,5 @@ Preservar semántica, foco, teclado, labels y ARIA. Hereda contrato de `<iswc-ch
 
 - [JavaScript](./radar-chart.ts)
 - [CSS](./radar-chart.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./radar-chart.json)

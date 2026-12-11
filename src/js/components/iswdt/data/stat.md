@@ -213,5 +213,5 @@ icon="mdi:cash-multiple"
 
 - [JavaScript](./stat.ts)
 - [CSS](./stat.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./stat.json)

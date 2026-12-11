@@ -228,7 +228,7 @@ Preservar semántica, foco, teclado, labels y ARIA. ARIA detectado: ninguno expl
 
 - [JavaScript](./kanban.ts)
 - [CSS](./kanban.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./kanban.json)
 
 ## Disposición, selección, historial y guardado

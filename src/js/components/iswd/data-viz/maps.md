@@ -306,6 +306,6 @@ Tags del módulo: `<iswc-maps>`, `<iswc-map-marker>`.
 
 - [JavaScript](./maps.ts)
 - [CSS](./maps.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./maps.json)
 - [Preview `<iswc-map-marker>`](./map-marker.json)

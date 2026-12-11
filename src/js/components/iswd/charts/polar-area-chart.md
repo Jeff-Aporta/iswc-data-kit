@@ -208,5 +208,5 @@ Preservar semántica, foco, teclado, labels y ARIA. Hereda contrato de `<iswc-ch
 
 - [JavaScript](./polar-area-chart.ts)
 - [CSS](./polar-area-chart.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./polar-area-chart.json)

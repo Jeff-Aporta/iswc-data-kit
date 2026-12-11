@@ -208,5 +208,5 @@ Preservar semántica, foco, teclado, labels y ARIA. Hereda contrato de `<iswc-ch
 
 - [JavaScript](./waterfall-chart.ts)
 - [CSS](./waterfall-chart.scss)
-- [Índice de categoría](../../../specs/componentes.md)
+- [Índice de categoría](../../../agents/specs/componentes.md)
 - [Preview](./waterfall-chart.json)
