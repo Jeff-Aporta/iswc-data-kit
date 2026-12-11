@@ -1,8 +1,8 @@
 // @contexto INDICE.md · src/js/components/iswd/charts/README.md
 import { pathArc, polarToCartesian, svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { fontOn } from './chart-palette.js';
-import type { ChartCtx, ChartDataset } from '../schemas/chart/schemas';
-import type { RadialDataset, Slice } from "../schemas/marks-radial/schemas";
+import type { ChartCtx, ChartDataset } from '../schemas/chart.schemas';
+import type { RadialDataset, Slice } from "../schemas/marks-radial.schemas";
 
 /**
  * Marks radiales (pie, doughnut, polarArea, radar).

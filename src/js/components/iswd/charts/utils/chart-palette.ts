@@ -7,7 +7,7 @@
  * diagramas usan `resolveColor()`: su SVG se exporta y necesita valores literales.
  */
 
-import type { PaletteKey, PaletteMode, Status } from "../schemas/chart-palette/schemas";
+import type { PaletteKey, PaletteMode, Status } from "../schemas/chart-palette.schemas";
 import { PALETAS } from "@jeff-aporta/iswc-base/core/app-init.min.mjs";
 import { fijarSerieColores, SERIE_HUES } from "@jeff-aporta/iswc-base/core/color.min.mjs";
 

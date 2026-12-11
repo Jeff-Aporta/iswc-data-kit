@@ -1,4 +1,4 @@
-import type { WaterfallBar } from "../schemas/marks-waterfall/schemas";
+import type { WaterfallBar } from "../schemas/marks-waterfall.schemas";
 
 export type Rect = WaterfallBar & {
   rect: { x: number; y: number; w: number; h: number };

@@ -1,8 +1,8 @@
 // @contexto INDICE.md · src/js/components/iswd/charts/README.md
 import { roundedBarRect, svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { getStatusColor } from './chart-palette.js';
-import type { ChartCtx, ChartDataset } from '../schemas/chart/schemas';
-import type { WaterfallBar, WaterfallDataset } from "../schemas/marks-waterfall/schemas";
+import type { ChartCtx, ChartDataset } from '../schemas/chart.schemas';
+import type { WaterfallBar, WaterfallDataset } from "../schemas/marks-waterfall.schemas";
 import type { Rect } from "./schemas.ts";
 
 /**
@@ -42,7 +42,7 @@ export function waterfallBars(values: readonly (number | null | undefined)[], to
  * Adaptador: el `data` de un dataset Chart.js es `ChartDataPoint[]`
  * (números o `{x,y}`); la cascada sólo entiende escalares.
  */
-function toWaterfallInput(points: readonly import('../schemas/chart/schemas').ChartDataPoint[]): number[] {
+function toWaterfallInput(points: readonly import('../schemas/chart.schemas').ChartDataPoint[]): number[] {
   return points.map((p) => {
     if (typeof p === 'number') return p;
     if (p && typeof p === 'object' && 'y' in p) return Number(p.y);

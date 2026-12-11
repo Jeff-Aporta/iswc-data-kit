@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/js/components/iswd/charts/README.md
 import { roundedBarRect, pathLine, pathArea, svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { ChartCtx, ChartDataset } from '../schemas/chart/schemas';
-import type { MarksDataset, ProjectedPoint, XYPoint, CurveKind } from "../schemas/marks-cartesian/schemas";
+import type { ChartCtx, ChartDataset } from '../schemas/chart.schemas';
+import type { MarksDataset, ProjectedPoint, XYPoint, CurveKind } from "../schemas/marks-cartesian.schemas";
 
 /**
  * Marks cartesianas (bar, line, scatter, bubble).

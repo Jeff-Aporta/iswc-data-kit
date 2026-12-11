@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/js/components/iswd/charts/README.md
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { ChartCtx } from '../schemas/chart/schemas';
-import type { FunnelBand } from "../schemas/marks-funnel/schemas";
+import type { ChartCtx } from '../schemas/chart.schemas';
+import type { FunnelBand } from "../schemas/marks-funnel.schemas";
 
 /**
  * Marca de embudo (funnel): bandas horizontales apiladas, cada una centrada
