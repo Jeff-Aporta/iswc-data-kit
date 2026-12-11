@@ -65,8 +65,9 @@ export type AppTag = string;
 export type Vista = string;
 
 /**
- * Rutas publicadas de los tags propios (relativas a `dist/cdn/`, sin extensión): `js/components/<prefijo>/…`
- * para los transversales y `view/<vista>/components/…` para los de vista. Lo escribe `migrar-a-plugin`.
+ * Rutas publicadas de los tags propios (relativas a `dist/cdn/`, sin extensión): TODOS viven bajo
+ * `js/components/<prefijo>/<dominio>/…` (los transversales, los de las vistas y los de las páginas).
+ * Lo escribe `migrar-a-plugin`.
  */
 export const RUTAS: Record<string, string> = {
   'iswc-ag-grid': 'js/components/iswdt/data/ag-grid',
@@ -99,25 +100,36 @@ export const RUTAS: Record<string, string> = {
   'iswc-sparkline': 'js/components/iswd/charts/sparkline',
   'iswc-treemap': 'js/components/iswd/charts/treemap',
   'iswc-waterfall-chart': 'js/components/iswd/charts/waterfall-chart',
+  'iswdt-panel': 'js/components/iswdt/panel/iswdt-panel',
+  'iswd-er-editor': 'js/components/iswd/editores/iswd-er-editor',
+  'iswd-flowchart': 'js/components/iswd/vistas/iswd-flowchart',
+  'iswd-sequence-diagram': 'js/components/iswd/vistas/iswd-sequence-diagram',
+  'iswd-diagram-lightbox': 'js/components/iswd/vistas/iswd-diagram-lightbox',
+  'iswd-class-diagram': 'js/components/iswd/vistas/iswd-class-diagram',
+  'iswd-state-diagram': 'js/components/iswd/vistas/iswd-state-diagram',
+  'iswd-er-diagram': 'js/components/iswd/vistas/iswd-er-diagram',
+  'iswd-block-diagram': 'js/components/iswd/vistas/iswd-block-diagram',
+  'iswd-component-diagram': 'js/components/iswd/vistas/iswd-component-diagram',
+  'iswd-mindmap': 'js/components/iswd/vistas/iswd-mindmap',
+  'iswd-gantt': 'js/components/iswd/vistas/iswd-gantt',
+  'iswd-timeline': 'js/components/iswd/vistas/iswd-timeline',
+  'iswd-org-chart': 'js/components/iswd/vistas/iswd-org-chart',
+  'iswd-sankey-diagram': 'js/components/iswd/vistas/iswd-sankey-diagram',
+  'iswd-quadrant-chart': 'js/components/iswd/vistas/iswd-quadrant-chart',
+  'iswd-venn-diagram': 'js/components/iswd/vistas/iswd-venn-diagram',
+  'iswd-use-case-diagram': 'js/components/iswd/vistas/iswd-use-case-diagram',
+  'iswd-swimlane-diagram': 'js/components/iswd/vistas/iswd-swimlane-diagram',
+  'iswd-journey-map': 'js/components/iswd/vistas/iswd-journey-map',
 };
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es del plugin. */
 export function rutaComponente(tag: string): string | null {
-  if (RUTAS[tag]) return RUTAS[tag]!;
-  for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
-    if ((tags as readonly string[]).includes(tag)) return `view/${vista}/components/`;
-  }
-  return null;
+  return RUTAS[tag] ?? null;
 }
 
 /** tag → ruta del módulo relativa a `dist/cdn/` (sin extensión: el build la pone). */
 export function mapaRutas(): Record<string, string> {
-  const mapa: Record<string, string> = {};
-  for (const [tag, ruta] of Object.entries(RUTAS)) mapa[tag] = ruta;
-  for (const [vista, tags] of Object.entries(VIEW_TAGS)) {
-    for (const tag of tags) mapa[tag] = `view/${vista}/components/${tag}`;
-  }
-  return mapa;
+  return { ...RUTAS };
 }
 
 /** Tags que el plugin pide al arrancar (transversales + todas las vistas). */

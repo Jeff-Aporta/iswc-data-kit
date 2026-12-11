@@ -18,12 +18,12 @@ const RAIZ = process.cwd();
 const halt = process.argv.includes('--halt');
 const banner = (s) => console.log(`\n${'='.repeat(72)}\n${s}\n${'='.repeat(72)}`);
 const paso = crearGate({ raiz: RAIZ, log: (m) => console.log(`[test:all] ${m}`), err: (m) => console.error(`[test:all] ${m}`) });
-const ENTRADAS = ['src', 'view', 'deno.json', 'agents/scripts/build'];
+const ENTRADAS = ['src', 'view', 'demo', 'deno.json', 'agents/scripts/build'];
 
 const pasos = [
   { id: 'build', label: 'build', cmd: 'deno', args: ['task', 'build'], entradas: ENTRADAS },
   { id: 'check', label: 'check', cmd: 'deno', args: ['task', 'check'], entradas: [...ENTRADAS, 'agents/tests'] },
-  { id: 'pin', label: 'pin', cmd: 'deno', args: ['task', 'pin'], entradas: ['index.html', 'src', 'view', 'deno.json'] },
+  { id: 'pin', label: 'pin', cmd: 'deno', args: ['task', 'pin'], entradas: ['index.html', 'demo', 'src', 'view', 'deno.json'] },
   { id: 'test:health', label: 'test:health', cmd: 'deno', args: ['run', '-A', 'agents/scripts/gate/test-health.mjs'], cooldown: false },
   { id: 'test:e2e', label: 'test:e2e', cmd: 'deno', args: ['run', '-A', 'agents/scripts/gate/e2e/run.ts'], cooldown: false },
 ];

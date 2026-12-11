@@ -52,7 +52,7 @@ test('diagramas/er-features', async () => {
   // viejo `<text>PK</text>`. Verificamos el source del componente (estático):
   // cualquier reescritura que vuelva a texto rompería el contrato visual.
   {
-    const erSrc = readFileSync(join(here, '..', '..', '..', 'view', 'vistas', 'components', 'iswd-er-diagram.ts'), 'utf8');
+    const erSrc = readFileSync(join(here, '..', '..', '..', 'src', 'js', 'components', 'iswd', 'vistas', 'iswd-er-diagram.ts'), 'utf8');
     // svgIconGroup está importado y referenciado.
     assert.match(erSrc, /import\s*\{[^}]*svgIconGroup[^}]*\}\s*from\s*['"][^'"]*core\/tk-text/, 'iswd-er-diagram.ts debe importar svgIconGroup (core/tk-text, antes tk-icon-inline)');
     assert.match(erSrc, /svgIconGroup\s*\(\s*iconId/, 'iswd-er-diagram.ts debe invocar svgIconGroup para los marcadores PK/FK');

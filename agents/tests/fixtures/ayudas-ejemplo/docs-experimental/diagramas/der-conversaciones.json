@@ -2,7 +2,7 @@
   "slug": "der-conversaciones",
   "module": "020-Conversaciones",
   "tag": "iswd-er-diagram",
-  "script": "view/vistas/components/iswd-er-diagram.min.mjs",
+  "script": "js/components/iswd/vistas/iswd-er-diagram.min.mjs",
   "attrs": {
     "diagram-style": "iswc"
   },

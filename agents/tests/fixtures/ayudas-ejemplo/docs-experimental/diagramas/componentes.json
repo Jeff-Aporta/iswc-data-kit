@@ -2,7 +2,7 @@
   "slug": "componentes",
   "module": "010-General",
   "tag": "iswd-component-diagram",
-  "script": "view/vistas/components/iswd-component-diagram.min.mjs",
+  "script": "js/components/iswd/vistas/iswd-component-diagram.min.mjs",
   "attrs": {
     "diagram-style": "iswc"
   },

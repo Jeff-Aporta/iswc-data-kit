@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datos ISWC · panel · demo</title>
+<meta name="robots" content="noindex">
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/lib/zod.min.mjs"}}</script>
+<meta name="iswc-precargado" content="71727885caceb0839ba1fd0cdaf91347874e0fff">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-C6API47E.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-QTYFNSKB.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-ZW2E5CFN.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/panel/iswdt-panel.min.mjs?v=3z6xpq">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=ywwwrw">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=90iyl1"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { display: grid; gap: 1.5rem; padding: 1.5rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  h2 { margin: 0 0 .75em; font-size: .85rem; text-transform: uppercase; letter-spacing: .07em; opacity: .6; }
+  section { max-width: 72rem; width: 100%; }
+</style>
+<script type="module">
+  // Mismo arranque que la LIB: marca `data-app-ready` al terminar (watchdog de 6 s).
+  const L = globalThis.iswcLoader;
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 6000);
+  try {
+    const { KIT_TAGS, VIEW_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=ywwwrw');
+    await L.load(...KIT_TAGS, ...VIEW_TAGS.panel);
+    // Datos de muestra: cada sub-pieza de la vista, aislada (aqui, el panel con la prop y con el JSON hijo).
+    const { MUESTRA } = await import('../../dist/cdn/js/components/iswdt/panel/muestras.min.mjs?v=7i1iup');
+    document.querySelector('#con-prop').props = { datos: MUESTRA };
+  } finally {
+    clearTimeout(watchdog);
+    listo();
+  }
+</script>
+</head>
+<body>
+  <section>
+    <h2>Panel con la prop `datos`</h2>
+    <iswdt-panel id="con-prop"></iswdt-panel>
+  </section>
+  <section>
+    <h2>Panel con el JSON hijo</h2>
+    <iswdt-panel id="con-json">
+      <script type="application/json">
+        {
+          "titulo": "Panel de ventas · Q4",
+          "kpis": [
+            { "id": "ingresos", "label": "Ingresos", "value": "1.249.000", "helper": "vs. trimestre anterior", "trend": "+12,5 %", "trendDirection": "up" },
+            { "id": "pedidos", "label": "Pedidos", "value": "3.842", "helper": "310 al dia", "trend": "+4,1 %", "trendDirection": "up" }
+          ],
+          "columnas": [
+            { "field": "cliente", "headerName": "Cliente", "type": "string" },
+            { "field": "importe", "headerName": "Importe", "type": "number", "align": "right" }
+          ],
+          "filas": [
+            { "cliente": "Talleres Norte", "importe": 12400 },
+            { "cliente": "Distribuciones Sur", "importe": 8650 }
+          ],
+          "meta": [
+            { "title": "Informe", "rows": [{ "label": "Periodo", "value": "octubre - diciembre" }] }
+          ]
+        }
+      </script>
+    </iswdt-panel>
+  </section>
+</body>
+</html>

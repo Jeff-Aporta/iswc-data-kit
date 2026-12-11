@@ -17,7 +17,7 @@ ejemplo vivo en la galería.
 - [W-COMP-03] Una clave de `props` o un atributo que la pieza no conoce se avisa por consola con el tag y la clave; la pieza no falla.
 - [W-COMP-04] Los eventos de una pieza suben por el documento atravesando el shadow DOM.
 - [W-COMP-05] Todo color sale del tema activo (tokens del kit); con «reducir movimiento» nada anima.
-- [W-COMP-06] Cada pieza aparece en la galería (`view/demo/`) con un ejemplo vivo y «cuándo usarla / cuándo no».
+- [W-COMP-06] Cada pieza aparece en la galería (`demo/`) con un ejemplo vivo y «cuándo usarla / cuándo no».
 - [W-DEMO-01] La demo de la app se ve **exactamente igual** que la del kit (`iswc-base/index.html`): mismo shell, mismo layout, misma navegación, mismo playground. La app solo aporta su catálogo; nada de UI propia (`agents/tests/vistas/demo-compartida.test.ts`).
 - [W-ICO-01] Todo ícono que la app pinta, y todo ícono de lo que consume (kit y otras apps), está en la propia app (`assets/`): se carga en local y se ve aunque la API de Iconify no responda.
 - [W-ICO-02] El mapa de íconos dice qué hay en local y dónde está publicada la app (`host`).
@@ -42,10 +42,12 @@ ejemplo vivo en la galería.
 ## 4. Contratos HOW STRONG
 
 - [HS-COMP-01] Cuatro archivos hermanos por componente: `<tag>.ts`, `<tag>.scss`, `<tag>.md` (H2 exactos: Anatomía, Atributos observados, Props, Eventos, Slots, Ejemplos; excluir con `<!-- exclude: X -->`, Anatomía nunca), `<tag>.json` (`iswc-preview/v1`).
-- [HS-COMP-02] Registro: el tag se declara una vez en `src/js/kit-tags.ts` (`APP_TAGS` transversales en `src/js/components/iswdt/`; `VIEW_TAGS.<vista>` en `view/<vista>/components/`), su línea en `view/demo/manifest.json` y, si tiene `props`, su schema Zod en `componentes.schemas.ts` registrado en `props-registro.ts`.
+- [HS-COMP-02] Registro: el tag se declara una vez en `src/js/kit-tags.ts` (`APP_TAGS` transversales en `src/js/components/iswdt/`; `VIEW_TAGS.<vista>` en `src/js/components/<prefijo>/<dominio>/`), su línea en `demo/manifest.json` y, si tiene `props`, su schema Zod en `componentes.schemas.ts` registrado en `props-registro.ts`.
 - [HS-COMP-03] Molde del kit: cada componente extiende `Componente<P>` de `src/js/base/componente.ts` (props, `pintar`, `parcial`, `html`/`raw`/`el`, `avisar`), `IswcReactive` de `@jeff-aporta/iswc-base/core/iswc-reactive.min.mjs` (atributos sueltos con `@prop`/`@state`, sin setters que reflejan a mano) o `IswcElement` (estático), declara `static tag`/`css`/`deps`, toma su CSS con `import css from 'iswc:css'` y se registra con `define(Clase)` de `@jeff-aporta/iswc-base/core/iswc-element.min.mjs`. Eventos con `this.emit`. Nada de `adoptCss`, `<link>` a la hoja hermana ni `static get observedAttributes`.
 - [HS-ICO-01] Íconos: ids Iconify literales `set:nombre` en el código (`icon="mdi:home"`, `icono: 'mdi:home'`); un id armado en ejecución va en `extra` de `assets/dl.js`. `deno task icons` (dentro de `build`) baja a `assets/iconify/<set>/<nombre>.svg` los íconos de la app (sin mapa; los que pintan por dentro los componentes del kit van en `extra`). El registrador del build declara `<html data-icons>` = `deno.json` → `iswc.host` + `assets/iconify/` (URL absoluta): `<iswc-icon>` resuelve localStorage → esa base → API, y si un ícono no estaba publicado avisa `[iswc-icon] falta en local: <id>`. `assets/dl.js` solo lleva rutas e importa la herramienta online del kit (@main).
-- [HS-VIEW-01] Vista: `index.html`, `README.md`, `demo/index.html`, `components/` (+ `all.ts`), `utils/`.
+- [HS-VIEW-01] Vista (regla del autor, 10-dic-2026): en `view/<v>/` SOLO `index.html` y `README.md` (nada de
+  componentes ni de `utils/`); los componentes de la vista viven en `src/js/components/<prefijo>/<dominio>/` y su
+  playground en `demo/<v>/index.html`.
 
 ## 5. Casos borde y errores
 

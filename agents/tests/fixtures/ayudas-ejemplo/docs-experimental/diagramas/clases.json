@@ -2,7 +2,7 @@
   "slug": "clases",
   "module": "010-General",
   "tag": "iswd-class-diagram",
-  "script": "view/vistas/components/iswd-class-diagram.min.mjs",
+  "script": "js/components/iswd/vistas/iswd-class-diagram.min.mjs",
   "attrs": {
     "diagram-style": "iswc"
   },

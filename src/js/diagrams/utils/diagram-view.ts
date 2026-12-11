@@ -105,20 +105,27 @@ export function nestedMaxSize(spec: NodeEmbedSpec): EmbedSize {
 
 /* ───────────────────────── navegador ───────────────────────── */
 
-/** Tags de editor (carpeta `view/editores/`); el resto de los `iswd-*` son vistas (`view/vistas/`). */
+/** Tags de editor (carpeta `editores/`); el resto de los `iswd-*` son vistas (`vistas/`). */
 const TAGS_EDITOR = new Set(['iswd-er-editor']);
 
 /**
  * URL del módulo que define `tag`: `script` (relativo a la raíz publicada del plugin, `dist/cdn/`) o, por defecto,
- * `view/<vistas|editores>/components/<tag>.min.mjs`. `moduleUrl` es la URL publicada de quien captura (siempre un
- * componente en `view/<v>/components/`, aunque su código viva en un chunk): de ahí se sube a la raíz. Desde fuente,
- * el hermano `.ts`.
+ * `js/components/iswd/<vistas|editores>/<tag>.min.mjs`. `moduleUrl` es la URL publicada de quien captura (siempre un
+ * componente en `js/components/iswd/<dominio>/`, aunque su código viva en un chunk): de ahí se sube a la raíz. Desde
+ * fuente, el hermano `.ts`.
  */
 function embedScriptUrl(diagram: EmbeddedDiagram, moduleUrl: string): string {
-  if (diagram.script) return new URL(diagram.script, new URL('../../../', moduleUrl)).href;
+  const raiz = raizDeModulo(moduleUrl);
+  if (diagram.script) return new URL(diagram.script, raiz).href;
   const carpeta = TAGS_EDITOR.has(diagram.tag) ? 'editores' : 'vistas';
   const ext = /\.mjs(\?|#|$)/.test(moduleUrl) ? '.min.mjs' : '.ts';
-  return new URL(`../../${carpeta}/components/${diagram.tag}${ext}`, moduleUrl).href;
+  return new URL(`js/components/iswd/${carpeta}/${diagram.tag}${ext}`, raiz).href;
+}
+
+/** Raíz desde la que cuelga `js/components/`: la publicada (`dist/cdn/`) o la de fuente (`src/`). */
+function raizDeModulo(moduleUrl: string): URL {
+  const i = moduleUrl.indexOf('js/components/');
+  return new URL(i >= 0 ? moduleUrl.slice(0, i) : new URL('../../../', moduleUrl).href);
 }
 
 /** Diagrama efectivo de un nodo: carga `src` si lo hay; si falla, usa el inline. */

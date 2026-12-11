@@ -2,7 +2,7 @@
   "slug": "ruta-configuracion-proveedor",
   "module": "010-General",
   "tag": "iswd-flowchart",
-  "script": "view/vistas/components/iswd-flowchart.min.mjs",
+  "script": "js/components/iswd/vistas/iswd-flowchart.min.mjs",
   "attrs": {
     "diagram-style": "paradigm"
   },

@@ -44,9 +44,9 @@ Es la vista de QA del plugin: si los tres se ven bien a la vez, la LIB está bie
   son indicadores (`id`, `label`, `value`), `columnas` y `filas` son los del data grid, y `meta` son
   grupos de clave → valor.
 - [HS-PANEL-02] La vista está registrada en `src/js/kit-tags.ts` (`VIEW_TAGS.panel`) y sus dos
-  páginas (`view/panel/index.html` y `view/panel/demo/index.html`) en el build.
+  páginas (`view/panel/index.html` —la vista— y `demo/panel/index.html` —su playground—) en el build.
 - [HS-PANEL-03] El shell tiene los cuatro archivos (`iswdt-panel.ts`, `.scss`, `.md`, `.json`) y su
-  línea en `view/demo/manifest.json`.
+  línea en `demo/manifest.json`.
 
 ## 5. Casos borde y errores
 

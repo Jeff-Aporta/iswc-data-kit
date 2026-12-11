@@ -21,17 +21,18 @@ No inventa nada: los schemas son los de la LIB (`src/js/components/iswdt/data/sc
 (la vista y su demo aislada).
 
 **Fuera de la vista**: los componentes de la LIB (viven en `src/js/components/iswdt/data/`), la
-galeria compartida (`view/demo/`) y el nucleo del kit.
+galeria compartida (`demo/`) y el nucleo del kit.
 
 ## Estructura
 
 ```
 view/panel/
 ├── index.html          ← la vista aislada (QA): carga el shell y le pasa la muestra
-├── README.md           ← este documento (el contrato de la vista)
-├── demo/index.html     ← cada sub-pieza aislada (prop `datos` y JSON hijo)
-├── components/         ← el shell `<iswdt-panel>` (`.ts` + `.scss` + `.md` + `.json`)
-└── utils/              ← el dominio sin DOM: los datos de ejemplo (`muestra.ts`)
+└── README.md           ← este documento (el contrato de la vista)
+
+demo/panel/index.html                    ← el playground de la vista (prop `datos` y JSON hijo)
+src/js/components/iswdt/panel/            ← el shell `<iswdt-panel>` (`.ts` + `.scss` + `.md` + `.json`)
+src/js/components/iswdt/panel/muestras.ts ← el dominio sin DOM: los datos de ejemplo
 ```
 
 ## Contrato
@@ -58,9 +59,9 @@ deno task test:all       # el gate entero
 ```
 
 Para verla en el navegador: `deno task serve` y abrir
-`http://127.0.0.1:4300/view/panel/index.html` (y `.../view/panel/demo/index.html`).
+`http://127.0.0.1:4300/view/panel/index.html` (y `.../demo/panel/index.html`).
 
 ## Registro
 
 La vista esta en `src/js/kit-tags.ts` (`VIEW_TAGS.panel`) y sus paginas en `src/utils/build.ts`
-(`opts.html`). El shell tiene su demo en la galeria compartida (`view/demo/manifest.json`).
+(`opts.html`). El shell tiene su demo en la galeria compartida (`demo/manifest.json`).

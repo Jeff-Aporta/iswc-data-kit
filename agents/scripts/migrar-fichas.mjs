@@ -27,7 +27,7 @@ for (const vista of ['vistas', 'editores']) {
     if (!/^## Atributos observados\s*$/m.test(cuerpo)) cuerpo += '\n## Atributos observados\n\nNo declara atributos propios más allá de los de `IswcElement`.\n';
     if (!/^## Eventos\s*$/m.test(cuerpo)) cuerpo += '\n## Eventos\n\nNo emite eventos propios.\n';
     if (!/^## Slots\s*$/m.test(cuerpo)) cuerpo += '\n## Slots\n\nNo declara slots: el contenido se configura por JSON (`<script type="application/json">` o la propiedad `payload`).\n';
-    if (!/^## Ejemplos\s*$/m.test(cuerpo)) cuerpo += '\n## Ejemplos\n\nVer «Ejemplo mínimo» y la demo de la galería (`view/demo/`).\n';
+    if (!/^## Ejemplos\s*$/m.test(cuerpo)) cuerpo += '\n## Ejemplos\n\nVer «Ejemplo mínimo» y la demo de la galería (`demo/`).\n';
     if (!/^## Anatomía\s*$/m.test(cuerpo)) {
       const ancla = cuerpo.indexOf('\n## ');
       const anat = `\n## Anatomía\n\n\`<${tag}>\` es un Web Component vanilla (Shadow DOM, sin frameworks) del plugin \`iswd-\` de ISWC: el host recibe la configuración por JSON y pinta un único \`<svg>\` dentro de su shadow root; los colores salen de los tokens \`--iswc-*\` y del tema del diagrama.\n`;

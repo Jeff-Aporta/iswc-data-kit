@@ -124,7 +124,7 @@
     "dev": "deno run -A src/utils/build.ts --watch",
     "serve": "deno run -A jsr:@std/http@1/file-server -p 4300 --host 127.0.0.1",
     "check": "deno check src/js/ view/",
-    "pin": "deno run -A src/vendor/iswc-base/tools/pin-update.mjs --repo=Jeff-Aporta/is-webcomponents --raices=index.html,assets/dl.js,src,view,deno.json",
+    "pin": "deno run -A src/vendor/iswc-base/tools/pin-update.mjs --repo=Jeff-Aporta/is-webcomponents --raices=index.html,demo,assets/dl.js,src,view,deno.json",
     "vendor:ISWC": "deno run -A agents/scripts/vendor/vendor-iswc-tools.mjs",
     "test": "deno task build && deno run -A agents/scripts/gate/test-health.mjs",
     "test:health": "deno run -A agents/scripts/gate/test-health.mjs",

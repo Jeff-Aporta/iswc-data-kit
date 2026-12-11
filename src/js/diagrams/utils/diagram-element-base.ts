@@ -403,7 +403,7 @@ export class DiagramElementBase extends IswcElement {
    *  Pasa de largo atributos opt-in (hoy `animation`) para que la copia
    *  montada dentro del visor conserve los efectos declarados en la fuente. */
   async openOwnViewer(kind: string): Promise<void> {
-    await import('../../../../view/vistas/components/iswd-diagram-lightbox.js');
+    await import('../../components/iswd/vistas/iswd-diagram-lightbox.js');
     let lb: VisorPropio | null = this.#ownViewer;
     if (!lb || !lb.isConnected) {
       lb = document.createElement('iswd-diagram-lightbox');

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudio de diagramas (vista `estudio`) · demo</title>
+<meta name="robots" content="noindex">
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- La precarga (import map, modulepreload y el registrador) la escribe `deno task build` entre las marcas: no editar a mano. -->
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/lib/zod.min.mjs"}}</script>
+<meta name="iswc-precargado" content="71727885caceb0839ba1fd0cdaf91347874e0fff">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-3DHF6WNL.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-53AUYBPY.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-C6API47E.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-IPGH3DHR.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-OMXOUHTR.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-RF4M2ZKD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-SDBQYURR.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-SLZGOHXB.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-USDNRHPF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-XNIJLH23.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/actions/context-menu.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/app-init.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/code-highlight.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/color.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/diagram-grid.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/dom.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-storage.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/oklch.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/pan-zoom.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/path-turtle.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/svg-chart-engine.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/tk-inline-md.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/tk-text.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/tree-layout.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/helpers/lightbox.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/layout/split-panel.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-253VKHBY.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-2FUKF6ZK.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-BFT7F7KB.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GSJI4COF.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-ISQL52CX.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-JZSGQL6T.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-MISYYH2I.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-NFCTOVBI.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-QTYFNSKB.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-VSQPXQDE.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-WFYYBFSY.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-WYIIXNFS.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-ZBAWJCOB.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/editores/iswd-er-editor.min.mjs?v=hab531">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-block-diagram.min.mjs?v=afpg43">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-class-diagram.min.mjs?v=3vel4o">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-component-diagram.min.mjs?v=8rdr6f">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-diagram-lightbox.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-er-diagram.min.mjs?v=jyt8k3">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-flowchart.min.mjs?v=5vhy2w">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-gantt.min.mjs?v=7efyt6">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-journey-map.min.mjs?v=30hjez">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-mindmap.min.mjs?v=3yw0q8">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-org-chart.min.mjs?v=21j1ay">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-quadrant-chart.min.mjs?v=hkv7is">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-sankey-diagram.min.mjs?v=fty5ti">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-sequence-diagram.min.mjs?v=jgfbnq">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-state-diagram.min.mjs?v=3wcvk0">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-swimlane-diagram.min.mjs?v=0r9stk">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-timeline.min.mjs?v=bxigdn">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-use-case-diagram.min.mjs?v=98we4t">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-venn-diagram.min.mjs?v=2b3l91">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=ywwwrw">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=90iyl1"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { display: grid; gap: 2rem; padding: 1.5rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  h2 { margin: 0 0 .75em; font-size: .85rem; text-transform: uppercase; letter-spacing: .07em; opacity: .6; }
+  section { max-width: 72rem; width: 100%; }
+  h3 { margin: 0 0 .5em; font-size: 1rem; font-weight: 600; }
+</style>
+<script type="module">
+  // Mismo arranque que la vista: marca `data-app-ready` al terminar (watchdog de 6 s).
+  const L = globalThis.iswcLoader;
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 6000);
+  try {
+    const { KIT_TAGS, VIEW_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=ywwwrw');
+    await L.load(...KIT_TAGS, ...VIEW_TAGS.vistas, ...VIEW_TAGS.editores);
+  } finally {
+    clearTimeout(watchdog);
+    listo();
+  }
+</script>
+</head>
+<body>
+  <section>
+    <h2>Estudio de diagramas</h2>
+    <p>El estudio abre cualquier diagrama por enlace: el tipo (<code>kind</code>) y el documento
+    (<code>json</code>, en base64url) van en la dirección. Cada fila de abajo lleva su documento de ejemplo.</p>
+    <p><a href="view.html">Visor</a> · <a href="edit.html">Editor</a></p>
+  </section>
+  <section>
+    <h3>Flujo &mdash; <code>iswd-flowchart</code></h3>
+    <p><a href="view.html?kind=flowchart&amp;json=eyJmbG93Y2hhcnQiOnsidGl0bGUiOiJGYWN0dXJhY2nDs24gZWxlY3Ryw7NuaWNhIiwic3VidGl0bGUiOiJkZSBsYSB2ZW50YSBhbCBhY3VzZSBkZSBsYSBESUFOIiwiZGlyZWN0aW9uIjoiVEIiLCJncm91cHMiOlt7ImlkIjoiZy1lbWlzaW9uIiwibmFtZSI6IkVtaXNpw7NuIiwiaHVlIjoyMzl9LHsiaWQiOiJnLWRpYW4iLCJuYW1lIjoiRElBTiIsImh1ZSI6MTk5fSx7ImlkIjoiZy1jaWVycmUiLCJuYW1lIjoiQ2llcnJlIiwiaHVlIjozOH1dLCJub2RlcyI6W3siaWQiOiJhIiwibGFiZWwiOiJJbmljaW8iLCJzaGFwZSI6InN0YWRpdW0iLCJncm91cCI6ImctZW1pc2lvbiJ9LHsiaWQiOiJiIiwibGFiZWwiOiJSZWdpc3RyYXIgdmVudGEiLCJncm91cCI6ImctZW1pc2lvbiIsImRlc2MiOiJTZSBhcm1hIGVsIGRvY3VtZW50byBjb24gZWwgdGVyY2VybyB5IGxvcyDDrXRlbXMgZmFjdHVyYWRvcy4ifSx7ImlkIjoiYyIsImxhYmVsIjoiwr9EYXRvcyBjb21wbGV0b3M_Iiwic2hhcGUiOiJkaWFtb25kIiwiZ3JvdXAiOiJnLWVtaXNpb24ifSx7ImlkIjoiZCIsImxhYmVsIjoiQ29ycmVnaXIgZGF0b3MiLCJncm91cCI6ImctZW1pc2lvbiJ9LHsiaWQiOiJlIiwibGFiZWwiOiJHZW5lcmFyIFhNTCB5IGZpcm1hciIsImdyb3VwIjoiZy1kaWFuIiwiZGVzYyI6IlNlIGNvbnN0cnV5ZSBlbCAqKlhNTCBVQkwqKiB5IHNlIGFwbGljYSBsYSBmaXJtYSBkaWdpdGFsIGRlbCBlbWlzb3IuIn0seyJpZCI6ImYiLCJsYWJlbCI6IkVudmlhciBhIGxhIERJQU4iLCJncm91cCI6ImctZGlhbiJ9LHsiaWQiOiJnIiwibGFiZWwiOiJBbG1hY2VuYXIgQ1VGRSIsInNoYXBlIjoiY3lsaW5kZXIiLCJncm91cCI6ImctY2llcnJlIn0seyJpZCI6ImgiLCJsYWJlbCI6IkZpbiIsInNoYXBlIjoic3RhZGl1bSIsImdyb3VwIjoiZy1jaWVycmUifV0sImVkZ2VzIjpbeyJmcm9tIjoiYSIsInRvIjoiYiJ9LHsiZnJvbSI6ImIiLCJ0byI6ImMifSx7ImZyb20iOiJjIiwidG8iOiJkIiwibGFiZWwiOiJubyJ9LHsiZnJvbSI6ImQiLCJ0byI6ImIiLCJraW5kIjoiZGFzaGVkIn0seyJmcm9tIjoiYyIsInRvIjoiZSIsImxhYmVsIjoic8OtIn0seyJmcm9tIjoiZSIsInRvIjoiZiJ9LHsiZnJvbSI6ImYiLCJ0byI6ImcifSx7ImZyb20iOiJnIiwidG8iOiJoIn1dfX0" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Secuencia &mdash; <code>iswd-sequence-diagram</code></h3>
+    <p><a href="view.html?kind=sequence&amp;json=eyJwcmVzZXQiOiJ0azE0MzcxOTEifQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Clases &mdash; <code>iswd-class-diagram</code></h3>
+    <p><a href="view.html?kind=class&amp;json=eyJjbGFzc0RpYWdyYW0iOnsidGl0bGUiOiJEb21pbmlvIGRlIGZhY3R1cmFjacOzbiIsImRpcmVjdGlvbiI6IlRCIiwiZ3JvdXBzIjpbeyJpZCI6ImctZG9taW5pbyIsIm5hbWUiOiJEb21pbmlvIiwiaHVlIjoyMzl9LHsiaWQiOiJnLXRlcmNlcm9zIiwibmFtZSI6IlRlcmNlcm9zIiwiaHVlIjoxOTl9XSwiY2xhc3NlcyI6W3siaWQiOiJGYWN0dXJhIiwibmFtZSI6IkZhY3R1cmEiLCJzdGVyZW90eXBlIjoiPDxlbnRpdHk-PiIsImdyb3VwIjoiZy1kb21pbmlvIiwiYXR0cmlidXRlcyI6WyIrbnVtZXJvOiBzdHJpbmciLCItdG90YWw6IG51bWJlciIsIi1mZWNoYTogZGF0ZSIsIi1jdWZlOiBzdHJpbmciXSwibWV0aG9kcyI6WyIrYW51bGFyKCk6IHZvaWQiLCIrdG90YWxpemFyKCk6IG51bWJlciJdfSx7ImlkIjoiSXRlbSIsIm5hbWUiOiJJdGVtRmFjdHVyYSIsImdyb3VwIjoiZy1kb21pbmlvIiwiYXR0cmlidXRlcyI6WyIrY2FudGlkYWQ6IG51bWJlciIsIi1wcmVjaW86IG51bWJlciJdLCJtZXRob2RzIjpbIitzdWJ0b3RhbCgpOiBudW1iZXIiXX0seyJpZCI6IlBhZ28iLCJuYW1lIjoiUGFnbyIsImdyb3VwIjoiZy1kb21pbmlvIiwiYXR0cmlidXRlcyI6WyItdmFsb3I6IG51bWJlciJdLCJtZXRob2RzIjpbIityZWdpc3RyYXIoKTogdm9pZCJdfSx7ImlkIjoiQ2xpZW50ZSIsIm5hbWUiOiJDbGllbnRlIiwic3RlcmVvdHlwZSI6Ijw8ZW50aXR5Pj4iLCJncm91cCI6ImctdGVyY2Vyb3MiLCJhdHRyaWJ1dGVzIjpbIituaXQ6IHN0cmluZyIsIityYXpvblNvY2lhbDogc3RyaW5nIl19LHsiaWQiOiJUZXJjZXJvIiwibmFtZSI6IlRlcmNlcm8iLCJncm91cCI6ImctdGVyY2Vyb3MiLCJhdHRyaWJ1dGVzIjpbIiNpZDogc3RyaW5nIl19XSwicmVsYXRpb25zIjpbeyJmcm9tIjoiRmFjdHVyYSIsInRvIjoiSXRlbSIsImtpbmQiOiJjb21wb3NpdGlvbiIsImxhYmVsIjoiMS4uKiJ9LHsiZnJvbSI6IkZhY3R1cmEiLCJ0byI6IkNsaWVudGUiLCJraW5kIjoiYXNzb2NpYXRpb24iLCJsYWJlbCI6IjEifSx7ImZyb20iOiJGYWN0dXJhIiwidG8iOiJQYWdvIiwia2luZCI6ImRlcGVuZGVuY3kifSx7ImZyb20iOiJDbGllbnRlIiwidG8iOiJUZXJjZXJvIiwia2luZCI6ImluaGVyaXRhbmNlIn1dfX0" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Estados &mdash; <code>iswd-state-diagram</code></h3>
+    <p><a href="view.html?kind=state&amp;json=eyJzdGF0ZURpYWdyYW0iOnsidGl0bGUiOiJDaWNsbyBkZSB2aWRhIGRlIGxhIGZhY3R1cmEiLCJkaXJlY3Rpb24iOiJUQiIsImdyb3VwcyI6W3siaWQiOiJnLWZsdWpvIiwibmFtZSI6IkZsdWpvIiwiaHVlIjoyMzl9LHsiaWQiOiJnLWNpZXJyZSIsIm5hbWUiOiJDaWVycmUiLCJodWUiOjM4fV0sInN0YXRlcyI6W3siaWQiOiJpbmljaW8iLCJraW5kIjoic3RhcnQiLCJncm91cCI6ImctZmx1am8ifSx7ImlkIjoiYm9ycmFkb3IiLCJsYWJlbCI6IkJvcnJhZG9yIiwiZ3JvdXAiOiJnLWZsdWpvIiwiZGVzYyI6IkVkaXRhYmxlIHBvciBlbCB1c3VhcmlvOyBzaW4gQ1VGRSBhc2lnbmFkby4ifSx7ImlkIjoiZGVjaXNpb24iLCJsYWJlbCI6IsK_RGF0b3MgdsOhbGlkb3M_Iiwia2luZCI6ImNob2ljZSIsImdyb3VwIjoiZy1mbHVqbyJ9LHsiaWQiOiJlbWl0aWRhIiwibGFiZWwiOiJFbWl0aWRhIiwiZ3JvdXAiOiJnLWNpZXJyZSIsImRlc2MiOiJFbnZpYWRhIHkgYWNlcHRhZGEgcG9yIGxhICoqRElBTioqLiJ9LHsiaWQiOiJhbnVsYWRhIiwibGFiZWwiOiJBbnVsYWRhIiwiZ3JvdXAiOiJnLWNpZXJyZSJ9LHsiaWQiOiJmaW4iLCJraW5kIjoiZW5kIiwiZ3JvdXAiOiJnLWNpZXJyZSJ9XSwidHJhbnNpdGlvbnMiOlt7ImZyb20iOiJpbmljaW8iLCJ0byI6ImJvcnJhZG9yIn0seyJmcm9tIjoiYm9ycmFkb3IiLCJ0byI6ImRlY2lzaW9uIiwibGFiZWwiOiJ2YWxpZGFyIn0seyJmcm9tIjoiZGVjaXNpb24iLCJ0byI6ImJvcnJhZG9yIiwibGFiZWwiOiJubyJ9LHsiZnJvbSI6ImRlY2lzaW9uIiwidG8iOiJlbWl0aWRhIiwibGFiZWwiOiJzw60ifSx7ImZyb20iOiJlbWl0aWRhIiwidG8iOiJhbnVsYWRhIiwibGFiZWwiOiJhbnVsYXIifSx7ImZyb20iOiJhbnVsYWRhIiwidG8iOiJmaW4ifSx7ImZyb20iOiJlbWl0aWRhIiwidG8iOiJmaW4ifV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Entidad-relación &mdash; <code>iswd-er-diagram</code></h3>
+    <p><a href="view.html?kind=er&amp;json=eyJlckRpYWdyYW0iOnsidGl0bGUiOiJGYWN0dXJhY2nDs24gZWxlY3Ryw7NuaWNhIiwiZGlyZWN0aW9uIjoiTFIiLCJncm91cHMiOlt7ImlkIjoiZzEiLCJuYW1lIjoiRmFjdHVyYWNpw7NuIiwiaHVlIjoxOTl9LHsiaWQiOiJnMiIsIm5hbWUiOiJUZXJjZXJvcyIsImh1ZSI6MjM5fV0sImVudGl0aWVzIjpbeyJpZCI6IkZBQ1RVUkEiLCJuYW1lIjoiRkFDVFVSQSIsImdyb3VwIjoiZzEiLCJhdHRyaWJ1dGVzIjpbeyJuYW1lIjoiaWQiLCJ0eXBlIjoiaW50Iiwia2V5IjoiUEsifSx7Im5hbWUiOiJjbGllbnRlX2lkIiwidHlwZSI6ImludCIsImtleSI6IkZLIn0seyJuYW1lIjoiZmVjaGEiLCJ0eXBlIjoiZGF0ZSJ9LHsibmFtZSI6InRvdGFsIiwidHlwZSI6ImRlY2ltYWwifV19LHsiaWQiOiJJVEVNIiwibmFtZSI6IklURU1fRkFDVFVSQSIsImdyb3VwIjoiZzEiLCJhdHRyaWJ1dGVzIjpbeyJuYW1lIjoiaWQiLCJ0eXBlIjoiaW50Iiwia2V5IjoiUEsifSx7Im5hbWUiOiJmYWN0dXJhX2lkIiwidHlwZSI6ImludCIsImtleSI6IkZLIn0seyJuYW1lIjoicHJvZHVjdG9faWQiLCJ0eXBlIjoiaW50Iiwia2V5IjoiRksifSx7Im5hbWUiOiJjYW50aWRhZCIsInR5cGUiOiJkZWNpbWFsIn1dfSx7ImlkIjoiQ0xJRU5URSIsIm5hbWUiOiJDTElFTlRFIiwiZ3JvdXAiOiJnMiIsImF0dHJpYnV0ZXMiOlt7Im5hbWUiOiJpZCIsInR5cGUiOiJpbnQiLCJrZXkiOiJQSyJ9LHsibmFtZSI6Im5vbWJyZSIsInR5cGUiOiJ2YXJjaGFyIn1dfSx7ImlkIjoiUFJPRFVDVE8iLCJuYW1lIjoiUFJPRFVDVE8iLCJncm91cCI6ImcyIiwiYXR0cmlidXRlcyI6W3sibmFtZSI6ImlkIiwidHlwZSI6ImludCIsImtleSI6IlBLIn0seyJuYW1lIjoibm9tYnJlIiwidHlwZSI6InZhcmNoYXIifSx7Im5hbWUiOiJwcmVjaW8iLCJ0eXBlIjoiZGVjaW1hbCJ9XX1dLCJyZWxhdGlvbnMiOlt7ImZyb20iOiJGQUNUVVJBIiwidG8iOiJDTElFTlRFIiwibGFiZWwiOiJwZXJ0ZW5lY2UgYSIsImZyb21DYXJkIjoibWFueSIsInRvQ2FyZCI6Im9uZSIsImlkZW50aWZ5aW5nIjp0cnVlfSx7ImZyb20iOiJGQUNUVVJBIiwidG8iOiJJVEVNIiwibGFiZWwiOiJjb250aWVuZSIsImZyb21DYXJkIjoib25lIiwidG9DYXJkIjoibWFueSIsImlkZW50aWZ5aW5nIjp0cnVlfSx7ImZyb20iOiJJVEVNIiwidG8iOiJQUk9EVUNUTyIsImxhYmVsIjoicmVmZXJlbmNpYSIsImZyb21DYXJkIjoiemVyb09yT25lIiwidG9DYXJkIjoiemVyb09yTWFueSIsImlkZW50aWZ5aW5nIjpmYWxzZX1dfX0" target="_blank" rel="noopener">Abrir el visor</a> · <a href="edit.html?kind=er&amp;json=eyJlckRpYWdyYW0iOnsidGl0bGUiOiJGYWN0dXJhY2nDs24gZWxlY3Ryw7NuaWNhIiwiZGlyZWN0aW9uIjoiTFIiLCJncm91cHMiOlt7ImlkIjoiZzEiLCJuYW1lIjoiRmFjdHVyYWNpw7NuIiwiaHVlIjoxOTl9LHsiaWQiOiJnMiIsIm5hbWUiOiJUZXJjZXJvcyIsImh1ZSI6MjM5fV0sImVudGl0aWVzIjpbeyJpZCI6IkZBQ1RVUkEiLCJuYW1lIjoiRkFDVFVSQSIsImdyb3VwIjoiZzEiLCJhdHRyaWJ1dGVzIjpbeyJuYW1lIjoiaWQiLCJ0eXBlIjoiaW50Iiwia2V5IjoiUEsifSx7Im5hbWUiOiJjbGllbnRlX2lkIiwidHlwZSI6ImludCIsImtleSI6IkZLIn0seyJuYW1lIjoiZmVjaGEiLCJ0eXBlIjoiZGF0ZSJ9LHsibmFtZSI6InRvdGFsIiwidHlwZSI6ImRlY2ltYWwifV19LHsiaWQiOiJJVEVNIiwibmFtZSI6IklURU1fRkFDVFVSQSIsImdyb3VwIjoiZzEiLCJhdHRyaWJ1dGVzIjpbeyJuYW1lIjoiaWQiLCJ0eXBlIjoiaW50Iiwia2V5IjoiUEsifSx7Im5hbWUiOiJmYWN0dXJhX2lkIiwidHlwZSI6ImludCIsImtleSI6IkZLIn0seyJuYW1lIjoicHJvZHVjdG9faWQiLCJ0eXBlIjoiaW50Iiwia2V5IjoiRksifSx7Im5hbWUiOiJjYW50aWRhZCIsInR5cGUiOiJkZWNpbWFsIn1dfSx7ImlkIjoiQ0xJRU5URSIsIm5hbWUiOiJDTElFTlRFIiwiZ3JvdXAiOiJnMiIsImF0dHJpYnV0ZXMiOlt7Im5hbWUiOiJpZCIsInR5cGUiOiJpbnQiLCJrZXkiOiJQSyJ9LHsibmFtZSI6Im5vbWJyZSIsInR5cGUiOiJ2YXJjaGFyIn1dfSx7ImlkIjoiUFJPRFVDVE8iLCJuYW1lIjoiUFJPRFVDVE8iLCJncm91cCI6ImcyIiwiYXR0cmlidXRlcyI6W3sibmFtZSI6ImlkIiwidHlwZSI6ImludCIsImtleSI6IlBLIn0seyJuYW1lIjoibm9tYnJlIiwidHlwZSI6InZhcmNoYXIifSx7Im5hbWUiOiJwcmVjaW8iLCJ0eXBlIjoiZGVjaW1hbCJ9XX1dLCJyZWxhdGlvbnMiOlt7ImZyb20iOiJGQUNUVVJBIiwidG8iOiJDTElFTlRFIiwibGFiZWwiOiJwZXJ0ZW5lY2UgYSIsImZyb21DYXJkIjoibWFueSIsInRvQ2FyZCI6Im9uZSIsImlkZW50aWZ5aW5nIjp0cnVlfSx7ImZyb20iOiJGQUNUVVJBIiwidG8iOiJJVEVNIiwibGFiZWwiOiJjb250aWVuZSIsImZyb21DYXJkIjoib25lIiwidG9DYXJkIjoibWFueSIsImlkZW50aWZ5aW5nIjp0cnVlfSx7ImZyb20iOiJJVEVNIiwidG8iOiJQUk9EVUNUTyIsImxhYmVsIjoicmVmZXJlbmNpYSIsImZyb21DYXJkIjoiemVyb09yT25lIiwidG9DYXJkIjoiemVyb09yTWFueSIsImlkZW50aWZ5aW5nIjpmYWxzZX1dfX0" target="_blank" rel="noopener">Abrir el editor</a></p>
+  </section>
+  <section>
+    <h3>Bloques &mdash; <code>iswd-block-diagram</code></h3>
+    <p><a href="view.html?kind=block&amp;json=eyJibG9ja0RpYWdyYW0iOnsidGl0bGUiOiJBcnF1aXRlY3R1cmEgZGUgbGEgcGxhdGFmb3JtYSIsInN1YnRpdGxlIjoiVHJlcyBjYXBhczogcHJlc2VudGFjacOzbiwgaW50ZWdyYWNpw7NuIHkgcGVyc2lzdGVuY2lhIiwiY29sdW1ucyI6MywiZ3JvdXBzIjpbeyJpZCI6ImcxIiwibmFtZSI6IkZyb250ZW5kIiwiaHVlIjoyMzl9LHsiaWQiOiJnMiIsIm5hbWUiOiJCYWNrZW5kIiwiaHVlIjoxOTl9LHsiaWQiOiJnMyIsIm5hbWUiOiJEYXRvcyIsImh1ZSI6MTYwfV0sImJsb2NrcyI6W3siaWQiOiJ1aSIsImxhYmVsIjoiUG9ydGFsIHdlYiIsImdyb3VwIjoiZzEiLCJzcGFuIjoyLCJpY29uIjoibWRpOm1vbml0b3IifSx7ImlkIjoiYXBwIiwibGFiZWwiOiJBcHAgbcOzdmlsIiwiZ3JvdXAiOiJnMSIsImljb24iOiJtZGk6Y2VsbHBob25lIn0seyJpZCI6ImFwaSIsImxhYmVsIjoiQVBJIiwiZ3JvdXAiOiJnMiIsInNwYW4iOjMsInNoYXBlIjoicm91bmQiLCJpY29uIjoibWRpOmFwaSJ9LHsiaWQiOiJkYiIsImxhYmVsIjoiQmFzZSBkZSBkYXRvcyIsImdyb3VwIjoiZzMiLCJpY29uIjoibWRpOmRhdGFiYXNlIn0seyJpZCI6ImNhY2hlIiwibGFiZWwiOiJDYWNow6kiLCJncm91cCI6ImczIiwiaWNvbiI6Im1kaTptZW1vcnkifSx7ImlkIjoiY29sYSIsImxhYmVsIjoiQ29sYSBkZSBldmVudG9zIiwiZ3JvdXAiOiJnMyIsImljb24iOiJtZGk6dHJheS1mdWxsIn1dLCJlZGdlcyI6W3siZnJvbSI6InVpIiwidG8iOiJhcGkiLCJsYWJlbCI6IkhUVFBTIn0seyJmcm9tIjoiYXBwIiwidG8iOiJhcGkiLCJsYWJlbCI6IkhUVFBTIn0seyJmcm9tIjoiYXBpIiwidG8iOiJkYiJ9LHsiZnJvbSI6ImFwaSIsInRvIjoiY2FjaGUifSx7ImZyb20iOiJhcGkiLCJ0byI6ImNvbGEifV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Componentes &mdash; <code>iswd-component-diagram</code></h3>
+    <p><a href="view.html?kind=component&amp;json=eyJjb21wb25lbnREaWFncmFtIjp7InRpdGxlIjoiU2VydmljaW8gZGUgdm96IiwicGFja2FnZXMiOlt7ImlkIjoicGtnLWFwaSIsImxhYmVsIjoiQVBJIiwiaHVlIjoyMTAsIngiOjM2LCJ5Ijo1NiwidyI6NTQwLCJoIjoyMjB9XSwiY29tcG9uZW50cyI6W3siaWQiOiJndyIsImxhYmVsIjoiR2F0ZXdheSIsInN0ZXJlb3R5cGUiOiJ3b3JrZXIiLCJodWUiOjIxMCwieCI6NTYsInkiOjEwMCwidyI6MTQwLCJoIjo1Nn0seyJpZCI6InNlc3MiLCJsYWJlbCI6IlNlc2lvbiIsInN0ZXJlb3R5cGUiOiJtb2R1bGUiLCJodWUiOjIxMCwieCI6MzAwLCJ5IjoxMDAsInciOjE0MCwiaCI6NTZ9LHsiaWQiOiJkYiIsImxhYmVsIjoiRDEiLCJzdGVyZW90eXBlIjoiZGIiLCJodWUiOjE1MCwieCI6MzAwLCJ5IjoxODgsInciOjE0MCwiaCI6NTB9XSwibGlua3MiOlt7ImZyb20iOiJndyIsInRvIjoic2VzcyJ9LHsiZnJvbSI6InNlc3MiLCJ0byI6ImRiIn1dfX0" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Mapa mental &mdash; <code>iswd-mindmap</code></h3>
+    <p><a href="view.html?kind=mindmap&amp;json=eyJtaW5kbWFwIjp7InRpdGxlIjoiQWNtZSIsImxheW91dCI6InJhZGlhbCIsIm5vZGVzIjpbeyJpZCI6InJvb3QiLCJsYWJlbCI6IkFjbWUiLCJpY29uIjoibWRpOnN0YXIiLCJodWUiOjIxMH0seyJpZCI6ImEiLCJwYXJlbnQiOiJyb290IiwibGFiZWwiOiJDb250YWJpbGlkYWQiLCJodWUiOjIzOX0seyJpZCI6ImExIiwicGFyZW50IjoiYSIsImxhYmVsIjoiUGxhbiBkZSBjdWVudGFzIn0seyJpZCI6ImEyIiwicGFyZW50IjoiYSIsImxhYmVsIjoiQ29tcHJvYmFudGVzIn0seyJpZCI6ImEzIiwicGFyZW50IjoiYSIsImxhYmVsIjoiRXN0YWRvcyBmaW5hbmNpZXJvcyJ9LHsiaWQiOiJiIiwicGFyZW50Ijoicm9vdCIsImxhYmVsIjoiRmFjdHVyYWNpw7NuIiwiaHVlIjoxOTl9LHsiaWQiOiJiMSIsInBhcmVudCI6ImIiLCJsYWJlbCI6IkVsZWN0csOzbmljYSBESUFOIn0seyJpZCI6ImIyIiwicGFyZW50IjoiYiIsImxhYmVsIjoiUmVjdXJyZW50ZSJ9LHsiaWQiOiJjIiwicGFyZW50Ijoicm9vdCIsImxhYmVsIjoiSW52ZW50YXJpbyIsImh1ZSI6Mzh9LHsiaWQiOiJjMSIsInBhcmVudCI6ImMiLCJsYWJlbCI6IkJvZGVnYXMifSx7ImlkIjoiYzIiLCJwYXJlbnQiOiJjIiwibGFiZWwiOiJLYXJkZXgifSx7ImlkIjoiZCIsInBhcmVudCI6InJvb3QiLCJsYWJlbCI6Ik7Ds21pbmEiLCJodWUiOjI4MH0seyJpZCI6ImQxIiwicGFyZW50IjoiZCIsImxhYmVsIjoiTGlxdWlkYWNpw7NuIn0seyJpZCI6ImQyIiwicGFyZW50IjoiZCIsImxhYmVsIjoiU2VndXJpZGFkIHNvY2lhbCJ9XX19" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Gantt &mdash; <code>iswd-gantt</code></h3>
+    <p><a href="view.html?kind=gantt&amp;json=eyJnYW50dCI6eyJ0aXRsZSI6IkNpZXJyZSBjb250YWJsZSIsImdyb3VwcyI6W3siaWQiOiJnMSIsIm5hbWUiOiJQcmVwYXJhY2nDs24iLCJodWUiOjIzOX0seyJpZCI6ImcyIiwibmFtZSI6IlJldmlzacOzbiIsImh1ZSI6MTk5fV0sInRhc2tzIjpbeyJpZCI6InQxIiwibGFiZWwiOiJDb25jaWxpYXIgYmFuY29zIiwic3RhcnQiOiIyMDI2LTAxLTA1IiwiZHVyYXRpb24iOiIzZCIsImdyb3VwIjoiZzEiLCJwcm9ncmVzcyI6MTAwfSx7ImlkIjoidDIiLCJsYWJlbCI6IkRlcHJlY2lhY2lvbmVzIiwic3RhcnQiOiIyMDI2LTAxLTA4IiwiZW5kIjoiMjAyNi0wMS0xMiIsImdyb3VwIjoiZzEiLCJhZnRlciI6WyJ0MSJdLCJwcm9ncmVzcyI6NjB9LHsiaWQiOiJ0MyIsImxhYmVsIjoiUHJvdmlzaW9uZXMiLCJzdGFydCI6IjIwMjYtMDEtMDgiLCJkdXJhdGlvbiI6IjVkIiwiZ3JvdXAiOiJnMSIsImFmdGVyIjpbInQxIl19LHsiaWQiOiJ0NCIsImxhYmVsIjoiUmV2aXNpw7NuIGNvbnRhZG9yIiwic3RhcnQiOiIyMDI2LTAxLTEzIiwiZHVyYXRpb24iOiI0ZCIsImdyb3VwIjoiZzIiLCJhZnRlciI6WyJ0MiIsInQzIl19LHsiaWQiOiJtMSIsImxhYmVsIjoiQ2llcnJlIiwic3RhcnQiOiIyMDI2LTAxLTIwIiwibWlsZXN0b25lIjp0cnVlLCJhZnRlciI6WyJ0NCJdfV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Línea de tiempo &mdash; <code>iswd-timeline</code></h3>
+    <p><a href="view.html?kind=timeline&amp;json=eyJ0aW1lbGluZSI6eyJ0aXRsZSI6IkhpdG9zIDIwMjYiLCJvcmllbnRhdGlvbiI6Imhvcml6b250YWwiLCJncm91cHMiOlt7ImlkIjoiZzEiLCJuYW1lIjoiUHJvZHVjdG8iLCJodWUiOjE5OX0seyJpZCI6ImcyIiwibmFtZSI6IkN1bXBsaW1pZW50byIsImh1ZSI6Mzh9XSwiZXZlbnRzIjpbeyJpZCI6ImUxIiwiZGF0ZSI6IjIwMjYtMDEtMTUiLCJsYWJlbCI6IktpY2tvZmYiLCJncm91cCI6ImcxIn0seyJpZCI6ImUyIiwiZGF0ZSI6IjIwMjYtMDMtMDEiLCJsYWJlbCI6IkxhbnphbWllbnRvIGJldGEiLCJncm91cCI6ImcxIiwiZGVzYyI6IlByaW1lcmEgdmVyc2nDs24gYWJpZXJ0YSBhIHVuIGdydXBvIHBpbG90byBkZSBjb250YWRvcmVzLiJ9LHsiaWQiOiJlMyIsImRhdGUiOiIyMDI2LTAzLTA0IiwibGFiZWwiOiJIb3RmaXgiLCJncm91cCI6ImcxIn0seyJpZCI6ImU0IiwiZGF0ZSI6IjIwMjYtMDYtMDEiLCJsYWJlbCI6IkNpZXJyZSBmaXNjYWwiLCJncm91cCI6ImcyIn0seyJpZCI6ImU1IiwiZGF0ZSI6IjIwMjYtMDktMTUiLCJsYWJlbCI6IlJlbm92YWNpw7NuIERJQU4iLCJncm91cCI6ImcyIn1dfX0" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Organigrama &mdash; <code>iswd-org-chart</code></h3>
+    <p><a href="view.html?kind=org-chart&amp;json=W3siaWQiOiJqYWIiLCJuYW1lIjoiSm9zw6kgQXJjYWRpbyBCdWVuZMOtYSIsInRpdGxlIjoiRnVuZGFkb3IgZGUgTWFjb25kbyIsInBhcmVudCI6bnVsbCwiZGV0YWlsIjoiUGF0cmlhcmNhIHZpc2lvbmFyaW8sIG9ic2VzaW9uYWRvIGNvbiBsYSBhbHF1aW1pYSB5IGxvcyBpbnZlbnRvcy4gRXNwb3NvIGRlIMOacnN1bGEgSWd1YXLDoW4uIn0seyJpZCI6Impvc2UtYXJjYWRpbyIsIm5hbWUiOiJKb3PDqSBBcmNhZGlvIiwidGl0bGUiOiJQcmltb2fDqW5pdG8iLCJwYXJlbnQiOiJqYWIiLCJkZXRhaWwiOiJGdWVyemEgZGVzY29tdW5hbDsgcGFydGUgY29uIGxvcyBnaXRhbm9zIHkgcmVncmVzYSB0YXR1YWRvLiBFc3Bvc28gZGUgUmViZWNhLiJ9LHsiaWQiOiJjb3JvbmVsIiwibmFtZSI6IkF1cmVsaWFubyBCdWVuZMOtYSIsInRpdGxlIjoiQ29yb25lbCDCtyBndWVycmVybyIsInBhcmVudCI6ImphYiIsImRldGFpbCI6IkxpZGVyw7MgMzIgYWx6YW1pZW50b3MgYXJtYWRvcyB5IGxvcyBwZXJkacOzIHRvZG9zLiBFbmdlbmRyw7MgMTcgaGlqb3MgZGUgZ3VlcnJhLCB0b2RvcyBsbGFtYWRvcyBBdXJlbGlhbm8uIn0seyJpZCI6ImFtYXJhbnRhIiwibmFtZSI6IkFtYXJhbnRhIiwidGl0bGUiOiJIaWphIG1lbm9yIiwicGFyZW50IjoiamFiIiwiZGV0YWlsIjoiVGVqZSBzdSBwcm9waWEgbW9ydGFqYTsgbnVuY2Egc2UgY2FzYS4gQXJyYXN0cmEgZWwgYW1vciBubyBjb3JyZXNwb25kaWRvIGRlIFBpZXRybyBDcmVzcGkuIn0seyJpZCI6ImFyY2FkaW8iLCJuYW1lIjoiQXJjYWRpbyIsInRpdGxlIjoiSGlqbyBkZSBKb3PDqSBBcmNhZGlvIHkgUGlsYXIgVGVybmVyYSIsInBhcmVudCI6Impvc2UtYXJjYWRpbyIsImRldGFpbCI6IkNyaWFkbyBjb21vIGhpam8gZGUgbGEgY2FzYTsgZ29iaWVybmEgTWFjb25kbyBjb24gbWFubyBkdXJhIGR1cmFudGUgbGEgZ3VlcnJhLiJ9LHsiaWQiOiJhdXJlbGlhbm8tam9zZSIsIm5hbWUiOiJBdXJlbGlhbm8gSm9zw6kiLCJ0aXRsZSI6Ikhpam8gZGUgZ3VlcnJhIiwicGFyZW50IjoiY29yb25lbCIsImRldGFpbCI6IlVubyBkZSBsb3MgMTcgQXVyZWxpYW5vczsgZW5hbW9yYWRvIGVuIHNlY3JldG8gZGUgc3UgdMOtYSBBbWFyYW50YS4ifSx7ImlkIjoiYXVyZWxpYW5vLXRyaXN0ZSIsIm5hbWUiOiJBdXJlbGlhbm8gVHJpc3RlIiwidGl0bGUiOiJIaWpvIGRlIGd1ZXJyYSIsInBhcmVudCI6ImNvcm9uZWwiLCJkZXRhaWwiOiJGdW5kYSBsYSBwcmltZXJhIGbDoWJyaWNhIGRlIGhpZWxvIGRlIE1hY29uZG8uIn0seyJpZCI6ImF1cmVsaWFuby1jZW50ZW5vIiwibmFtZSI6IkF1cmVsaWFubyBDZW50ZW5vIiwidGl0bGUiOiJIaWpvIGRlIGd1ZXJyYSIsInBhcmVudCI6ImNvcm9uZWwifSx7ImlkIjoiYXVyZWxpYW5vLXNlZ3VuZG8iLCJuYW1lIjoiQXVyZWxpYW5vIFNlZ3VuZG8iLCJ0aXRsZSI6IkdlbWVsbyDCtyBib25hY2jDs24geSBmaWVzdGVybyIsInBhcmVudCI6ImFyY2FkaW8iLCJkZXRhaWwiOiJTZSBjYXNhIGNvbiBGZXJuYW5kYSBkZWwgQ2FycGlvOyBhbWEgZW4gc2VjcmV0byBhIFBldHJhIENvdGVzLiJ9LHsiaWQiOiJqb3NlLWFyY2FkaW8tc2VndW5kbyIsIm5hbWUiOiJKb3PDqSBBcmNhZGlvIFNlZ3VuZG8iLCJ0aXRsZSI6IkdlbWVsbyDCtyBpbnRyb3ZlcnRpZG8iLCJwYXJlbnQiOiJhcmNhZGlvIiwiZGV0YWlsIjoiVGVzdGlnbyBkZSBsYSBtYXNhY3JlIGRlIGxhcyBiYW5hbmVyYXM7IHNlIHJlZnVnaWEgbGV5ZW5kbyBsb3MgcGVyZ2FtaW5vcyBkZSBNZWxxdcOtYWRlcy4ifSx7ImlkIjoicmVtZWRpb3MtYmVsbGEiLCJuYW1lIjoiUmVtZWRpb3MsIGxhIGJlbGxhIiwidGl0bGUiOiJMYSBtw6FzIGJlbGxhIGRlbCBtdW5kbyIsInBhcmVudCI6ImFyY2FkaW8iLCJkZXRhaWwiOiJTdSBiZWxsZXphIGVzIGxldGFsIHBhcmEgcXVpZW5lcyBsYSBhbWFuOyBhc2NpZW5kZSBhbCBjaWVsbyBlbnZ1ZWx0YSBlbiB1bmFzIHPDoWJhbmFzLiJ9LHsiaWQiOiJtZW1lIiwibmFtZSI6IlJlbmF0YSBSZW1lZGlvcyDCq01lbWXCuyIsInRpdGxlIjoiSGlqYSBtYXlvciIsInBhcmVudCI6ImF1cmVsaWFuby1zZWd1bmRvIiwiZGV0YWlsIjoiRW52aWFkYSBhIHVuIGNvbnZlbnRvIHRyYXMgZW5hbW9yYXJzZSBkZWwgbWVjw6FuaWNvIE1hdXJpY2lvIEJhYmlsb25pYS4ifSx7ImlkIjoiam9zZS1hcmNhZGlvLXVsdGltbyIsIm5hbWUiOiJKb3PDqSBBcmNhZGlvIiwidGl0bGUiOiJIaWpvIMK3IGVkdWNhZG8gZW4gUm9tYSIsInBhcmVudCI6ImF1cmVsaWFuby1zZWd1bmRvIiwiZGV0YWlsIjoiRm9ybWFkbyBwYXJhIHNlciBQYXBhOyByZWdyZXNhIGEgTWFjb25kbyBzaW4gdm9jYWNpw7NuIHJlbGlnaW9zYS4ifSx7ImlkIjoiYW1hcmFudGEtdXJzdWxhIiwibmFtZSI6IkFtYXJhbnRhIMOacnN1bGEiLCJ0aXRsZSI6IkhpamEgbWVub3IiLCJwYXJlbnQiOiJhdXJlbGlhbm8tc2VndW5kbyIsImRldGFpbCI6IlZ1ZWx2ZSBkZSBCcnVzZWxhcyBjb24gaWRlYXMgbW9kZXJuYXM7IHNlIGNhc2EgY29uIEdhc3TDs24uIn0seyJpZCI6ImF1cmVsaWFuby1iYWJpbG9uaWEiLCJuYW1lIjoiQXVyZWxpYW5vIEJhYmlsb25pYSIsInRpdGxlIjoiRWwgw7psdGltbyBBdXJlbGlhbm8iLCJwYXJlbnQiOiJtZW1lIiwiZGV0YWlsIjoiRGVzY2lmcmEgbG9zIHBlcmdhbWlub3MgZGUgTWVscXXDrWFkZXMgeSBkZXNjdWJyZSBsYSBwcm9mZWPDrWEgZmluYWwgZGUgTWFjb25kby4ifSx7ImlkIjoiZmluYWwiLCJuYW1lIjoiRWwgbmnDsW8gZGUgbGEgcHJvZmVjw61hIiwidGl0bGUiOiJDaWVycmEgZWwgbGluYWplIiwicGFyZW50IjoiYW1hcmFudGEtdXJzdWxhIiwiZGV0YWlsIjoiTmFjZSBjb24gY29sYSBkZSBjZXJkbzsgY29uIHN1IG11ZXJ0ZSBzZSBjdW1wbGUgbGEgcHJvZmVjw61hIGRlIE1lbHF1w61hZGVzIHkgTWFjb25kbyBkZXNhcGFyZWNlLiJ9XQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Sankey &mdash; <code>iswd-sankey-diagram</code></h3>
+    <p><a href="view.html?kind=sankey&amp;json=eyJzYW5rZXkiOnsidGl0bGUiOiJSZXBhcnRvIGRlbCBlc2Z1ZXJ6byBkZWwgdGlxdWV0ZSIsInVuaXQiOiJtaW4iLCJncm91cHMiOlt7ImlkIjoiZy1hbmFsaXNpcyIsIm5hbWUiOiJBbsOhbGlzaXMiLCJodWUiOjIxMH0seyJpZCI6ImctZW50cmVnYSIsIm5hbWUiOiJFbnRyZWdhIiwiaHVlIjoxNjB9XSwibm9kZXMiOlt7ImlkIjoidG90YWwiLCJsYWJlbCI6IlRpcXVldGUiLCJodWUiOjIxMH0seyJpZCI6InJlZGFjY2lvbiIsImxhYmVsIjoiUmVkYWNjacOzbiIsImdyb3VwIjoiZy1hbmFsaXNpcyIsImh1ZSI6MjM5fSx7ImlkIjoiY29kaWdvIiwibGFiZWwiOiJDw7NkaWdvIiwiZ3JvdXAiOiJnLWVudHJlZ2EiLCJodWUiOjE2MH0seyJpZCI6InBydWViYXMiLCJsYWJlbCI6IlBydWViYXMiLCJncm91cCI6ImctZW50cmVnYSIsImh1ZSI6Mzh9LHsiaWQiOiJjaWVycmUiLCJsYWJlbCI6IkNpZXJyZSB5IGV2aWRlbmNpYSIsImh1ZSI6MjgwfV0sImxpbmtzIjpbeyJmcm9tIjoidG90YWwiLCJ0byI6InJlZGFjY2lvbiIsInZhbHVlIjozOH0seyJmcm9tIjoidG90YWwiLCJ0byI6ImNvZGlnbyIsInZhbHVlIjoyNX0seyJmcm9tIjoidG90YWwiLCJ0byI6InBydWViYXMiLCJ2YWx1ZSI6MjB9LHsiZnJvbSI6InJlZGFjY2lvbiIsInRvIjoiY2llcnJlIiwidmFsdWUiOjEwfSx7ImZyb20iOiJjb2RpZ28iLCJ0byI6ImNpZXJyZSIsInZhbHVlIjo4fV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Cuadrantes &mdash; <code>iswd-quadrant-chart</code></h3>
+    <p><a href="view.html?kind=quadrant&amp;json=eyJxdWFkcmFudCI6eyJ0aXRsZSI6Ik1vZGVsb3MgcG9yIGV0YXBhIiwieEF4aXMiOnsibGVmdCI6Ik1lbm9yIGNvc3RvIiwicmlnaHQiOiJNYXlvciBjb3N0byJ9LCJ5QXhpcyI6eyJib3R0b20iOiJNZW5vciBjYWxpZGFkIiwidG9wIjoiTWF5b3IgY2FsaWRhZCJ9LCJxdWFkcmFudHMiOnsidG9wTGVmdCI6IkVsZWdpciIsInRvcFJpZ2h0IjoiSnVzdGlmaWNhciIsImJvdHRvbUxlZnQiOiJEZXNjYXJ0YXIiLCJib3R0b21SaWdodCI6IkV2aXRhciJ9LCJncm91cHMiOlt7ImlkIjoiZy1jaGF0IiwibmFtZSI6IkNvbnZlcnNhY2nDs24iLCJodWUiOjIxMH0seyJpZCI6Imctb3BzIiwibmFtZSI6Ik9wZXJhdGl2byIsImh1ZSI6MTYwfV0sInBvaW50cyI6W3siaWQiOiJwMSIsImxhYmVsIjoiTW9kZWxvIHLDoXBpZG8iLCJ4IjowLjI0LCJ5IjowLjcyLCJncm91cCI6Imctb3BzIn0seyJpZCI6InAyIiwibGFiZWwiOiJNb2RlbG8gcmF6b25hZG9yIiwieCI6MC43OCwieSI6MC44NiwiZ3JvdXAiOiJnLWNoYXQifSx7ImlkIjoicDMiLCJsYWJlbCI6Ik1vZGVsbyBtw61uaW1vIiwieCI6MC4xOCwieSI6MC4zLCJncm91cCI6Imctb3BzIn0seyJpZCI6InA0IiwibGFiZWwiOiJNb2RlbG8gaGVyZWRhZG8iLCJ4IjowLjY2LCJ5IjowLjI4LCJncm91cCI6ImctY2hhdCJ9XX19" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Venn &mdash; <code>iswd-venn-diagram</code></h3>
+    <p><a href="view.html?kind=venn&amp;json=eyJ2ZW5uIjp7InRpdGxlIjoiQWxjYW5jZSBkZWwgdGlxdWV0ZSIsInNldHMiOlt7ImlkIjoicGVkaWRvIiwibGFiZWwiOiJMbyBwZWRpZG8iLCJodWUiOjIxMH0seyJpZCI6ImVudHJlZ2FkbyIsImxhYmVsIjoiTG8gZW50cmVnYWRvIiwiaHVlIjoxNjB9XSwicmVnaW9ucyI6W3sic2V0cyI6WyJwZWRpZG8iXSwibGFiZWwiOiJQZW5kaWVudGUiLCJ2YWx1ZSI6Mn0seyJzZXRzIjpbImVudHJlZ2FkbyJdLCJsYWJlbCI6IkV4dHJhIiwidmFsdWUiOjF9LHsic2V0cyI6WyJwZWRpZG8iLCJlbnRyZWdhZG8iXSwibGFiZWwiOiJDdW1wbGlkbyIsInZhbHVlIjo3fV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Casos de uso &mdash; <code>iswd-use-case-diagram</code></h3>
+    <p><a href="view.html?kind=usecase&amp;json=eyJ1c2VDYXNlIjp7InRpdGxlIjoiQWxjYW5jZSBkZWwgZXNwZWNpYWxpc3RhIGRlIFFBIiwic3lzdGVtIjp7Im5hbWUiOiJQb3J0YWwgZGUgcHJ1ZWJhcyJ9LCJhY3RvcnMiOlt7ImlkIjoicWEiLCJsYWJlbCI6IkVzcGVjaWFsaXN0YSBRQSIsInNpZGUiOiJsZWZ0IiwiaHVlIjoyMTB9LHsiaWQiOiJhZG1pbiIsImxhYmVsIjoiSW5nZW5pZXLDrWEiLCJzaWRlIjoicmlnaHQiLCJodWUiOjE2MH0seyJpZCI6ImlhIiwibGFiZWwiOiJQcm92ZWVkb3IgSUEiLCJzaWRlIjoicmlnaHQiLCJleHRlcm5hbCI6dHJ1ZX1dLCJjYXNlcyI6W3siaWQiOiJjaGF0IiwibGFiZWwiOiJDb252ZXJzYXIgY29uIGVsIGFzaXN0ZW50ZSJ9LHsiaWQiOiJjYWxpZmljYXIiLCJsYWJlbCI6IkNhbGlmaWNhciByZXNwdWVzdGEifSx7ImlkIjoicHJvbXB0cyIsImxhYmVsIjoiRWRpdGFyIHByb21wdHMiLCJodWUiOjE2MH1dLCJsaW5rcyI6W3siZnJvbSI6InFhIiwidG8iOiJjaGF0In0seyJmcm9tIjoicWEiLCJ0byI6ImNhbGlmaWNhciJ9LHsiZnJvbSI6ImNhbGlmaWNhciIsInRvIjoiY2hhdCIsImtpbmQiOiJleHRlbmQifSx7ImZyb20iOiJjaGF0IiwidG8iOiJpYSIsImtpbmQiOiJpbmNsdWRlIiwibGFiZWwiOiJjb25zdWx0YSJ9LHsiZnJvbSI6ImFkbWluIiwidG8iOiJwcm9tcHRzIn1dfX0" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Carriles &mdash; <code>iswd-swimlane-diagram</code></h3>
+    <p><a href="view.html?kind=swimlane&amp;json=eyJzd2ltbGFuZSI6eyJ0aXRsZSI6IlB1YmxpY2FjacOzbiBkZSBpbnN0cnVjY2lvbmVzIiwibGFuZXMiOlt7ImlkIjoibmVnb2NpbyIsIm5hbWUiOiLDgXJlYSBzb2xpY2l0YW50ZSIsImh1ZSI6MjEwfSx7ImlkIjoiaW5nIiwibmFtZSI6IkluZ2VuaWVyw61hIiwiaHVlIjoxNjB9LHsiaWQiOiJiZCIsIm5hbWUiOiJCYXNlIGRlIGRhdG9zIiwiaHVlIjozOH1dLCJzdGVwcyI6W3siaWQiOiJwaWRlIiwibGFuZSI6Im5lZ29jaW8iLCJsYWJlbCI6IlNvbGljaXRhIGFqdXN0ZSIsImtpbmQiOiJzdGFydCJ9LHsiaWQiOiJyZWRhY3RhIiwibGFuZSI6ImluZyIsImxhYmVsIjoiUmVkYWN0YSBjYXTDoWxvZ28ifSx7ImlkIjoicmV2aXNhIiwibGFuZSI6Im5lZ29jaW8iLCJsYWJlbCI6IsK_QXBydWViYT8iLCJraW5kIjoiZGVjaXNpb24ifSx7ImlkIjoibWVyZ2UiLCJsYW5lIjoiYmQiLCJsYWJlbCI6Ik1FUkdFIGlkZW1wb3RlbnRlIn0seyJpZCI6InZlcmlmaWNhIiwibGFuZSI6ImluZyIsImxhYmVsIjoiVmVyaWZpY2EgY29udGVvIn0seyJpZCI6ImNpZXJyYSIsImxhbmUiOiJuZWdvY2lvIiwibGFiZWwiOiJDaWVycmEgdGlxdWV0ZSIsImtpbmQiOiJlbmQifV0sImxpbmtzIjpbeyJmcm9tIjoicGlkZSIsInRvIjoicmVkYWN0YSJ9LHsiZnJvbSI6InJlZGFjdGEiLCJ0byI6InJldmlzYSJ9LHsiZnJvbSI6InJldmlzYSIsInRvIjoibWVyZ2UiLCJsYWJlbCI6InPDrSJ9LHsiZnJvbSI6InJldmlzYSIsInRvIjoicmVkYWN0YSIsImxhYmVsIjoiYWp1c3RlcyJ9LHsiZnJvbSI6Im1lcmdlIiwidG8iOiJ2ZXJpZmljYSJ9LHsiZnJvbSI6InZlcmlmaWNhIiwidG8iOiJjaWVycmEifV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+  <section>
+    <h3>Recorrido &mdash; <code>iswd-journey-map</code></h3>
+    <p><a href="view.html?kind=journey&amp;json=eyJqb3VybmV5Ijp7InRpdGxlIjoiUmVjb3JyaWRvIGRlIHVuYSBub3RhIGRlIHZveiIsInBoYXNlcyI6W3siaWQiOiJlbnRyYWRhIiwibmFtZSI6IkVudHJhZGEiLCJodWUiOjIxMH0seyJpZCI6InByb2Nlc28iLCJuYW1lIjoiUHJvY2VzbyIsImh1ZSI6MTYwfSx7ImlkIjoic2FsaWRhIiwibmFtZSI6IlNhbGlkYSIsImh1ZSI6Mzh9XSwic3RlcHMiOlt7ImlkIjoiZ3JhYmEiLCJwaGFzZSI6ImVudHJhZGEiLCJsYWJlbCI6IkdyYWJhIGxhIG5vdGEiLCJzY29yZSI6NSwiYWN0b3IiOiJVc3VhcmlvIn0seyJpZCI6InN1YmUiLCJwaGFzZSI6ImVudHJhZGEiLCJsYWJlbCI6IlN1YmUgZWwgYXVkaW8iLCJzY29yZSI6NCwiYWN0b3IiOiJBcHAifSx7ImlkIjoidHJhbnNjcmliZSIsInBoYXNlIjoicHJvY2VzbyIsImxhYmVsIjoiVHJhbnNjcmliZSIsInNjb3JlIjozLCJhY3RvciI6IlNlcnZpY2lvIn0seyJpZCI6ImNsYXNpZmljYSIsInBoYXNlIjoicHJvY2VzbyIsImxhYmVsIjoiQ2xhc2lmaWNhIiwic2NvcmUiOjIsImFjdG9yIjoiU2VydmljaW8ifSx7ImlkIjoicmVzcG9uZGUiLCJwaGFzZSI6InNhbGlkYSIsImxhYmVsIjoiUmVzcG9uZGUiLCJzY29yZSI6NCwiYWN0b3IiOiJBc2lzdGVudGUifV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
+  </section>
+</body>
+</html>

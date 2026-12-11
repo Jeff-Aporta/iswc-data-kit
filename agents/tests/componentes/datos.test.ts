@@ -8,7 +8,7 @@
 //   W-DATOS-01  cada tag registrado tiene su módulo (.ts) y su hoja (.scss) en su dominio;
 //   W-DATOS-02  en esa carpeta hay una ficha `iswc-preview/v1` del MISMO tag (un subcomponente que comparte módulo
 //               —`iswc-kanban-card`— tiene la suya aparte);
-//   W-DATOS-03  el tag está en la galería (`view/demo/manifest.json`);
+//   W-DATOS-03  el tag está en la galería (`demo/manifest.json`);
 //   W-DATOS-04  el manifiesto publicado del plugin lo declara en `registra`: es lo que el loader del kit usa para
 //               enrutar un tag que no lleva el prefijo de la app (los tags NO se renombran);
 //   W-DATOS-05  lo publicado (`dist/cdn/js`) importa del kit SOLO rutas que el kit publica (`.min.mjs`, `.min.css`, `.ts`
@@ -73,9 +73,9 @@ export default definirPruebas([
     nombre: 'W-DATOS-03 cada componente de datos esta en la galeria',
     categoria: 'what',
     async correr({ expect }) {
-      const manifest = JSON.parse((await leer(new URL('view/demo/manifest.json', raiz))) ?? '[]') as { tag: string }[];
+      const manifest = JSON.parse((await leer(new URL('demo/manifest.json', raiz))) ?? '[]') as { tag: string }[];
       const enGaleria = new Set(manifest.map((m) => m.tag));
-      for (const tag of APP_TAGS) expect(`${tag} galeria`, enGaleria.has(tag), 'falta en view/demo/manifest.json');
+      for (const tag of APP_TAGS) expect(`${tag} galeria`, enGaleria.has(tag), 'falta en demo/manifest.json');
     },
   },
   {

@@ -1,1 +1,1 @@
-import{c as r}from"../../../../_chunks/chunk-IHNMF7HP.mjs";import"../../../../_chunks/chunk-FLREURCX.mjs";import"../../../../_chunks/chunk-VSQPXQDE.mjs";window.__isDefineTypedChart?.("iswc-polar-area-chart","polarArea",r);
+import{c as r}from"../../../../_chunks/chunk-IHNMF7HP.mjs";import"../../../../_chunks/chunk-R3UPWSF2.mjs";import"../../../../_chunks/chunk-VSQPXQDE.mjs";window.__isDefineTypedChart?.("iswc-polar-area-chart","polarArea",r);

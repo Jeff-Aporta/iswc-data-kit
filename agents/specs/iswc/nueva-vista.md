@@ -24,7 +24,7 @@ view/<v>/
    les reasigna `props`. Los hijos nunca hablan con el store.
 4. Registro: `VIEW_TAGS.<v> = [hijos…, shell]` en `src/js/kit-tags.ts`, y el shell en `SHELLS` de
    `<iswdt-app>`.
-5. Galería: cada componente de la vista en `view/demo/manifest.json`.
+5. Galería: cada componente de la vista en `demo/manifest.json`.
 6. Lo que usen dos vistas sube a `src/js/` (componentes a `src/js/components/iswdt/`, lógica a
    `src/js/core` o `src/js/dominio`).
 7. Pruebas: `agents/tests/vistas/` (utils) y `tests/e2e/` (UI); `deno task test:all` en verde.

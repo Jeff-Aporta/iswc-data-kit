@@ -36,7 +36,7 @@ El contrato (`iswc-plugin/v1`) es `dist/cdn/plugin.json`, que escribe el build (
 | `view/vistas/` | los componentes que **solo dibujan** (reciben `payload` o JSON en el light DOM): 17 diagramas y el visor `iswd-diagram-lightbox` (`index.html` + `README.md` en la raíz de la vista) |
 | `view/editores/` | los que además **dejan editar**: `iswd-er-editor` (`index.html` + `README.md` en la raíz de la vista) |
 | `view/estudio/` | fichas de las páginas «visor» y «editor» de diagramas por enlace (`diagram-studio`); `index.html` es el índice de la vista y `README.md` su contrato |
-| `view/demo/` | el catálogo de la galería (fichas `iswc-preview/v1` por componente, `manifest.json`) |
+| `demo/` | el catálogo de la galería (fichas `iswc-preview/v1` por componente, `manifest.json`) |
 | `docs/` | la documentación del repo: `README.md` (índice), `index.html` (visor), `010-General/`, `020-Vistas/`, `999-Adjuntos/`, la auditoría UI/UX (`auditoria-ui.md`) y las capturas antes/después (`capturas/`) |
 | `agents/` | el material de los agentes: `specs/` (el QUÉ), `runbooks/` (el CÓMO), `scripts/` (las herramientas) |
 | `src/js/demo/` | lo que la app añade al shell de la galería del kit: el `?s=` de la app y el interruptor de estilo de los diagramas |
@@ -53,7 +53,7 @@ este repo nunca referencia rutas locales de otro.
 ```bash
 deno install
 deno task build        # icons + SCSS + src/ + view/ → dist/cdn/ (+ plugin.json)
-deno task serve        # http://127.0.0.1:4310/  (galería: /view/demo/)
+deno task serve        # http://127.0.0.1:4310/  (galería: /demo/)
 deno task test:all     # build → check → pin → test:health → test:e2e (cooldown)
 ```
 

@@ -30,7 +30,7 @@ const denoTest = denoTestCon(test);
 
 // Raíz del repo (antes './' = tests/diagramas/: no hallaba dist/ y el caso se saltaba en silencio).
 const RAIZ = fileURLToPath(new URL('../../../', import.meta.url));
-const BUNDLE = 'dist/cdn/view/vistas/components/iswd-flowchart.min.mjs';
+const BUNDLE = 'dist/cdn/js/components/iswd/vistas/iswd-flowchart.min.mjs';
 const CLASES_PNG = 'agents/tests/fixtures/clases.png';
 const ESCALA = 2;
 

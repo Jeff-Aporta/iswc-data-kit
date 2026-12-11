@@ -49,7 +49,7 @@ await L.loadPlugin({
 | `deno task icons` | baja a `assets/iconify/<set>/<n>.svg` los íconos que pinta la app (va dentro del build) |
 | `deno task build` | icons + SCSS + `src/` + `view/` → `dist/cdn/` (con `?v=<hash>` y el registrador) |
 | `deno task dev` | el build en vigilancia |
-| `deno task serve` | sirve el repo en `http://127.0.0.1:4310/` (la galería, en `/view/demo/`) |
+| `deno task serve` | sirve el repo en `http://127.0.0.1:4310/` (la galería, en `/demo/`) |
 | `deno task check` | el typecheck (`deno check src/js/ view/`) |
 | `deno task pin` | el inventario de pines: un solo SHA de 40 hex, sin refs mutables |
 | `deno task pin --nuevo=<sha40\|ultimo>` | sube el pin del kit; después `deno task vendor:ISWC` y `deno task vendor:scss` |

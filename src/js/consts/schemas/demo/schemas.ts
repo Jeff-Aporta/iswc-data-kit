@@ -1,7 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 /**
  * demo.schemas.ts — playground `iswc-preview/v1` de cada componente (`<tag>.json`) y el índice de la
- * galería (`view/demo/manifest.json`). La forma canónica completa vive en el kit
+ * galería (`demo/manifest.json`). La forma canónica completa vive en el kit
  * (`@iswc/component-schemas`, pineado en deno.json; los guardianes validan contra ella); aquí va lo
  * que la galería usa en runtime, con `.passthrough()` para no romper campos extra.
  */

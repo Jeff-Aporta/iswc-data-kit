@@ -25,7 +25,7 @@ async function idsUsados(): Promise<string[]> {
   const url = leer('assets/dl.js').match(/from '([^']+download-iconify\.(?:ts|mjs))'/)?.[1];
   if (!url) throw new Error('assets/dl.js no importa download-iconify');
   const { extraerIconos, sinComentarios } = await import(url);
-  const fuentes = ['index.html', 'src/js', 'view'].flatMap(function listar(rel: string): string[] {
+  const fuentes = ['index.html', 'demo', 'src/js', 'view'].flatMap(function listar(rel: string): string[] {
     const p = join(RAIZ, rel);
     if (!existsSync(p)) return [];
     if (Deno.statSync(p).isFile) return /\.(ts|js|html|json)$/.test(rel) ? [rel] : [];

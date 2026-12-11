@@ -70,15 +70,15 @@ export function buildShareUrl(pageHref: string, kind: string, value: unknown): s
  */
 const RAIZ = new URL('../../../', import.meta.url);
 
-/** Módulo del componente `iswd-<stem>` (los editores en `view/editores/`, el resto en `view/vistas/`). */
+/** Módulo del componente `iswd-<stem>` (los editores en `editores/`, el resto en `vistas/`). */
 function moduleHref(stem: string): string {
   const carpeta = stem === 'er-editor' ? 'editores' : 'vistas';
-  return new URL(`view/${carpeta}/components/iswd-${stem}.min.mjs`, RAIZ).href;
+  return new URL(`js/components/iswd/${carpeta}/iswd-${stem}.min.mjs`, RAIZ).href;
 }
 
 /** Ficha `iswc-preview/v1` (JSON) del componente, publicada junto a su módulo por el build del plugin. */
 function previewHref(file: string): string {
-  return new URL(`view/vistas/components/iswd-${file.replace(/\.json$/, '')}.json`, RAIZ).href;
+  return new URL(`js/components/iswd/vistas/iswd-${file.replace(/\.json$/, '')}.json`, RAIZ).href;
 }
 
 function pretty(value: unknown): string {

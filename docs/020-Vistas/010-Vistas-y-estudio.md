@@ -23,7 +23,7 @@ Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que
 1. Un diagrama es un **JSON** (`payload`) validado contra un esquema Zod de
    `src/js/consts/schemas/`. Un diagrama que no valida avisa por consola y no se pinta.
 2. Cada componente tiene sus **cuatro archivos** (`.ts`, `.scss`, `.md`, `.json`) y su línea en la
-   galería (`view/demo/manifest.json`).
+   galería (`demo/manifest.json`).
 3. Los tags se declaran **una sola vez**, en `src/js/kit-tags.ts` (`VIEW_TAGS.vistas` y
    `VIEW_TAGS.editores`), y el build los publica en `dist/cdn/view/<vista>/components/`.
 4. El estudio (`view/estudio/`) es el que **monta** los componentes: el visor los pinta, el editor los
@@ -40,4 +40,4 @@ Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que
 
 ## Qué NO es una vista aquí
 
-`view/demo/` es la **galería** (el catálogo de componentes), no una vista. Está fuera de la espina documental y no se indexa en este `docs/`.
+`demo/` es la **galería** (el catálogo de componentes), no una vista. Está fuera de la espina documental y no se indexa en este `docs/`.

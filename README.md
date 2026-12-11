@@ -28,7 +28,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 
 ```
 iswc-data-kit/
-├── index.html                  ← la demo (shell del kit + catálogo de la LIB)
+├── index.html                  ← redirección al playground (conserva `?s=` y el ancla)
 ├── deno.json · tsconfig.json   ← `iswc.host`: dónde se publica
 ├── assets/                     ← dl.js (rutas) · iconify/<set>/<n>.svg
 ├── src/
@@ -42,7 +42,8 @@ iswc-data-kit/
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build (construirApp con `plugin`)
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
-├── view/demo/                  ← galería de componentes (manifest.json)
+├── view/                       ← SOLO vistas (cada carpeta, un index.html): panel, vistas, editores, estudio
+├── demo/                       ← EL PLAYGROUND: index.html (galería + vistas) y manifest.json (catálogo)
 ├── agents/scripts/{build,gate,vendor}/
 ├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── agents/specs/               ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
@@ -55,7 +56,7 @@ iswc-data-kit/
 2. UI con el kit (`iswc-*`): no reinventar botones, campos, diálogos, tablas, toasts, iconos ni formatos.
 3. Colores solo por tokens `--iswc-*`; estilos en `.scss` hermano del componente.
 4. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado UNA vez en `src/js/kit-tags.ts` (`APP_TAGS` +
-   `RUTAS`) y en `view/demo/manifest.json`.
+   `RUTAS`) y en `demo/manifest.json`.
 5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 6. Pines fijos: un SHA de 40 hex del kit en toda la LIB; tools vendorizadas al mismo SHA. Nunca `@main`.
 7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).

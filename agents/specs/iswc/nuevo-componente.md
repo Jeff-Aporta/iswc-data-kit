@@ -85,7 +85,7 @@ define(IswdtX);
 - `src/js/kit-tags.ts`: en `APP_TAGS` (transversal) o en `VIEW_TAGS.<vista>`. Si usa un `iswc-*` nuevo, añádelo a `KIT_TAGS`.
 - Barril: `import './iswdt-x.js';` en el `all.ts` de su carpeta (hijos antes que el shell).
 - Si se ve en el primer pintado y es del kit, va también en `SHELL_CRITICO` (su cierre se precarga desde el HTML).
-- Galería: su línea en `view/demo/manifest.json`, con demo y playground (`controls`); el guardián de demos falla si falta.
+- Galería: su línea en `demo/manifest.json`, con demo y playground (`controls`); el guardián de demos falla si falta.
 - ¿Es general (sin dominio de la app)? Marca en su `.json`: `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }`.
 
 ## 6. Cierre

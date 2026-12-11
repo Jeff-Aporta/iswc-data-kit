@@ -7,7 +7,7 @@
 //   W-GRAF-01  cada tag registrado tiene su módulo (.ts) y su hoja (.scss) en su dominio;
 //   W-GRAF-02  en esa carpeta hay una ficha `iswc-preview/v1` del MISMO tag (un tag con su propio módulo la tiene
 //              named con su nombre; uno que comparte módulo —`iswc-map-marker`— tiene la suya aparte);
-//   W-GRAF-03  el tag está en la galería (`view/demo/manifest.json`);
+//   W-GRAF-03  el tag está en la galería (`demo/manifest.json`);
 //   W-GRAF-04  el manifiesto publicado del plugin lo declara en `registra`: es lo que el loader del kit usa para
 //               enrutar un tag que no lleva el prefijo de la app (los tags NO se renombran).
 import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
@@ -70,9 +70,9 @@ export default definirPruebas([
     nombre: 'W-GRAF-03 cada grafico esta en la galeria',
     categoria: 'what',
     async correr({ expect }) {
-      const manifest = JSON.parse((await leer(new URL('view/demo/manifest.json', raiz))) ?? '[]') as { tag: string }[];
+      const manifest = JSON.parse((await leer(new URL('demo/manifest.json', raiz))) ?? '[]') as { tag: string }[];
       const enGaleria = new Set(manifest.map((m) => m.tag));
-      for (const tag of APP_TAGS) expect(`${tag} galeria`, enGaleria.has(tag), 'falta en view/demo/manifest.json');
+      for (const tag of APP_TAGS) expect(`${tag} galeria`, enGaleria.has(tag), 'falta en demo/manifest.json');
     },
   },
   {

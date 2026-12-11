@@ -26,7 +26,7 @@ aliases: [estandar-homogenizacion, estructura, docs agents]
 3. **`AGENTS.md`**: el indice maestro, **sin huerfanos**. Todo `.md` de la espina documental (raiz, `docs/`,
    `agents/`, `specs/`, `runbooks/`) tiene que estar enlazado. La tabla sale de los ficheros reales: no se
    inventa nada.
-4. **Apps ISWC**: ademas, cada vista de `view/` (la galeria `view/demo/` no es una vista) lleva `index.html`
+4. **Apps ISWC**: ademas, cada vista de `view/` (la galeria `demo/` no es una vista) lleva `index.html`
    y `README.md`; cada componente, sus cuatro archivos (`.ts`, `.scss`, `.md`, `.json`).
 5. **No se borra ni se mueve nada**: lo que ya existe se enlaza. No se degradan pruebas ni se saltan gates.
 

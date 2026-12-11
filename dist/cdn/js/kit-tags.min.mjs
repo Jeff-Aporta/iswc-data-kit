@@ -1,1 +1,1 @@
-import{a,b,c,d,e,f,g,h,i,j}from"../_chunks/chunk-UQ7F52RP.mjs";export{d as APP_TAGS,a as KIT_TAGS,c as PREFIJO,f as RUTAS,b as SHELL_CRITICO,e as VIEW_TAGS,h as mapaRutas,g as rutaComponente,i as tagsArranque,j as tagsDiagramas};
+import{a,b,c,d,e,f,g,h,i,j}from"../_chunks/chunk-QTYFNSKB.mjs";export{d as APP_TAGS,a as KIT_TAGS,c as PREFIJO,f as RUTAS,b as SHELL_CRITICO,e as VIEW_TAGS,h as mapaRutas,g as rutaComponente,i as tagsArranque,j as tagsDiagramas};

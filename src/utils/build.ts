@@ -17,7 +17,7 @@ import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VI
 const fuente = (rel: string) => `${rel.startsWith('js/') ? `src/${rel}` : rel}.ts`;
 // El módulo que el HTML importa al arrancar (`import('./dist/cdn/js/kit-tags.min.mjs')`).
 const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
-// Las páginas de la vista `panel` (la vista aislada y su demo): mismo arranque que la raíz.
+// Las páginas de la vista `panel` (la vista aislada y su playground): mismo arranque que la galería.
 const PAGINAS_PANEL = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.panel, MODULO_ARRANQUE] };
 // Páginas «visor» y «editor» de diagramas por enlace (?kind=&json=) (absorbidas de iswc-diagrams): su cierre es el del estudio.
 const PAGINAS_ESTUDIO = { kit: ['iswc-button', 'iswc-icon', 'iswc-theme-toggle'], app: ['src/js/diagrams/utils/diagram-studio.ts'] };
@@ -32,14 +32,20 @@ const opts = {
   planos: ['src/js/boot.ts'],
   tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
   html: [
-    // La demo del plugin es la raíz (index.html): el shell compartido del kit (iswc-doc-demo + montarGaleria).
-    { archivo: 'index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
-    // Las vistas propias de la LIB (estándar iswc-foundation): `view/<vista>/index.html` y su demo.
+    // El playground de TODO (componentes y vistas) vive en `demo/` (regla del autor, 10-dic-2026):
+    // el shell compartido del kit (iswc-doc-demo + montarGaleria).
+    { archivo: 'demo/index.html', kit: [...SHELL_CRITICO], app: [...tagsArranque(), MODULO_ARRANQUE] },
+    // Las vistas propias de la LIB (estándar iswc-foundation): `view/<vista>/index.html` (la vista) y
+    // `demo/<vista>/index.html` (su playground, en la galería).
     { archivo: 'view/panel/index.html', ...PAGINAS_PANEL },
-    { archivo: 'view/panel/demo/index.html', ...PAGINAS_PANEL },
+    { archivo: 'demo/panel/index.html', ...PAGINAS_PANEL },
+    // El playground de cada vista (la vista aislada, con sus datos de muestra).
+    { archivo: 'demo/vistas/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.vistas, MODULO_ARRANQUE] },
+    { archivo: 'demo/editores/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.editores, MODULO_ARRANQUE] },
+    { archivo: 'demo/estudio/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.vistas, ...VIEW_TAGS.editores, MODULO_ARRANQUE] },
     // El estudio de diagramas: visor y editor por enlace.
-    { archivo: 'view/estudio/view.html', ...PAGINAS_ESTUDIO },
-    { archivo: 'view/estudio/edit.html', ...PAGINAS_ESTUDIO },
+    { archivo: 'demo/estudio/view.html', ...PAGINAS_ESTUDIO },
+    { archivo: 'demo/estudio/edit.html', ...PAGINAS_ESTUDIO },
   ],
   // `registra`: los tags que el plugin publica y que NO llevan su prefijo (`iswc-*` los del ecosistema: el kit
   // no renombra tags). Sin esta lista el build los rechaza; el registro del kit (`scripts/plugins.json`) tiene
@@ -65,17 +71,6 @@ function recursos(): void {
     mkdirSync(destino, { recursive: true });
     for (const f of readdirSync(temas).filter((n) => n.endsWith('.json'))) cpSync(join(temas, f), join(destino, f));
   }
-  // Fichas `iswc-preview/v1` de las vistas: junto a su módulo (`view/<vista>/components/*.json`).
-  const vistas = join(raiz, 'view');
-  if (existsSync(vistas)) {
-    for (const v of readdirSync(vistas, { withFileTypes: true })) {
-      const origen = join(vistas, v.name, 'components');
-      if (!v.isDirectory() || !existsSync(origen)) continue;
-      const destino = join(raiz, 'dist/cdn/view', v.name, 'components');
-      mkdirSync(destino, { recursive: true });
-      for (const f of readdirSync(origen).filter((n) => n.endsWith('.json'))) cpSync(join(origen, f), join(destino, f));
-    }
-  }
   // Fichas de los componentes transversales (de todos los dominios y prefijos): van junto a su módulo.
   const componentes = join(raiz, 'src/js/components');
   if (existsSync(componentes)) {
@@ -94,30 +89,30 @@ function recursos(): void {
     };
     copiar(componentes);
   }
-  // El manifiesto va también a `dist/cdn/`: sus rutas, relativas a `dist/cdn/view/demo/`, pierden el prefijo `src/`
+  // El manifiesto va también a `dist/cdn/`: sus rutas, relativas a `dist/cdn/demo/`, pierden el prefijo `src/`
   // (el módulo se publica en `js/components/…`, no en `src/js/components/…`).
-  const manifiesto = join(raiz, 'view/demo/manifest.json');
+  const manifiesto = join(raiz, 'demo/manifest.json');
   if (existsSync(manifiesto)) {
-    mkdirSync(join(raiz, 'dist/cdn/view/demo'), { recursive: true });
+    mkdirSync(join(raiz, 'dist/cdn/demo'), { recursive: true });
     const publicado = (JSON.parse(readFileSync(manifiesto, 'utf8')) as { tag: string; file: string }[]).map((e) => ({
       ...e,
-      file: e.file.replace(/(\.\.\/\.\.\/)src\//, '$1'),
+      file: e.file.replace(/(\.\.\/)src\//, '$1'),
     }));
-    writeFileSync(join(raiz, 'dist/cdn/view/demo/manifest.json'), `${JSON.stringify(publicado, null, 2)}\n`);
+    writeFileSync(join(raiz, 'dist/cdn/demo/manifest.json'), `${JSON.stringify(publicado, null, 2)}\n`);
   }
 }
 
 /**
- * Convención del kit «con `?v=` si el origen es mutable»: cada `file` de `view/demo/manifest.json` lleva el hash corto de su
+ * Convención del kit «con `?v=` si el origen es mutable»: cada `file` de `demo/manifest.json` lleva el hash corto de su
  * contenido, así un JSON de vista cambiado nunca se sirve desde la caché del navegador.
  */
 function sellarManifiesto(): void {
-  const ruta = join(raiz, 'view/demo/manifest.json');
+  const ruta = join(raiz, 'demo/manifest.json');
   if (!existsSync(ruta)) return;
   const lista = JSON.parse(readFileSync(ruta, 'utf8')) as { tag: string; file: string }[];
   for (const item of lista) {
     const limpio = item.file.replace(/\?v=.*$/, '');
-    const destino = join(raiz, 'view/demo', limpio);
+    const destino = join(raiz, 'demo', limpio);
     if (!existsSync(destino)) continue;
     const hash = createHash('sha1').update(readFileSync(destino)).digest('hex').slice(0, 8);
     item.file = `${limpio}?v=${hash}`;

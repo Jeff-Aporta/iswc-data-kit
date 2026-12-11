@@ -12,8 +12,10 @@ diagrama) y pinta un SVG. No editan nada: el que edita es el `iswd-er-editor` de
 ```
 view/vistas/
 ├── index.html          ← esta página: el índice de la vista (qué hay y cómo se usa)
-├── README.md           ← alcance y contrato (este archivo)
-└── components/         ← <tag>.ts + .scss + .md + .json de cada diagrama (18 en total)
+└── README.md           ← alcance y contrato (este archivo)
+
+src/js/components/iswd/vistas/   ← <tag>.ts + .scss + .md + .json de cada diagrama (18 en total)
+demo/vistas/index.html           ← el playground de la vista (cada diagrama, con su ejemplo)
 ```
 
 | Dentro | Fuera |
@@ -23,12 +25,12 @@ view/vistas/
 | La API del componente (`payload`, atributos, eventos) | La edición del ER: es de la vista `editores` |
 
 - **Registro**: los tags de esta vista están en `VIEW_TAGS.vistas` de `src/js/kit-tags.ts`; el build
-  los publica en `dist/cdn/view/vistas/components/`.
+  los publica en `dist/cdn/js/components/iswd/vistas/`.
 - **Contrato**: cada componente recibe el diagrama como `payload` (prop o JSON en el light DOM) y lo
   valida contra su esquema Zod (`src/js/consts/schemas/`). Un diagrama que no valida avisa por consola y
   no se pinta.
-- **Galería**: cada componente tiene su ficha y su línea en `view/demo/manifest.json`.
-- **Pruebas**: el contrato de los componentes, en `agents/tests/vistas/contrato-componentes.test.ts`; el
+- **Galería**: cada componente tiene su ficha y su línea en `demo/manifest.json`.
+- **Pruebas**: el contrato de la estructura (vistas y playground), en `agents/tests/vistas/vistas-y-demo.test.ts`; el
   comportamiento de cada diagrama, en `agents/tests/diagramas/`.
 
 Lo que **no** se hace aquí: el shell de una vista, la navegación o el estado de la aplicación. Un

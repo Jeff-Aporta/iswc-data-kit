@@ -19,7 +19,8 @@ export default definirPruebas([
     nombre: 'demo W-DEMO-01..04 la demo usa el armazón del kit y su catálogo está completo',
     categoria: 'what',
     async correr({ expect }) {
-      const r = await verificarDemoCompartida({ raiz: RAIZ });
+      // El playground vive en `demo/` (regla del autor, 10-dic-2026), no en `view/demo/`.
+      const r = await verificarDemoCompartida({ raiz: RAIZ, html: 'demo/index.html', manifest: 'demo/manifest.json' });
       for (const aviso of r.avisos) console.warn(`[demo] ${aviso}`);
       expect('la demo está armada como la del kit y su catálogo cubre sus componentes', r.ok, r.fallas.join(' | '));
     },

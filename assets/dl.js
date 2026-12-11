@@ -9,6 +9,6 @@ import { descargarIconos } from 'https://raw.githubusercontent.com/Jeff-Aporta/i
 
 await descargarIconos({
   raiz: new URL('..', import.meta.url),
-  roots: ['index.html', 'src', 'view'],
+  roots: ['index.html', 'demo', 'src', 'view'],
   // extra: ['mdi:broom'],  // ids que el barrido no ve: armados en ejecución o pintados por los componentes del kit
 });
