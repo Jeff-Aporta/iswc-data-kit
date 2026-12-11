@@ -73,7 +73,7 @@ export async function lanzarChromium(opciones: LaunchOptions = {}): Promise<Brow
  */
 export async function cerrarChromium(browser: Browser, ms = 2000): Promise<void> {
   let reloj: number | undefined;
-  const plazo = new Promise<void>((r) => { reloj = setTimeout(r, ms); });
+  const plazo = new Promise<void>((r) => { reloj = setTimeout(r, ms) as unknown as number; });
   await Promise.race([browser.close().catch(() => {}), plazo]);
   clearTimeout(reloj);
 }

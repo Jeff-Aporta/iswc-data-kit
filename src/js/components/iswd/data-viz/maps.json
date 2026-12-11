@@ -27,6 +27,11 @@
       "cancelable": false
     },
     {
+      "name": "iswc-marker-action",
+      "detail": "{ id: string; label: string; url: string; point: [number, number] }",
+      "cancelable": false
+    },
+    {
       "name": "iswc-viewport",
       "detail": "{ minLon: number; minLat: number; maxLon: number; maxLat: number }",
       "cancelable": false
@@ -99,6 +104,100 @@
       ]
     },
     {
+      "id": "leaflet",
+      "title": "Modo leaflet: mapa real con ficha por marcador",
+      "lede": "Con <code class=\"ic\">engine=\"leaflet\"</code> el componente trae teselas de OpenStreetMap, rutas por calles y una ficha por marcador: al pulsarlo sale su rol, cuándo se actualizó y un botón de info que abre un menú de acciones (por defecto, abrirlo en Google Maps).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-maps engine=\"leaflet\" center=\"4.5339,-75.6757\" zoom=\"14\" style=\"--iswc-maps-height: 20em\"></iswc-maps>"
+          ]
+        },
+        {
+          "kind": "code",
+          "code": [
+            "// La API del modo leaflet (las promesas esperan a que cargue Leaflet).",
+            "const mapa = document.querySelector('iswc-maps');",
+            "await mapa.addMarker(id, [lat, lon], { html, label, size });   // agrega o mueve",
+            "await mapa.updateMarker(id, { role, updatedAt, actions });      // actualiza la ficha",
+            "mapa.actualizar(id, { updatedAt: Date.now() });               // solo un dato",
+            "await mapa.route(desde, hasta, color);                         // ruta por calles",
+            "mapa.travel(id, ruta, ms, alPaso, alAvance);                  // recorre la ruta",
+            "mapa.center([lat, lon], zoom);  mapa.fit(margin);",
+            "",
+            "// Opciones del marcador:",
+            "//   role       papel del punto ('Repartidor', 'Restaurante', 'Cliente'…)",
+            "//   updatedAt  ms de la última posición: la ficha dice «actualizado hace X»",
+            "//   actions    [{ label, icon?, point?, href?, target?, rel?, onSelect? }]",
+            "//   link       plantilla del enlace externo ('{lat}', '{lng}')",
+            "",
+            "// Eventos",
+            "mapa.addEventListener('iswc-marker-click',  e => console.log(e.detail.marker));",
+            "mapa.addEventListener('iswc-marker-action', e => console.log(e.detail.url));"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ficha",
+      "title": "La ficha del marcador en cualquier app",
+      "lede": "El mapa es del kit: cada app decide qué marcadores pone y qué acciones ofrece. Estos son los tres casos de uso.",
+      "blocks": [
+        {
+          "kind": "code",
+          "lang": "js",
+          "code": [
+            "// App de repartidor: el repartidor en marcha y el destino.",
+            "await mapa.addMarker('moto', [4.5339, -75.6757], {",
+            "  html: '🛵', label: 'Repartidor', role: 'Repartidor', size: 38, updatedAt: Date.now(),",
+            "  actions: [",
+            "    { label: 'Abrir repartidor en Google Maps' },",
+            "    { label: 'Abrir destino en Google Maps', point: [4.5530, -75.6596] },",
+            "  ],",
+            "});",
+            "setInterval(() => mapa.actualizar('moto', { updatedAt: Date.now() }), 5000);"
+          ]
+        },
+        {
+          "kind": "code",
+          "lang": "js",
+          "code": [
+            "// App de restaurante: la cocina ve el restaurante y dónde está el repartidor.",
+            "await mapa.addMarker('cocina', [4.5339, -75.6757], {",
+            "  html: '🏪', label: 'Restaurante', role: 'Restaurante', size: 32,",
+            "  actions: [{ label: 'Abrir restaurante en Google Maps' }],",
+            "});",
+            "await mapa.addMarker('repartidor', posicion, {",
+            "  html: '🛵', label: 'Repartidor', role: 'Repartidor', updatedAt: Date.now(),",
+            "  actions: [{ label: 'Abrir repartidor en Google Maps' }],",
+            "});"
+          ]
+        },
+        {
+          "kind": "code",
+          "lang": "js",
+          "code": [
+            "// App de cliente: solo su casa y el punto de recogida.",
+            "await mapa.addMarker('casa', [4.5530, -75.6596], {",
+            "  html: '🏠', label: 'Mi casa', role: 'Cliente', size: 32,",
+            "  actions: [{ label: 'Abrir mi dirección en Google Maps' }],",
+            "});",
+            "await mapa.addMarker('restaurante', [4.5339, -75.6757], {",
+            "  html: '🏪', label: 'Restaurante', role: 'Restaurante',",
+            "  actions: [{ label: 'Abrir restaurante en Google Maps' }],",
+            "});",
+            "",
+            "// El enlace externo es configurable (otra app de mapas, la web de la empresa…):",
+            "await mapa.addMarker('sede', punto, {",
+            "  role: 'Sede', link: 'https://miempresa.com/mapa?lat={lat}&lng={lng}',",
+            "  actions: [{ label: 'Ver en el mapa de la empresa' }],",
+            "});"
+          ]
+        }
+      ]
+    },
+    {
       "id": "api",
       "title": "API",
       "blocks": [
@@ -124,7 +223,8 @@
             "//",
             "// Eventos",
             "m.addEventListener('iswc-viewport',     e => console.log(e.detail));",
-            "m.addEventListener('iswc-marker-click', e => console.log(e.detail.marker));"
+            "m.addEventListener('iswc-marker-click', e => console.log(e.detail.marker));",
+            "m.addEventListener('iswc-marker-action', e => console.log(e.detail.url));"
           ]
         }
       ]

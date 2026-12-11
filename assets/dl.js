@@ -10,5 +10,6 @@ import { descargarIconos } from 'https://raw.githubusercontent.com/Jeff-Aporta/i
 await descargarIconos({
   raiz: new URL('..', import.meta.url),
   roots: ['index.html', 'demo', 'src', 'view'],
-  // extra: ['mdi:broom'],  // ids que el barrido no ve: armados en ejecución o pintados por los componentes del kit
+  // Los que usa el kit de UI (iswc-ui-kit) en sus avisos: no aparecen en este repo, pero la demo los pinta.
+  extra: ['mdi:information', 'mdi:check-circle', 'mdi:alert-circle'],
 });

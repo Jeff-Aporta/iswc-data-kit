@@ -27,8 +27,59 @@ export type Punto = [number, number];
 export type Paso = { text: string; at: Punto; distance: number };
 /** Ruta calculada: puntos, metros, segundos y pasos. `exacta` = vino de OSRM (no línea recta). */
 export type Ruta = { coords: Punto[]; distance: number; duration: number; steps: Paso[]; exacta: boolean };
-/** Opciones de un marcador: HTML propio (emoji, svg) o el pin por defecto. */
-export type OpcionesMarcador = { html?: string; label?: string; size?: number; rotate?: boolean };
+
+/**
+ * Plantilla de enlace externo por defecto de una acción de marcador: abre la posición en Google Maps.
+ * `{lat}` y `{lng}` se sustituyen por las coordenadas del punto de la acción.
+ */
+export const ENLACE_MAPS_POR_DEFECTO = 'https://www.google.com/maps/search/?api=1&query={lat},{lng}';
+
+/**
+ * Acción de un marcador (una entrada del menú de información).
+ *
+ *   label      texto del menú (obligatorio).
+ *   icon       id de icono del kit ('mdi:map-marker'); opcional.
+ *   point      punto al que apunta la acción; por defecto, la posición actual del marcador.
+ *   href       plantilla del enlace externo ('{lat}', '{lng}'); por defecto, `link` del marcador.
+ *   target     destino del enlace ('_blank' por defecto).
+ *   rel        rel del enlace ('noopener noreferrer' por defecto).
+ *   onSelect   acción de código: si está, el componente NO abre el enlace (la app lo hace).
+ */
+export type AccionMarcador = {
+  label: string;
+  icon?: string;
+  point?: Punto;
+  href?: string;
+  target?: string;
+  rel?: string;
+  onSelect?: (punto: Punto) => void;
+};
+
+/**
+ * Opciones de un marcador: HTML propio (emoji, svg) o el pin por defecto, y su ficha de información.
+ *
+ *   role       papel del punto ('repartidor', 'restaurante', 'cliente'…): se muestra en la ficha.
+ *   updatedAt  ms de la última posición conocida: la ficha dice «actualizado hace X».
+ *   tooltip    texto extra de la ficha.
+ *   actions    acciones del menú de info (se abren con el botón de información).
+ *   link       plantilla del enlace externo por defecto de las acciones.
+ */
+export type OpcionesMarcador = {
+  html?: string;
+  label?: string;
+  size?: number;
+  rotate?: boolean;
+  role?: string;
+  updatedAt?: number;
+  tooltip?: string;
+  actions?: AccionMarcador[];
+  link?: string;
+};
+
+/** ¿El marcador lleva ficha de información (la del kit) o basta la etiqueta de Leaflet? */
+export function tieneInfo(o: OpcionesMarcador): boolean {
+  return !!(o.actions?.length || o.updatedAt || o.role || o.tooltip);
+}
 /** Control de una animación en curso. */
 export type Recorrido = { stop(): void; readonly progress: number; done: Promise<void> };
 
@@ -84,12 +135,16 @@ export class MapaLeaflet {
   #L: L = null;
   #mapa: L = null;
   #marcas = new Map<string, L>();
+  #opciones = new Map<string, OpcionesMarcador>();
   #capas: L[] = [];
   #teselas: L = null;
   #oscuro = false;
+  /** Al pulsar un marcador: lo usa el componente para abrir su ficha de información. */
+  #alPulsar: ((id: string) => void) | null = null;
   readonly listo: Promise<void>;
 
-  constructor(raiz: ShadowRoot, contenedor: HTMLElement, centro: Punto, zoom: number) {
+  constructor(raiz: ShadowRoot, contenedor: HTMLElement, centro: Punto, zoom: number, alPulsar?: (id: string) => void) {
+    this.#alPulsar = alPulsar ?? null;
     // La hoja de Leaflet va dentro del shadow: fuera no alcanzaría al mapa.
     const hoja = document.createElement('link');
     hoja.rel = 'stylesheet';
@@ -137,11 +192,59 @@ export class MapaLeaflet {
     const icono = o.html
       ? L.divIcon({ className: 'iswc-map-icono', html: `<div class="iswc-map-icono-in" style="font-size:${tam * 0.7}px;width:${tam}px;height:${tam}px">${o.html}</div>`, iconSize: [tam, tam], iconAnchor: [tam / 2, tam / 2] })
       : new L.Icon.Default({ imagePath: LEAFLET + 'images/' });
+    // Las opciones se acumulan: actualizar un dato (updatedAt, acciones) no borra el resto.
+    this.#opciones.set(id, { ...(this.#opciones.get(id) ?? {}), ...o });
     const previo = this.#marcas.get(id);
-    if (previo) { previo.setLatLng(p); previo.setIcon(icono); return; }
+    if (previo) { previo.setLatLng(p); previo.setIcon(icono); this.#prepararElemento(previo, id); return; }
     const m = L.marker(p, { icon: icono, title: o.label || id }).addTo(this.#mapa);
-    if (o.label) m.bindTooltip(o.label);
+    // Con ficha de información la etiqueta la pone el kit (tooltip); si no, la de Leaflet.
+    if (o.label && !tieneInfo(o)) m.bindTooltip(o.label);
+    m.on('click', () => this.#alPulsar?.(id));
     this.#marcas.set(id, m);
+    this.#prepararElemento(m, id);
+  }
+
+  /** El elemento DOM del marcador (ancla de la ficha y destino del foco). */
+  elemento(id: string): HTMLElement | null {
+    const m = this.#marcas.get(id);
+    return (m?.getElement?.() as HTMLElement | null) ?? null;
+  }
+
+  /** Posición actual del marcador (null si no existe). */
+  posicion(id: string): Punto | null {
+    const m = this.#marcas.get(id);
+    if (!m) return null;
+    const ll = m.getLatLng();
+    return [ll.lat, ll.lng];
+  }
+
+  /** Opciones acumuladas del marcador. */
+  opciones(id: string): OpcionesMarcador | undefined {
+    return this.#opciones.get(id);
+  }
+
+  /** Actualiza datos de la ficha de un marcador sin recrearlo (p. ej. la última posición conocida). */
+  actualizar(id: string, o: Partial<OpcionesMarcador>): void {
+    const prev = this.#opciones.get(id);
+    if (!prev) return;
+    this.#opciones.set(id, { ...prev, ...o });
+  }
+
+  /** Etiqueta simple de Leaflet (respaldo cuando el kit no aporta la ficha). */
+  aviso(id: string, texto: string): void {
+    const m = this.#marcas.get(id);
+    if (!m) return;
+    m.unbindTooltip?.();
+    m.bindTooltip(texto);
+  }
+
+  /** El marcador necesita id y foco: la ficha se ancla a él. */
+  #prepararElemento(m: L, id: string): void {
+    const el = m.getElement?.() as HTMLElement | null;
+    if (!el) return;
+    el.id = `iswc-maps-mk-${id.replace(/[^\w-]/g, '-')}`;
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('role', 'button');
   }
 
   /** Ruta por calles más corta en tiempo (OSRM); sin red, línea recta a 25 km/h. La dibuja y encuadra. */

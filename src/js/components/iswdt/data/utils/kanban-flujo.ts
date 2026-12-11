@@ -21,6 +21,10 @@ export type EventoTablero = { at: number; type: string; text: string; card?: str
 export type ResultadoAvance = { note?: string; files?: Adjunto[] } | false;
 /** Motivo de rechazo. */
 export type Rechazo = { by: 'cliente' | 'admin' | string; reason: string; note?: string; at: number };
+/** Cancelación: quién la pide, por qué y cuándo. */
+export type Cancelacion = { by: 'cliente' | 'admin' | string; reason?: string; at: number };
+/** Dato muerto: lo que quedó cancelado y se muestra al pie de una tarjeta (gris y tachado). */
+export type EntradaCancelada = { texto: string; by: string; reason?: string; at: number };
 
 /** Segundos → «m:ss» (o «h:mm:ss»). Negativos con signo. */
 export function reloj(seg: number): string {
@@ -98,6 +102,25 @@ export function dialogoRechazo(host: ParentNode, titulo: string): Promise<Rechaz
       const reason = v('.kb-motivo');
       if (!reason) { d.querySelector('.kb-motivo')!.setAttribute('error', ''); return; }
       cerrar({ by: v('.kb-por') || 'admin', reason, note: v('.kb-nota'), at: Date.now() });
+    });
+  });
+}
+
+/** Diálogo de cancelación: confirmación de quién cancela y por qué (motivo opcional). */
+export function dialogoCancelacion(host: ParentNode, titulo: string): Promise<Cancelacion | null> {
+  const d = dialogo(host, 'Cancelar · ' + titulo,
+    `<p class="kb-resumen">Sale del flujo y queda como dato muerto al pie de la tarjeta.</p>
+     <iswc-select class="kb-por" label="Cancela"><iswc-option value="cliente" selected>Cliente</iswc-option><iswc-option value="admin">Administración</iswc-option></iswc-select>
+     <iswc-input class="kb-motivo" label="Motivo (opcional)" placeholder="Ej.: el cliente cambió de opinión"></iswc-input>`,
+    `<iswc-button class="kb-cancelar" variant="text" color="neutral">Volver</iswc-button><iswc-button class="kb-ok" color="danger">Cancelar</iswc-button>`);
+  return new Promise((fin) => {
+    let hecho = false;
+    const cerrar = (v: Cancelacion | null) => { if (hecho) return; hecho = true; fin(v); d.hide(); };
+    d.querySelector('.kb-cancelar')!.addEventListener('click', () => cerrar(null));
+    d.addEventListener('iswc-after-hide', () => cerrar(null));
+    d.querySelector('.kb-ok')!.addEventListener('click', () => {
+      const v = (s: string) => (d.querySelector(s) as HTMLElement & { value: string }).value?.trim() || '';
+      cerrar({ by: v('.kb-por') || 'cliente', reason: v('.kb-motivo'), at: Date.now() });
     });
   });
 }

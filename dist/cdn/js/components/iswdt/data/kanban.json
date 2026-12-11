@@ -174,8 +174,48 @@
             [
               "<code>iswc-kanban-card-click</code>",
               "Click. <code>detail: { card, column }</code>."
+            ],
+            [
+              "<code>iswc-kanban-cancel</code>",
+              "Cancelación de una tarjeta. <strong>Cancelable</strong>: con <code>preventDefault()</code> la app la impide. <code>detail: { card, by, reason, at }</code>."
+            ],
+            [
+              "<code>iswc-kanban-cancelled</code>",
+              "La tarjeta ya está cancelada y fuera del flujo. <code>detail: { card, host, by, reason, at }</code>."
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "cancelacion",
+      "title": "Cancelación (el dato muerto)",
+      "lede": "Con <code class=\"ic\">cancelable</code> el tablero muestra el botón de cancelar en cada tarjeta. Las reglas son de la app: si no se puede cancelar, el botón queda deshabilitado y el motivo se ve en su tooltip. Al cancelar, la tarjeta sale del flujo y queda como dato muerto en una franja gris al pie de la tarjeta que la hospeda.",
+      "blocks": [
+        {
+          "kind": "code",
+          "lang": "js",
+          "code": [
+            "// La regla de la app: qué se puede cancelar y por qué no.",
+            "tablero.canCancel = (card) => {",
+            "  const etapa = tablero.stageOf(card.parentElement);",
+            "  const atendido = etapa !== 'pendiente';",
+            "  const ms = Date.now() - (card.track.at(-1)?.enter ?? Date.now());",
+            "  if (!atendido) return { permitido: true };",
+            "  if (etapa === 'preparacion' && ms < 2 * 60 * 1000) return { permitido: true };",
+            "  return { permitido: false, motivo: 'Ya lleva más de 2 minutos en preparación' };",
+            "};",
+            "",
+            "// La app puede impedir la cancelación (el evento es cancelable).",
+            "tablero.addEventListener('iswc-kanban-cancel', (e) => {",
+            "  if (e.detail.by !== 'admin') e.preventDefault();",
+            "});",
+            "tablero.addEventListener('iswc-kanban-cancelled', (e) => guardar(e.detail));"
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<p>El botón pide confirmación (diálogo del kit: quién cancela y el motivo). Al confirmar, la tarjeta deja de contar tiempo y no avanza; la franja gris del pie (<code>part=\"cancelled\"</code>) la muestra en fila, gris y tachada.</p>"
         }
       ]
     }

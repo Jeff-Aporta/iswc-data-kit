@@ -62,6 +62,7 @@ import './kanban.js';
 | `tag-color` | `brand` \| `neutral` \| `success` \| `warning` \| `danger` | Color de la etiqueta. |
 | `cover` | string (URL) | Imagen de cabecera de la tarjeta. |
 | `without-shadow` | boolean | Fuente define default/restricción. |
+| `cancelable` | boolean | Muestra el botón de cancelar en las tarjetas (las reglas las pone la app). |
 
 #### Propiedades públicas
 
@@ -81,10 +82,14 @@ No expone.
 | Evento | Descripción |
 | --- | --- |
 | `iswc-kanban-card-click` | Evento personalizado del componente (kanban card click). |
+| `iswc-kanban-cancel` | Cancelación de una tarjeta. **Cancelable**: con `preventDefault()` la app la impide. |
+| `iswc-kanban-cancelled` | La tarjeta ya está cancelada (fuera del flujo) y consta como dato muerto. |
 
 | Evento | detail | bubbles | composed | cancelable |
 | --- | --- | --- | --- | --- |
 | `iswc-kanban-card-click` | sí | sí | sí | no |
+| `iswc-kanban-cancel` | sí | sí | sí | sí |
+| `iswc-kanban-cancelled` | sí | sí | sí | no |
 
 
 <details>
@@ -258,3 +263,25 @@ Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/pe
 - Nota de la tarjeta (`note`) en marquesina; clic → detalle en «Notas». `reject(card, { by, reason, note })` o el botón → franja de rechazados; clic → detalle en «Rechazos».
 - `openDetail('notas' | 'rechazos' | 'metricas')`, `metrics()`, `log`.
 - Eventos: `iswc-kanban-stage-change`, `-warning`, `-overdue`, `-reminder`, `-blocked`, `-group`, `-reject`.
+
+## Cancelación (el dato muerto)
+
+El tablero trae el mecanismo; **las reglas son de la app** (qué se puede cancelar y cuándo).
+
+- `cancelable` (atributo del tablero) muestra el botón de cancelar en cada tarjeta.
+- `tablero.canCancel = (card) => ({ permitido, motivo })` — la regla de la app. Si `permitido` es `false`, el botón
+  queda **deshabilitado** y el `motivo` se ve en su tooltip (`title`). Sin regla, se puede cancelar siempre.
+- Al pulsar el botón se pide **confirmación** (diálogo del kit: quién cancela y el motivo) y después se llama
+  `cancel(card, { by, reason })`.
+- `cancel()` saca la tarjeta del flujo (deja de contar tiempo, no avanza, se marca con el atributo `cancelled`)
+  y la deja como **dato muerto**: una franja gris al pie de la tarjeta que la hospeda (`part="cancelled"`),
+  en fila, gris y tachada.
+- Qué tarjeta hospeda el dato muerto: `cancelOwner(card)` — la unidad que agrupa a la tarjeta o la primera
+  tarjeta del mismo `group` (p. ej. del mismo pedido). Si no hay ninguna, el cancelado se queda donde estaba,
+  muerto (gris y tachado, sin cronómetro ni botones).
+- Eventos: `iswc-kanban-cancel` `{ card, by, reason, at }` es **cancelable** (con `preventDefault()` la app
+  impide la cancelación) y `iswc-kanban-cancelled` `{ card, host, by, reason, at }` avisa cuando ya ocurrió.
+
+Demo de pedidos (`view/pedidos/`): se puede cancelar un plato mientras **no fue atendido** o si lleva **menos
+de 2 minutos en preparación**; después, el botón sale deshabilitado con el motivo. Las reglas viven en
+`view/pedidos/reglas.js` (sin DOM) y las prueba `agents/tests/componentes/pedidos-cancelacion.test.ts`.

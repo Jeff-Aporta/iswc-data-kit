@@ -111,6 +111,7 @@ implementado.
 | Evento | detail | cancelable |
 | --- | --- | --- |
 | `iswc-marker-click` | `{ marker: unknown }` | no |
+| `iswc-marker-action` | `{ id: string; label: string; url: string; point: [number, number] }` | no |
 | `iswc-viewport` | `{ minLon: number; minLat: number; maxLon: number; maxLat: number }` | no |
 
 <!-- /eventos -->
@@ -120,6 +121,7 @@ implementado.
 | --- | --- |
 | `iswc-viewport` | Evento personalizado del componente (viewport). |
 | `iswc-marker-click` | Evento personalizado del componente (marker click). |
+| `iswc-marker-action` | Se eligió una acción del menú de un marcador (el enlace ya se abrió). |
 
 `iswc-viewport` se emite al final de cada render en modo `svg`, es decir en
 cada paso de arrastre y en cada tick de rueda; en modo `tile` no se emite
@@ -177,6 +179,102 @@ Ninguno de los dos elementos es form-associated: no declaran
 `formAssociated`, no exponen `value`/`name` y no participan en el envío de
 un `<form>`. Para enviar una coordenada seleccionada hay que escucharla en
 `iswc-marker-click` y escribirla en un input propio.
+
+## Modo leaflet (mapa real) y ficha del marcador
+
+El modo `svg` es un visor ligero sin dependencias. El modo **`leaflet`** es el mapa de verdad: teselas de
+OpenStreetMap, rutas por calles (OSRM) y una **ficha por marcador** (tooltip del kit) con el rol del punto,
+su última actualización y un botón de info que abre un menú de acciones (por defecto, abrirlo en Google Maps).
+
+```html
+<iswc-maps engine="leaflet" center="4.5339,-75.6757" zoom="14"></iswc-maps>
+```
+
+### API del modo leaflet
+
+| Método | Qué hace | Devuelve |
+| --- | --- | --- |
+| `addMarker(id, [lat, lon], opciones)` | Agrega o mueve un marcador. | `Promise` (espera a Leaflet) |
+| `updateMarker(id, opciones)` | Actualiza la ficha de un marcador (sin quitarlo del mapa). | `Promise` |
+| `actualizar(id, opciones)` | Cambia un dato de la ficha (p. ej. `updatedAt`) sin recrear el marcador. | — |
+| `route(desde, hasta, color?)` | Ruta más corta por calles (OSRM; sin red, línea recta). | `Promise<Ruta>` |
+| `travel(id, ruta, ms, alPaso?, alAvance?)` | Recorre la ruta girando el marcador según el rumbo. | `Recorrido` |
+| `center([lat, lon], zoom?)` | Mueve la vista. | — |
+| `fit(margin?)` | Encuadra marcadores y ruta. | — |
+
+### Opciones de un marcador
+
+| Opción | Tipo | Qué es |
+| --- | --- | --- |
+| `html` | string | Contenido del pin (emoji, svg). |
+| `label` | string | Nombre del punto (aparece en la ficha). |
+| `size` | number | Tamaño del pin en px. |
+| `role` | string | Papel del punto: «Repartidor», «Restaurante», «Cliente»… (sale en la ficha). |
+| `updatedAt` | number (ms) | Última posición conocida: la ficha dice «actualizado hace X». |
+| `tooltip` | string | Texto extra de la ficha. |
+| `actions` | `AccionMarcador[]` | Acciones del menú de info. |
+| `link` | string | Plantilla del enlace externo por defecto (`{lat}` y `{lng}` se sustituyen). |
+
+Cada acción es `{ label, icon?, point?, href?, target?, rel?, onSelect? }`: `point` es el punto al que apunta
+(por defecto, la posición del marcador), `href` la plantilla del enlace (por defecto, `link` del marcador o
+`https://www.google.com/maps/search/?api=1&query={lat},{lng}`), `target`/`rel` los del enlace (por defecto
+`_blank` y `noopener noreferrer`) y `onSelect` permite que la app haga algo en vez de abrir el enlace.
+Al elegir una acción se emite `iswc-marker-action` `{ id, label, url, point }`.
+
+La ficha se monta con piezas del kit (`iswc-tooltip`, `iswc-button`, `iswc-dropdown`); si la app no las
+cargó, el marcador cae en la etiqueta simple de Leaflet.
+
+### Ejemplos
+
+**App de repartidor** (el repartidor en marcha y el destino):
+
+```js
+const mapa = document.querySelector('iswc-maps');
+await mapa.addMarker('moto', [4.5339, -75.6757], {
+  html: '🛵', label: 'Repartidor', role: 'Repartidor', size: 38, updatedAt: Date.now(),
+  actions: [
+    { label: 'Abrir repartidor en Google Maps' },
+    { label: 'Abrir destino en Google Maps', point: [4.5530, -75.6596] },
+  ],
+});
+// La posición se refresca: la ficha dice «actualizado hace X».
+setInterval(() => mapa.actualizar('moto', { updatedAt: Date.now() }), 5000);
+```
+
+**App de restaurante** (la cocina ve dónde está el repartidor):
+
+```js
+await mapa.addMarker('cocina', [4.5339, -75.6757], {
+  html: '🏪', label: 'Restaurante', role: 'Restaurante', size: 32,
+  actions: [{ label: 'Abrir restaurante en Google Maps' }],
+});
+await mapa.addMarker('repartidor', posicion, {
+  html: '🛵', label: 'Repartidor', role: 'Repartidor', updatedAt: Date.now(),
+  actions: [{ label: 'Abrir repartidor en Google Maps' }],
+});
+```
+
+**App de cliente** (el que pide solo ve su casa y el punto de recogida):
+
+```js
+await mapa.addMarker('casa', [4.5530, -75.6596], {
+  html: '🏠', label: 'Mi casa', role: 'Cliente', size: 32,
+  actions: [{ label: 'Abrir mi dirección en Google Maps' }],
+});
+await mapa.addMarker('restaurante', [4.5339, -75.6757], {
+  html: '🏪', label: 'Restaurante', role: 'Restaurante',
+  actions: [{ label: 'Abrir restaurante en Google Maps' }],
+});
+```
+
+Cualquier app puede cambiar el enlace externo (otra app de mapas, una web de la empresa):
+
+```js
+await mapa.addMarker('sede', punto, {
+  role: 'Sede', link: 'https://miempresa.com/mapa?lat={lat}&lng={lng}',
+  actions: [{ label: 'Ver en el mapa de la empresa' }],
+});
+```
 
 ## Comportamiento
 

@@ -196,6 +196,41 @@
   /* Compactos: la acción no debe pesar más que el contenido de la tarjeta. */
   iswc-button { --iswc-control-height: 1.75em; font-size: 0.8em; }
   .siguiente { --iswc-button-padding: 0 0.6em; }
+  /* Cancelar: si la regla de la app no lo permite, el botón queda deshabilitado (el motivo va en el tooltip). */
+  .cancelar[disabled] { opacity: 0.45; cursor: not-allowed; }
+}
+
+/* Datos muertos: franja gris al pie de la tarjeta (los cancelados, en fila, grises y tachados). */
+.cancelados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+  padding: 0.35em 0.5em;
+  border: 1px dashed var(--border);
+  border-radius: 0.375em;
+  background: color-mix(in srgb, var(--fg) 5%, transparent);
+  font-size: 0.75em;
+  color: var(--muted);
+  &[hidden] { display: none; }
+  .cx {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.1em 0.5em;
+    border-radius: 999em;
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--fg) 55%, transparent);
+    .cx-quien { font-size: 0.85em; opacity: 0.8; text-decoration: none; }
+  }
+}
+
+/* Cancelada: sale del flujo (sin tiempo, sin botones) y se ve muerta. */
+:host([cancelled]) {
+  .card { opacity: 0.7; filter: grayscale(1); }
+  .heading { text-decoration: line-through; }
+  .acciones { display: none; }
 }
 
 ::slotted(ul.iswc-kanban-unidad) { margin: 0; padding-inline-start: 1.1em; }

@@ -3,10 +3,10 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { ocultarSlotsVacios } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import css from 'iswc:css';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import { dialogoAvance, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
-import type { EventoTablero, FichaDetalle, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
+import { dialogoAvance, dialogoCancelacion, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
+import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
 void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
-import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.schemas.js';
+import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './schemas/kanban.schemas.js';
 
 /**
  * <iswc-kanban> + <iswc-kanban-column> + <iswc-kanban-card> — Tablero (vanilla, zero dependencies).
@@ -21,6 +21,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
  *   columns        number — nº columnas visibles al estilo "compact".
  *   orientation    column | row — layout de los stacks (default column:
  *                  stacks lado a lado; row: stacks apilados en filas).
+ *   cancelable     muestra el botón de cancelar en las tarjetas.
  *
  * Atributos <iswc-kanban-column>
  *   title          string
@@ -42,6 +43,13 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
  *   <iswc-kanban-card>
  *     (default)        descripción.
  *     footer           pie de la card.
+ *
+ * Cancelación (atributo `cancelable` en el tablero)
+ *   tablero.canCancel = (card) => ({ permitido, motivo })   regla de la app: si no se puede, el motivo
+ *                                                     sale en el tooltip del botón (queda deshabilitado).
+ *   tablero.cancel(card, { by, reason })                 cancela: sale del flujo y queda como dato muerto
+ *                                                     al pie de la tarjeta que lo hospeda.
+ *   Evento `iswc-kanban-cancel` (cancelable): la app puede impedir la cancelación con preventDefault().
  *
  * Eventos
  *   iswc-kanban-card-click  detail: { card, column }
@@ -95,19 +103,23 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       <div class="acciones" part="actions" hidden>
         <slot name="actions"></slot>
         <span class="acc-fin">
+          <iswc-button class="cancelar" variant="text" color="neutral" padding="square" size="small" title="Cancelar" aria-label="Cancelar" hidden><iswc-icon name="mdi:cancel"></iswc-icon></iswc-button>
           <iswc-button class="rechazar" variant="text" color="danger" padding="square" size="small" title="Rechazar" aria-label="Rechazar" hidden><iswc-icon name="mdi:close-circle-outline"></iswc-icon></iswc-button>
           <iswc-button class="siguiente" variant="soft" color="brand" size="small" part="next" hidden><iswc-icon slot="end" name="mdi:arrow-right"></iswc-icon><span class="sig-txt"></span></iswc-button>
         </span>
       </div>
+      <div class="cancelados" part="cancelled" hidden></div>
       <div class="footer" part="footer" hidden><slot name="footer"></slot></div>
     </div>
   `;
 
-  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'move-dialog'];
+  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog'];
   const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label'];
-  const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected'];
+  const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected', 'cancelled'];
   /** Tarjeta con su estado de flujo (propiedades de IswcKanbanCard). */
-  type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; members: CardFlujo[]; estimates: Record<string, number>; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean): void };
+  type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; cancellation: Cancelacion | null; cancelados: EntradaCancelada[]; members: CardFlujo[]; estimates: Record<string, number>; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null): void; addCancelado(e: EntradaCancelada): void };
+  /** Regla de cancelación de la app: si no se puede, el motivo sale en el tooltip del botón. */
+  type ReglaCancelacion = { permitido: boolean; motivo?: string };
   /** Argumento del gancho beforeMove del consumidor. */
   type AvanceKanban = { cards: HTMLElement[]; from: string; to: string; via: 'next' | 'drag' | 'api' };
 
@@ -144,6 +156,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
 
   class IswcKanban extends IswcElement {
     static override tag = 'iswc-kanban';
+    declare static events: KanbanEventos;
     // Con shadow y su hoja: sin ella las reglas .board / ::slotted no aplicaban y las columnas caían apiladas.
     static override css = css;
     static override observed = BOARD_OBSERVED;
@@ -185,6 +198,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       // Pedidos de las tarjetas (botones propios del kit dentro de cada una).
       this.addEventListener('iswc-kanban-next-request', (e) => { e.stopPropagation(); void this.next((e as CustomEvent).detail.card); });
       this.addEventListener('iswc-kanban-reject-request', (e) => { e.stopPropagation(); void this.openReject((e as CustomEvent).detail.card); });
+      this.addEventListener('iswc-kanban-cancel-request', (e) => { e.stopPropagation(); void this.openCancel((e as CustomEvent).detail.card); });
       // Doble clic en una tarjeta: «iswc-kanban-card-open» (cancelable). Si nadie lo cancela, abre el detalle.
       this.addEventListener('dblclick', (e) => {
         const card = (e.target as HTMLElement).closest?.('iswc-kanban-card') as CardFlujo | null;
@@ -531,6 +545,77 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       this.reject(card, r);
       return true;
     }
+    /** Regla de cancelación de la app: si no se puede, el motivo (lo muestra el tooltip del botón). */
+    canCancel?: (card: HTMLElement) => ReglaCancelacion;
+    /**
+     * La tarjeta que hospeda el dato muerto de `card`: la unidad que lo agrupa o la primera tarjeta
+     * del mismo grupo (p. ej. del mismo pedido). Si no hay ninguna, el cancelado se queda en su sitio.
+     */
+    cancelOwner(card: HTMLElement): HTMLElement | null {
+      for (const u of this.#cards) {
+        const miembros = (u as CardFlujo).members;
+        if (miembros?.includes(card as CardFlujo)) return u;
+      }
+      const g = card.getAttribute('group');
+      if (!g) return null;
+      return this.#cards.find((c) => c !== card && c.getAttribute('group') === g && !c.hasAttribute('cancelled')) ?? null;
+    }
+    /**
+     * Cancela una tarjeta: sale del flujo (deja de contar tiempo y no avanza) y queda como dato muerto
+     * al pie de la tarjeta que lo hospeda. Emite `iswc-kanban-cancel` (cancelable): si alguien lo
+     * impide con preventDefault(), la cancelación no ocurre y se devuelve false.
+     */
+    cancel(card: HTMLElement, info: Partial<Cancelacion> = {}): boolean {
+      const el = card as CardFlujo;
+      const cancelacion: Cancelacion = { by: info.by || 'admin', reason: info.reason || '', at: info.at || Date.now() };
+      const ev = new CustomEvent('iswc-kanban-cancel', { detail: { card: el, ...cancelacion }, cancelable: true, bubbles: true, composed: true });
+      if (!this.dispatchEvent(ev)) return false;
+      const t = el.track.at(-1);
+      if (t && !t.leave) t.leave = cancelacion.at;
+      el.cancellation = cancelacion;
+      el.setAttribute('cancelled', '');
+      el.removeAttribute('selected');
+      el.classList.remove('iswc-fx-pulse', 'iswc-fx-radar', 'iswc-fx-danger', 'iswc-fx-warning');
+      const duena = this.cancelOwner(el);
+      const entrada: EntradaCancelada = { texto: el.getAttribute('heading') || '', by: cancelacion.by, reason: cancelacion.reason, at: cancelacion.at };
+      if (duena && duena !== el) {
+        const unidad = (duena as CardFlujo).members?.includes(el) ? (duena as CardFlujo) : null;
+        if (unidad) {
+          // El plato sale de la lista de la unidad; la unidad muestra el dato muerto al pie.
+          unidad.members = unidad.members.filter((m) => m !== el);
+          this.#pintarUnidad(unidad);
+        } else {
+          el.remove();
+        }
+        (duena as CardFlujo).addCancelado(entrada);
+      } else {
+        // Nadie lo hospeda: el cancelado se queda donde estaba, muerto (gris y tachado).
+        el.addCancelado(entrada);
+      }
+      for (const col of this.#columnas) (col as HTMLElement & { refreshBadge?: () => void }).refreshBadge?.();
+      this.#anotar('cancelacion', (el.getAttribute('heading') || '') + ' cancelada por ' + (cancelacion.by === 'cliente' ? 'el cliente' : 'la administración') + (cancelacion.reason ? ': ' + cancelacion.reason : ''), el);
+      emit(this, 'iswc-kanban-cancelled', { card: el, host: duena ?? el, ...cancelacion });
+      this.#tic();
+      return true;
+    }
+    /** Abre el diálogo de confirmación y cancela si se acepta. */
+    async openCancel(card: HTMLElement): Promise<boolean> {
+      const r = await dialogoCancelacion(this.shadowRoot!, card.getAttribute('heading') || '');
+      if (!r) return false;
+      return this.cancel(card, r);
+    }
+    /** Vuelve a pintar la lista de platos de una unidad (al cancelar uno sale de la lista). */
+    #pintarUnidad(u: CardFlujo): void {
+      const lista = u.querySelector('ul.iswc-kanban-unidad');
+      if (lista) {
+        lista.replaceChildren(...u.members.map((m) => {
+          const li = document.createElement('li');
+          li.textContent = m.getAttribute('heading') || '';
+          return li;
+        }));
+      }
+      u.setAttribute('meta', u.members.length + ' en una sola unidad');
+    }
     /** Métricas por tarjeta: tramos por etapa, tiempo usado y estimado total (suma de etapas del flujo). */
     metrics(): FichaDetalle[] {
       const ahora = Date.now();
@@ -561,7 +646,10 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
           c.track.push(t);
         }
         const sig = this.nextStage(etapa);
-        c.setControls(conBoton && sig ? (this.columnOf(etapa)?.getAttribute('next-label') || '') : null, rechazable);
+        // Cancelación: la regla es de la app; si no se puede, el motivo sale en el tooltip del botón.
+        const cancelable = this.hasAttribute('cancelable');
+        const regla: ReglaCancelacion | null = cancelable ? (this.canCancel?.(c) ?? { permitido: true }) : null;
+        c.setControls(conBoton && sig ? (this.columnOf(etapa)?.getAttribute('next-label') || '') : null, rechazable, regla);
         if (!t.budget) { c.setTimer(null); continue; }
         const usado = (ahora - t.enter) / 1000;
         const columna = this.columnOf(etapa);
@@ -760,6 +848,10 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
     notes: NotaPaso[] = [];
     /** Rechazo, si lo hubo. */
     rejection: Rechazo | null = null;
+    /** Cancelación, si la hubo (sale del flujo). */
+    cancellation: Cancelacion | null = null;
+    /** Datos muertos que esta tarjeta hospeda (los cancelados, en gris y tachados). */
+    cancelados: EntradaCancelada[] = [];
     /** Tarjetas que esta unidad agrupa. */
     members: HTMLElement[] = [];
     /** Estimado propio por etapa en segundos: { preparacion: 90 } (atributo estimates en JSON). */
@@ -771,6 +863,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       shadow.appendChild(CARD_TEMPLATE.content.cloneNode(true));
       shadow.querySelector('.siguiente')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-next-request', { card: this }); });
       shadow.querySelector('.rechazar')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-reject-request', { card: this }); });
+      shadow.querySelector('.cancelar')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-cancel-request', { card: this }); });
       shadow.querySelector('.nota')!.addEventListener('click', (e) => { e.stopPropagation(); emit(this, 'iswc-kanban-note-click', { card: this }); });
       this.#root = shadow.querySelector<HTMLElement>('.card')!;
       this.#cover = shadow.querySelector<HTMLElement>('.cover')!;
@@ -839,7 +932,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       barra.setAttribute('color', estado === 'over' ? 'danger' : estado === 'warn' ? 'warning' : 'success');
     }
     /** Muestra el botón siguiente (con rótulo opcional) y el de rechazo. */
-    setControls(siguiente: string | null, rechazable: boolean) {
+    setControls(siguiente: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null) {
       const sh = this.shadowRoot!;
       const sig = sh.querySelector<HTMLElement>('.siguiente')!;
       const off = siguiente == null || this.hasAttribute('rejected');
@@ -852,8 +945,43 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
         sig.setAttribute('aria-label', siguiente || 'Siguiente etapa');
       }
       sh.querySelector<HTMLElement>('.rechazar')!.hidden = !rechazable || this.hasAttribute('rejected') || this.hasAttribute('unit');
+      // Cancelar: si la regla no lo permite, el botón queda deshabilitado y el motivo en el tooltip.
+      const btn = sh.querySelector<HTMLElement>('.cancelar')!;
+      const puede = !!cancelacion && !this.hasAttribute('rejected') && !this.hasAttribute('cancelled');
+      btn.hidden = !puede;
+      if (puede) {
+        const permitido = cancelacion?.permitido !== false;
+        btn.toggleAttribute('disabled', !permitido);
+        const motivo = permitido ? 'Cancelar' : (cancelacion?.motivo || 'No se puede cancelar');
+        btn.title = motivo;
+        btn.setAttribute('aria-label', motivo);
+      }
       const propias = sh.querySelector<HTMLSlotElement>('slot[name="actions"]')!.assignedElements().length;
-      sh.querySelector<HTMLElement>('.acciones')!.hidden = off && sh.querySelector<HTMLElement>('.rechazar')!.hidden && !propias;
+      sh.querySelector<HTMLElement>('.acciones')!.hidden = off && sh.querySelector<HTMLElement>('.rechazar')!.hidden && btn.hidden && !propias;
+    }
+    /** Añade un dato muerto al pie de la tarjeta (gris y tachado) y lo pinta. */
+    addCancelado(entrada: EntradaCancelada): void {
+      this.cancelados = [...this.cancelados, entrada];
+      this.#pintarCancelados();
+    }
+    /** Pinta la franja de datos muertos del pie de la tarjeta. */
+    #pintarCancelados(): void {
+      const caja = this.shadowRoot!.querySelector<HTMLElement>('.cancelados')!;
+      if (caja.childElementCount === this.cancelados.length) { caja.hidden = this.cancelados.length === 0; return; }
+      caja.replaceChildren(...this.cancelados.map((e) => {
+        const chip = document.createElement('span');
+        chip.className = 'cx';
+        chip.title = (e.texto || 'Cancelado') + ' · cancelado por ' + (e.by === 'cliente' ? 'el cliente' : 'la administración') + (e.reason ? ' · ' + e.reason : '');
+        const txt = document.createElement('span');
+        txt.className = 'cx-txt';
+        txt.textContent = e.texto || 'Cancelado';
+        const quien = document.createElement('span');
+        quien.className = 'cx-quien';
+        quien.textContent = e.by === 'cliente' ? 'cliente' : 'admin';
+        chip.append(txt, quien);
+        return chip;
+      }));
+      caja.hidden = this.cancelados.length === 0;
     }
     #sync() {
       const heading = this.getAttribute('heading') || '';
@@ -864,6 +992,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
       bNota.querySelector('.mq-txt')!.textContent = nota;
       bNota.title = nota;
       if (this.hasAttribute('rejected')) this.shadowRoot!.querySelector<HTMLElement>('.tiempo')!.hidden = true;
+      if (this.hasAttribute('cancelled')) this.shadowRoot!.querySelector<HTMLElement>('.tiempo')!.hidden = true;
       const tag = this.getAttribute('tag') || '';
       const tv = this.getAttribute('tag-color') || 'neutral';
       const cover = this.getAttribute('cover') || '';
@@ -883,6 +1012,7 @@ import type { KanbanColumnEventos, KanbanCardEventos } from './schemas/kanban.sc
         this.#cover.hidden = true;
       }
       this.#root.classList.toggle('no-shadow', this.hasAttribute('without-shadow'));
+      this.#pintarCancelados();
       const footerSlot = this.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="footer"]');
       this.#footer.hidden = !footerSlot || footerSlot.assignedNodes().length === 0;
     }

@@ -1,0 +1,72 @@
+html { color-scheme: dark; block-size: 100%; }
+body {
+  margin: 0;
+  min-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--iswc-bg);
+  color: var(--iswc-text);
+  font-family: var(--iswc-font-family, system-ui, sans-serif);
+}
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75em 1.5em;
+  padding: 0.75em 1em;
+  border-block-end: 1px solid var(--iswc-border);
+  .marca { display: flex; align-items: center; gap: 0.6em; }
+  .logo { font-size: 1.8em; }
+  h1 { margin: 0; font-size: 1.2em; }
+  .sub { margin: 0; font-size: 0.8em; color: var(--iswc-text-soft); }
+  .controles { display: flex; align-items: center; gap: 0.5em; margin-inline-start: auto; }
+  .domicilio { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.85em; cursor: pointer; }
+}
+.pedido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35em 1em;
+  font-size: 0.85em;
+  .codigo {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    padding: 0.15em 0.5em;
+    border-radius: 0.375em;
+    background: color-mix(in srgb, var(--iswc-color-brand) 18%, transparent);
+  }
+  .vence { color: var(--iswc-text-soft); }
+}
+main { flex: 1 1 auto; min-block-size: 0; padding: 0.5em 1em 1em; }
+#tablero { block-size: 100%; }
+#tablero::part(board) { min-block-size: 30em; }
+
+/* Contenido de las tarjetas (light DOM). */
+.plato { display: flex; align-items: center; gap: 0.5em; font-size: 0.9em; }
+.plato .emoji { font-size: 1.8em; line-height: 1; }
+.entrega {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  margin-block-start: 0.25em;
+  iswc-maps { --iswc-maps-height: 13em; font-size: 0.9em; }
+  .eta { display: flex; flex-wrap: wrap; gap: 0.2em 0.8em; font-size: 0.8em; }
+  .giro { font-size: 0.85em; font-weight: 600; min-block-size: 1.3em; }
+}
+iswc-kanban-card[unit] { --iswc-kanban-card-wide: 1; }
+.dlg-entrega {
+  iswc-pin-input, iswc-textarea, iswc-file-input { display: block; margin-block-end: 0.75em; }
+  .pista { font-size: 0.85em; color: var(--iswc-text-soft); margin: 0 0 0.75em; }
+  .pie { display: flex; justify-content: flex-end; gap: 0.5em; }
+}
+
+/* La etapa con mapa necesita más espacio que las demás. */
+iswc-kanban-column[stage="entregando"] { flex-basis: 30em; }
+.entrega iswc-maps { --iswc-maps-height: 18em; }
+
+/* Modal del mapa: casi a pantalla completa. */
+.dlg-mapa {
+  --width: min(92vw, 70em);
+  .entrega iswc-maps { --iswc-maps-height: min(70vh, 40em); }
+}

@@ -54,6 +54,26 @@
       a { color: inherit; }
     }
   }
+  /* Ficha del marcador: el contenido del tooltip del kit (rol, última actualización y el botón de info). */
+  .ficha {
+    --max-width: 16em;
+    /* El tooltip del kit va invertido (fondo = color de texto); la ficha usa los colores del tema. */
+    --iswc-tooltip-bg: var(--iswc-bg-elev);
+    --iswc-tooltip-fg: var(--iswc-text);
+  }
+  .mk-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25em;
+    font-size: 0.8em;
+    text-align: start;
+  }
+  /* Los colores los pone el tooltip (fondo invertido): la ficha solo inherits. */
+  .mk-rol { font-weight: 600; }
+  .mk-act { opacity: 0.85; font-variant-numeric: tabular-nums; }
+  .mk-menu { margin-block-start: 0.15em; }
+
   .iswc-map-icono { background: none; border: 0; }
   .iswc-map-icono-in {
     display: grid;

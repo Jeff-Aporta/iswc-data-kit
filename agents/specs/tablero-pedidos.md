@@ -39,10 +39,22 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 - [W-KB-16] La etapa «entregando» muestra un mapa con el restaurante, el cliente, la ruta más corta por calles y el tiempo estimado; un ícono de moto recorre la ruta, girando según su rumbo.
 - [W-KB-17] Para marcar entregado, el repartidor digita un código de 4 dígitos que solo conoce el cliente; si no coincide, no se entrega. Puede adjuntar foto de evidencia (opcional).
 
+### Cancelación (el dato muerto)
+- [W-KB-19] El tablero puede ofrecer cancelar una tarjeta (atributo `cancelable`); la regla de qué se puede cancelar es de la app (`canCancel`): si no se puede, el botón queda deshabilitado y el motivo se ve en su tooltip.
+- [W-KB-20] Cancelar pide confirmación (quién cancela y el motivo) antes de hacer nada.
+- [W-KB-21] La tarjeta cancelada sale del flujo: deja de contar tiempo, no avanza y se ve gris y tachada; queda como dato muerto en una franja al pie de la tarjeta que la hospeda (la unidad que la agrupa o la primera del mismo grupo).
+- [W-KB-22] La app puede impedir una cancelación: el evento de cancelación es cancelable (`preventDefault()`) y, si ocurre, se avisa con otro evento.
+
+### La ficha del marcador (mapa reutilizable)
+- [W-KB-23] Al pulsar un marcador del mapa, sale su ficha con el rol del punto («Repartidor», «Restaurante», «Cliente»…) y cuándo se actualizó («actualizado hace X»); con un botón de info que abre un menú de acciones.
+- [W-KB-24] Las acciones del marcador abren enlaces externos (por defecto, Google Maps con la posición); el enlace es configurable y el destino, la pestaña nueva y `noopener` los pone el kit.
+- [W-KB-25] El mapa es un componente del kit: cada app decide sus marcadores y sus acciones (repartidor, restaurante o cliente) sin tocar el componente.
+
 ### Demo y almacenamiento
-- [W-KB-18] La demo simula un pedido con hamburguesa, perro caliente y pizza: tiempos de preparación aleatorios de 10 s a 120 s y tiempos de etapa de 30 s o 1 min, en Armenia (Quindío).
-- [W-KB-19] Todo lo de la demo se guarda en el navegador y caduca a los 15 minutos.
+- [W-ST-02] La demo simula un pedido con hamburguesa, perro caliente y pizza: tiempos de preparación aleatorios de 10 s a 120 s y tiempos de etapa de 30 s o 1 min, en Armenia (Quindío).
+- [W-ST-03] Todo lo de la demo se guarda en el navegador y caduca a los 15 minutos.
 - [W-ST-01] DER ofrece almacenamiento de navegador (localStorage e IndexedDB) con la misma interfaz de tablas y consultas que sus otros motores, con caducidad por registro o por tabla y borrado automático.
+- [W-ST-04] En la demo se puede cancelar un plato mientras **no fue atendido** o si lleva **menos de 2 minutos en preparación**; después, el botón sale deshabilitado con el motivo. Las cancelaciones se guardan con el pedido y se vuelven a aplicar al recargar.
 
 ### Efectos
 - [W-FX-01] Cualquier componente o elemento puede titilar (pulso) o emitir un aura que crece y se desvanece (radar) hacia un color elegido o hacia gris, con presets: peligro (rojo), advertencia (naranja), éxito (verde), información (azul), apagado (gris).
@@ -54,8 +66,8 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 
 ## 4. Contratos HOW STRONG
 - Efectos: clases `iswc-fx-pulse` y `iswc-fx-radar`, color por `--iswc-fx-color`, presets `iswc-fx-danger|warning|success|info|off`; mixins SCSS `fx-pulse` y `fx-radar` en `_mixins.scss` del kit base.
-- iswc-kanban: atributo `flow` (ids de columnas en orden, o el orden del DOM); `iswc-kanban-column` con `stage`, `sla` (s), `warn` (fracción, default 0.75), `requires-group`; `iswc-kanban-card` con `stage-estimate` (s), `note`, `group`, `rejected`. Hook `board.beforeMove = async ({ cards, from, to, via }) => { note, files } | false`. Eventos `iswc-kanban-stage-change`, `iswc-kanban-overdue`, `iswc-kanban-reminder`, `iswc-kanban-reject`.
-- iswc-maps `engine="leaflet"` (Leaflet + teselas OSM) con `route(from, to)` (OSRM público) y `travel(markerId, ruta, ms)`.
+- iswc-kanban: atributo `flow` (ids de columnas en orden, o el orden del DOM); `iswc-kanban-column` con `stage`, `sla` (s), `warn` (fracción, default 0.75), `requires-group`; `iswc-kanban-card` con `stage-estimate` (s), `note`, `group`, `rejected`, `cancelled`. Hook `board.beforeMove = async ({ cards, from, to, via }) => { note, files } | false`. Hook `board.canCancel = (card) => ({ permitido, motivo })`. Métodos `cancel(card, { by, reason })` y `cancelOwner(card)`. Eventos `iswc-kanban-stage-change`, `iswc-kanban-overdue`, `iswc-kanban-reminder`, `iswc-kanban-reject`, `iswc-kanban-cancel` (cancelable) e `iswc-kanban-cancelled`.
+- iswc-maps `engine="leaflet"` (Leaflet + teselas OSM) con `route(from, to)` (OSRM público) y `travel(markerId, ruta, ms)`. Ficha del marcador: `addMarker(id, [lat, lon], { html, label, size, role, updatedAt, tooltip, actions, link })`, `updateMarker(id, opciones)` y `actualizar(id, opciones)`; acción `{ label, icon?, point?, href?, target?, rel?, onSelect? }`; evento `iswc-marker-action` `{ id, label, url, point }`.
 - DER: motores `localstorage` e `indexeddb` en el cliente, con `ttl` por tabla/registro.
 
 ## 5. Casos borde y errores
@@ -63,6 +75,8 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 - Sin red para teselas o ruta: el mapa muestra los puntos y una línea recta con estimado por distancia.
 - Código de entrega incorrecto tres veces: se avisa; el estado no cambia.
 - Tarjeta rechazada: deja de contar tiempo y no puede avanzar.
+- Tarjeta cancelada: deja de contar tiempo, no puede avanzar y no se puede volver a cancelar; su dato queda en la franja gris del pie de la tarjeta que la hospeda.
+- Cancelación impedida por la app (evento cancelable): la tarjeta sigue en su etapa y no aparece cancelada.
 - Datos caducados: al abrir la demo tras 15 min empieza un pedido nuevo.
 
 ## 6. Pruebas (WHAT / HOW WEAK)
@@ -72,6 +86,8 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 - «Esperando repartidor» rechaza la entrada hasta que los tres platos están listos.
 - Código errado no entrega; correcto entrega.
 - Lo guardado desaparece tras su caducidad.
+- Cancelación: se puede sin atender y con menos de 2 minutos en preparación; a los 3 minutos, el botón queda deshabilitado con el motivo; el cancelado sale del flujo, queda tachado en la franja gris y se guarda.
+- Ficha del repartidor: «actualizado hace X», el menú con los dos enlaces de Google Maps y el enlace abierto en pestaña nueva con `noopener`.
 
 ## 7. Notas
 Pedido del autor del 10-dic-2026. Cumple el catálogo de variants (iswc-catalogo-variants) y las

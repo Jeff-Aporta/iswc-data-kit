@@ -1,21 +1,36 @@
 // Demo «Pedidos de restaurante» sobre el tablero de flujo iswc-kanban.
 // Todo lo del restaurante vive aquí; el tablero solo sabe de etapas, tiempos, notas y rechazos.
 
+import { LIMITE_PREPARACION_MS, msEnEtapa, reglaCancelacion } from './reglas.js';
+
 // ── Kits por CDN con SHA fijo; en local (servidor del monorepo) se usan los dist recién compilados. ──
 const SHA = { base: '71727885caceb0839ba1fd0cdaf91347874e0fff', ui: '22a4026bc963012fa9afc2e07290a677e94f4643', datos: 'ce4150cc2253af097877411d6cd7db9bdf8e0037' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-const v = local ? '?v=' + Date.now() : '';
-const RAIZ = {
-  base: local ? new URL('../../../is-webcomponents/dist/cdn/', location.href).href : `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA.base}/dist/cdn/`,
-  ui: local ? new URL('../../../iswc-ui-kit/dist/cdn/js/components/iswu/', location.href).href : `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@${SHA.ui}/dist/cdn/js/components/iswu/`,
-  datos: local ? new URL('../../dist/cdn/js/components/', location.href).href : `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@${SHA.datos}/dist/cdn/js/components/`,
+/** ¿Existe esa URL? (para elegir entre el monorepo local y el CDN con SHA fijo). */
+const existe = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };
+const CDN = {
+  base: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA.base}/dist/cdn/`,
+  ui: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@${SHA.ui}/dist/cdn/js/components/iswu/`,
+  datos: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@${SHA.datos}/dist/cdn/js/components/`,
 };
+const MONOREPO = {
+  base: new URL('../../../is-webcomponents/dist/cdn/', location.href).href,
+  ui: new URL('../../../iswc-ui-kit/dist/cdn/js/components/iswu/', location.href).href,
+  datos: new URL('../../dist/cdn/js/components/', location.href).href,
+};
+// El repo servido suelto no tiene el monorepo al lado: entonces el kit viene del CDN (SHA fijo).
+const hayMonorepo = local && await existe(MONOREPO.base + 'is-base.min.css');
+const RAIZ = hayMonorepo ? MONOREPO : CDN;
+const v = hayMonorepo ? '?v=' + Date.now() : '';
 document.getElementById('hoja-base').href = RAIZ.base + 'is-base.min.css' + v;
 document.getElementById('hoja-paletas').href = RAIZ.base + 'palettes.min.css' + v;
 if (local) document.getElementById('hoja-demo').href = 'pedidos.css' + v;
+// Íconos locales (assets/iconify): sin red, la demo se ve igual.
+const iconosLocales = new URL('../../assets/iconify/', location.href).href;
+if (await existe(iconosLocales + 'mdi/plus.svg')) document.documentElement.dataset.icons = iconosLocales;
 await import(RAIZ.base + 'media/icon.min.mjs' + v);
 const { notificar, pedirPermisoNotificaciones, permisoNotificaciones } = await import(RAIZ.base + 'core/notificar.min.mjs' + v);
-const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'forms/switch', 'forms/input', 'forms/select', 'forms/option', 'forms/textarea', 'forms/file-input', 'forms/pin-input', 'layout/dialog', 'navigation/tab-group', 'feedback/progress-bar', 'feedback/toast'];
+const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'forms/switch', 'forms/input', 'forms/select', 'forms/option', 'forms/textarea', 'forms/file-input', 'forms/pin-input', 'layout/dialog', 'navigation/tab-group', 'feedback/progress-bar', 'feedback/toast', 'feedback/tooltip'];
 await Promise.all(ui.map((c) => import(RAIZ.ui + c + '.min.mjs' + v)));
 await Promise.all(['iswdt/data/kanban', 'iswd/data-viz/maps'].map((c) => import(RAIZ.datos + c + '.min.mjs' + v)));
 
@@ -73,7 +88,7 @@ function nuevoPedido() {
   tablero.clearHistory();
   const id = String(azar(100, 999));
   const domicilio = document.getElementById('sw-domicilio').checked;
-  pedido = { id, codigo: String(azar(0, 9999)).padStart(4, '0'), domicilio, cliente: elegir(CLIENTES), destino: elegir(DESTINOS), creado: Date.now() };
+  pedido = { id, codigo: String(azar(0, 9999)).padStart(4, '0'), domicilio, cliente: elegir(CLIENTES), destino: elegir(DESTINOS), creado: Date.now(), cancelados: [] };
   const n = azar(3, 5);
   for (let i = 0; i < n; i++) {
     const p = i < 3 ? PLATOS[i] : elegir(PLATOS);
@@ -89,6 +104,9 @@ function nuevoPedido() {
   guardar();
   avisar(`Entró el pedido #${id} de ${pedido.cliente}`, 'info');
 }
+
+/** Los datos del plato que lleva la tarjeta (id, nombre, precio…). */
+const datosDe = (c) => { try { return JSON.parse(c?.dataset?.datos || '{}'); } catch { return {}; } };
 
 function crearPlato(d) {
   const c = document.createElement('iswc-kanban-card');
@@ -172,13 +190,54 @@ function restaurar() {
   }
   aplicarDomicilio();
   pintarPedido();
+  reaplicarCancelaciones();
   return true;
+}
+
+/** Vuelve a cancelar los platos que estaban cancelados (vuelven a la franja gris, fuera del flujo). */
+function reaplicarCancelaciones() {
+  const cancelados = pedido.cancelados || [];
+  if (!cancelados.length) return;
+  restaurando = true;
+  for (const c of cancelados) {
+    const card = tarjetaDe(c.id);
+    if (card) {
+      tablero.cancel(card, { by: c.by, reason: c.reason, at: c.at });
+      continue;
+    }
+    // El plato ya no está (era parte de la unidad): el dato muerto queda al pie de la tarjeta del pedido.
+    const anfitrion = tablero.querySelector(`iswc-kanban-card[group="${pedido.id}"]`);
+    if (anfitrion) anfitrion.addCancelado({ texto: c.texto, by: c.by, reason: c.reason, at: c.at });
+  }
+  restaurando = false;
+}
+
+/** La tarjeta de un plato (esté en una columna o dentro de una unidad). */
+function tarjetaDe(id) {
+  const enColumna = tablero.querySelector(`iswc-kanban-card[id="plato-${id}"]`);
+  if (enColumna) return enColumna;
+  for (const u of tablero.querySelectorAll('iswc-kanban-card[unit]')) {
+    const m = (u.members || []).find((x) => x.id === 'plato-' + id);
+    if (m) return m;
+  }
+  return null;
 }
 
 // ── Reglas del restaurante sobre el tablero ──
 tablero.beforeMove = async (a) => {
   if (a.to === 'entregado' && a.from === 'entregando') return dialogoEntrega(a.cards[0]);
   return tablero.promptMove(a);
+};
+
+/**
+ * Regla de cancelación de la casa: el plato (o la unidad del pedido) se puede cancelar si aún no fue
+ * atendido o si lleva menos de 2 minutos en preparación. Si no, el botón sale deshabilitado y el
+ * motivo se muestra en su tooltip (lo pone el tablero con esta respuesta).
+ */
+tablero.canCancel = (card) => {
+  const etapa = tablero.stageOf(card.parentElement);
+  const atendido = etapa !== 'pendiente';
+  return reglaCancelacion({ etapa, atendido, msEnEtapa: msEnEtapa(card), limite: LIMITE_PREPARACION_MS });
 };
 
 tablero.addEventListener('iswc-kanban-stage-change', (e) => {
@@ -196,7 +255,47 @@ tablero.addEventListener('iswc-kanban-overdue', (e) => notificar(e.detail.repeat
 tablero.addEventListener('iswc-kanban-blocked', (e) => avisar('Aún no: faltan ' + e.detail.missing.map((c) => c.getAttribute('heading')).join(', '), 'warning'));
 tablero.addEventListener('iswc-kanban-group', (e) => e.detail.stage !== 'pendiente' && avisar('Todos los platos listos: el pedido pasa como una sola unidad', 'info'));
 tablero.addEventListener('iswc-kanban-reject', (e) => { avisar(`${e.detail.card.getAttribute('heading')} rechazada: ${e.detail.reason}`, 'danger'); guardar(); });
+// Cancelación: el tablero ya dejó el plato fuera del flujo y lo pintó en la franja gris; aquí se guarda.
+let restaurando = false;
+tablero.addEventListener('iswc-kanban-cancelled', (e) => {
+  if (restaurando) return;
+  const card = e.detail.card;
+  const datos = datosDe(card);
+  const item = { id: datos.id || card.id, texto: card.getAttribute('heading') || '', by: e.detail.by, reason: e.detail.reason, at: e.detail.at };
+  pedido.cancelados = [...(pedido.cancelados || []), item];
+  avisar(`${item.texto} cancelada por ${item.by === 'cliente' ? 'el cliente' : 'la administración'}`, 'warning');
+  guardar();
+});
 tablero.addEventListener('iswc-kanban-save', () => { guardar(); avisar('Pedido guardado', 'success', 2000); });
+
+// ── Ayudas de la demo (las usa la vista y las pruebas e2e) ──
+/**
+ * Abre el pedido: la unidad de «Pendiente» se convierte en los platos sueltos de «En preparación».
+ * Salta el diálogo de cada etapa (aquí solo interesa llegar).
+ */
+async function abrirPedido() {
+  const antes = tablero.beforeMove;
+  tablero.beforeMove = async () => true;
+  try {
+    const unidad = tablero.columnOf('pendiente').querySelector('iswc-kanban-card');
+    if (unidad) await tablero.next(unidad);
+  } finally { tablero.beforeMove = antes; }
+  return [...tablero.columnOf('preparacion').querySelectorAll('iswc-kanban-card')];
+}
+/** Mete el pedido en reparto: en «Entregando» aparece el mapa con la ruta y el repartidor. */
+async function prepararEntrega() {
+  const antes = tablero.beforeMove;
+  tablero.beforeMove = async () => true;
+  try {
+    const platos = await abrirPedido();
+    for (const c of platos) await tablero.next(c);
+    const listos = [...tablero.columnOf('listo').querySelectorAll('iswc-kanban-card')];
+    if (listos.length) await tablero.move(listos, 'esperando', { via: 'api' });
+    const enEspera = tablero.columnOf('esperando').querySelector('iswc-kanban-card');
+    if (enEspera) await tablero.next(enEspera);
+  } finally { tablero.beforeMove = antes; }
+  return tablero.columnOf('entregando').querySelector('iswc-kanban-card');
+}
 
 // ── Entrega: mapa con ruta y moto ──
 async function iniciarEntrega(u) {
@@ -209,9 +308,14 @@ async function iniciarEntrega(u) {
   u.appendChild(caja);
   const mapa = caja.querySelector('iswc-maps');
   await customElements.whenDefined('iswc-maps');
-  await mapa.addMarker('restaurante', RESTAURANTE, { html: '🏪', label: 'Restaurante', size: 32 });
-  await mapa.addMarker('cliente', pedido.destino, { html: '🏠', label: pedido.cliente, size: 32 });
-  await mapa.addMarker('moto', RESTAURANTE, { html: '🛵', label: 'Repartidor', size: 38 });
+  // Cada marcador lleva su rol y su ficha: al pulsarlo, el tooltip del kit dice «actualizado hace X»
+  // y el botón de info abre el mapa en Google Maps (el repartidor y el destino).
+  await mapa.addMarker('restaurante', RESTAURANTE, { html: '🏪', label: 'Restaurante', role: 'Restaurante', size: 32, actions: [{ label: 'Abrir restaurante en Google Maps' }] });
+  await mapa.addMarker('cliente', pedido.destino, { html: '🏠', label: pedido.cliente, role: 'Cliente', size: 32, actions: [{ label: 'Abrir destino en Google Maps' }] });
+  await mapa.addMarker('moto', RESTAURANTE, {
+    html: '🛵', label: 'Moto de reparto', role: 'Repartidor', size: 38, updatedAt: Date.now(),
+    actions: [{ label: 'Abrir repartidor en Google Maps' }, { label: 'Abrir destino en Google Maps', point: pedido.destino }],
+  });
   const ruta = await mapa.route(RESTAURANTE, pedido.destino, '#6366f1');
   // Estimado real de la ruta (como un navegador de tráfico) y viaje simulado acelerado para la prueba.
   const simulado = 45;
@@ -219,8 +323,12 @@ async function iniciarEntrega(u) {
   caja.querySelector('.eta-sim').textContent = `simulación ${simulado} s`;
   u.setAttribute('meta', `Entrega a ${pedido.cliente} · ${(ruta.distance / 1000).toFixed(1)} km`);
   const giro = caja.querySelector('.giro');
+  let ultimoAviso = 0;
   const r = mapa.travel('moto', ruta, simulado * 1000, (p) => { giro.textContent = '↪ ' + p.text; }, (f) => {
     if (f >= 1) giro.textContent = '📍 El repartidor llegó: pide el código al cliente';
+    // La ficha del repartidor dice «actualizado hace X»: se refresca con la última posición.
+    const ahora = Date.now();
+    if (ahora - ultimoAviso > 4000) { ultimoAviso = ahora; mapa.actualizar('moto', { updatedAt: ahora }); }
   });
   recorridos.set(u, r);
 }
@@ -284,4 +392,4 @@ document.getElementById('btn-detalle').addEventListener('click', () => tablero.o
 setInterval(() => { if (pedido) { pintarPedido(); guardar(); if (Date.now() - pedido.creado > VIDA) nuevoPedido(); } }, 5000);
 
 if (!restaurar()) nuevoPedido();
-window.demoPedidos = { tablero, get pedido() { return pedido; }, almacen, nuevoPedido };
+window.demoPedidos = { tablero, get pedido() { return pedido; }, almacen, nuevoPedido, abrirPedido, prepararEntrega };
