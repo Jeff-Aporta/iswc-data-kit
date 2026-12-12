@@ -25,8 +25,13 @@
     {
       "id": "intro",
       "title": "Uso",
-      "lede": "Tabla pivot: agrupa por filas y columnas, agrega una medida. Soporta <code>sum</code>, <code>avg</code>, <code>count</code>, <code>min</code> y <code>max</code>.",
-      "blocks": []
+      "lede": "Puente: la tabla dinamica es <code>&lt;iswc-data-grid mode=\"pivot\"&gt;</code>. Este tag sigue funcionando como alias (mismos atributos, mismos datos, mismo evento) hasta el 31-ene-2027.",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<p><strong>Puente (11-dic-2026).</strong> La tabla dinamica es un modo de la tabla estandar: <code>&lt;iswc-data-grid mode=\"pivot\"&gt;</code>. Este tag queda como alias de compatibilidad (se retira el 31-ene-2027) y no tiene logica propia.</p>"
+        }
+      ]
     },
     {
       "id": "sum",
@@ -158,6 +163,9 @@
         {
           "kind": "code",
           "code": [
+            "// Puente: <iswc-pivot-table> = <iswc-data-grid mode=\"pivot\">",
+            "// (mismos atributos, mismos datos y mismo evento; se retira el 31-ene-2027)",
+            "",
             "// Atributos",
             "// rows, cols            nombre de campo (requeridos)",
             "// measure               nombre de campo a agregar (opcional)",
@@ -190,7 +198,7 @@
   "ficha": {
     "sections": {
       "anatomia": {
-        "content": "Tabla pivot: agrupa por filas y columnas, agrega una medida. Soporta <code>sum</code>, <code>avg</code>, <code>count</code>, <code>min</code> y <code>max</code>."
+        "content": "Puente (11-dic-2026): alias de <iswc-data-grid mode=\"pivot\">, la tabla dinamica por filas y columnas con una medida agregada."
       }
     },
     "exclude": [
@@ -204,5 +212,5 @@
       "states"
     ]
   },
-  "description": "Tabla dinámica que agrupa una colección por filas y columnas y agrega una medida, todo en el cliente."
+  "description": "Puente (11-dic-2026): alias de <iswc-data-grid mode=\"pivot\">, la tabla dinamica por filas y columnas con una medida agregada."
 }

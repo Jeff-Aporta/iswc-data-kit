@@ -5,7 +5,7 @@
   },
   {
     "tag": "iswc-data-grid",
-    "file": "../js/components/iswdt/data/data-grid.json?v=bab0e8d4"
+    "file": "../js/components/iswdt/data/data-grid.json?v=51d07a3e"
   },
   {
     "tag": "iswc-gauge",
@@ -21,7 +21,7 @@
   },
   {
     "tag": "iswc-pivot-table",
-    "file": "../js/components/iswdt/data/pivot-table.json?v=4020ee51"
+    "file": "../js/components/iswdt/data/pivot-table.json?v=956853ae"
   },
   {
     "tag": "iswc-spreadsheet",

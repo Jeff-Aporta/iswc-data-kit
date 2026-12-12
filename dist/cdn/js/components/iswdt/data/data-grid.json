@@ -378,6 +378,69 @@
       ]
     },
     {
+      "id": "pivot-modo",
+      "title": "Tabla dinamica (modo pivot)",
+      "lede": [
+        "Con <code>mode=\"pivot\"</code> la tabla se vuelve una tabla dinamica: filas por una dimension,",
+        "          columnas por otra y una medida agregada, con totales por fila, por columna y gran total.",
+        "          Es lo que antes era <code>&lt;iswc-pivot-table&gt;</code>."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-data-grid id=\"g-pivot-modo\" mode=\"pivot\" rows=\"region\" cols=\"trimestre\" measure=\"ventas\" agg=\"sum\">",
+            "            <script type=\"application/json\">",
+            "              [",
+            "                { \"region\": \"Norte\", \"trimestre\": \"Q1\", \"ventas\": 320 },",
+            "                { \"region\": \"Norte\", \"trimestre\": \"Q2\", \"ventas\": 410 },",
+            "                { \"region\": \"Sur\",   \"trimestre\": \"Q1\", \"ventas\": 220 },",
+            "                { \"region\": \"Sur\",   \"trimestre\": \"Q2\", \"ventas\": 280 },",
+            "                { \"region\": \"Este\",  \"trimestre\": \"Q1\", \"ventas\": 180 },",
+            "                { \"region\": \"Este\",  \"trimestre\": \"Q2\", \"ventas\": 240 }",
+            "              ]",
+            "            </script>",
+            "          </iswc-data-grid>"
+          ],
+          "controls": [
+            {
+              "control": "select",
+              "prop": "attr:agg",
+              "label": "agg",
+              "options": [
+                "sum",
+                "avg",
+                "min",
+                "max",
+                "count"
+              ],
+              "default": "sum"
+            },
+            {
+              "control": "select",
+              "prop": "attr:format",
+              "label": "format",
+              "options": [
+                "es-CO",
+                "en-US",
+                "de-DE"
+              ],
+              "default": "es-CO"
+            },
+            {
+              "control": "range",
+              "prop": "attr:decimals",
+              "label": "decimals",
+              "min": 0,
+              "max": 4,
+              "step": 1,
+              "default": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "detail",
       "title": "Detail panel y filas ancladas",
       "lede": [
@@ -771,6 +834,22 @@
       },
       "atributos": {
         "table": [
+          {
+            "name": "<code>mode</code>",
+            "default": "grid · pivot"
+          },
+          {
+            "name": "<code>rows</code> / <code>cols</code>",
+            "default": "campos de fila y columna (modo pivot)"
+          },
+          {
+            "name": "<code>measure</code> / <code>agg</code>",
+            "default": "medida y agregacion (modo pivot)"
+          },
+          {
+            "name": "<code>format</code> / <code>decimals</code>",
+            "default": "es-CO · 0 (modo pivot)"
+          },
           {
             "name": "<code>density</code>",
             "default": "standard · compact · comfortable"
