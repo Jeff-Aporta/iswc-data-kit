@@ -378,6 +378,23 @@ grid.getStickyRowProps = ({ zone, row, fn, index }) => {
 
 Devuelve `{ sticky?: boolean (default true), className?, style? }`. Las filas con `sticky: false` se pintan en `::part(pinned-top-flow)` / `::part(pinned-bottom-flow)`, junto a su zona, y se desplazan con el cuerpo.
 
+## Los colores de la tabla
+
+La tabla no trae colores propios: todo sale de los tokens del kit, para que siga a la paleta y al
+modo (claro/oscuro) sin que nadie tenga que tocar el CSS de la app:
+
+| Donde | Token |
+| --- | --- |
+| Fondo de la tabla | `--iswc-grid-bg` (el fondo elevado del tema) |
+| Encabezado | `--iswc-grid-header-bg` (el fondo suave del tema) |
+| Bordes | `--iswc-grid-border` (el borde del tema) |
+| Acento (fila seleccionada, foco, insignia) | `--iswc-grid-accent` (la marca) |
+| Texto de la insignia (sobre la marca) | `--iswc-on-brand`: blanco o negro segun lo claro que sea la marca |
+| Conteo del pie | `--iswc-brand-text`: el color de la marca que SI se lee sobre la superficie |
+
+Regla: si un texto va **sobre** la marca, usa `--iswc-on-brand`; si va **en** la superficie y quiere
+ser de la marca, usa `--iswc-brand-text`. Con eso el texto llega a 4.5:1 en las 25 paletas y en los dos
+modos (lo comprueba la prueba de coherencia de paleta y modo del kit).
 ## Pie y paginación
 
 El pie va fuera de las filas, igual que la barra de búsqueda pero abajo: conteo a la izquierda y `<iswc-pagination layout="range">` a la derecha («Filas por página», «1–30 de 106», primera, anterior, siguiente y última).
