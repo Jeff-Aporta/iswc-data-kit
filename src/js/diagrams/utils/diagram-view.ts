@@ -5,7 +5,7 @@ import { DiagramHostLikeSchema, EmbeddedDiagramFileSchema, EmbeddedDiagramSchema
 // El viewport 2D (pan/zoom) vive en el kit y se consume por el alias publicado: asi el diagrama y
 // el lightbox comparten exactamente el mismo gesto. El diagrama anidado tambien lo usa.
 export { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.min.mjs';
-export type { PanZoomController, PanZoomOptions, PanZoomView } from '../../consts/schemas/pan-zoom.schemas.js';
+export type { PanZoomController, PanZoomOptions, PanZoomView } from '@jeff-aporta/iswc-base/core/schemas/pan-zoom.schemas.js';
 
 // ── diagram-embed ──
 /**

@@ -10,7 +10,8 @@
 .lb-ring__icon { font-size: .6875em; line-height: 1; }
 .lb-step { font-size: 0.75em; font-variant-numeric: tabular-nums; color: var(--iswc-text-soft); min-width: 2.5em; }
 
-/* Panel de código (el head, area, acciones). */
+/* Panel de código (el head, area, acciones). Va al slot `code-panel` del visor genérico. */
+.lb-code__panel { grid-row: 1 / -1; display: grid; grid-template-rows: auto 1fr auto; gap: 0.75em; min-height: 0; }
 .lb-code__head { display: flex; align-items: baseline; gap: .615em; font-size: 0.8125em; }
 .lb-code__hint { color: var(--iswc-text-soft); font-size: .9225em; }
 
@@ -34,5 +35,6 @@
 }
 
 .lb-code__err { margin: 0; color: var(--iswc-danger-text); font-size: 0.75em; &[hidden] { display: none; }; }
+.lb-code__foot { display: grid; gap: 0.5em; }
 .lb-code__actions { display: flex; justify-content: flex-end; gap: 0.5em; }
 .lb-unsupported { color: var(--iswc-text-soft); font-size: 0.875em; text-align: center; }

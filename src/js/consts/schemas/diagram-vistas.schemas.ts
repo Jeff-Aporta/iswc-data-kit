@@ -8,29 +8,40 @@
  * `setShareUrl`). Aquí se declara el mínimo imprescindible; en runtime sigue
  * siendo el mismo `iswc-lightbox` del kit.
  */
-export interface LightboxKitInstancia extends HTMLElement {
+export type LightboxKitInstancia = HTMLElement & {
   /** El visor está abierto. */
   open: boolean;
   /** Abre el visor. */
   show(): void;
   /** Fija la URL que comparte el share kit del lightbox. */
   setShareUrl(url: string, title?: string, text?: string): void;
+  /** Vista actual (zoom y desplazamiento): la del genérico. */
+  view: { scale: number; x: number; y: number };
+  /** Zoom + del genérico. */
+  zoomIn(factor?: number): void;
+  /** Zoom − del genérico. */
+  zoomOut(factor?: number): void;
+  /** Vuelve al zoom de partida. */
+  resetView(): void;
   /** Ciclo de vida: lo llama la clase base del kit (aquí se reescribe). */
   connectedCallback(): void;
   /** Cambio de atributo: lo llama la clase base del kit (aquí se reescribe). */
   attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void;
-}
+};
 
 /**
  * Estáticos del `iswc-lightbox` del kit que necesita este visor: su hoja de
- * estilos (esta se suma encima) y los atributos que ya observa la clase base.
+ * estilos (esta se suma encima), los atributos que ya observa la clase base y
+ * los tags de los que depende (el visor no puede perder los del genérico).
  */
-export interface LightboxKitEstaticos {
+export type LightboxKitEstaticos = {
   /** Hoja de estilos del lightbox base. */
   css: string;
   /** Atributos observados por el lightbox base. */
   observed: readonly string[];
-}
+  /** Tags de los que depende el lightbox base (icono y share). */
+  deps: readonly string[];
+};
 
 /** Nodo declarado por el autor del organigrama. */
 export interface OrgNode {

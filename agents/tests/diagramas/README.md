@@ -19,6 +19,9 @@ entienden, el SVG que dibujan y los estilos que comparten.
 
 - `tests/gobernanza/scss-simple.test.ts` — el lienzo del diagrama no se copia a mano.
 - `agents/tests/diagramas/diagram-styles-layout.test.ts` — el tema y el layout.
+- `agents/tests/diagramas/visor-lightbox.test.ts` — el visor ampliado es UNA pieza: el `<iswc-lightbox>` del núcleo
+  (el visor de diagramas es un uso suyo; en el repo no hay copia de su piel ni de sus contratos).
+- `agents/tests/e2e/visor-lightbox.test.ts` — en navegador: el visor abre, hace zoom y desplaza (los del genérico).
 
 ## Cajas negras de navegador
 

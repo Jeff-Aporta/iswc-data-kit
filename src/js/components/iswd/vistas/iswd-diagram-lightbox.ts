@@ -8,12 +8,14 @@ import css from 'iswc:css';
 import type { LightboxKitInstancia, LightboxKitEstaticos } from "../../../consts/schemas/diagram-vistas.schemas.js";
 
 /**
- * <iswd-diagram-lightbox> — colore del lightbox para diagramas.
+ * <iswd-diagram-lightbox> — variante del visor genérico para diagramas.
  *
- * Es un <iswc-lightbox> con la barra específica de la animación tortuga
- * (<< ▶/⏸ ■ >>), el anillo de cuenta regresiva del auto-replay, el botón
- * de código JSON y el share kit (`iswc-share-button`). El resto del visor
- * (zoom, pan, dialog, slots) lo hereda de iswc-lightbox.
+ * Es un USO de <iswc-lightbox> (el núcleo, kit iswc-base): de ahí vienen el
+ * dialog top-layer, el zoom anclado al cursor, el pan, la barra por defecto y
+ * el panel de código. Este componente NO reimplementa nada de eso: solo pone
+ * su barra de animación tortuga (play / pause / prev / next), el anillo de
+ * auto-replay y el botón de código JSON en los slots públicos del genérico
+ * (`toolbar-lead` y `code-panel`), y monta el diagrama del `payload`.
  *
  * La tortuga solo aplica a procesos/flujos/secuencias (no DER ni layouts
  * estáticos). Si el diagrama no expone API turtle o emite total=0, la barra
@@ -43,14 +45,6 @@ const ICON = {
 
 const RING_R = 9;
 const RING_C = 2 * Math.PI * RING_R;
-
-/** Estado del motor tortuga publicado por los diagramas en `iswc-turtle-state`. */
-
-/** `iswc-toggle-group` detail: el grupo que el usuario alterna en la leyenda. */
-
-/** API `turtle` opcional expuesta por los diagramas con animación segmentada. */
-
-/** Forma del componente-diagrama tal como la usa este visor. */
 
 /** Botón de la barra del lightbox (lleva `data-act`). */
 function isActionable(n: EventTarget | null): n is HTMLElement {
@@ -100,7 +94,7 @@ function esConstructorDeLightbox(valor: unknown): valor is new () => LightboxKit
 
 /** ¿La clase del kit declara los estáticos que este visor necesita? */
 function tieneEstaticosDeLightbox(valor: unknown): valor is LightboxKitEstaticos {
-  return typeof valor === 'function' && 'css' in valor && 'observed' in valor;
+  return typeof valor === 'function' && 'css' in valor && 'observed' in valor && 'deps' in valor;
 }
 
 if (!esConstructorDeLightbox(claseDelKit)) throw new Error('iswc-lightbox: el kit no exporta la clase del lightbox');
@@ -115,7 +109,8 @@ class IswdDiagramLightbox extends LightboxBase {
   /** La hoja base es la de `iswc-lightbox` (kit, `helpers/lightbox`): se suma a la propia, que va encima. */
   static css = `${LightboxEstaticos.css}
 ${css}`;
-  static deps = ['iswc-button', 'iswc-icon'];
+  /** Los deps del genérico (icono y share) más los propios: el visor no puede perder los del base. */
+  static deps = [...(Array.isArray(LightboxEstaticos.deps) ? LightboxEstaticos.deps : []), 'iswc-button', 'iswc-icon'];
   static observed = [...LightboxEstaticos.observed, 'kind', 'animation', 'min-gap'];
 
   #payload: unknown = null;
@@ -123,8 +118,8 @@ ${css}`;
   #hiddenGroups: Set<string> = new Set();
   #diagramEl: DiagramHost | null = null;
   #turtleState: TurtleStateDetail = { playing: false, replay: 0, idx: 0, total: 0 };
-  /** Guard: el listener del shadow se monta una sola vez por instancia. */
-  #dgWired = false;
+  /** Guard: la barra y el panel se crean una sola vez (el visor puede reconectarse). */
+  #toolbarReady = false;
   #btnPlay: HTMLElement | null = null;
   #btnStop: HTMLElement | null = null;
   #ring: HTMLElement | null = null;
@@ -132,21 +127,21 @@ ${css}`;
 
   constructor() {
     super();
-    this.#installDiagramToolbar();
+    // Capture para que corra antes que el handler del base (zoom, share, close) y podamos
+    // anular los actos propios (share con payload, code, prev/next...).
+    // El listener va en el HOST (no en su shadow): los controles de diagramas viven
+    // en el light DOM (slots del genérico) y los del base en su shadow; en el host
+    // se ven los dos.
+    // `addEventListener` sobrecargado en `HTMLElement` espera `(evt: Event)` — casteamos
+    // el listener tipado a `EventListener` (mismo patrón que el resto del kit).
+    this.addEventListener('click', this.#onClick as EventListener, { capture: true });
   }
 
   override connectedCallback(): void {
+    // La barra y el panel se crean antes de abrir: el genérico los muestra por sus slots.
+    this.#ensureDiagramToolbar();
     super.connectedCallback();
     if (this.open) this.#mountDiagram();
-    if (!this.#dgWired) {
-      this.#dgWired = true;
-      // Capture para que corra antes que el handler del padre y podamos
-      // anular los actos propios (share con payload, code, prev/next...).
-      // `addEventListener` sobrecargado en `ShadowRoot` espera `(evt: Event)`
-      // — casteamos el listener tipado a `EventListener` (mismo patrón que el
-      // resto del kit cuando usa firmas más específicas).
-      this.shadowRoot!.addEventListener('click', this.#onClick as EventListener, { capture: true });
-    }
   }
 
   override attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
@@ -185,17 +180,19 @@ ${css}`;
     this.#mountDiagram();
   }
 
-  /** Inyecta en el shadow del lightbox la barra específica de diagramas. */
-  #installDiagramToolbar(): void {
-    const bar = this.shadowRoot!.querySelector<HTMLElement>('.lb-bar');
-    if (!bar) return;
+  /**
+   * Monta la barra de diagramas y el panel de código en los slots PÚBLICOS del
+   * genérico (`toolbar-lead` y `code-panel`): el visor no toca el shadow del
+   * `iswc-lightbox`, solo le añade contenido.
+   */
+  #ensureDiagramToolbar(): void {
+    if (this.#toolbarReady) return;
+    this.#toolbarReady = true;
 
-    const lead = bar.querySelector<HTMLElement>('.lb-bar__lead');
-    if (!lead) return;
-
-    // Lead: play/pause/stop/prev/next + anillo + contador
+    // Lead: play/pause/stop/prev/next + anillo + contador + botón de código.
     const nav = document.createElement('div');
     nav.className = 'lb-nav';
+    nav.setAttribute('slot', 'toolbar-lead');
     nav.innerHTML = /* html */ `
       <button type="button" class="lb-btn" data-act="prev" title="Tramo anterior" aria-label="Tramo anterior">
         <iswc-icon icon="${ICON.prev}"></iswc-icon>
@@ -218,48 +215,36 @@ ${css}`;
         <iswc-icon icon="${ICON.turtle}" class="lb-ring__icon"></iswc-icon>
       </span>
       <span class="lb-step" aria-live="polite"></span>
+      <button type="button" class="lb-btn" data-act="code" title="Ver / editar código" aria-label="Ver o editar código">
+        <iswc-icon icon="${ICON.code}"></iswc-icon>
+      </button>
     `;
-    lead.prepend(nav);
+    this.appendChild(nav);
 
-    const trail = bar.querySelector<HTMLElement>('.lb-bar__trail');
-    if (trail) {
-      const codeBtn = document.createElement('button');
-      codeBtn.type = 'button';
-      codeBtn.className = 'lb-btn';
-      codeBtn.dataset.act = 'code';
-      codeBtn.title = 'Ver / editar código';
-      codeBtn.setAttribute('aria-label', 'Ver o editar código');
-      codeBtn.innerHTML = `<iswc-icon icon="${ICON.code}"></iswc-icon>`;
-      const zoomReset = trail.querySelector<HTMLElement>('[data-act="zoom-reset"]');
-      if (zoomReset) trail.insertBefore(codeBtn, zoomReset);
-      else trail.appendChild(codeBtn);
-    }
-
-    this.#btnPlay = nav.querySelector<HTMLElement>('[data-act="play"]');
-    this.#btnStop = nav.querySelector<HTMLElement>('[data-act="stop"]');
-    this.#ring = nav.querySelector<HTMLElement>('.lb-ring__fill');
-    this.#ringLabel = nav.querySelector<HTMLElement>('.lb-step');
-
-    // Mostrar share kit (iswc-share-button del lightbox base).
-    const share = trail?.querySelector<HTMLElement>('[data-act="share"]');
-    if (share) share.hidden = false;
-    this.#refreshShareUrl();
-
-    const codePanel = this.shadowRoot!.querySelector<HTMLElement>('.lb-code');
-    if (codePanel) {
-      codePanel.innerHTML = `
-        <div class="lb-code__head">
-          <strong>Código del diagrama</strong>
-          <span class="lb-code__hint">editable · no se guarda en BD</span>
-        </div>
-        <textarea class="lb-code__area" spellcheck="false" aria-label="Código JSON del diagrama"></textarea>
+    // Panel de código: va al slot `code-panel` del genérico (lo muestra y lo esconde).
+    const panel = document.createElement('div');
+    panel.className = 'lb-code__panel';
+    panel.setAttribute('slot', 'code-panel');
+    panel.innerHTML = `
+      <div class="lb-code__head">
+        <strong>Código del diagrama</strong>
+        <span class="lb-code__hint">editable · no se guarda en BD</span>
+      </div>
+      <textarea class="lb-code__area" spellcheck="false" aria-label="Código JSON del diagrama"></textarea>
+      <div class="lb-code__foot">
         <p class="lb-code__err" hidden></p>
         <div class="lb-code__actions">
           <iswc-button variant="text" color="text" data-act="code-cancel">Descartar</iswc-button>
           <iswc-button variant="filled" color="brand" data-act="code-save">Guardar</iswc-button>
         </div>
-      `;
-    }
+      </div>
+    `;
+    this.appendChild(panel);
+
+    this.#btnPlay = nav.querySelector<HTMLElement>('[data-act="play"]');
+    this.#btnStop = nav.querySelector<HTMLElement>('[data-act="stop"]');
+    this.#ring = nav.querySelector<HTMLElement>('.lb-ring__fill');
+    this.#ringLabel = nav.querySelector<HTMLElement>('.lb-step');
   }
 
   /** Click delegado. Gestiona los actos específicos del diagrama antes de
@@ -289,8 +274,7 @@ ${css}`;
        e.stopImmediatePropagation();
        break;
       case 'code-cancel': {
-        const code = this.shadowRoot!.querySelector<HTMLElement>('.lb-code');
-        if (code) code.hidden = true;
+        this.#setCodePanelOpen(false);
         e.stopImmediatePropagation();
         break;
       }
@@ -346,7 +330,7 @@ ${css}`;
     this.#diagramEl = el;
     this.#refreshShareUrl();
     // Diagramas sin API turtle (DER, org-chart, mindmap…) nunca emiten
-    // `iswc-turtle-state` actionable: ocultamos la barra ya mismo.
+    // `iswc-turtle-state` accionable: ocultamos la barra ya mismo.
     if (!el.turtle) this.#onTurtleState({ playing: false, replay: 0, idx: 0, total: 0 });
   }
 
@@ -362,10 +346,10 @@ ${css}`;
     // Sin tramos que recorrer (barras, rebanadas) los controles no aplican.
     const playable = (state.total || 0) > 0;
     for (const act of ['prev', 'play', 'next']) {
-      const btn = this.shadowRoot?.querySelector<HTMLElement>(`[data-act="${act}"]`);
+      const btn = this.querySelector<HTMLElement>(`[data-act="${act}"]`);
       if (btn) btn.hidden = !playable;
     }
-    const ring = this.shadowRoot?.querySelector<HTMLElement>('.lb-ring');
+    const ring = this.querySelector<HTMLElement>('.lb-ring');
     if (ring) ring.hidden = !playable;
     if (!playable) {
       if (this.#btnStop) this.#btnStop.hidden = true;
@@ -397,21 +381,25 @@ ${css}`;
     } catch { /* payload aún vacío */ }
   }
 
-  #openCode(): void {
-    const area = this.shadowRoot?.querySelector<HTMLTextAreaElement>('.lb-code__area');
-    const err = this.shadowRoot?.querySelector<HTMLElement>('.lb-code__err');
+  /** Muestra u oculta el panel de código del genérico (el contenedor `.lb-code` de su shadow). */
+  #setCodePanelOpen(open: boolean): void {
     const code = this.shadowRoot?.querySelector<HTMLElement>('.lb-code');
-    if (!area || !err || !code) return;
+    if (code) code.hidden = !open;
+  }
+
+  #openCode(): void {
+    const area = this.querySelector<HTMLTextAreaElement>('.lb-code__area');
+    const err = this.querySelector<HTMLElement>('.lb-code__err');
+    if (!area || !err) return;
     area.value = diagramCodeJson(this.kind, this.#basePayload);
     err.hidden = true;
-    code.hidden = false;
+    this.#setCodePanelOpen(true);
   }
 
   #saveCode(): void {
-    const area = this.shadowRoot?.querySelector<HTMLTextAreaElement>('.lb-code__area');
-    const err = this.shadowRoot?.querySelector<HTMLElement>('.lb-code__err');
-    const code = this.shadowRoot?.querySelector<HTMLElement>('.lb-code');
-    if (!area || !err || !code) return;
+    const area = this.querySelector<HTMLTextAreaElement>('.lb-code__area');
+    const err = this.querySelector<HTMLElement>('.lb-code__err');
+    if (!area || !err) return;
     let parsed: unknown;
     try { parsed = JSON.parse(area.value); }
     catch (e) {
@@ -424,7 +412,7 @@ ${css}`;
       : parsed;
     this.#basePayload = next;
     this.#hiddenGroups = new Set();
-    code.hidden = true;
+    this.#setCodePanelOpen(false);
     this.#mountDiagram();
   }
 }

@@ -15,7 +15,9 @@ preview: ./iswd-diagram-lightbox.json
 
 ## Anatomía
 
-`<iswd-diagram-lightbox>` es un Web Component vanilla (Shadow DOM, sin frameworks) del plugin `iswd-` de ISWC: el host recibe la configuración por JSON y pinta un único `<svg>` dentro de su shadow root; los colores salen de los tokens `--iswc-*` y del tema del diagrama.
+`<iswd-diagram-lightbox>` es un Web Component vanilla (Shadow DOM, sin frameworks) del plugin `iswd-` de ISWC: es el
+`<iswc-lightbox>` del núcleo con la barra de animación tortuga y el panel de código del diagrama; el diagrama se pinta
+dentro del `<dialog>` top-layer del visor genérico. Los colores salen de los tokens `--iswc-*` y del tema del diagrama.
 
 ## Propósito
 
@@ -71,7 +73,15 @@ console.log('Compartir:', e.detail.url);
 | `payload` | lectura/escritura | Declarada por clase. |
 
 ## Slots
-No expone.
+Usa los slots públicos del visor genérico: su barra de animación tortuga va en `toolbar-lead` y su panel de código en
+`code-panel` (los del `<iswc-lightbox>`).
+
+### Puente mínimo con el genérico (11-dic-2026)
+
+El visor usa el genérico por sus slots (`toolbar-lead`, `code-panel`) y por su API pública (`show`, `setShareUrl`,
+`view`, `zoomIn`/`zoomOut`/`resetView`). Solo quedan dos puntos de apoyo en su sombra, los mínimos para montar el
+diagrama y para mostrar el panel: `.lb-host` (donde va el diagrama) y `.lb-code` (el contenedor del panel, que se
+muestra y se esconde). Nada más del visor genérico se reimplementa aquí.
 
 ## Eventos
 | Evento | Descripción |
@@ -138,11 +148,13 @@ No declara integración form-associated propia en este módulo.
 
 Documentación de cabecera preservada desde fuente:
 
-> <iswd-diagram-lightbox> — colore del lightbox para diagramas.
-> Es un <iswc-lightbox> con la barra específica de la animación tortuga
-> (<< ▶/⏸ ■ >>), el anillo de cuenta regresiva del auto-replay, el botón
-> de código JSON y el botón de compartir enlace. El resto del visor
-> (zoom, pan, dialog, slots) lo hereda de iswc-lightbox.
+> <iswd-diagram-lightbox> — variante del visor genérico para diagramas.
+> Es un USO de <iswc-lightbox> (el núcleo, kit iswc-base): de ahí vienen el
+> dialog top-layer, el zoom anclado al cursor, el pan, la barra por defecto y
+> el panel de código. Este componente NO reimplementa nada de eso: solo pone
+> su barra de animación tortuga (play / pause / prev / next), el anillo de
+> auto-replay y el botón de código JSON en los slots públicos del genérico
+> (`toolbar-lead` y `code-panel`), y monta el diagrama del `payload`.
 > Conceptualmente, un diagrama es "un nodo que tiene un payload JSON y
 > expone una API turtle {play,pause,stop,next,prev}". El visor hace de
 > puente entre ese contrato y la barra por defecto. Si en algún momento
@@ -158,11 +170,12 @@ Documentación de cabecera preservada desde fuente:
 
 ## Dependencias y componentes relacionados
 
-- [`../_shared/adopt-css.js`](../_shared/adopt-css.js)
-- [`./lightbox.js`](./lightbox.js)
-- [`./diagram-kinds.js`](./utils/diagram-model.js)
-- [`./sequence-spec.js`](./utils/sequence-spec.js)
-- [`../media/icon.js`](../media/icon.js)
+- [`./iswd-diagram-lightbox.ts`](./iswd-diagram-lightbox.ts) — el visor.
+- `<iswc-lightbox>` (kit `iswc-base`, `helpers/lightbox`): el visor genérico. El diagrama es un USO suyo
+  (dialog, zoom, pan, barra por defecto y panel de código); aquí no hay copia de su piel ni de sus contratos.
+- [`./utils/diagram-model.js`](./utils/diagram-model.js) — el mapa `kind` → tag del diagrama.
+- [`./utils/sequence-spec.js`](./utils/sequence-spec.js) — el payload de secuencia (panel de código).
+- `core/pan-zoom` (kit `iswc-base`): el viewport 2D, el mismo del visor genérico.
 
 Tags del módulo: `<iswd-diagram-lightbox>`.
 
@@ -203,7 +216,7 @@ console.log('Compartir:', e.detail.url);
 
 ## Fuentes
 
-- [JavaScript](./diagram-lightbox.ts)
-- [CSS](./diagram-lightbox.scss)
-- [Índice de categoría](../../../agents/specs/componentes.md)
-- [Preview](./diagram-lightbox.json)
+- [JavaScript](./iswd-diagram-lightbox.ts)
+- [CSS](./iswd-diagram-lightbox.scss)
+- [Preview](./iswd-diagram-lightbox.json)
+- [Visor genérico (kit `iswc-base`)](https://github.com/Jeff-Aporta/is-webcomponents) — `helpers/lightbox`
