@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prueba de iswc-transfer · filtros por turno y tipo de movimiento · demo</title>
+<title>Prueba de iswc-transfer · filtros y traspaso entre locales · demo</title>
 <meta name="robots" content="noindex">
 <!-- El playground de la vista: la misma página de prueba del componente, dentro de la galería. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
@@ -23,15 +23,15 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-MSQE7ZLR.mjs">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/transfer.min.mjs?v=okg3dx">
-<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=6czid2">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-26DJWJUA.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/transfer.min.mjs?v=j61bh3">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=rpjvaf">
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=ou0h9j"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=lhyytr"></script>
 <!-- iswc:precarga:fin -->
 <style>
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
@@ -43,6 +43,11 @@
   .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
 </style>
 <script type="module">
+  // Los componentes de la vista (el traspaso): el loader del kit los trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS, VIEW_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=rpjvaf');
+  await L.load(...KIT_TAGS, ...VIEW_TAGS.transfer);
+
   // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
   // importado por CDN con el SHA pinado (los movimientos de caja, con su turno y su tipo).
   import { crearMotorNavegador } from '@der/navegador';
@@ -70,12 +75,57 @@
     { id: 'm6', nombre: 'Retiro a bóveda', turno: 'Noche', tipo: 'Egreso', monto: 80000 },
   ];
 
-  const motor = crearMotorNavegador({ base: 'iswc-prueba-transfer', entidades: [MOVIMIENTOS] });
+  // Los locales y las existencias: el traspaso entre locales (origen y destino en locales distintos).
+  const LOCALES = {
+    plural: 'locales',
+    singular: 'local',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        zona: { type: 'string', length: 40 },
+      },
+    },
+  };
+
+  const EXISTENCIAS = {
+    plural: 'existencias',
+    singular: 'existencia',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        local: { type: 'string', length: 40 },
+        cantidad: { type: 'int' },
+      },
+    },
+  };
+
+  const SEMILLA_LOCALES = [
+    { id: 'l1', nombre: 'Local Centro', zona: 'Zona norte' },
+    { id: 'l2', nombre: 'Local Norte', zona: 'Zona norte' },
+    { id: 'l3', nombre: 'Local Sur', zona: 'Zona sur' },
+  ];
+
+  const SEMILLA_EXISTENCIAS = [
+    { id: 'e1', nombre: 'Harina', local: 'l1', cantidad: 40 },
+    { id: 'e2', nombre: 'Azucar', local: 'l1', cantidad: 12 },
+    { id: 'e3', nombre: 'Aceite', local: 'l2', cantidad: 8 },
+    { id: 'e4', nombre: 'Sal', local: 'l3', cantidad: 25 },
+  ];
+
+  const motor = crearMotorNavegador({ base: 'iswc-prueba-transfer', entidades: [MOVIMIENTOS, LOCALES, EXISTENCIAS] });
   await motor.abrir();
   const guardados = await motor.listar('movimientos');
   if (!guardados.length) for (const fila of SEMILLA) await motor.insertar('movimientos', fila);
   const filas = await motor.listar('movimientos');
-  globalThis.pruebaTransfer = { motor, filas };
+  const guardadosLocales = await motor.listar('locales');
+  if (!guardadosLocales.length) for (const fila of SEMILLA_LOCALES) await motor.insertar('locales', fila);
+  const filasLocales = await motor.listar('locales');
+  const guardadasExistencias = await motor.listar('existencias');
+  if (!guardadasExistencias.length) for (const fila of SEMILLA_EXISTENCIAS) await motor.insertar('existencias', fila);
+  const filasExistencias = await motor.listar('existencias');
+  globalThis.pruebaTransfer = { motor, filas, filasLocales, filasExistencias, envios: [] };
 
   /** Un item del traspaso: el movimiento de caja, con su turno y su tipo. */
   const item = (fila, seleccionado) => {
@@ -125,18 +175,47 @@
     variant: 'plain',
   }, filas.slice(0, 3).map((f, i) => item(f, i === 0)));
 
+  /** Un item del traspaso entre locales: la existencia, con el local donde esta. */
+  const itemExistencia = (fila, asignado) => {
+    const el = document.createElement('iswc-transfer-item');
+    el.setAttribute('value', fila.id);
+    el.setAttribute('local', fila.local);
+    el.textContent = `${fila.nombre} · ${fila.cantidad}`;
+    if (asignado) el.setAttribute('selected', '');
+    return el;
+  };
+
+  // 4) El caso de este encargo: el traspaso entre locales (origen y destino en locales distintos).
+  const entreLocales = traspaso('tr-locales', {
+    'source-title': 'Existencias en el origen',
+    'target-title': 'Existencias en el destino',
+    locales: 'l1,l2,l3',
+    'local-labels': 'Local Centro,Local Norte,Local Sur',
+    'source-local': 'l1',
+    'target-local': 'l2',
+    searchable: '',
+  }, filasExistencias.map((f) => itemExistencia(f, f.local !== 'l1')));
+
   document.getElementById('c-filtros').appendChild(principal);
   document.getElementById('c-tope').appendChild(tope);
   document.getElementById('c-simple').appendChild(simple);
+  document.getElementById('c-locales').appendChild(entreLocales);
 
   // El registro de lo que avisa el componente (la prueba mira aquí).
   const log = document.getElementById('log');
-  for (const el of [principal, tope, simple]) {
+  for (const el of [principal, tope, simple, entreLocales]) {
     el.addEventListener('iswc-transfer-change', (ev) => {
       log.textContent = `iswc-transfer-change ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
     });
     el.addEventListener('iswc-transfer-filter', (ev) => {
       log.textContent = `iswc-transfer-filter ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
+    });
+    el.addEventListener('iswc-transfer-local-change', (ev) => {
+      log.textContent = `iswc-transfer-local-change ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
+    });
+    el.addEventListener('iswc-transfer-send', (ev) => {
+      globalThis.pruebaTransfer.envios.push(ev.detail);
+      log.textContent = `iswc-transfer-send ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
     });
   }
 
@@ -162,6 +241,11 @@
         <h2>Sin botones ni cabeceras</h2>
         <div id="c-simple"></div>
       </div>
+    </section>
+    <section>
+      <h2>Traspaso entre locales</h2>
+      <p class="nota">Cada existencia lleva su local. El panel de origen muestra las del local de origen y el de destino las que ya estan en el de destino: al mover una existencia, cambia de local y se puede enviar el traspaso.</p>
+      <div id="c-locales"></div>
     </section>
     <section>
       <h2>Registro</h2>
