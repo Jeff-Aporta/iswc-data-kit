@@ -1,45 +1,64 @@
 #!/usr/bin/env -S deno run -A
 /**
- * gen-import-map.mjs — genera el bloque "imports" del deno.json de iswc-diagrams (solo lo NECESARIO).
+ * gen-import-map.mjs — genera el bloque "imports" del deno.json de este repo (iswc-data-kit) (solo lo NECESARIO).
  *
  * POR QUE EXISTE: Deno NO resuelve un import remoto ".js" hacia un archivo ".ts" (solo lo hace para rutas locales).
- * Algunos modulos de iswc-base se publican como TypeScript y se importan entre si con extension ".js"
- * (p. ej. lib/obj.ts -> "../schemas.js"); consumidos por CDN eso da "Module not found".
- *
- * QUE MAPEA (01-dic-2026): SOLO los modulos del kit que aparecen en el grafo de imports que este repo usa de verdad.
- * Antes se mapeaba el CDN entero del kit (976 entradas, 318 de chunks que nunca se piden).
+ * Los modulos del kit se publican como TypeScript y se importan entre si con extension ".js"
+ * (p. ej. core/iswc-element.ts -> "./attrs.js"); consumidos por CDN eso da "Module not found".
+ * Ademas, los ".min.mjs" del kit son JavaScript MINIFICADO, sin tipos: con ellos `deno check` ve
+ * `Element` donde deberia ver `SVGGElement`, y el codigo de la LIB no compila.
  *
  * TRES REGLAS (mismo objetivo: que Deno vea los TIPOS del kit):
  *
  *   1. ".js" que no existe en el kit  -> su fuente real (".ts" o ".mjs"). Deno no resuelve .js -> .ts por HTTPS.
- *   2. ".min.mjs" del kit              -> su fuente ".ts" (el kit publica ambas). Los ".min.mjs" son JS sin tipos:
- *                                         con ellos, `deno check` ve `Element` donde deberia ver `SVGGElement`,
- *                                         y el codigo de los diagramas no compila (365 errores). Mapeados a la fuente,
- *                                         el typecheck usa los tipos REALES del kit.
+ *   2. ".min.mjs" del kit              -> su fuente ".ts" (el kit publica ambas). Los ".min.mjs" son JS sin tipos.
  *   3. Modulo que el kit NO publica en dist/cdn (p. ej. `previews/_kit/schemas/preview.schemas.ts`, que solo vive
- *      en `src/`) -> la fuente cruda del repo en el MISMO SHA (raw.githubusercontent), que es la unica forma de
- *      resolverlo por HTTPS.
+ *      en `src/`) -> la fuente cruda del repo en el MISMO SHA (raw.githubusercontent).
  *
- * USO:  deno run -A agents/scripts/gen-import-map.mjs [--sha <sha>] [--escribir]
+ * DE DONDE SACA EL LISTADO DEL KIT:
+ *   - `--kit-local <dir>`: un checkout del kit (el submodule `base/is-webcomponents` del meta repo). Es el modo
+ *     OFFLINE: el listado y el contenido salen del disco, sin pedir nada a la red.
+ *   - sin esa opcion: el listado sale de jsDelivr (data.jsdelivr.com), que es lo que hace el generador
+ *     equivalente de iswc-diagrams. Requiere red.
+ *   En los dos casos el SHA es el del pin: el contenido se lee del checkout en ESE SHA (`git show <sha>:<ruta>`),
+ *   nunca del HEAD, para que el mapa describa exactamente lo que se va a publicar.
+ *
+ * USO:  deno run -A <este-script> [--repo <dir>] [--sha <sha>] [--kit-local <dir>] [--carpetas a,b,c] [--escribir]
  *       (sin --escribir solo imprime el bloque, para revisar antes de aplicar)
+ *       --carpetas: donde se buscan los imports del kit (por defecto src,view,tests,scripts).
  */
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const RAIZ = dirname(dirname(dirname(fileURLToPath(import.meta.url)));
 const args = Deno.args;
+// La raiz del REPO que se tipa: por defecto, dos niveles arriba del script (repo/scripts/tipado/).
+// Con --repo se apunta a mano (util cuando el script vive fuera del repo, p. ej. este runbook).
+const argRepo = args.indexOf("--repo");
+const RAIZ = argRepo >= 0
+  ? args[argRepo + 1]
+  : dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const cfg0 = JSON.parse(Deno.readTextFileSync(join(RAIZ, "deno.json")));
 const shaActual = (cfg0.imports?.["@jeff-aporta/iswc-base/"] ?? "").match(/@([0-9a-f]{40})\//)?.[1];
 const shaIdx = args.indexOf("--sha");
 const sha = shaIdx >= 0 ? args[shaIdx + 1] : shaActual;
 if (!sha) throw new Error("sin SHA del kit: pasa --sha o fija @jeff-aporta/iswc-base/ en deno.json");
+const kitIdx = args.indexOf("--kit-local");
+const kitLocal = kitIdx >= 0 ? args[kitIdx + 1] : null;
 const escribir = args.includes("--escribir");
+const argCarpetas = args.indexOf("--carpetas");
+const CARPETAS = argCarpetas >= 0 && args[argCarpetas + 1]
+  ? args[argCarpetas + 1].split(",").map((c) => c.trim()).filter(Boolean)
+  : ["src", "view", "agents/tests", "agents/scripts"];
 const CDN = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${sha}/dist/cdn/`;
 const RAW = `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/${sha}/`;
 const ALIAS = "@jeff-aporta/iswc-base/";
 
-/** Archivos del kit EN ESE SHA (listado plano de jsDelivr: hermetico, nunca rutas locales). */
+/**
+ * Los ficheros del kit EN ESE SHA: dos conjuntos (lo que publica dist/cdn y lo que vive en src/).
+ * @returns {Promise<{dist: Set<string>, src: Set<string>}>}
+ */
 async function listarKit() {
+  if (kitLocal) return listarKitLocal(kitLocal);
   const url = `https://data.jsdelivr.com/v1/packages/gh/Jeff-Aporta/is-webcomponents@${sha}?structure=flat`;
   const r = await fetch(url);
   const cuerpo = await r.text();
@@ -59,6 +78,54 @@ async function listarKit() {
     else if (f.name.startsWith("/src/")) src.add(f.name.slice("/src/".length));
   }
   return { dist, src };
+}
+
+/**
+ * Listado OFFLINE desde un checkout del kit: los ficheros de ESE SHA (`git ls-tree`), no del HEAD.
+ * @param {string} dir
+ * @returns {Promise<{dist: Set<string>, src: Set<string>}>}
+ */
+async function listarKitLocal(dir) {
+  const cmd = new Deno.Command("git", {
+    args: ["-C", dir, "ls-tree", "-r", "--name-only", sha],
+    stdout: "piped",
+    stderr: "piped",
+  });
+  const salida = await cmd.output();
+  if (!salida.success) {
+    throw new Error(`git ls-tree en ${dir} @${sha} fallo: ${new TextDecoder().decode(salida.stderr).slice(0, 200)}`);
+  }
+  const dist = new Set();
+  const src = new Set();
+  for (const linea of new TextDecoder().decode(salida.stdout).split("\n")) {
+    if (!linea) continue;
+    if (linea.startsWith("dist/cdn/")) dist.add(linea.slice("dist/cdn/".length));
+    else if (linea.startsWith("src/")) src.add(linea.slice("src/".length));
+  }
+  return { dist, src };
+}
+
+/**
+ * El contenido de un modulo del kit EN ESE SHA (offline: del checkout; online: de la red).
+ * @param {string} url
+ * @returns {Promise<string>}
+ */
+async function contenidoModulo(url) {
+  if (kitLocal) {
+    // En el repo del kit, lo que el CDN publica como "dist/cdn/<ruta>" vive en "dist/cdn/<ruta>";
+    // lo que se sirve crudo como "src/<ruta>" vive en "src/<ruta>".
+    const rel = url.startsWith(CDN) ? `dist/cdn/${url.slice(CDN.length)}` : url.startsWith(RAW) ? url.slice(RAW.length) : null;
+    if (rel === null) return "";
+    const cmd = new Deno.Command("git", {
+      args: ["-C", kitLocal, "show", `${sha}:${rel}`],
+      stdout: "piped",
+      stderr: "piped",
+    });
+    const salida = await cmd.output();
+    return salida.success ? new TextDecoder().decode(salida.stdout) : "";
+  }
+  const r = await fetch(url);
+  return r.ok ? await r.text() : "";
 }
 
 /**
@@ -84,23 +151,28 @@ function semillas() {
       }
     }
   };
-  for (const d of ["src", "view", "agents/tests", "agents/scripts"]) { try { visitar(join(RAIZ, d)); } catch { /* sin carpeta */ } }
+  for (const d of CARPETAS) {
+    try {
+      visitar(join(RAIZ, d));
+    } catch {
+      /* sin carpeta */
+    }
+  }
   return out;
 }
-
-const kit = await listarKit();
 
 /**
  * URL de un modulo del kit -> la URL que Deno debe cargar, o null si se deja como esta.
  *   - ".js" que el kit no publica   -> su ".ts" (o ".mjs") real.
  *   - ".min.mjs" con ".ts" al lado   -> el ".ts" (los tipos del kit, no el JS minificado).
- *   - modulo que solo vive en src/  -> la fuente cruda del repo en el mismo SHA.
+ *   - modulo que solo vive en src/  -> la fuente cruda del repo.
+ * @param {string} spec
+ * @param {{dist: Set<string>, src: Set<string>}} kit
+ * @returns {string | null}
  */
-function real(spec) {
-  // El alias se traduce a su ruta dentro de dist/cdn del kit.
+function real(spec, kit) {
   const rel = spec.startsWith(ALIAS) ? spec.slice(ALIAS.length) : spec.startsWith(CDN) ? spec.slice(CDN.length) : null;
   if (rel !== null) {
-    const url = CDN + rel;
     // 1. ".js" que el kit no publica -> su ".ts" (o ".mjs") real.
     if (rel.endsWith(".js")) {
       if (kit.dist.has(rel)) return null;
@@ -109,9 +181,16 @@ function real(spec) {
       return null;
     }
     // 2. ".min.mjs" -> el ".ts" de al lado (los tipos del kit, no el JS minificado).
+    //    Si el kit NO publica ese ".ts" en dist/cdn pero lo tiene en src/ -> la fuente cruda (regla 3).
+    //    El kit publica `src/ai/*` como `dist/cdn/lib/ai/*`: para esos, la fuente cruda es `src/ai/*`.
     if (rel.endsWith(".min.mjs")) {
       const stem = rel.slice(0, -".min.mjs".length);
       if (kit.dist.has(stem + ".ts")) return CDN + stem + ".ts";
+      if (kit.src.has(stem + ".ts")) return RAW + "src/" + stem + ".ts";
+      if (stem.startsWith("lib/ai/")) {
+        const enSrc = stem.slice("lib/".length);
+        if (kit.src.has(enSrc + ".ts")) return RAW + "src/" + enSrc + ".ts";
+      }
       return null;
     }
     // 3. Modulo que el kit NO publica en dist/cdn pero si en src/ -> la fuente cruda del repo.
@@ -129,13 +208,15 @@ function real(spec) {
   return null;
 }
 
+const kit = await listarKit();
+
 // Recorrido del grafo: solo los modulos fuente (.ts) pueden importar con ".js"; los .min.mjs ya usan su extension real.
 const entradas = new Map();
 const vistos = new Set();
 const cola = [...semillas()];
 while (cola.length) {
   const spec = cola.shift();
-  const destino = real(spec);
+  const destino = real(spec, kit);
   if (destino) entradas.set(spec, destino);
   // La URL real del modulo: el destino si hay remapeo; si no, la URL del CDN a la que
   // apunta el alias. Sin esto, un modulo del kit que NO necesita remapeo (su .ts ya esta
@@ -145,25 +226,35 @@ while (cola.length) {
   if (vistos.has(url) || !url.endsWith(".ts")) continue;
   if (!url.startsWith(CDN) && !url.startsWith(RAW)) continue;
   vistos.add(url);
-  const txt = await fetch(url).then((x) => (x.ok ? x.text() : ""));
+  const txt = await contenidoModulo(url);
   // Import relativo DENTRO de un modulo del kit: se resuelve contra la URL del modulo y se mapea por URL
   // absoluta (el import map si se aplica a los imports de un modulo remoto).
   for (const m of txt.matchAll(/(?:from\s*|import\s*\(\s*|import\s+|export\s+[^;]*?from\s*)["'](\.{1,2}\/[^"']+)["']/g)) {
     cola.push(new URL(m[1], url).href);
+  }
+  // Import con el ALIAS del kit DENTRO de un modulo del kit (el kit se importa a si mismo por
+  // `@jeff-aporta/iswc-base/...`): el mapa necesita la clave EXACTA de ese especificador.
+  for (const m of txt.matchAll(/(?:from\s*|import\s*\(\s*|import\s+|export\s+[^;]*?from\s*)["'](@jeff-aporta\/iswc-base\/[^"']+)["']/g)) {
+    cola.push(m[1]);
   }
 }
 
 if (!escribir) {
   console.log([
     "    /**Mapeo .js -> archivo real (.ts o .mjs) de los modulos remotos de iswc-base que SE USAN.",
-    "     *  Lo genera scripts/gen-import-map.mjs. Sin esto, Deno no resuelve .js -> .ts por HTTPS. */",
+    "     *  Lo genera scripts/tipado/gen-import-map.mjs. Sin esto, Deno no resuelve .js -> .ts por HTTPS. */",
     ...[...entradas.entries()].sort().map(([k, v]) => `    "${k}": "${v}"`),
   ].join("\n"));
   console.log(`// ${entradas.size} entradas · ${vistos.size} modulos .ts recorridos (sha ${sha})`);
 } else {
   const ruta = join(RAIZ, "deno.json");
   const cfg = JSON.parse(Deno.readTextFileSync(ruta));
-  for (const k of Object.keys(cfg.imports)) if (k.startsWith("https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@")) delete cfg.imports[k]; // sin restos
+  for (const k of Object.keys(cfg.imports)) {
+    if (k.startsWith("https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@")) delete cfg.imports[k];
+    if (k.startsWith("https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/")) delete cfg.imports[k];
+    // Las claves ALIAS del kit que quedaron viejas (apuntan al CDN) tambien se van: las repone el recorrido.
+    if (k.startsWith(ALIAS) && k !== ALIAS && /is-webcomponents/.test(String(cfg.imports[k]))) delete cfg.imports[k];
+  }
   for (const [k, v] of [...entradas.entries()].sort()) cfg.imports[k] = v;
   cfg.imports[ALIAS] = CDN;
   Deno.writeTextFileSync(ruta, JSON.stringify(cfg, null, 2) + "\n");

@@ -21,8 +21,6 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { serializeErPayload, renderErSvg as renderErSvgString } from '../../../diagrams/utils/er-archify.js';
 import type { EdgeStyleOverride } from "../../../consts/schemas/diagram-base.schemas.js";
 import type { ErEditorState, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation } from "../../../consts/schemas/diagram-er.schemas.js";
-import '@jeff-aporta/iswc-base/actions/context-menu.min.mjs';
-import '@jeff-aporta/iswc-base/layout/split-panel.min.mjs';
 import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.min.mjs';
 import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas/pan-zoom.schemas.js';
 import type { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
@@ -175,7 +173,8 @@ class IswdErEditor extends IswcElement {
   static override tag = 'iswd-er-editor';
   declare static events: ErEditorEventos;
   static override css = css;
-  static override deps = ['iswc-icon'];
+  // El menu y el panel partido los trae el loader por su tag (protocolo 17).
+  static override deps = ['iswc-icon', 'iswc-split-panel', 'iswc-context-menu'];
   static override observed = ['animation', 'theme', 'diagram-style'];
 
   #diagram: DiagramElementBase | null = null;

@@ -62,6 +62,28 @@ Los dos fallos que se repiten en todas las apps ISWC y que este runbook resuelve
 - Los `.js`/`.mjs` de `src/vendor/` no se editan: se cambian en el kit y se re-vendorizan.
 - Si el encargo dice «no commit», no se commitea.
 
+## Los tres fallos que mas se repiten (y como se distinguen)
+
+1. **El import map nunca se regeneró** (el generador estaba roto): el typecheck ve el kit SIN tipos y se
+   multiplican los errores (`Property 'dataset' does not exist on type 'Element'`, `static override … not declared
+   in the base class`, cientos mas). Se ve en el paso 3.
+2. **Se pide un COMPONENTE del kit como si fuera un modulo** (`@jeff-aporta/iswc-base/actions/button.min.mjs`,
+   `layout/split-panel.min.mjs`, `navigation/tab-group.min.mjs`, `feedback/theme-toggle.min.mjs`,
+   `code/code.min.mjs`…): desde el protocolo 17 el kit **no publica un modulo por componente** (los publicaba
+   antes de la migracion a la LIB `iswc-ui-kit`). Esos imports dan **404** en el CDN y el typecheck se para con
+   `error: Import '…' failed`. La forma buena es **pedir el componente por su tag**: `pedirTag('iswc-button')`
+   (kit) o `static override deps = ['iswc-button']` en un componente (el kit pide esos tags al loader).
+   - **Como se distingue**: el especificador apunta a `actions/`, `forms/`, `feedback/`, `layout/`, `navigation/`
+     o `code/code.` → el kit ya no lo publica → es un componente, se pide por tag.
+3. **La caja negra de navegador necesita RED (no solo Edge)**: el bundle de `dist/cdn` importa el kit por su URL
+   del CDN, asi que sin salida a Internet el navegador no puede cargar el bundle y la prueba falla con
+   `Failed to fetch dynamically imported module: http://127.0.0.1:<puerto>/dist/cdn/…`. Eso **no es un fallo del
+   codigo**: es la maquina. Con red, la misma prueba hace su trabajo.
+   - **Como se distingue**: en el navegador, `fetch` de la URL del kit falla con `net::ERR_TUNNEL_CONNECTION_FAILED`
+     (o `Failed to fetch`): no hay salida a Internet.
+   - **Que hacer**: con red, se deja correr. Sin red, se documenta el rojo como de ENTORNO (con la prueba de que
+     el bundle local se sirve bien y lo que falla es la URL del CDN). **No se salta la prueba** (regla del autor).
+
 ## To-do fijo (los pasos)
 
 ### Paso 1 — Localizar el repo, el pin y el estado
@@ -97,6 +119,27 @@ node agents/runbooks/scripts/gate-verde-iswc/import-map.mjs --repo=<repo-de-la-a
 - sigue habiendo `TS2307` → falta una clave: el especificador que aparece en el error es EXACTO el que falta.
 - `ok: false` con `motivo: "sin generador"` → el repo no tiene `agents/scripts/gen-import-map.mjs`: se hace a mano
   (mismo criterio: clave exacta → fuente `.ts` del kit en el mismo SHA).
+
+**Antes de nada, que el generador CORRA** (12-dic-2026: en `iswc-data-kit` llevaba meses roto por un error de
+sintaxis, así que el import map NUNCA se regeneró y el typecheck veía el kit sin tipos: 905 errores):
+
+```bash
+cd <repo-de-la-app> && deno run -A agents/scripts/gen-import-map.mjs | tail -3
+```
+
+- **Verificación**: imprime el bloque de entradas y `// N entradas · M modulos .ts recorridos (sha ...)`.
+- **Si falla**: los `.mjs` de este repo son JS plano (sin anotaciones de TypeScript): un `SyntaxError` al
+  arrancar significa que alguien metió tipos en un `.mjs`. Se quitan (o el script pasa a `.ts`).
+
+**Sin red** (maquina sin salida, proxy bloqueando jsDelivr): el generador acepta un clone local del kit y
+trabaja HERMETICO (mismo SHA, mismos ficheros, mismos mapeos):
+
+```bash
+cd <repo-de-la-app> && deno run -A agents/scripts/gen-import-map.mjs --kit-local=<ruta-del-clone-del-kit> --escribir
+```
+
+- **Verificación**: `deno.json` queda con las mismas claves que daria el generador en linea.
+- **Si falla**: el clone no tiene el SHA pinado (`git -C <clone> cat-file -e <sha40>^{commit}`).
 
 ### Paso 4 — Los errores de tipos que queden (narrowing, sin trampas)
 

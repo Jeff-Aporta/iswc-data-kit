@@ -6,6 +6,7 @@
  * Edit mode: iswc-split-panel + iswc-tab-group + iswc-code + iswc-share-button.
  */
 
+import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import type { DiagramKind, Host, CodeEl, ShareEl } from "../../consts/schemas/diagram-studio.schemas.js";
 export const DIAGRAM_KINDS: readonly DiagramKind[] = [
   { kind: 'flowchart', title: 'Flujo', tag: 'iswd-flowchart', file: 'flowchart', preview: 'flowchart.json' },
@@ -131,16 +132,21 @@ function readLive(host: Host | null, fallback: unknown): unknown {
   return fallback;
 }
 
-/** Componentes del kit que usa el estudio: salen del kit por el alias del import map de la página (una instancia). */
+/**
+ * Componentes del kit que usa el estudio: se PIDEN POR TAG al loader (protocolo 17).
+ *
+ * El kit ya no publica un modulo por componente (`actions/button.min.mjs` etc. no existen en el
+ * pin): los componentes viven en el plugin `iswc-ui-kit` y el loader los trae por su tag.
+ */
 async function ensureStudioKit(): Promise<void> {
   await Promise.all([
-    import('@jeff-aporta/iswc-base/layout/split-panel.min.mjs'),
-    import('@jeff-aporta/iswc-base/navigation/tab-group.min.mjs'),
-    import('@jeff-aporta/iswc-base/code/code.min.mjs'),
-    import('@jeff-aporta/iswc-base/actions/share-button.min.mjs'),
-    import('@jeff-aporta/iswc-base/actions/button.min.mjs'),
-    import('@jeff-aporta/iswc-base/media/icon.min.mjs'),
-    import('@jeff-aporta/iswc-base/feedback/theme-toggle.min.mjs'),
+    pedirTag('iswc-split-panel'),
+    pedirTag('iswc-tab-group'),
+    pedirTag('iswc-code'),
+    pedirTag('iswc-share-button'),
+    pedirTag('iswc-button'),
+    pedirTag('iswc-icon'),
+    pedirTag('iswc-theme-toggle'),
   ]);
 }
 
