@@ -12,6 +12,10 @@ Los **runbooks** describen el CÓMO: los encargos repetibles ya resueltos, con p
 
 > El estándar completo: `estandar-homogenizacion.md` del repo `dsh-homogenize` (`agents/specs/estandar-homogenizacion.md`): es la fuente única de la estructura del estudio.
 
-## Pendiente
+## Los runbooks
 
-Aún no hay nada aquí. Cuando se escriba un runbook, se añade a esta tabla y al `AGENTS.md`.
+| Runbook | Para qué sirve |
+| --- | --- |
+| [gate-verde-iswc](gate-verde-iswc.md) | Dejar el gate de una app ISWC en verde cuando el typecheck ve el kit sin tipos (import map) y cuando las cajas negras de navegador fallan por no haber Edge. |
+| [plugin-vistas-rutas](plugin-vistas-rutas.md) | Publicar en el `plugin.json` de una app ISWC sus vistas, su layout y sus rutas, y dejar el SHA del plugin pineado en el registro del kit. |
+| [comanda-kanban-qa](comanda-kanban-qa.md) | Mejorar un componente del kit con su página de QA (`view/<tag>/index.html`, datos por DER) y su e2e headless (también sin red: el CDN se sirve desde los clones locales en su SHA pineado). |

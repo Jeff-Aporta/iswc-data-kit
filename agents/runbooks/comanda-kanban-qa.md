@@ -1,0 +1,120 @@
+---
+name: comanda-kanban-qa
+description: Mejorar un componente del kit de datos (iswc-*) con su página de QA en view/<tag>/index.html y su e2e en Chromium/Edge headless, sirviendo el kit, el plugin de UI y el motor de DER desde sus clones locales cuando no hay red hacia el CDN.
+disparadores:
+  - mejorar un componente del kit
+  - página de QA
+  - view/<tag>/index.html
+  - e2e sin red
+  - componentes de datos
+  - iswc-kanban
+---
+
+# Runbook: mejorar un componente del kit con su página de QA y su e2e (también sin red)
+
+**Que resuelve**: que una mejora de componente del kit de datos (`iswc-*`) llegue con las cuatro pruebas que
+exige el estándar (`.ts`, `.scss`, `.md`, `.json`), **su página de QA propia** (`view/<tag>/index.html`, con
+los datos sembrados por el motor de navegador de DER) y **su e2e en Chromium/Edge headless**, y que el e2e
+**funcione en una máquina sin red hacia el CDN** (que es el caso normal del VPS).
+
+**La clave**: el e2e no necesita internet si el test **intercepta las peticiones al CDN** y las sirve desde
+el **clon local** del repo, **en su SHA pineado** (`git show <sha>:<ruta>`): el kit (`is-webcomponents`), el
+plugin de UI (`iswc-ui-kit`, que trae `iswc-button`/`iswc-icon`…) y el motor de DER. Sin clon local ni red, la
+prueba **se salta con aviso** (nunca es un rojo de código).
+
+## Rutas por equipo
+
+| Recurso | PC (Windows) | VPS (Linux) |
+| --- | --- | --- |
+| Repo de la LIB | `D:/VPS/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
+| Worktree del encargo | el que da el orquestador | el que da el orquestador |
+| Clon del kit | `<monorepo>/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| Clon del plugin de UI | `<monorepo>/iswc-ui-kit` | `/root/work/transversales/iswc-full/base/iswc-ui-kit` |
+| Clon de DER | `<monorepo>/der` | `/root/work/transversales/der` |
+| SHA del kit (pin de la LIB) | `deno.json` → `imports['@jeff-aporta/iswc-base/']` | el mismo |
+| SHA de DER | el del import map de la vista | el mismo |
+| SHA del plugin de UI | `dist/cdn/plugins.json` del kit (la entrada `iswc-ui-kit`) | el mismo |
+
+## Los tres fallos que mas se repiten (y como se distinguen)
+
+1. **La página se queda en blanco y el tag nunca se define**: el import map apunta al CDN y la maquina no
+   tiene red. Se distingue asi: `customElements.get('iswc-kanban-card')` es `false` y la consola no dice
+   nada de codigo nuestro.
+2. **`Failed to fetch dynamically imported module: http://127.0.0.1:PUERTO/dist/cdn/...`**: el modulo local
+   carga, pero **sus imports van al CDN** (el kit). Es el mismo problema: el modulo local no es autonomouso.
+3. **El clon local tiene los `chunk-XXXX` con otros nombres**: el `dist/` del clon se reconstruye y sus
+   nombres de chunk cambian. Por eso el clon **no se sirve tal cual**: se sirve `git show <sha pineado>:<ruta>`,
+   que es exactamente lo que pidio la pagina.
+
+## To-do fijo (los pasos)
+
+### Paso 1 - El componente (una sola implementacion)
+
+- **Que**: la mejora va en el modulo que ya existe (`src/js/components/iswdt/data/<componente>.ts`); los
+  datos que entren de fuera se validan con Zod en `src/js/components/iswdt/data/schemas/<comp>.schemas.ts`.
+- **Por que**: una sola implementacion (nada de copias ni de alias legacy).
+- **Verificacion**: `deno check src/js/components/iswdt/data/<comp>.ts` en verde; la API nueva queda en el
+  `.md` (tabla de atributos, eventos y parts) y en el `.json` (preview `iswc-preview/v1`).
+- **Si falla**: si el typecheck falla, el problema es el codigo: se arregla. No se adaptan las pruebas.
+
+### Paso 2 - Los cuatro archivos y el registro
+
+- **Que**: `.ts` (el codigo), `.scss` (los estilos con tokens `--iswc-*` y medidas en `em`), `.md` (la ficha)
+  y `.json` (el preview). El tag ya esta en `src/js/kit-tags.ts` y en `demo/manifest.json`: **no se vuelve a
+  registrar** (una vez, en un solo sitio).
+- **Verificacion**: `deno task build` (el `.json` se copia al `dist/cdn/` y el `.md` no queda huerfano: lo
+  comprueba el indice de `AGENTS.md`).
+- **Si falla**: si el build se queja del preview, el `.json` no valida contra `iswc-preview/v1`.
+
+### Paso 3 - La pagina de QA (`view/<tag>/index.html`)
+
+- **Que**: una carpeta `view/<tag>/` con **solo** `index.html` y `README.md` (regla `HS-VIEW-01`). La pagina
+  importa el **motor de navegador de DER por CDN con el SHA pineado**, con el alias `@der/navegador`.
+- **Por que**: el alias lo pone el **import map que escribe el build**: se declara en
+  `src/utils/build.ts` (`importMap: { '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/src/02-controllers/navegador/navegador.js' }`)
+  y la pagina se anade a `opts.html` (asi el build le inyecta el bloque de precarga y el alias).
+- **Verificacion**: `deno task build` y, en el HTML, el import map trae `"@der/navegador"`. La pagina marca
+  `data-app-ready` (el watchdog del e2e la espera).
+- **Si falla**: si el build dice «trae un import map fuera del bloque», el import map **no** se escribe a mano:
+  va en `opts.importMap` del build.
+
+### Paso 4 - El e2e (Chromium/Edge headless)
+
+- **Que**: `agents/tests/e2e/<tema>.test.ts` con el patron de `agents/tests/_shared/navegador.ts` (Edge
+  headless, nunca el Chrome del usuario). El test **intercepta** `https://**` y sirve el CDN desde los clones
+  locales **en su SHA pineado** (`git show <sha>:<ruta>`), leyendo los SHA del **import map de la propia
+  pagina** (el del kit y el de DER) y de `dist/cdn/plugins.json` del kit (el del plugin de UI).
+- **Por que**: sin esto el e2e solo puede «saltarse» en una maquina sin red; con esto **prueba de verdad**.
+- **Verificacion**: `E2E_FILES=<tema> deno run -A agents/scripts/gate/e2e/run.ts --sin-cooldown` → verde
+  (o «saltada» con el motivo si no hay clon local).
+- **Si falla**: si la pagina no define el tag → el CDN no se esta sirviendo (mirar `requestfailed`); si el
+  clon no tiene el SHA pineado → el clon esta atrasado (traerlo con `git fetch`).
+
+### Paso 5 - El gate y el push
+
+- **Que**: `deno task test:all` (build → check → pin → test:health → test:e2e). Los rojos de **caja negra
+  que ya estaban en HEAD** (sin red hacia el CDN) se comprueban contra el HEAD limpio, no se arreglan:
+  `git stash` + correr la prueba + `git stash pop` (ver `agents/runbooks/gate-verde-iswc.md`).
+- **Verificacion**: el gate en verde; el commit sin `Co-Authored-By:`; `git push origin HEAD:main` (si el push
+  choca: `git fetch` + rebase + repetir).
+- **Si falla**: si el rebase choca en ficheros **generados** (`dist/`, `demo/*.html`), no se resuelven a mano:
+  se hace el commit del codigo **sin** los generados, se rebasea, se reconstruye (`deno task build`) y se
+  committea el `dist` aparte («build(dist): el dist al dia»).
+
+### Paso 6 - Limpieza
+
+- **Que**: borrar los temporales (scripts de depuracion, `.tmp-scss/`) y nada mas.
+- **Verificacion**: `git status -s` solo deja lo del encargo.
+
+## Informe (formato fijo)
+
+```
+COMANDA KANBAN QA: <componente>
+- repo: <ruta>
+- componente: <ficheros .ts/.scss/.md/.json>
+- pagina de QA: <view/<tag>/index.html>
+- e2e: <fichero> · <n> pruebas
+- gate: build <ok|rojo> · check <ok|rojo> · pin <ok|rojo> · test:health <ok|rojo> · test:e2e <ok|rojo>
+- push: <hecho | NO (motivo)>
+- pendientes: <lista>
+```
