@@ -1,4 +1,4 @@
-import"../../../../_chunks/chunk-5WSULBDF.mjs";import{emit as n,IswcElement as a,define as l}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-element.min.mjs";var i='@charset "UTF-8";:host{display:block;font:inherit;color:var(--iswc-text)}.bridge{display:block;inline-size:100%}';var c=["rows","cols","measure","agg","format","decimals"];(()=>{class r extends a{static tag="iswc-pivot-table";static css=i;#t=null;constructor(){super(),this.shadowRoot.innerHTML=`
+import"../../../../_chunks/chunk-OH57H7HU.mjs";import{emit as n,IswcElement as a,define as l}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs";var i='@charset "UTF-8";:host{display:block;font:inherit;color:var(--iswc-text)}.bridge{display:block;inline-size:100%}';var c=["rows","cols","measure","agg","format","decimals"];(()=>{class r extends a{static tag="iswc-pivot-table";static css=i;#t=null;constructor(){super(),this.shadowRoot.innerHTML=`
         <div part="base" class="bridge">
           <slot></slot>
         </div>

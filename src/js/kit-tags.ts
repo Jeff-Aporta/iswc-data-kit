@@ -54,6 +54,55 @@ export const VIEW_TAGS: Record<string, readonly string[]> = {
 export type AppTag = string;
 export type Vista = string;
 
+/** Los tags de una vista del plugin (lista vacia si la vista no existe). */
+const tagsDeVista = (vista: string): readonly string[] => VIEW_TAGS[vista] ?? [];
+
+/**
+ * VISTAS que publica el plugin: nombre → `{titulo, ruta, tags, layout}`.
+ *
+ * La `ruta` es RELATIVA AL REPO (`view/panel/index.html`): el manifiesto (`plugin.json`) la publica y el
+ * gateway del kit la enruta (ruta publica → vista → tags). Los `tags` son los que la vista necesita.
+ */
+export const VISTAS: Record<string, { titulo: string; ruta: string; tags: readonly string[]; layout?: string }> = {
+  panel: {
+    titulo: 'Panel de datos (indicadores, tabla y metadatos)',
+    ruta: 'view/panel/index.html',
+    tags: [...tagsDeVista('panel'), 'iswc-stat-group', 'iswc-data-grid', 'iswc-meta-list'],
+    layout: 'panel',
+  },
+  estudio: {
+    titulo: 'Estudio de datos',
+    ruta: 'view/estudio/index.html',
+    tags: ['iswc-stat', 'iswc-chart'],
+  },
+  editores: {
+    titulo: 'Editores de diagramas',
+    ruta: 'view/editores/index.html',
+    tags: [...tagsDeVista('editores')],
+  },
+  vistas: {
+    titulo: 'Vistas de diagramas',
+    ruta: 'view/vistas/index.html',
+    tags: [...tagsDeVista('vistas')],
+  },
+};
+
+/** LAYOUTS (armazones) que publica el plugin: nombre → `{titulo, tags}`. */
+export const LAYOUTS: Record<string, { titulo: string; tags: readonly string[] }> = {
+  panel: {
+    titulo: 'Shell del panel de datos',
+    tags: [...tagsDeVista('panel')],
+  },
+};
+
+/** RUTAS públicas que abre el plugin: ruta → nombre de la vista que sirve. */
+export const RUTAS_PUBLICAS: Record<string, string> = {
+  '/panel': 'panel',
+  '/estudio': 'estudio',
+  '/editores': 'editores',
+  '/vistas': 'vistas',
+};
+
 /**
  * Rutas publicadas de los tags propios (relativas a `dist/cdn/`, sin extensión): TODOS viven bajo
  * `js/components/<prefijo>/<dominio>/…` (los transversales, los de las vistas y los de las páginas).

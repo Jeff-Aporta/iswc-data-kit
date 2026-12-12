@@ -13,6 +13,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
 - [gate-verde-iswc](agents/runbooks/gate-verde-iswc.md) — Dejar el gate de una app ISWC en verde cuando el typecheck ve el kit sin tipos (import map) y cuando las cajas negras de navegador fallan por no haber Edge.
+- [plugin-vistas-rutas](agents/runbooks/plugin-vistas-rutas.md) — Publicar en el plugin.json de una app ISWC sus vistas, su layout y sus rutas (el gateway del kit las enruta), y dejar el SHA del plugin pineado en el registro del kit.
 
 ## Especificaciones
 
