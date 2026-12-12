@@ -130,6 +130,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/panel/README.md) — Vista propia de la LIB `iswc-datos`: los componentes de datos (indicadores, tabla y metadatos)
 - [README](view/transfer/README.md) — Página de prueba del traspaso: los filtros por turno y por tipo de movimiento
 - [README](view/kanban/README.md) — Vista propia de la LIB `iswc-datos`: la comanda (los ítems con su nota y el bloqueo por grupo)
+- [README](view/trace-log/README.md) — Vista `trace-log` — la bitácora de webhooks: la carga útil que se envió y su resultado
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación

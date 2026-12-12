@@ -4,7 +4,7 @@
   "category": "data",
   "title": "&lt;iswc-trace-log&gt;",
   "titleHtml": false,
-  "description": "Log plegable de un proceso: tiempo, nivel, etapa, mensaje, duración y datos de cada paso.",
+  "description": "Log plegable de un proceso: tiempo, nivel, etapa, mensaje, duración y datos de cada paso; los webhooks añaden su carga útil y su resultado.",
   "storageKey": "docs-iswc-trace-log",
   "events": [
     {
@@ -17,7 +17,7 @@
     {
       "id": "intro",
       "title": "Uso",
-      "lede": "Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. Sirve para ver qué hizo, cuánto tardó y dónde falló.",
+      "lede": "Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. Los pasos de tipo webhook muestran la carga útil que se envió y el resultado que volvió.",
       "blocks": [
         {
           "kind": "demo",
@@ -30,7 +30,7 @@
               "control": "json",
               "prop": "props:eventos",
               "label": "eventos",
-              "default": "[\n  {\n    \"seq\": 1,\n    \"ts\": \"2026-10-31T10:00:00.000Z\",\n    \"ms\": 0,\n    \"nivel\": \"info\",\n    \"etapa\": \"entrada\",\n    \"mensaje\": \"Solicitud recibida\"\n  },\n  {\n    \"seq\": 2,\n    \"ts\": \"2026-10-31T10:00:00.120Z\",\n    \"ms\": 120,\n    \"nivel\": \"debug\",\n    \"etapa\": \"cache\",\n    \"mensaje\": \"Sin coincidencia en caché\",\n    \"datos\": {\n      \"clave\": \"pedido-42\"\n    }\n  },\n  {\n    \"seq\": 3,\n    \"ts\": \"2026-10-31T10:00:00.900Z\",\n    \"ms\": 900,\n    \"nivel\": \"warn\",\n    \"etapa\": \"proveedor\",\n    \"mensaje\": \"Respuesta lenta\",\n    \"dur\": 780\n  },\n  {\n    \"seq\": 4,\n    \"ts\": \"2026-10-31T10:00:01.300Z\",\n    \"ms\": 1300,\n    \"nivel\": \"error\",\n    \"etapa\": \"guardado\",\n    \"mensaje\": \"No se pudo escribir\",\n    \"dur\": 400\n  }\n]"
+              "default": "[\n  {\n    \"seq\": 1,\n    \"ts\": \"2026-10-31T10:00:00.000Z\",\n    \"ms\": 0,\n    \"nivel\": \"info\",\n    \"etapa\": \"entrada\",\n    \"mensaje\": \"Solicitud recibida\"\n  },\n  {\n    \"seq\": 2,\n    \"ts\": \"2026-10-31T10:00:00.120Z\",\n    \"ms\": 120,\n    \"nivel\": \"debug\",\n    \"etapa\": \"cache\",\n    \"mensaje\": \"Sin coincidencia en caché\",\n    \"datos\": {\n      \"clave\": \"pedido-42\"\n    }\n  },\n  {\n    \"seq\": 3,\n    \"ts\": \"2026-10-31T10:00:00.900Z\",\n    \"ms\": 900,\n    \"nivel\": \"warn\",\n    \"etapa\": \"proveedor\",\n    \"mensaje\": \"Respuesta lenta\",\n    \"dur\": 780\n  },\n  {\n    \"seq\": 4,\n    \"ts\": \"2026-10-31T10:00:01.300Z\",\n    \"ms\": 1300,\n    \"nivel\": \"error\",\n    \"etapa\": \"guardado\",\n    \"mensaje\": \"No se pudo escribir\",\n    \"dur\": 400\n  },\n  {\n    \"seq\": 5,\n    \"ts\": \"2026-10-31T10:00:01.800Z\",\n    \"ms\": 1800,\n    \"nivel\": \"info\",\n    \"etapa\": \"webhook\",\n    \"mensaje\": \"Pedido enviado a la plataforma\",\n    \"tipo\": \"webhook\",\n    \"destino\": \"https://api.toteat.co/hooks/pedidos\",\n    \"carga\": {\n      \"pedido\": \"A-1042\",\n      \"total\": 42800\n    },\n    \"resultado\": {\n      \"estado\": 200,\n      \"ms\": 180,\n      \"cuerpo\": {\n        \"ok\": true,\n        \"id\": \"evt_91\"\n      }\n    }\n  }\n]"
             },
             {
               "control": "text",
@@ -65,6 +65,27 @@
         {
           "kind": "html",
           "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>Depuración y QA de un proceso, en vivo o al terminar.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>Historial para el usuario final: <code class=\"code\">iswc-timeline</code>.</iswc-callout>"
+        },
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-trace-log id=\"w\" titulo=\"Webhook rechazado\" abierto></iswc-trace-log>"
+          ],
+          "target": "#w",
+          "controls": [
+            {
+              "control": "json",
+              "prop": "props:eventos",
+              "label": "eventos",
+              "default": "[\n  {\n    \"seq\": 1,\n    \"ts\": \"2026-10-31T10:00:00.000Z\",\n    \"ms\": 0,\n    \"nivel\": \"warn\",\n    \"etapa\": \"webhook\",\n    \"mensaje\": \"El proveedor rechazó la llamada\",\n    \"tipo\": \"webhook\",\n    \"destino\": \"https://api.toteat.co/hooks/pedidos\",\n    \"carga\": {\n      \"pedido\": \"A-1042\"\n    },\n    \"resultado\": {\n      \"estado\": 422,\n      \"ms\": 96,\n      \"cuerpo\": {\n        \"error\": \"total invalido\"\n      }\n    }\n  }\n]"
+            },
+            {
+              "control": "text",
+              "prop": "attr:titulo",
+              "label": "titulo",
+              "default": "Webhook rechazado"
+            }
+          ]
         }
       ]
     }
