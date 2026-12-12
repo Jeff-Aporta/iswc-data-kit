@@ -106,6 +106,23 @@ cd <repo-de-la-app> && DENO_DIR=/tmp/deno-cache deno task test:health 2>&1 | gre
 **Verificación**: dos cifras separadas: errores de `check` y rojos de `test:health`.
 **Si falla**: si `check` no corre por falta de red → el pin no está publicado; se avisa y se para.
 
+### Paso 2 bis — El rojo es del entorno: la prueba de que YA estaba en HEAD
+
+Un rojo de caja negra en una maquina sin red no se arregla tocando el codigo: se **prueba** que ya estaba.
+Se corre la MISMA prueba sobre un worktree limpio del commit base (el `dist/cdn` va versionado, asi que
+el worktree trae el bundle viejo):
+
+```bash
+cd <repo-de-la-app> && git worktree add /tmp/base-gate HEAD
+cd /tmp/base-gate && DENO_DIR=/tmp/deno-cache deno run -A agents/scripts/gate/test-health.mjs --solo=<id-de-la-prueba> --sin-cooldown
+cd <repo-de-la-app> && git worktree remove /tmp/base-gate --force
+```
+
+**Verificación**: la misma prueba sale ROJA en el worktree limpio → el rojo es de entorno (o ya estaba), no del
+cambio en curso. Sale VERDE → el rojo es mio: se arregla.
+**Si falla**: el worktree base necesita el `dist/cdn` del repo (va versionado: no hay que compilar). Si el
+`git worktree add` choca con otro agente, se usa otra ruta (`/tmp/base-gate-<agente>`) y se borra al terminar.
+
 ### Paso 3 — Import map: que Deno vea los tipos del kit
 
 ```bash
