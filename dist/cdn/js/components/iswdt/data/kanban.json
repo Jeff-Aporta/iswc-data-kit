@@ -95,6 +95,31 @@
       ]
     },
     {
+      "id": "comanda",
+      "title": "Comanda (ítems y bloqueo por grupo)",
+      "lede": "Cada tarjeta es una comanda: sus <strong>ítems</strong> con su nota de cocción. Con <code>group-block</code> la comanda <strong>no avanza</strong> si su grupo no está completo (todas en la misma etapa y todas listas).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-kanban id=\"kb-comanda\" next-button group-block>",
+            "  <iswc-kanban-column title=\"En cocina\" next-label=\"A montaje\">",
+            "    <iswc-kanban-card heading=\"Entradas\" group=\"M-1\" items='[{\"nombre\":\"Ensalada de tomate\",\"cantidad\":2,\"nota\":\"sin mayonesa\"}]'>",
+            "      El pan, aparte.",
+            "    </iswc-kanban-card>",
+            "    <iswc-kanban-card heading=\"Postre\" group=\"M-2\" items='[{\"nombre\":\"Tarta de limón\",\"nota\":\"sin gluten\",\"hecho\":true}]'>",
+            "      Ya está listo.",
+            "    </iswc-kanban-card>",
+            "  </iswc-kanban-column>",
+            "  <iswc-kanban-column title=\"En montaje\"></iswc-kanban-column>",
+            "</iswc-kanban>",
+            "<p>Los ítems se marcan con su casilla; mientras falte alguno, la tarjeta no pasa de etapa (el botón queda deshabilitado y sale el aviso).</p>"
+          ],
+          "target": "#kb-comanda"
+        }
+      ]
+    },
+    {
       "id": "reference",
       "title": "Referencia",
       "blocks": [
@@ -157,6 +182,18 @@
             [
               "<code>without-shadow</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
               "Sin sombra. (valor por defecto)"
+            ],
+            [
+              "<code>group-block</code>",
+              "La tarjeta no avanza si su grupo no está completo."
+            ],
+            [
+              "<code>items</code>",
+              "Los ítems de la comanda (JSON): <code>[{ nombre, cantidad?, nota?, hecho? }]</code>."
+            ],
+            [
+              "<code>ready</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "La tarjeta está lista aunque tenga ítems por terminar."
             ]
           ]
         },
@@ -182,6 +219,14 @@
             [
               "<code>iswc-kanban-cancelled</code>",
               "La tarjeta ya está cancelada y fuera del flujo. <code>detail: { card, host, by, reason, at }</code>."
+            ],
+            [
+              "<code>iswc-kanban-item-change</code>",
+              "Un ítem de la comanda se ha terminado. <code>detail: { card, index, nombre, hecho }</code>."
+            ],
+            [
+              "<code>iswc-kanban-blocked</code>",
+              "La tarjeta no avanza: su grupo no está completo. <code>detail: { cards, to, missing, reason }</code>."
             ]
           ]
         }
@@ -284,6 +329,24 @@
             "type": "boolean",
             "default": "false",
             "desc": "Sin sombra."
+          },
+          {
+            "name": "<code>group-block</code>",
+            "type": "boolean",
+            "default": "false",
+            "desc": "La tarjeta no avanza si su grupo no está completo."
+          },
+          {
+            "name": "<code>items</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Los ítems de la comanda (JSON)."
+          },
+          {
+            "name": "<code>ready</code>",
+            "type": "boolean",
+            "default": "false",
+            "desc": "La tarjeta está lista aunque tenga ítems por terminar."
           }
         ]
       },
@@ -292,6 +355,14 @@
           {
             "evento": "<code>iswc-kanban-card-click</code>",
             "cuando": "Click. <code>detail: { card, column }</code>."
+          },
+          {
+            "evento": "<code>iswc-kanban-item-change</code>",
+            "cuando": "Un ítem se ha terminado. <code>detail: { card, index, nombre, hecho }</code>."
+          },
+          {
+            "evento": "<code>iswc-kanban-blocked</code>",
+            "cuando": "La tarjeta no avanza: su grupo no está completo. <code>detail: { cards, to, missing, reason }</code>."
           }
         ]
       },

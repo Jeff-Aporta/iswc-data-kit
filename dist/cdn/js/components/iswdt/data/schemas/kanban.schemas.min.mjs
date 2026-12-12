@@ -1,0 +1,1 @@
+import{z as n}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs";var e=n.object({nombre:n.string().min(1),cantidad:n.number().int().positive().optional(),nota:n.string().optional(),hecho:n.boolean().optional()}),t=n.array(e).max(50);export{e as ItemComandaSchema,t as ItemsComandaSchema};

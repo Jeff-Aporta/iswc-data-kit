@@ -13,7 +13,7 @@
   },
   {
     "tag": "iswc-kanban",
-    "file": "../js/components/iswdt/data/kanban.json?v=c33c6873"
+    "file": "../js/components/iswdt/data/kanban.json?v=3af7bd95"
   },
   {
     "tag": "iswc-meta-list",
@@ -45,7 +45,7 @@
   },
   {
     "tag": "iswc-kanban-card",
-    "file": "../js/components/iswdt/data/kanban-card.json?v=a21249b8"
+    "file": "../js/components/iswdt/data/kanban-card.json?v=16c91b00"
   },
   {
     "tag": "iswc-kanban-column",
