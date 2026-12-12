@@ -1,17 +1,24 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@std/assert@1": "1.0.19",
+    "jsr:@std/assert@^1.0.19": "1.0.19",
+    "jsr:@std/async@^1.5.1": "1.5.1",
     "jsr:@std/cli@^1.0.32": "1.0.32",
+    "jsr:@std/data-structures@^1.1.3": "1.1.3",
     "jsr:@std/encoding@^1.0.11": "1.0.11",
     "jsr:@std/fmt@^1.0.10": "1.0.10",
     "jsr:@std/fs@^1.0.24": "1.0.24",
     "jsr:@std/html@^1.0.7": "1.0.7",
     "jsr:@std/http@1": "1.1.4",
+    "jsr:@std/internal@^1.0.12": "1.0.14",
     "jsr:@std/internal@^1.0.14": "1.0.14",
     "jsr:@std/media-types@^1.1.0": "1.1.0",
     "jsr:@std/net@^1.0.7": "1.0.7",
+    "jsr:@std/path@^1.1.5": "1.1.6",
     "jsr:@std/path@^1.1.6": "1.1.6",
     "jsr:@std/streams@^1.2.0": "1.2.0",
+    "jsr:@std/testing@1": "1.0.21",
     "npm:@browserbasehq/stagehand@4.1.0": "4.1.0",
     "npm:@types/node@^22.20.5": "22.20.5",
     "npm:esbuild@0.28.1": "0.28.1",
@@ -22,8 +29,20 @@
     "npm:zod@^4.4.3": "4.4.3"
   },
   "jsr": {
+    "@std/assert@1.0.19": {
+      "integrity": "eaada96ee120cb980bc47e040f82814d786fe8162ecc53c91d8df60b8755991e",
+      "dependencies": [
+        "jsr:@std/internal@^1.0.12"
+      ]
+    },
+    "@std/async@1.5.1": {
+      "integrity": "c82455dc70cab29a0adf3ac8075db934785bffdd3902af5afcf25d21a74cfd86"
+    },
     "@std/cli@1.0.32": {
       "integrity": "188b3a100d6202d64e3f5bd3d799c7fa4f6d77f92cc65eb7f641c1fa0aa92a66"
+    },
+    "@std/data-structures@1.1.3": {
+      "integrity": "a5ec67199e79ee5b29123474d93fa9a47701ec08a4ef3bd1b623a36476306c5b"
     },
     "@std/encoding@1.0.11": {
       "integrity": "e7cef2f0b3153bccc17431e7c864a1de03a4b6d9647389c43e08aaa775d37385"
@@ -32,7 +51,10 @@
       "integrity": "90dfba288802ac6de82fb31d0917eb9e4450b9925b954d5e51fc29ac07419db5"
     },
     "@std/fs@1.0.24": {
-      "integrity": "f3061b45b81673a2bece689da041df32d174be064c89eb6397fb5718d3fb7877"
+      "integrity": "f3061b45b81673a2bece689da041df32d174be064c89eb6397fb5718d3fb7877",
+      "dependencies": [
+        "jsr:@std/path@^1.1.5"
+      ]
     },
     "@std/html@1.0.7": {
       "integrity": "175c818905a6e75743c69c251395e273d82698e58cfe7dd76268d70e28b8d8fe"
@@ -47,7 +69,7 @@
         "jsr:@std/html",
         "jsr:@std/media-types",
         "jsr:@std/net",
-        "jsr:@std/path",
+        "jsr:@std/path@^1.1.6",
         "jsr:@std/streams"
       ]
     },
@@ -63,11 +85,22 @@
     "@std/path@1.1.6": {
       "integrity": "c68485c2a4dfbb5ae3cc74fae4e8c4e5d874cf8a8ed12927917235c758b46cbe",
       "dependencies": [
-        "jsr:@std/internal"
+        "jsr:@std/internal@^1.0.14"
       ]
     },
     "@std/streams@1.2.0": {
       "integrity": "256b934254778f2bf45f5713b934209ff29e9b4b7fd4ec095219966813758c5f"
+    },
+    "@std/testing@1.0.21": {
+      "integrity": "a0d14b2519005242821565091127c7d6fa96ca1b330e84e9249afcd602ee764f",
+      "dependencies": [
+        "jsr:@std/assert@^1.0.19",
+        "jsr:@std/async",
+        "jsr:@std/data-structures",
+        "jsr:@std/fs",
+        "jsr:@std/internal@^1.0.14",
+        "jsr:@std/path@^1.1.6"
+      ]
     }
   },
   "npm": {
@@ -910,6 +943,7 @@
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pan-zoom.ts": "fe079e2dbe2b444881d3fb53d5e78190c0deeeeadb6e8a37a8cf152013cca925",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/path-turtle.ts": "5fe240f170f8aed3835525874455acea5ac0ca0ab8f9990cf2d66dbf942f6141",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.ts": "a7cb36c650f9324701c21af75c9c58b8b10f059bb3c2b75fdd602c83ece97cc9",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.ts": "ae08f7d3dba8a23a1f3044e74fdccc61834425afe891f655ae5ffe9ab4c82e83",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/position.ts": "57ebccc36733ceda01f1f0a8be91e3b8cc83e83ea1d6d21074fdeaf90981609a",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/position/auto-size.min.mjs": "490e2991ad992f0942e04a7ed908f8c0f5c14b747e403c30516b963af1b82359",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/position/auto-size.ts": "3cb3ca46f61932013a111a5ec35807211d7d461c918dea80310136fa65543de8",
@@ -1184,6 +1218,10 @@
     "https://deno.land/std@0.224.0/internal/diff.ts": "6234a4b493ebe65dc67a18a0eb97ef683626a1166a1906232ce186ae9f65f4e6",
     "https://deno.land/std@0.224.0/internal/format.ts": "0a98ee226fd3d43450245b1844b47003419d34d210fa989900861c79820d21c2",
     "https://deno.land/std@0.224.0/internal/mod.ts": "534125398c8e7426183e12dc255bb635d94e06d0f93c60a297723abe69d3b22e",
+    "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/cdn/schemas/gateway.schemas.ts": "fbf694db3f6368ee8d8a1afd5bb9f9dd91aee12844f3d844f7aa84aae33e1a3d",
+    "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/cdn/schemas/loader.schemas.ts": "2373173f4727d5a5a134fdbe208c6f101932f3bb4a8eac9b20cc969f46924b4c",
+    "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/cdn/schemas/plugin-externo.schemas.ts": "ee13b14941186de708fcfce1e204324e4eab489dd34167a095b8a69f6e91a544",
+    "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/cdn/schemas/plugin.schemas.ts": "eae84f93a0348ddab7ad6ef7415014ab9decf598cd84e441e03376d2a86400c4",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/previews/_kit/schemas/anatomia.schemas.ts": "6cf44f79c5838e0e34b8ad53ff3c1a8369ab961b0255785a5284d2b50a5fecc7",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/previews/_kit/schemas/component.schemas.ts": "0cb6f474b2fa76fd63c7478efeebb68daccf7237563327e6b2c05404a63748d4",
     "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/4c5653218b2d2eb12fb317723bd92c47f788fc1d/src/previews/_kit/schemas/eventos.schemas.ts": "6b537e2e32997f24f98873aa786877ac6d41e9c78b266e6f50929687cfddcf22",

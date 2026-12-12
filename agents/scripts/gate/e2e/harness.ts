@@ -40,12 +40,30 @@ type Pagina = {
 };
 
 /**
+ * ¿El CDN del kit lo sirve un ESPEJO LOCAL (resuelve a 127.0.0.1)? Entonces el navegador necesita la
+ * excepción de su certificado: Chromium no usa el almacén del sistema y, sin la excepción, la página
+ * de prueba se queda en blanco (`ERR_CERT_AUTHORITY_INVALID`). Con el CDN de verdad, nada cambia.
+ */
+const esEspejoLocal = async (): Promise<boolean> => {
+  const url = Deno.env.get('E2E_ESPEJO_CDN') ?? 'https://cdn.jsdelivr.net/';
+  const host = url.replace(/^https?:\/\//, '').split('/')[0] ?? '';
+  if (!host) return false;
+  try {
+    const direcciones = await Deno.resolveDns(host, 'A');
+    return direcciones.some((a) => a === '127.0.0.1' || a === '::1');
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Abre la ruta (relativa a la raíz de la app) y espera a que el arranque marque `data-app-ready`.
  * `llm`: credenciales de `credencialesMiniMax()` para usar `stagehand.act()`/`extract()` (fuera del gate).
  */
 export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesMiniMax } = {}) {
   const base = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
-  const browser = await localBrowser.launch({ headless: Deno.env.get('E2E_HEADLESS') !== 'false', executablePath: rutaEdge() });
+  const args = (await esEspejoLocal()) ? ['--ignore-certificate-errors'] : [];
+  const browser = await localBrowser.launch({ headless: Deno.env.get('E2E_HEADLESS') !== 'false', executablePath: rutaEdge(), args });
   // Stagehand 4.1 exige adjuntar el navegador antes de usar su contexto. Sin modelo por defecto: el gate
   // no usa act()/extract(); con `llm`, el modelo es MiniMax con la clave de dev-token.json.
   const stagehand = await Stagehand.create({

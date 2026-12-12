@@ -42,6 +42,14 @@
 
 .search { padding: 0.5em; border-bottom: 1px solid var(--border); iswc-input { inline-size: 100%; } &[hidden] { display: none; }; }
 
+/* El local de cada lista (el traspaso entre locales): un desplegable por panel. */
+.locals {
+  padding: 0.5em;
+  border-bottom: 1px solid var(--border);
+  iswc-select { inline-size: 100%; }
+  &[hidden] { display: none; }
+}
+
 .list {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -77,7 +85,7 @@
 @container (max-width: 32em) {
   .transfer { grid-template-columns: minmax(0, 1fr); }
   .controls { flex-direction: row; justify-content: center; }
-  .ctrl { rotate: 90deg; }
+  .ctrl:not([data-action="send"]) { rotate: 90deg; }
 }
 
 

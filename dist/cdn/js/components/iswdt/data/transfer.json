@@ -4,17 +4,27 @@
   "category": "data",
   "title": "&lt;iswc-transfer&gt;",
   "titleHtml": false,
-  "description": "Doble lista para pasar elementos de una lista disponible a una seleccionada y viceversa, con filtros por cualquier atributo del item (turno, tipo de movimiento…).",
+  "description": "Doble lista para pasar elementos de una lista disponible a una seleccionada y viceversa, con filtros por cualquier atributo del item (turno, tipo de movimiento…) y traspaso entre locales (origen y destino en locales distintos).",
   "storageKey": "docs-iswc-transfer",
   "events": [
     {
       "name": "iswc-transfer-change",
-      "detail": "{ source: number; target: number; values: string[] }",
+      "detail": "{ source: number; target: number; values: string[]; item?: HTMLElement; filters: TransferFilters; sourceLocal: string; targetLocal: string }",
       "cancelable": false
     },
     {
       "name": "iswc-transfer-filter",
       "detail": "{ attributes: string[]; filters: TransferFilters; visible: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-transfer-local-change",
+      "detail": "{ source: string; target: string; panel: 'source' | 'target' }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-transfer-send",
+      "detail": "{ origen: string; destino: string; items: string[] }",
       "cancelable": false
     }
   ],
@@ -144,6 +154,59 @@
       ]
     },
     {
+      "id": "locales",
+      "title": "Traspaso entre locales",
+      "lede": "Con <code class=\"code\">locales=\"l1,l2,l3\"</code> cada panel es un local y cada item lleva el suyo: al mover un item, cambia de local.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-transfer id=\"tr3\" source-title=\"Existencias en el origen\" target-title=\"Existencias en el destino\"",
+            "            locales=\"l1,l2,l3\" local-labels=\"Centro,Norte,Sur\" source-local=\"l1\" target-local=\"l2\" searchable>",
+            "            <iswc-transfer-item value=\"e1\" local=\"l1\">Harina</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"e2\" local=\"l1\">Azucar</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"e3\" local=\"l2\">Aceite</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"e4\" local=\"l3\">Sal</iswc-transfer-item>",
+            "          </iswc-transfer>",
+            "          <p id=\"tr3Log\">Locales: <code class=\"code\">l1 &rarr; l2</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:locales",
+              "label": "locales"
+            },
+            {
+              "control": "text",
+              "prop": "attr:local-labels",
+              "label": "local-labels"
+            },
+            {
+              "control": "text",
+              "prop": "attr:source-local",
+              "label": "source-local"
+            },
+            {
+              "control": "text",
+              "prop": "attr:target-local",
+              "label": "target-local"
+            },
+            {
+              "control": "boolean",
+              "prop": "attr:without-local-selectors",
+              "label": "without-local-selectors"
+            },
+            {
+              "control": "boolean",
+              "prop": "attr:without-send",
+              "label": "without-send"
+            }
+          ],
+          "target": "#tr3"
+        }
+      ]
+    },
+    {
       "id": "disabled",
       "title": "Disabled",
       "lede": "Con <code class=\"code\">disabled</code> en algunos items.",
@@ -244,6 +307,30 @@
           ],
           "rows": [
             [
+              "<code>locales</code>",
+              "Locales disponibles (ids separados por comas)."
+            ],
+            [
+              "<code>local-labels</code>",
+              "Nombre visible de cada local."
+            ],
+            [
+              "<code>source-local</code>",
+              "Local del panel de origen."
+            ],
+            [
+              "<code>target-local</code>",
+              "Local del panel de destino."
+            ],
+            [
+              "<code>without-local-selectors</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "Oculta los desplegables de local."
+            ],
+            [
+              "<code>without-send</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "Oculta el boton de enviar."
+            ],
+            [
               "<code>value</code>",
               "Identificador del item."
             ],
@@ -254,6 +341,10 @@
             [
               "<code>disabled</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
               "No se puede mover. (valor por defecto)"
+            ],
+            [
+              "<code>local</code>",
+              "Local al que pertenece el item."
             ]
           ]
         },
@@ -275,6 +366,14 @@
             [
               "<code>iswc-transfer-filter</code>",
               "Cambia un filtro. <code>detail: { attributes, filters, visible }</code>."
+            ],
+            [
+              "<code>iswc-transfer-local-change</code>",
+              "Cambia el local de un panel. <code>detail: { source, target, panel }</code>."
+            ],
+            [
+              "<code>iswc-transfer-send</code>",
+              "Envia el traspaso entre locales. <code>detail: { origen, destino, items }</code>."
             ]
           ]
         }
@@ -287,7 +386,8 @@
         "content": [
           "Doble lista de selección tipo Material/Ant. Mueve elementos entre",
           "          origen y destino con botones, click individual, filtro de búsqueda,",
-          "          límite máximo configurable y filtros por atributo del item."
+          "          límite máximo configurable, filtros por atributo del item y",
+          "          traspaso entre locales (cada panel es un local)."
         ]
       },
       "atributos": {
@@ -327,6 +427,48 @@
             "type": "number",
             "default": "—",
             "desc": "Máximo de items en target."
+          },
+          {
+            "name": "<code>locales</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Locales disponibles (ids separados por comas)."
+          },
+          {
+            "name": "<code>local-labels</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Nombre visible de cada local."
+          },
+          {
+            "name": "<code>source-local</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Local del panel de origen."
+          },
+          {
+            "name": "<code>target-local</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Local del panel de destino."
+          },
+          {
+            "name": "<code>without-local-selectors</code>",
+            "type": "boolean",
+            "default": "false",
+            "desc": "Oculta los desplegables de local."
+          },
+          {
+            "name": "<code>without-send</code>",
+            "type": "boolean",
+            "default": "false",
+            "desc": "Oculta el boton de enviar."
+          },
+          {
+            "name": "<code>local</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Local al que pertenece el item."
           },
           {
             "name": "<code>value</code>",
@@ -375,6 +517,14 @@
           {
             "evento": "<code>iswc-transfer-filter</code>",
             "cuando": "Cambia un filtro. <code>detail: { attributes, filters, visible }</code>."
+          },
+          {
+            "evento": "<code>iswc-transfer-local-change</code>",
+            "cuando": "Cambia el local de un panel. <code>detail: { source, target, panel }</code>."
+          },
+          {
+            "evento": "<code>iswc-transfer-send</code>",
+            "cuando": "Envia el traspaso entre locales. <code>detail: { origen, destino, items }</code>."
           }
         ]
       },

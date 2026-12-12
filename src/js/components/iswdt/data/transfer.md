@@ -62,16 +62,25 @@ import './transfer.js';
 | `filter-attributes` | string | Atributos del item que filtran (separados por comas): `turno,tipo`. |
 | `filter-labels` | string | Etiqueta visible de cada filtro (en el mismo orden). |
 | `filter-values` | string | Valor inicial de cada filtro: `turno=t1,tipo=egreso`. |
+| `locales` | string | Locales disponibles (ids separados por comas): `l1,l2,l3`. |
+| `local-labels` | string | Nombre visible de cada local (en el mismo orden). |
+| `source-local` | string | Local del panel de origen (por defecto, el primero de `locales`). |
+| `target-local` | string | Local del panel de destino (por defecto, el segundo de `locales`). |
+| `without-local-selectors` | boolean | Fuente define default/restricción. |
+| `without-send` | boolean | Fuente define default/restricción. |
 | `value` | string | Valor de `<iswc-transfer-item>`. |
 | `selected` | boolean | Fuente define default/restricción. |
 | `disabled` | boolean | Fuente define default/restricción. |
+| `local` | string | Local al que pertenece `<iswc-transfer-item>`. |
 
 #### Propiedades públicas
 
 | Propiedad | Acceso | Notas |
 | --- | --- | --- |
-| `values` | solo lectura | Declarada por clase. |
+| `values` | solo lectura | Los valores del panel de destino. |
 | `filters` | lectura y escritura | Filtros activos: atributo → valor (vacío = todos). |
+| `sourceLocal` | lectura y escritura | Local del panel de origen. |
+| `targetLocal` | lectura y escritura | Local del panel de destino. |
 
 ### Métodos
 
@@ -91,15 +100,20 @@ import './transfer.js';
 
 | Evento | detail | cancelable |
 | --- | --- | --- |
-| `iswc-transfer-change` | `{ source: number; target: number; values: string[]; item?: HTMLElement; filters: TransferFilters }` | no |
+| `iswc-transfer-change` | `{ source: number; target: number; values: string[]; item?: HTMLElement; filters: TransferFilters; sourceLocal: string; targetLocal: string }` | no |
 | `iswc-transfer-filter` | `{ attributes: string[]; filters: TransferFilters; visible: number }` | no |
+| `iswc-transfer-local-change` | `{ source: string; target: string; panel: 'source' \| 'target' }` | no |
+| `iswc-transfer-send` | `{ origen: string; destino: string; items: string[] }` | no |
 
 <!-- /eventos -->
 
 
 | Evento | Descripción |
 | --- | --- |
-| `iswc-transfer-change` | Evento personalizado del componente (transfer change). |
+| `iswc-transfer-change` | Cambia la selección: llega al panel de destino o vuelve al de origen. |
+| `iswc-transfer-filter` | Cambia un filtro. |
+| `iswc-transfer-local-change` | Cambia el local de un panel. |
+| `iswc-transfer-send` | Envía el traspaso entre locales (origen y destino distintos). |
 
 
 <details>
@@ -132,6 +146,7 @@ Propiedades públicas aparecen en tabla anterior; APIs heredadas se verifican en
 | `count` | Personalizable con `::part(count)`. |
 | `search` | Personalizable con `::part(search)`. |
 | `list` | Personalizable con `::part(list)`. |
+| `locals` | La fila del desplegable de local de cada panel. |
 | `controls` | Personalizable con `::part(controls)`. |
 | `item` | Personalizable con `::part(item)`. |
 | `sr-status` | Region `aria-live` para anuncios a lectores de pantalla (oculta visualmente). |
@@ -219,9 +234,30 @@ aplica encima. Los botones centrales mueven **solo los items que pasan los filtr
 - La propiedad `filters` (lectura y escritura) expone los filtros activos.
 - El evento `iswc-transfer-filter` avisa de cada cambio de filtro.
 
+## Traspaso entre locales
+
+Con `locales` el traspaso trabaja por locales: cada panel es un local y cada item lleva el suyo (el atributo
+`local`). El panel de origen muestra los items del local de origen, el de destino los del local de destino; al
+mover un item, este cambia de local. Los items de un tercer local no se ven hasta que se elige ese local.
+
+```html
+<iswc-transfer locales="l1,l2,l3" local-labels="Centro,Norte,Sur" source-local="l1" target-local="l2" searchable>
+  <iswc-transfer-item value="e1" local="l1">Harina</iswc-transfer-item>
+  <iswc-transfer-item value="e3" local="l2">Aceite</iswc-transfer-item>
+  <iswc-transfer-item value="e4" local="l3">Sal</iswc-transfer-item>
+</iswc-transfer>
+```
+
+- `source-local` y `target-local` son los locales de cada panel (por defecto, el primero y el segundo de `locales`).
+- Cada panel pinta su desplegable de local (con el nombre de `local-labels`); `without-local-selectors` lo esconde.
+- Mover un item le pone el local del panel al que pasa (y marca `selected`).
+- Con origen y destino en locales distintos aparece el botón de enviar: avisa con `iswc-transfer-send`
+  (`origen`, `destino` e `items`); `without-send` lo esconde.
+- Sin `locales` el componente se comporta como siempre: las dos listas las parte `selected`.
+
 ## Accesibilidad
 
-Cada elemento se enfoca con Tab y pasa a la otra lista con Enter o Espacio; el foco lo acompaña. Un elemento `disabled` no se mueve ni recibe foco. Con `max-target` alcanzado, el paso a destino se bloquea y se anuncia. Los botones centrales mueven **todos** los elementos habilitados (los que pasan los filtros, si hay filtros). Cada desplegable de filtro lleva su etiqueta visible; el cambio de filtro se anuncia por la región `aria-live`. ARIA detectado: `aria-label`, `aria-multiselectable`, `aria-hidden`, `aria-disabled`.
+Cada elemento se enfoca con Tab y pasa a la otra lista con Enter o Espacio; el foco lo acompaña. Un elemento `disabled` no se mueve ni recibe foco. Con `max-target` alcanzado, el paso a destino se bloquea y se anuncia. Los botones centrales mueven **todos** los elementos habilitados (los que pasan los filtros, si hay filtros). Cada desplegable de filtro lleva su etiqueta visible; el cambio de filtro se anuncia por la región `aria-live`. Cada desplegable de local lleva su etiqueta visible («Local de origen» / «Local de destino»); el cambio de local y el envío del traspaso también se anuncian por la región `aria-live`. El botón de enviar se desactiva cuando el destino está vacío. ARIA detectado: `aria-label`, `aria-multiselectable`, `aria-hidden`, `aria-disabled`.
 
 ## Ejemplo avanzado
 
@@ -249,6 +285,8 @@ Cada elemento se enfoca con Tab y pasa a la otra lista con Enter o Espacio; el f
 - Booleano se activa por presencia; no usar `attr="false"` salvo contrato explícito.
 - Leer callers/shared antes de cambiar; corregir raíz común.
 - No modificar API basándose solo en preview.
+- Con `locales`, el local manda: el item cambia de local al moverse (no pongas `selected` a mano para moverlo).
+- Sin `locales`, el comportamiento es el de siempre (las dos listas las parte `selected`): no lo cambies.
 
 ## Fuentes
 

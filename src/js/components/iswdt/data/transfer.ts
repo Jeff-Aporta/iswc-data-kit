@@ -23,6 +23,12 @@ registrarTerminos('es', {
   transferItemMoved: (label: unknown, destino: unknown) => `${String(label)} movido a ${String(destino)}`,
   transferFilterApplied: (label: unknown, value: unknown, n: unknown) => `Filtro ${String(label)}: ${String(value)} (${String(n)} elementos visibles)`,
   transferFilterCleared: (label: unknown) => `Filtro ${String(label)}: todos`,
+  transferSourceLocal: 'Local de origen',
+  transferTargetLocal: 'Local de destino',
+  transferSend: 'Enviar el traspaso',
+  transferSendEmpty: 'No hay nada que enviar',
+  transferLocalChanged: (panel: unknown, local: unknown) => `${String(panel) === 'source' ? 'Local de origen' : 'Local de destino'}: ${String(local)}`,
+  transferSent: (origen: unknown, destino: unknown, n: unknown) => `Traspaso enviado de ${String(origen)} a ${String(destino)}: ${String(n)} elementos`,
 });
 
 /**
@@ -51,18 +57,27 @@ registrarTerminos('es', {
  *   filter-attributes  string   — atributos del item que filtran (separados por comas).
  *   filter-labels      string   — etiqueta de cada filtro (mismo orden).
  *   filter-values      string   — valor inicial de cada filtro ("turno=t1,tipo=egreso").
+ *   locales            string   — locales disponibles (ids separados por comas).
+ *   local-labels       string   — nombre visible de cada local (mismo orden).
+ *   source-local       string   — local del panel de origen.
+ *   target-local       string   — local del panel de destino.
+ *   without-local-selectors boolean — sin desplegables de local.
+ *   without-send       boolean  — sin botón de enviar.
  *
  * Atributos <iswc-transfer-item>
  *   value        string
  *   disabled     boolean
+ *   local        string   — local al que pertenece el item.
  *
  * Slots
  *   <iswc-transfer-item>
  *     (default)   label.
  *
  * Eventos
- *   iswc-transfer-change  detail: { item, source, target, values, filters }
- *   iswc-transfer-filter  detail: { attributes, filters, visible }
+ *   iswc-transfer-change      detail: { item, source, target, values, filters, sourceLocal, targetLocal }
+ *   iswc-transfer-filter      detail: { attributes, filters, visible }
+ *   iswc-transfer-local-change detail: { source, target, panel }
+ *   iswc-transfer-send        detail: { origen, destino, items }
  */
 (() => {
   const TRANSFER_TEMPLATE = document.createElement('template');
@@ -74,6 +89,7 @@ registrarTerminos('es', {
           <span class="title" part="title">Source</span>
           <span class="count" part="count">0</span>
         </div>
+        <div class="locals" part="locals" hidden></div>
         <div class="search" part="search">
           <iswc-input type="search" density="compact" placeholder="Buscar…" aria-label="Buscar" clearable></iswc-input>
         </div>
@@ -86,12 +102,16 @@ registrarTerminos('es', {
         <iswc-button class="ctrl" data-action="to-source" variant="soft" color="neutral" padding="square" aria-label="Mover todos a origen" title="Mover todos a origen">
           <iswc-icon slot="start" icon="mdi:chevron-double-left" aria-hidden="true"></iswc-icon>
         </iswc-button>
+        <iswc-button class="ctrl" data-action="send" variant="soft" color="brand" padding="square" aria-label="Enviar el traspaso" title="Enviar el traspaso" hidden>
+          <iswc-icon slot="start" icon="mdi:check" aria-hidden="true"></iswc-icon>
+        </iswc-button>
       </div>
       <div class="pane target" part="pane">
         <div class="pane-head" part="pane-head">
           <span class="title" part="title">Target</span>
           <span class="count" part="count">0</span>
         </div>
+        <div class="locals" part="locals" hidden></div>
         <div class="search" part="search">
           <iswc-input type="search" density="compact" placeholder="Buscar…" aria-label="Buscar" clearable></iswc-input>
         </div>
@@ -101,7 +121,7 @@ registrarTerminos('es', {
     </div>
   `;
 
-  const TRANSFER_OBSERVED = ['source-title', 'target-title', 'searchable', 'without-buttons', 'without-headings', 'max-target', 'filter-attributes', 'filter-labels', 'filter-values'];
+  const TRANSFER_OBSERVED = ['source-title', 'target-title', 'searchable', 'without-buttons', 'without-headings', 'max-target', 'filter-attributes', 'filter-labels', 'filter-values', 'locales', 'local-labels', 'source-local', 'target-local', 'without-local-selectors', 'without-send'];
 
   /** Valor centinela del desplegable de un filtro: "todos" (nunca vacío: el select no admite valor vacío). */
   const FILTRO_TODOS = '__todos__';
@@ -131,6 +151,10 @@ registrarTerminos('es', {
     #filtersSignature = '';
     /** Los desplegables de filtro, por atributo. */
     #filterSelects = new Map<string, HTMLElement>();
+    /** Firma de los locales: si no cambia, no se reconstruyen los desplegables (el foco no se pierde). */
+    #localesSignature = '';
+    /** Los desplegables de local (origen y destino). */
+    #localSelects = new Map<'source' | 'target', HTMLElement>();
 
     constructor() {
       super();
@@ -150,6 +174,7 @@ registrarTerminos('es', {
       this.#filtersBar = shadow.querySelector<HTMLElement>('.filters')!;
       shadow.querySelector('[data-action="to-target"]')!.addEventListener('click', () => this.#move(true));
       shadow.querySelector('[data-action="to-source"]')!.addEventListener('click', () => this.#move(false));
+      shadow.querySelector('[data-action="send"]')!.addEventListener('click', () => this.#enviar());
       this.#searchSource.addEventListener('iswc-input', () => this.#render());
       this.#searchTarget.addEventListener('iswc-input', () => this.#render());
     }
@@ -182,8 +207,8 @@ registrarTerminos('es', {
       return termino(resolverLocale(this), clave, ...args);
     }
 
-    get values() {
-      return [...this.querySelectorAll<HTMLElement>(':scope > iswc-transfer-item[selected]')].map((it: HTMLElement) => it.getAttribute('value'));
+    get values(): string[] {
+      return this.#itemsDestino().map((it: HTMLElement) => it.getAttribute('value') ?? '');
     }
 
     /** Filtros activos: atributo del item → valor elegido (FILTRO_TODOS = todos). */
@@ -208,6 +233,81 @@ registrarTerminos('es', {
       this.#filters.set(attribute, value.trim() || FILTRO_TODOS);
       this.#render();
       this.#emitFilter(attribute);
+    }
+
+    /** Local del panel de origen (el atributo `source-local`; por defecto, el primero de `locales`). */
+    get sourceLocal(): string {
+      const declarado = (this.getAttribute('source-local') ?? '').trim();
+      if (declarado) return declarado;
+      return this.#locales()[0]?.id ?? '';
+    }
+
+    set sourceLocal(valor: string) {
+      this.setAttribute('source-local', valor.trim());
+    }
+
+    /** Local del panel de destino (el atributo `target-local`; por defecto, el segundo de `locales`). */
+    get targetLocal(): string {
+      const declarado = (this.getAttribute('target-local') ?? '').trim();
+      if (declarado) return declarado;
+      const lista = this.#locales();
+      return lista[1]?.id ?? lista[0]?.id ?? '';
+    }
+
+    set targetLocal(valor: string) {
+      this.setAttribute('target-local', valor.trim());
+    }
+
+    /** Los locales disponibles (el atributo `locales`: ids separados por comas). */
+    #locales(): { id: string; label: string }[] {
+      const ids = (this.getAttribute('locales') ?? '').split(',').map((l) => l.trim()).filter((l) => l !== '');
+      const labels = (this.getAttribute('local-labels') ?? '').split(',').map((l) => l.trim());
+      return ids.map((id, i) => ({ id, label: labels[i] || id }));
+    }
+
+    /** ¿El traspaso trabaja por locales (el atributo `locales` con alguna lista)? */
+    #hayLocales(): boolean {
+      return this.#locales().length > 0;
+    }
+
+    /** El local de un item (el atributo `local`; si no lo tiene, es del local de origen). */
+    #localDe(it: HTMLElement): string {
+      const propio = (it.getAttribute('local') ?? '').trim();
+      return propio || this.sourceLocal;
+    }
+
+    /**
+     * ¿El item es del panel de origen?
+     *
+     * Sin locales, el panel lo decide `selected`. Con locales, el panel lo decide el local del item
+     * (salvo que origen y destino sean el mismo local: entonces los parte `selected`).
+     */
+    #enOrigen(it: HTMLElement): boolean {
+      if (!this.#hayLocales()) return !it.hasAttribute('selected');
+      if (this.sourceLocal === this.targetLocal) return !it.hasAttribute('selected') && this.#localDe(it) === this.sourceLocal;
+      return this.#localDe(it) === this.sourceLocal;
+    }
+
+    /** ¿El item es del panel de destino? (el simétrico de `#enOrigen`). */
+    #enDestino(it: HTMLElement): boolean {
+      if (!this.#hayLocales()) return it.hasAttribute('selected');
+      if (this.sourceLocal === this.targetLocal) return it.hasAttribute('selected') && this.#localDe(it) === this.targetLocal;
+      return this.#localDe(it) === this.targetLocal;
+    }
+
+    /** ¿El item está en el panel que le toca? */
+    #enSuPanel(it: HTMLElement): boolean {
+      return this.#enOrigen(it) || this.#enDestino(it);
+    }
+
+    /** Los items del panel de origen (los que no están seleccionados y son del local de origen). */
+    #itemsOrigen(): HTMLElement[] {
+      return this.#items().filter((it) => this.#enOrigen(it));
+    }
+
+    /** Los items del panel de destino (los seleccionados y del local de destino). */
+    #itemsDestino(): HTMLElement[] {
+      return this.#items().filter((it) => this.#enDestino(it));
     }
 
     #sync() {
@@ -294,18 +394,19 @@ registrarTerminos('es', {
 
     /** Items que pasan los filtros activos (el texto de búsqueda va aparte). */
     #filteredItems(): HTMLElement[] {
-      return this.#items().filter((it) => this.#matches(it));
+      return this.#items().filter((it) => this.#matches(it) && this.#enSuPanel(it));
     }
 
-    #visibleItems(inTarget: boolean): HTMLElement[] {
-      const term = (inTarget ? this.#searchTarget : this.#searchSource).value?.trim().toLowerCase() ?? '';
-      return this.#filteredItems().filter((it: HTMLElement) => it.hasAttribute('selected') === inTarget)
+    #visibleItems(enDestino: boolean): HTMLElement[] {
+      const term = (enDestino ? this.#searchTarget : this.#searchSource).value?.trim().toLowerCase() ?? '';
+      return this.#filteredItems().filter((it: HTMLElement) => this.#enDestino(it) === enDestino)
         .filter((it) => !term || (it.textContent ?? '').toLowerCase().includes(term));
     }
 
     #render() {
       this.#sync();
       this.#paintFilters();
+      this.#paintLocales();
       const source = this.#visibleItems(false);
       const target = this.#visibleItems(true);
       this.#listSource.innerHTML = '';
@@ -316,6 +417,7 @@ registrarTerminos('es', {
       this.#countTarget.textContent = String(target.length);
       // Bloquear el paso a target al alcanzar el máximo.
       this.shadowRoot!.querySelector('[data-action="to-target"]')?.toggleAttribute('disabled', this.#lleno());
+      this.#paintSend();
     }
 
     /** Construye (o actualiza) la barra de filtros: un desplegable por atributo. */
@@ -377,6 +479,92 @@ registrarTerminos('es', {
       emit(this, 'iswc-transfer-filter', { attributes: this.#filterAttributes(), filters: this.filters, visible: visibles });
     }
 
+    /** El panel de un lado (origen o destino). */
+    #panelDe(panel: 'source' | 'target'): HTMLElement {
+      return panel === 'source' ? this.#panelSource : this.#panelTarget;
+    }
+
+    /** Construye (o actualiza) los desplegables de local: uno por panel (el local de cada lista). */
+    #paintLocales(): void {
+      const locales = this.#locales();
+      const signature = locales.map((l) => `${l.id}:${l.label}`).join('|');
+      if (signature !== this.#localesSignature) {
+        this.#localesSignature = signature;
+        this.#localSelects.clear();
+        for (const panel of ['source', 'target'] as const) {
+          const fila = this.#panelDe(panel).querySelector<HTMLElement>('.locals');
+          if (!fila) continue;
+          fila.innerHTML = '';
+          if (!locales.length) continue;
+          const select = document.createElement('iswc-select');
+          const etiqueta = panel === 'source' ? this.#t('transferSourceLocal') : this.#t('transferTargetLocal');
+          select.setAttribute('label', etiqueta);
+          select.setAttribute('name', `local-${panel}`);
+          select.setAttribute('aria-label', etiqueta);
+          for (const local of locales) {
+            const option = document.createElement('iswc-option');
+            option.setAttribute('value', local.id);
+            option.textContent = local.label;
+            select.appendChild(option);
+          }
+          select.addEventListener('iswc-change', (ev) => {
+            const detail = (ev as CustomEvent<{ value?: string }>).detail;
+            const value = (detail?.value ?? '').toString();
+            if (!value) return;
+            if (panel === 'source') this.sourceLocal = value;
+            else this.targetLocal = value;
+            this.#emitirLocal(panel);
+          });
+          this.#localSelects.set(panel, select);
+          fila.appendChild(select);
+        }
+      }
+      // Las filas se ven si hay locales y no se han pedido esconderlas.
+      const visible = locales.length > 0 && !this.hasAttribute('without-local-selectors');
+      for (const panel of ['source', 'target'] as const) {
+        const fila = this.#panelDe(panel).querySelector<HTMLElement>('.locals');
+        fila?.toggleAttribute('hidden', !visible);
+      }
+      // El desplegable muestra el local activo (tambien cuando lo cambia la app, no el usuario).
+      for (const [panel, select] of this.#localSelects) {
+        const activo = panel === 'source' ? this.sourceLocal : this.targetLocal;
+        if (select.getAttribute('value') !== activo) select.setAttribute('value', activo);
+      }
+    }
+
+    /** Avisa de que un panel cambia de local. */
+    #emitirLocal(panel: 'source' | 'target'): void {
+      const local = panel === 'source' ? this.sourceLocal : this.targetLocal;
+      this.#announce(this.#t('transferLocalChanged', panel, local));
+      emit(this, 'iswc-transfer-local-change', { source: this.sourceLocal, target: this.targetLocal, panel });
+    }
+
+    /** El botón de enviar (solo tiene sentido si el origen y el destino son locales distintos). */
+    #paintSend(): void {
+      const boton = this.shadowRoot!.querySelector<HTMLElement>('[data-action="send"]');
+      if (!boton) return;
+      const visible = this.#hayLocales() && this.sourceLocal !== this.targetLocal && !this.hasAttribute('without-send');
+      boton.toggleAttribute('hidden', !visible);
+      if (!visible) return;
+      const vacio = this.#itemsDestino().length === 0;
+      boton.toggleAttribute('disabled', vacio);
+      const etiqueta = vacio ? this.#t('transferSendEmpty') : this.#t('transferSend');
+      boton.setAttribute('aria-label', etiqueta);
+      boton.setAttribute('title', etiqueta);
+    }
+
+    /** Envía el traspaso: el destino y el origen son locales distintos. */
+    #enviar(): void {
+      if (!this.#hayLocales() || this.sourceLocal === this.targetLocal) return;
+      const items = this.values;
+      if (!items.length) {
+        this.#announce(this.#t('transferSendEmpty'));
+        return;
+      }
+      this.#announce(this.#t('transferSent', this.sourceLocal, this.targetLocal, items.length));
+      emit(this, 'iswc-transfer-send', { origen: this.sourceLocal, destino: this.targetLocal, items });
+    }
+
     #pintarLista(lista: HTMLElement, items: HTMLElement[], termino: string): void {
       if (items.length) {
         items.forEach((it) => lista.appendChild(this.#renderItem(it)));
@@ -390,7 +578,7 @@ registrarTerminos('es', {
     /** Tope de `max-target` alcanzado. */
     #lleno(): boolean {
       const max = parseInt(this.getAttribute('max-target') || '0', 10);
-      return max > 0 && this.values.length >= max;
+      return max > 0 && this.#itemsDestino().length >= max;
     }
 
     #renderItem(it: HTMLElement) {
@@ -438,16 +626,27 @@ registrarTerminos('es', {
 
     /** Pasa un elemento a la otra lista; el foco queda en él para seguir con el teclado. */
     #alternar(it: HTMLElement): void {
-      if (!it.hasAttribute('selected') && this.#lleno()) {
+      const alDestino = !this.#enDestino(it);
+      if (alDestino && this.#lleno()) {
         this.#announce(this.#t('transferMaxReached'));
         return;
       }
-      it.toggleAttribute('selected');
+      if (alDestino) it.setAttribute('selected', '');
+      else it.removeAttribute('selected');
+      this.#asignarLocal(it, alDestino);
       this.#render();
-      this.#emitChange(it);
+      this.#emitChange(it, alDestino);
       const valor = it.getAttribute('value') || '';
       const movido = [...this.shadowRoot!.querySelectorAll<HTMLElement>('.item')].find((d) => d.dataset.value === valor);
       movido?.focus();
+    }
+
+    /** El item pasa a ser del local del panel donde queda (origen o destino). */
+    #asignarLocal(it: HTMLElement, alDestino: boolean): void {
+      if (!this.#hayLocales()) return;
+      const local = alDestino ? this.targetLocal : this.sourceLocal;
+      if (!local) return;
+      it.setAttribute('local', local);
     }
 
     #move(toTarget: boolean): void {
@@ -456,13 +655,16 @@ registrarTerminos('es', {
       items.forEach((it: HTMLElement) => {
         if (it.hasAttribute('disabled')) return;
         if (toTarget) {
+          if (this.#enDestino(it)) return;
           if (this.#lleno()) return;
-          if (!it.hasAttribute('selected')) movedLabels.push((it.textContent || it.getAttribute('value') || '').trim());
+          movedLabels.push((it.textContent || it.getAttribute('value') || '').trim());
           it.setAttribute('selected', '');
         } else {
-          if (it.hasAttribute('selected')) movedLabels.push((it.textContent || it.getAttribute('value') || '').trim());
+          if (!this.#enDestino(it)) return;
+          movedLabels.push((it.textContent || it.getAttribute('value') || '').trim());
           it.removeAttribute('selected');
         }
+        this.#asignarLocal(it, toTarget);
       });
       this.#render();
       // Anuncio al lector de pantalla.
@@ -470,20 +672,25 @@ registrarTerminos('es', {
         const dest = toTarget ? 'destino' : 'origen';
         this.#announce(this.#t('transferMovedTo', movedLabels.length, dest, `${movedLabels.slice(0, 3).join(', ')}${movedLabels.length > 3 ? '…' : ''}`));
       }
-      emit(this, 'iswc-transfer-change', { source: this.#items().filter((it: HTMLElement) => !it.hasAttribute('selected')).length, target: this.values.length, values: this.values, filters: this.filters });
+      emit(this, 'iswc-transfer-change', this.#detalleChange());
     }
 
-    #emitChange(item: HTMLElement): void {
+    #emitChange(item: HTMLElement, alDestino: boolean): void {
       const label = (item.textContent || item.getAttribute('value') || '').trim();
-      const wasSelected = !item.hasAttribute('selected');
-      this.#announce(this.#t('transferItemMoved', label, wasSelected ? 'origen' : 'destino'));
-      emit(this, 'iswc-transfer-change', {
-        item,
-        source: this.#items().filter((it: HTMLElement) => !it.hasAttribute('selected')).length,
-        target: this.values.length,
+      this.#announce(this.#t('transferItemMoved', label, alDestino ? 'destino' : 'origen'));
+      emit(this, 'iswc-transfer-change', { ...this.#detalleChange(), item });
+    }
+
+    /** El detalle del evento de cambio (los conteos y los locales de los dos paneles). */
+    #detalleChange(): { source: number; target: number; values: string[]; filters: TransferFilters; sourceLocal: string; targetLocal: string } {
+      return {
+        source: this.#itemsOrigen().length,
+        target: this.#itemsDestino().length,
         values: this.values,
         filters: this.filters,
-      });
+        sourceLocal: this.sourceLocal,
+        targetLocal: this.targetLocal,
+      };
     }
   }
 

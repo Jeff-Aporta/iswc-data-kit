@@ -87,7 +87,7 @@ export const VISTAS: Record<string, { titulo: string; ruta: string; tags: readon
     tags: [...tagsDeVista('vistas')],
   },
   transfer: {
-    titulo: 'Prueba de iswc-transfer (filtros por turno y tipo)',
+    titulo: 'Prueba de iswc-transfer (filtros y traspaso entre locales)',
     ruta: 'view/transfer/index.html',
     tags: [...tagsDeVista('transfer')],
   },
