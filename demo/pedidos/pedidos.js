@@ -9,24 +9,28 @@ import { crearMotorNavegador } from '@der/navegador';
 import { ENTIDADES } from './entidades.js';
 
 // ── Kits por CDN con SHA fijo; en local (servidor del monorepo) se usan los dist recién compilados. ──
-const SHA = { base: '71727885caceb0839ba1fd0cdaf91347874e0fff', ui: '22a4026bc963012fa9afc2e07290a677e94f4643', datos: 'ce4150cc2253af097877411d6cd7db9bdf8e0037' };
+// Los componentes de ESTE repo (iswdt-*, iswd-*) salen SIEMPRE de su propio `dist/cdn` (el que acaba
+// de compilar): un SHA del propio repo en el CDN se queda viejo y rompe la demo. El CDN con SHA es
+// para los kits AJENOS (base, ui y el motor de DER).
+const SHA = { base: '71727885caceb0839ba1fd0cdaf91347874e0fff', ui: '22a4026bc963012fa9afc2e07290a677e94f4643' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 /** ¿Existe esa URL? (para elegir entre el monorepo local y el CDN con SHA fijo). */
 const existe = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };
 const CDN = {
   base: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA.base}/dist/cdn/`,
   ui: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@${SHA.ui}/dist/cdn/js/components/iswu/`,
-  datos: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@${SHA.datos}/dist/cdn/js/components/`,
 };
 const MONOREPO = {
   base: new URL('../../../is-webcomponents/dist/cdn/', location.href).href,
   ui: new URL('../../../iswc-ui-kit/dist/cdn/js/components/iswu/', location.href).href,
-  datos: new URL('../../dist/cdn/js/components/', location.href).href,
 };
 // El repo servido suelto no tiene el monorepo al lado: entonces el kit viene del CDN (SHA fijo).
 const hayMonorepo = local && await existe(MONOREPO.base + 'is-base.min.css');
-const RAIZ = hayMonorepo ? MONOREPO : CDN;
+const RAIZ = { base: hayMonorepo ? MONOREPO.base : CDN.base, ui: hayMonorepo ? MONOREPO.ui : CDN.ui };
+// Los componentes propios, del dist de este repo (relativo: funciona servido suelto o en el monorepo).
+const RAIZ_DATOS = new URL('../../dist/cdn/js/components/', location.href).href;
 const v = hayMonorepo ? '?v=' + Date.now() : '';
+const vDatos = local ? '?v=' + Date.now() : '';
 document.getElementById('hoja-base').href = RAIZ.base + 'is-base.min.css' + v;
 document.getElementById('hoja-paletas').href = RAIZ.base + 'palettes.min.css' + v;
 if (local) document.getElementById('hoja-demo').href = 'pedidos.css' + v;
@@ -37,7 +41,7 @@ await import(RAIZ.base + 'media/icon.min.mjs' + v);
 const { notificar, pedirPermisoNotificaciones, permisoNotificaciones } = await import(RAIZ.base + 'core/notificar.min.mjs' + v);
 const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'forms/switch', 'forms/input', 'forms/select', 'forms/option', 'forms/textarea', 'forms/file-input', 'forms/pin-input', 'layout/dialog', 'navigation/tab-group', 'feedback/progress-bar', 'feedback/toast', 'feedback/tooltip'];
 await Promise.all(ui.map((c) => import(RAIZ.ui + c + '.min.mjs' + v)));
-await Promise.all(['iswdt/data/kanban', 'iswd/data-viz/maps'].map((c) => import(RAIZ.datos + c + '.min.mjs' + v)));
+await Promise.all(['iswdt/data/kanban', 'iswd/data-viz/maps'].map((c) => import(RAIZ_DATOS + c + '.min.mjs' + vDatos)));
 
 // ── Almacenamiento: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo) ──
 // Las entidades son las MISMAS de un API contra el servidor (los schemas JSON de `entidades.js`).
