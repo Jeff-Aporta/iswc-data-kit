@@ -1,12 +1,12 @@
 ---
-title: Las tres vistas de ISWC Diagrams
+title: Las vistas del kit de datos
 Estado: vigente
 Autor: Jeff Aporta
 tags: [iswc-diagrams, docs, vistas]
 aliases: [vistas, estudio]
 ---
 
-# Las tres vistas de ISWC Diagrams
+# Las vistas del kit de datos
 
 Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que cualquier app carga con
 `iswcLoader.loadPlugin`. Sus "vistas" son las carpetas de `view/`, y cada una se abre por su
@@ -17,6 +17,16 @@ Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que
 | `vistas` | los que **dibujan**: cada diagrama es un tag que recibe el JSON y pinta un SVG | [`view/vistas/index.html`](../../view/vistas/index.html) | 17 diagramas + `iswd-diagram-lightbox` |
 | `editores` | los que además **dejan editar** con el ratón | [`view/editores/index.html`](../../view/editores/index.html) | `iswd-er-editor` |
 | `estudio` | la app que **abre un diagrama por enlace** (`?kind=` y `json=` en base64url), en modo visor o editor | [`view/estudio/index.html`](../../view/estudio/index.html) | — (monta los de las otras dos) |
+| `panel` | el shell de los componentes de datos (indicadores, tabla y metadatos) | [`view/panel/index.html`](../../view/panel/index.html) | `iswdt-panel` |
+
+## Las páginas de prueba (QA)
+
+Cada componente que se mejora trae su **página aislada** en `view/<tag>/index.html`: es donde se ven
+sus estados y variantes, con los datos sembrados por el motor de navegador de DER. El índice:
+
+| Página | Componente | Qué se ve |
+| --- | --- | --- |
+| [`view/kanban/index.html`](../../view/kanban/index.html) | `iswc-kanban` + `iswc-kanban-card` | la comanda: sus ítems con la nota de cocción y el bloqueo por grupo (la tarjeta no avanza si su grupo no está completo) |
 
 ## El contrato que comparten
 

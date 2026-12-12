@@ -63,6 +63,9 @@ import './kanban.js';
 | `cover` | string (URL) | Imagen de cabecera de la tarjeta. |
 | `without-shadow` | boolean | Fuente define default/restricción. |
 | `cancelable` | boolean | Muestra el botón de cancelar en las tarjetas (las reglas las pone la app). |
+| `group-block` | boolean | La tarjeta no avanza si su grupo no está completo (en el tablero o en la tarjeta). |
+| `items` | string (JSON) | Los ítems de la comanda: `[{ "nombre", "cantidad?", "nota?", "hecho?" }]`. |
+| `ready` | boolean | La tarjeta está lista aunque tenga ítems sin terminar (lo decide la app). |
 
 #### Propiedades públicas
 
@@ -84,12 +87,16 @@ No expone.
 | `iswc-kanban-card-click` | Evento personalizado del componente (kanban card click). |
 | `iswc-kanban-cancel` | Cancelación de una tarjeta. **Cancelable**: con `preventDefault()` la app la impide. |
 | `iswc-kanban-cancelled` | La tarjeta ya está cancelada (fuera del flujo) y consta como dato muerto. |
+| `iswc-kanban-item-change` | Un ítem de la comanda se ha terminado (o deshecho). |
+| `iswc-kanban-blocked` | La tarjeta no puede avanzar: su grupo no está completo. |
 
 | Evento | detail | bubbles | composed | cancelable |
 | --- | --- | --- | --- | --- |
 | `iswc-kanban-card-click` | sí | sí | sí | no |
 | `iswc-kanban-cancel` | sí | sí | sí | sí |
 | `iswc-kanban-cancelled` | sí | sí | sí | no |
+| `iswc-kanban-item-change` | sí | sí | sí | no |
+| `iswc-kanban-blocked` | sí | sí | sí | no |
 
 
 <details>
@@ -129,6 +136,13 @@ Propiedades públicas aparecen en tabla anterior; APIs heredadas se verifican en
 | `tag` | Personalizable con `::part(tag)`. |
 | `meta` | Personalizable con `::part(meta)`. |
 | `footer` | Personalizable con `::part(footer)`. |
+| `items` | Personalizable con `::part(items)`. |
+| `item` | Personalizable con `::part(item)`. |
+| `item-name` | Personalizable con `::part(item-name)`. |
+| `item-qty` | Personalizable con `::part(item-qty)`. |
+| `item-note` | Personalizable con `::part(item-note)`. |
+| `item-done` | Personalizable con `::part(item-done)`. |
+| `blocked` | Personalizable con `::part(blocked)`. |
 
 ### Custom states
 
@@ -263,6 +277,43 @@ Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/pe
 - Nota de la tarjeta (`note`) en marquesina; clic → detalle en «Notas». `reject(card, { by, reason, note })` o el botón → franja de rechazados; clic → detalle en «Rechazos».
 - `openDetail('notas' | 'rechazos' | 'metricas')`, `metrics()`, `log`.
 - Eventos: `iswc-kanban-stage-change`, `-warning`, `-overdue`, `-reminder`, `-blocked`, `-group`, `-reject`.
+
+## Comanda: los ítems de la tarjeta y el bloqueo por grupo
+
+La variante de comanda (la cocina): cada tarjeta es una comanda con sus **ítems** (los platos), cada
+ítem con su **nota de cocción**, y la comanda **no avanza si su grupo no está completo**.
+
+### Los ítems (en la tarjeta)
+
+- Atributo `items` (JSON) o propiedad `card.items` (los mismos datos): `[{ "nombre", "cantidad?", "nota?", "hecho?" }]`.
+- Lo que no encaja se **descarta** (se valida con Zod: `schemas/kanban.schemas.ts`); nunca se inventa.
+- La tarjeta los pinta en su lista (`part="items"`): el plato, cuántas unidades y su nota (`part="item-note"`).
+- Marcar un ítem como terminado (la casilla) actualiza el dato y avisa: `iswc-kanban-item-change`
+  `{ card, index, nombre, hecho }`.
+- `card.ready`: la tarjeta está lista (no le queda ningún ítem, o la app le pone el atributo `ready`).
+
+### El bloqueo por grupo (en el tablero)
+
+- `group-block` (en el tablero o en la tarjeta) activa la regla.
+- El **grupo** de una tarjeta son las tarjetas que comparten su atributo `group`.
+- El grupo está **completo** cuando todas sus tarjetas están en la **misma etapa** y todas están **listas**.
+- Si no lo está, la tarjeta **no avanza** (ni con el botón de siguiente, ni arrastrándola, ni por API):
+  el botón queda deshabilitado con el motivo en el tooltip, la tarjeta muestra el aviso (`part="blocked"`)
+  y el tablero avisa con `iswc-kanban-blocked` `{ cards, to, missing, reason: 'group-incomplete' }`.
+- API: `tablero.canAdvance(card)` → `{ ok, motivo }`; `tablero.groupComplete(card)`; `tablero.groupMissing(card)`.
+
+```html
+<iswc-kanban next-button flow="cocina,montaje" group-block>
+  <iswc-kanban-column stage="cocina" title="En cocina" next-label="A montaje">
+    <iswc-kanban-card heading="Entradas" group="M-1"
+      items='[{"nombre":"Ensalada","cantidad":2,"nota":"sin mayonesa"}]'>
+    </iswc-kanban-card>
+  </iswc-kanban-column>
+  <iswc-kanban-column stage="montaje" title="En montaje"></iswc-kanban-column>
+</iswc-kanban>
+```
+
+Vista de prueba (QA): `view/kanban/index.html` (datos sembrados con el motor de navegador de DER).
 
 ## Cancelación (el dato muerto)
 

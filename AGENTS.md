@@ -53,7 +53,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 ## Subproyectos
 
 - [010-Que-es](docs/010-Que-es.md) — Qué es iswc-data-kit
-- [010-Vistas-y-estudio](docs/010-Vistas-y-estudio.md) — Las tres vistas de ISWC Diagrams
+- [010-Vistas-y-estudio](docs/010-Vistas-y-estudio.md) — Las vistas del kit de datos
 - [README](docs/README.md) — iswc-data-kit · Documentación
 - [AGENTS](docs/absorbidos/iswc-diagrams/AGENTS.md) — AGENTS.md — ISWC Diagrams
 - [README](docs/absorbidos/iswc-diagrams/README.md) — ISWC Diagrams (iswd-)
@@ -127,6 +127,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/estudio/README.md) — view/estudio — el visor y el editor de diagramas
 - [README](view/panel/README.md) — Vista propia de la LIB `iswc-datos`: los componentes de datos (indicadores, tabla y metadatos)
 - [README](view/transfer/README.md) — Página de prueba del traspaso: los filtros por turno y por tipo de movimiento
+- [README](view/kanban/README.md) — Vista propia de la LIB `iswc-datos`: la comanda (los ítems con su nota y el bloqueo por grupo)
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación

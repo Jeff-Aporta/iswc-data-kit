@@ -14,6 +14,11 @@
       "name": "iswc-kanban-card-click",
       "detail": "{ card: HTMLElement; column: HTMLElement }",
       "cancelable": false
+    },
+    {
+      "name": "iswc-kanban-item-change",
+      "detail": "{ card: HTMLElement; index: number; nombre: string; hecho: boolean }",
+      "cancelable": false
     }
   ],
   "sections": [
@@ -80,9 +85,29 @@
       ]
     },
     {
+      "id": "comanda",
+      "title": "Comanda (ítems con su nota)",
+      "lede": "La tarjeta de comanda lleva sus <strong>ítems</strong> (los platos) y la nota de cocción de cada uno. La casilla marca el ítem como terminado.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-kanban>",
+            "  <iswc-kanban-column title=\"Comanda\">",
+            "    <iswc-kanban-card id=\"pg-kanban-comanda\" heading=\"Entradas\" group=\"M-1\" items='[{\"nombre\":\"Ensalada de tomate\",\"cantidad\":2,\"nota\":\"sin mayonesa y el pan aparte\"},{\"nombre\":\"Calamares\",\"cantidad\":1,\"nota\":\"ajo muy picante\",\"hecho\":true}]'>",
+            "      Mesa 4.",
+            "    </iswc-kanban-card>",
+            "  </iswc-kanban-column>",
+            "</iswc-kanban>"
+          ],
+          "target": "#pg-kanban-comanda"
+        }
+      ]
+    },
+    {
       "id": "reference",
       "title": "Referencia",
-      "lede": "&lt;iswc-kanban&gt; + &lt;iswc-kanban-column&gt; + &lt;iswc-kanban-card&gt; — Tablero (vanilla, zero dependencies). &lt;iswc-kanban&gt; &lt;iswc-kanban-column title=\"Pendiente\"&gt; &lt;iswc-kanban-card heading=\"Tarea 1\"&gt;Descripción&lt;/iswc-kanban-card&gt; &lt;/iswc-kanban-column&gt; &lt;/iswc-kanban&gt; Atributos &lt;iswc-kanban&gt; columns        number — nº columnas visibles al estilo \"compact\". orientation    column | row — layout de los stacks (default column: stacks lado a lado; row: stacks apilados en filas). Atributos &lt;iswc-kanban-column&gt; title          string accent         string (color, e.g. dodgerblue, #0bb783) badge          string — opcional en el header. Atributos &lt;iswc-kanban-card&gt; heading        string meta           string — bajo el heading. tag            string — texto de la badge lateral. tag-color    brand | neutral | success | warning | danger cover          string — URL de imagen de cabecera. without-shadow boolean Slots &lt;iswc-kanban-column&gt; (default)       cards. header-actions  elementos en la cabecera. &lt;iswc-kanban-card&gt; (default)        descripción. footer           pie de la card. Eventos iswc-kanban-card-click  detail: { card, column } iswc-kanban-move        detail: { card, from, to } — card soltada en otra columna (o reordenada en la misma).",
+      "lede": "Atributos: <code>heading</code>, <code>meta</code>, <code>tag</code>, <code>tag-color</code>, <code>cover</code>, <code>without-shadow</code>, <code>group</code>, <code>items</code> (JSON con los ítems de la comanda y su nota), <code>ready</code>. Eventos: <code>iswc-kanban-card-click</code> y <code>iswc-kanban-item-change</code>.",
       "blocks": []
     }
   ],

@@ -7,6 +7,8 @@ import { dialogoAvance, dialogoCancelacion, dialogoDetalle, dialogoRechazo, relo
 import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
 void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
 import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './schemas/kanban.schemas.js';
+import { ItemsComandaSchema } from './schemas/kanban.schemas.js';
+import type { ItemComanda } from './schemas/kanban.schemas.js';
 
 /**
  * <iswc-kanban> + <iswc-kanban-column> + <iswc-kanban-card> — Tablero (vanilla, zero dependencies).
@@ -55,6 +57,17 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
  *   iswc-kanban-card-click  detail: { card, column }
  *   iswc-kanban-move        detail: { card, from, to } — card soltada en otra
  *                         columna (o reordenada en la misma).
+ *
+ * Comanda (la variante con ítems y bloqueo por grupo)
+ *   <iswc-kanban-card> items='[{"nombre":"Sopa","cantidad":2,"nota":"sin picante"}]'
+ *                        → los ítems de la comanda, cada uno con su nota de cocción.
+ *                        card.items   → los mismos datos (validados).
+ *                        card.ready   → ¿está lista? (sin ítems por terminar, o con `ready`).
+ *   <iswc-kanban> group-block  → la tarjeta no avanza si su grupo no está completo
+ *                        (todas en la misma etapa y todas listas).
+ *                        tablero.canAdvance(card) → { ok, motivo }
+ *                        tablero.groupComplete(card) · tablero.groupMissing(card)
+ *   Evento `iswc-kanban-item-change` detail: { card, index, nombre, hecho }
  */
 (() => {
   // Card en vuelo durante un drag (una sola por documento).
@@ -94,7 +107,9 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
         </div>
         <div class="meta" part="meta"></div>
         <div class="content"><slot></slot></div>
+        <ul class="items" part="items" hidden></ul>
       </div>
+      <div class="bloqueo" part="blocked" role="status" hidden></div>
       <button type="button" class="nota" part="note" hidden><iswc-icon name="mdi:note-text-outline"></iswc-icon><span class="mq"><span class="mq-txt"></span></span></button>
       <div class="tiempo" part="timer" hidden>
         <div class="t-fila"><iswc-icon name="mdi:timer-outline"></iswc-icon><span class="t-usado"></span><span class="t-resta"></span></div>
@@ -113,11 +128,11 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
     </div>
   `;
 
-  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog'];
+  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog', 'group-block'];
   const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label'];
-  const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected', 'cancelled'];
+  const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected', 'cancelled', 'items', 'ready'];
   /** Tarjeta con su estado de flujo (propiedades de IswcKanbanCard). */
-  type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; cancellation: Cancelacion | null; cancelados: EntradaCancelada[]; members: CardFlujo[]; estimates: Record<string, number>; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null): void; addCancelado(e: EntradaCancelada): void };
+  type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; cancellation: Cancelacion | null; cancelados: EntradaCancelada[]; members: CardFlujo[]; estimates: Record<string, number>; ready: boolean; items: ItemComanda[]; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null, bloqueo?: string | null): void; setBloqueo(motivo: string | null): void; addCancelado(e: EntradaCancelada): void };
   /** Regla de cancelación de la app: si no se puede, el motivo sale en el tooltip del botón. */
   type ReglaCancelacion = { permitido: boolean; motivo?: string };
   /** Argumento del gancho beforeMove del consumidor. */
@@ -208,6 +223,8 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
         if (this.dispatchEvent(ev)) this.openDetail(card.rejection ? 'rechazos' : 'notas');
       });
       this.addEventListener('iswc-kanban-note-click', (e) => { const c = (e as CustomEvent).detail.card as CardFlujo; this.openDetail(c.rejection ? 'rechazos' : 'notas'); });
+      // Un ítem de la comanda cambia: el tablero repinta botones y bloqueos al instante.
+      this.addEventListener('iswc-kanban-item-change', () => this.#tic());
       // Menú de configuración (como el engranaje de un editor): por ahora, autoguardado.
       sh.querySelector('.cfg')!.addEventListener('iswc-dropdown-item-select', (e) => {
         const item = (e as CustomEvent).detail?.item ?? e.target;
@@ -396,6 +413,44 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
       const vistas = [...this.querySelectorAll<CardFlujo>('iswc-kanban-card')];
       return [...vistas, ...vistas.flatMap((c) => c.members ?? [])];
     }
+    // ── Comanda: los ítems de la tarjeta y el bloqueo por grupo ──────────────────
+    /** ¿El bloqueo por grupo está activo para esta tarjeta? */
+    #bloqueoActivo(card: HTMLElement): boolean {
+      return this.hasAttribute('group-block') || card.hasAttribute('group-block');
+    }
+    /** Las tarjetas del mismo grupo que la dada (la incluida; sin unidades ni muertas). */
+    groupMembers(card: HTMLElement): HTMLElement[] {
+      const g = card.getAttribute('group');
+      if (!g) return [card];
+      return this.#todas.filter((c) => c.getAttribute('group') === g && !c.hasAttribute('unit') && c.isConnected && !c.hasAttribute('rejected') && !c.hasAttribute('cancelled'));
+    }
+    /**
+     * Por qué la tarjeta no puede avanzar (motivo vacío si puede). El grupo está completo cuando
+     * todas sus tarjetas están en la misma etapa y todas están listas (sin ítems por terminar).
+     */
+    canAdvance(card: HTMLElement): { ok: boolean; motivo: string } {
+      if (!this.#bloqueoActivo(card)) return { ok: true, motivo: '' };
+      const c = card as CardFlujo;
+      const motivos: string[] = [];
+      const pendientes = (c.items ?? []).filter((i) => !i.hecho).length;
+      if (!c.ready && pendientes) motivos.push(`Faltan ${pendientes} ítem${pendientes === 1 ? '' : 's'} por terminar`);
+      const etapa = this.stageOf(card.parentElement);
+      const otros = this.groupMembers(card).filter((m) => m !== card);
+      const atrasados = otros.filter((m) => this.stageOf(m.parentElement) !== etapa);
+      const noListos = otros.filter((m) => !(m as CardFlujo).ready);
+      if (atrasados.length) motivos.push(`${atrasados.length} del grupo van en otra etapa`);
+      if (noListos.length) motivos.push(`${noListos.length} del grupo no están listos`);
+      return { ok: motivos.length === 0, motivo: motivos.join(' · ') };
+    }
+    /** El grupo de la tarjeta está completo (todas en su etapa y todas listas). */
+    groupComplete(card: HTMLElement): boolean {
+      return this.canAdvance(card).ok;
+    }
+    /** Las tarjetas del grupo que impiden el avance (las que faltan). */
+    groupMissing(card: HTMLElement): HTMLElement[] {
+      const etapa = this.stageOf(card.parentElement);
+      return this.groupMembers(card).filter((m) => m !== card && (this.stageOf(m.parentElement) !== etapa || !(m as CardFlujo).ready));
+    }
     /** El diálogo por defecto del avance (nota y adjuntos), para usarlo desde un beforeMove propio. */
     promptMove(a: AvanceKanban): Promise<ResultadoAvance> {
       const nombres = a.cards.map((c) => c.getAttribute('heading')).join(', ');
@@ -438,6 +493,14 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
           completo.push(...miembros);
         }
         if (grupos.length) lote = completo;
+      }
+      // Bloqueo por grupo (comanda): la tarjeta no avanza si su grupo no está completo.
+      const bloqueada = lote.find((c) => !this.canAdvance(c).ok);
+      if (bloqueada) {
+        const motivo = this.canAdvance(bloqueada).motivo;
+        this.#anotar('bloqueo', (bloqueada.getAttribute('heading') || '') + ' no pasa a ' + this.stageName(etapa) + ': ' + motivo);
+        emit(this, 'iswc-kanban-blocked', { cards: lote, to: etapa, missing: this.groupMissing(bloqueada), reason: 'group-incomplete' });
+        return false;
       }
       // Una unidad que entra a una columna ungroup se abre en sus tarjetas (heredan el tiempo vivido juntas).
       // En cualquier otra etapa sigue siendo una sola unidad.
@@ -649,7 +712,10 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
         // Cancelación: la regla es de la app; si no se puede, el motivo sale en el tooltip del botón.
         const cancelable = this.hasAttribute('cancelable');
         const regla: ReglaCancelacion | null = cancelable ? (this.canCancel?.(c) ?? { permitido: true }) : null;
-        c.setControls(conBoton && sig ? (this.columnOf(etapa)?.getAttribute('next-label') || '') : null, rechazable, regla);
+        // Comanda: si el grupo no está completo, la tarjeta no avanza (el botón queda deshabilitado con el motivo).
+        const avance = this.canAdvance(c);
+        c.setControls(conBoton && sig ? (this.columnOf(etapa)?.getAttribute('next-label') || '') : null, rechazable, regla, avance.ok ? null : avance.motivo);
+        c.setBloqueo(avance.ok ? null : avance.motivo);
         if (!t.budget) { c.setTimer(null); continue; }
         const usado = (ahora - t.enter) / 1000;
         const columna = this.columnOf(etapa);
@@ -707,7 +773,11 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
       return { columns: this.#columnas.map((col) => ({
         id: col.id || undefined,
         title: col.getAttribute('title') || '',
-        cards: [...col.querySelectorAll<HTMLElement>(':scope > iswc-kanban-card')].map((c) => ({ id: c.id || undefined, heading: c.getAttribute('heading') || '' })),
+        cards: [...col.querySelectorAll<HTMLElement>(':scope > iswc-kanban-card')].map((c) => {
+          const items = (c as CardFlujo).items ?? [];
+          const base = { id: c.id || undefined, heading: c.getAttribute('heading') || '' };
+          return items.length ? { ...base, group: c.getAttribute('group') || undefined, items } : base;
+        }),
       })) };
     }
     /** Avisa al consumidor que hay que guardar (evento iswc-kanban-save). El tablero no persiste nada. */
@@ -842,6 +912,12 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
     #meta!: HTMLElement;
     #tag!: HTMLElement;
     #footer!: HTMLElement;
+    /** La lista de ítems de la comanda (se pinta al vuelo). */
+    #items!: HTMLElement;
+    /** El aviso de bloqueo (por qué la tarjeta no avanza). */
+    #bloqueo!: HTMLElement;
+    /** Firma de los ítems pintados (para no rehacer la lista y perder el foco). */
+    #firma = '';
     /** Tramos de tiempo por etapa (los llena el tablero). */
     track: Tramo[] = [];
     /** Notas de cada paso (las llena el tablero). */
@@ -857,6 +933,32 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
     /** Estimado propio por etapa en segundos: { preparacion: 90 } (atributo estimates en JSON). */
     get estimates(): Record<string, number> { try { return JSON.parse(this.getAttribute('estimates') || '{}'); } catch { return {}; } }
     set estimates(v: Record<string, number>) { this.setAttribute('estimates', JSON.stringify(v)); }
+    /**
+     * Los ítems de la comanda (los platos): `{ nombre, cantidad?, nota?, hecho? }`.
+     * Viven en el atributo `items` (JSON); lo que no encaja se descarta (nunca se inventa).
+     */
+    get items(): ItemComanda[] {
+      const bruto = this.getAttribute('items');
+      if (!bruto) return [];
+      try {
+        const datos: unknown = JSON.parse(bruto);
+        const r = ItemsComandaSchema.safeParse(datos);
+        return r.success ? r.data : [];
+      } catch {
+        return [];
+      }
+    }
+    set items(v: ItemComanda[]) {
+      const r = ItemsComandaSchema.safeParse(v);
+      this.setAttribute('items', JSON.stringify(r.success ? r.data : []));
+    }
+    /** La tarjeta está lista: sin ítems por terminar, o con el atributo `ready` (lo decide la app). */
+    get ready(): boolean {
+      if (this.hasAttribute('ready')) return true;
+      const items = this.items;
+      if (!items.length) return true;
+      return items.every((i) => i.hecho === true);
+    }
     constructor() {
       super();
       const shadow = this.shadowRoot!;
@@ -871,6 +973,20 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
       this.#meta = shadow.querySelector<HTMLElement>('.meta')!;
       this.#tag = shadow.querySelector<HTMLElement>('.tag')!;
       this.#footer = shadow.querySelector<HTMLElement>('.footer')!;
+      this.#items = shadow.querySelector<HTMLElement>('.items')!;
+      this.#bloqueo = shadow.querySelector<HTMLElement>('.bloqueo')!;
+      // Marcar un ítem como terminado (teclado y ratón): se guarda y se avisa.
+      this.#items.addEventListener('change', (e) => {
+        const caja = e.target as HTMLInputElement;
+        if (caja.dataset.i === undefined) return;
+        const indice = Number(caja.dataset.i);
+        const items = [...this.items];
+        const item = items[indice];
+        if (!item) return;
+        items[indice] = { ...item, hecho: caja.checked };
+        this.items = items;
+        emit(this, 'iswc-kanban-item-change', { card: this, index: indice, nombre: item.nombre, hecho: caja.checked });
+      });
     }
 
     override onConnected() {
@@ -932,7 +1048,7 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
       barra.setAttribute('color', estado === 'over' ? 'danger' : estado === 'warn' ? 'warning' : 'success');
     }
     /** Muestra el botón siguiente (con rótulo opcional) y el de rechazo. */
-    setControls(siguiente: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null) {
+    setControls(siguiente: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null, bloqueo?: string | null) {
       const sh = this.shadowRoot!;
       const sig = sh.querySelector<HTMLElement>('.siguiente')!;
       const off = siguiente == null || this.hasAttribute('rejected');
@@ -943,6 +1059,14 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
         if (!siguiente) sig.setAttribute('padding', 'square');
         sig.title = siguiente || 'Siguiente etapa';
         sig.setAttribute('aria-label', siguiente || 'Siguiente etapa');
+      }
+      // Bloqueo por grupo: el botón queda deshabilitado y el motivo, en el tooltip.
+      if (bloqueo) {
+        sig.toggleAttribute('disabled', true);
+        sig.title = bloqueo;
+        sig.setAttribute('aria-label', bloqueo);
+      } else {
+        sig.toggleAttribute('disabled', false);
       }
       sh.querySelector<HTMLElement>('.rechazar')!.hidden = !rechazable || this.hasAttribute('rejected') || this.hasAttribute('unit');
       // Cancelar: si la regla no lo permite, el botón queda deshabilitado y el motivo en el tooltip.
@@ -963,6 +1087,68 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
     addCancelado(entrada: EntradaCancelada): void {
       this.cancelados = [...this.cancelados, entrada];
       this.#pintarCancelados();
+    }
+    /**
+     * Muestra (o quita) el aviso de bloqueo: por qué la tarjeta no puede avanzar
+     * (el grupo de la comanda no está completo).
+     */
+    setBloqueo(motivo: string | null): void {
+      this.#bloqueo.textContent = motivo || '';
+      this.#bloqueo.hidden = !motivo;
+      this.#root.classList.toggle('bloqueada', !!motivo);
+    }
+    /** Pinta los ítems de la comanda (con su nota de cocción) sin rehacer la lista si no cambia. */
+    #pintarItems(): void {
+      const items = this.items;
+      this.#items.hidden = items.length === 0;
+      this.#items.setAttribute('aria-label', (this.getAttribute('heading') || 'Comanda') + ': ítems');
+      const firma = items.map((i) => `${i.nombre}|${i.cantidad ?? ''}|${i.nota ?? ''}`).join('§');
+      if (firma !== this.#firma) {
+        this.#firma = firma;
+        this.#items.replaceChildren(...items.map((item, indice) => {
+          const li = document.createElement('li');
+          li.className = 'item';
+          li.setAttribute('part', 'item');
+          const caja = document.createElement('input');
+          caja.type = 'checkbox';
+          caja.className = 'item-done';
+          caja.setAttribute('part', 'item-done');
+          caja.dataset.i = String(indice);
+          caja.checked = item.hecho === true;
+          caja.setAttribute('aria-label', (item.hecho ? 'Terminado: ' : 'Terminar: ') + item.nombre);
+          const nombre = document.createElement('span');
+          nombre.className = 'item-name';
+          nombre.setAttribute('part', 'item-name');
+          if (item.cantidad) {
+            const cantidad = document.createElement('span');
+            cantidad.className = 'item-qty';
+            cantidad.setAttribute('part', 'item-qty');
+            cantidad.textContent = item.cantidad + '×';
+            nombre.append(cantidad, document.createTextNode(item.nombre));
+          } else {
+            nombre.textContent = item.nombre;
+          }
+          li.append(caja, nombre);
+          if (item.nota) {
+            const nota = document.createElement('span');
+            nota.className = 'item-note';
+            nota.setAttribute('part', 'item-note');
+            nota.textContent = item.nota;
+            li.append(nota);
+          }
+          if (item.hecho) li.classList.add('hecho');
+          return li;
+        }));
+        return;
+      }
+      // Solo cambia el estado: se actualiza en sitio (el foco no se pierde).
+      [...this.#items.children].forEach((li, indice) => {
+        const item = items[indice];
+        if (!item) return;
+        const caja = li.querySelector<HTMLInputElement>('.item-done');
+        if (caja) caja.checked = item.hecho === true;
+        li.classList.toggle('hecho', item.hecho === true);
+      });
     }
     /** Pinta la franja de datos muertos del pie de la tarjeta. */
     #pintarCancelados(): void {
@@ -1012,6 +1198,7 @@ import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './sc
         this.#cover.hidden = true;
       }
       this.#root.classList.toggle('no-shadow', this.hasAttribute('without-shadow'));
+      this.#pintarItems();
       this.#pintarCancelados();
       const footerSlot = this.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="footer"]');
       this.#footer.hidden = !footerSlot || footerSlot.assignedNodes().length === 0;

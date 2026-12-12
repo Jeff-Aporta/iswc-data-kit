@@ -47,6 +47,16 @@ No lo reimplementes ni lo uses para sustituir al padre. La guía del padre docum
 | `tag-color` | Color de la etiqueta. |
 | `cover` | Imagen de portada. |
 | `without-shadow` | Quita la sombra. |
+| `group` | El grupo de la comanda (las tarjetas que van juntas). |
+| `items` | Los ítems de la comanda (JSON): `[{ "nombre", "cantidad?", "nota?", "hecho?" }]`. |
+| `ready` | La tarjeta está lista aunque tenga ítems sin terminar (lo decide la app). |
+
+## Props
+
+| Propiedad | Tipo | Notas |
+| --- | --- | --- |
+| `items` | `ItemComanda[]` | Los ítems de la comanda (los mismos del atributo `items`). |
+| `ready` | `boolean` | Si la tarjeta está lista (lectura). |
 
 ## Eventos
 
@@ -74,6 +84,7 @@ parent.addEventListener('iswc-event', (e) => {
 | Evento | detail | cancelable |
 | --- | --- | --- |
 | `iswc-kanban-card-click` | `{ card: HTMLElement; column: HTMLElement }` | no |
+| `iswc-kanban-item-change` | `{ card: HTMLElement; index: number; nombre: string; hecho: boolean }` | no |
 
 <!-- /eventos -->
 
@@ -81,9 +92,20 @@ parent.addEventListener('iswc-event', (e) => {
 
 Se arrastra entre columnas y emite `iswc-kanban-card-click` con `{ card, column }` al pulsarla.
 
+### La comanda: los ítems con su nota y el bloqueo por grupo
+
+- `items` (atributo JSON) o `card.items` (propiedad): los platos de la comanda, cada uno con su nota.
+- La tarjeta los pinta en su lista: el plato, cuántas unidades y la nota de cocción.
+- La casilla marca el ítem como terminado: se guarda y se avisa con `iswc-kanban-item-change`.
+- `card.ready`: está lista cuando no queda ningún ítem por terminar (o con el atributo `ready`).
+- Con `group-block` (en la tarjeta o en el tablero), la tarjeta **no avanza** mientras su grupo no esté
+  completo (todas en la misma etapa y todas listas): el botón de siguiente queda deshabilitado con el
+  motivo y la tarjeta muestra el aviso (`part="blocked"`).
+
 ## Accesibilidad
 
-Refleja el arrastre en `aria-grabbed`.
+Refleja el arrastre en `aria-grabbed`. Los ítems son una lista (`ul`/`li`) con casilla y etiqueta
+accesible («Terminar: Lubina»); el aviso de bloqueo es una región `role="status"`.
 
 ## Reglas para LLM
 

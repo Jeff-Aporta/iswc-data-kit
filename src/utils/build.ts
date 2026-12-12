@@ -21,6 +21,10 @@ const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
 const PAGINAS_PANEL = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.panel, MODULO_ARRANQUE] };
 // Páginas «visor» y «editor» de diagramas por enlace (?kind=&json=) (absorbidas de iswc-diagrams): su cierre es el del estudio.
 const PAGINAS_ESTUDIO = { kit: ['iswc-icon'], app: ['src/js/diagrams/utils/diagram-studio.ts'] };
+// La vista de la comanda (QA del tablero con ítems y bloqueo por grupo): su cierre es el del tablero.
+const PAGINAS_KANBAN = { kit: [...SHELL_CRITICO], app: ['iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', MODULO_ARRANQUE] };
+// El motor de navegador de DER (la base de datos de las vistas): por CDN, con el SHA pinado (nunca `@main`).
+const IMPORT_MAP_DER = { '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js' };
 // Registrador del plugin absorbido (iswc-diagrams → iswd): alias del loader único.
 const ALIAS_LOADERS = ['iswdLoader'];
 const raiz = join(import.meta.dirname!, '..', '..');
@@ -31,6 +35,8 @@ const opts = {
   prefijo: PREFIJO,
   planos: ['src/js/boot.ts'],
   tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
+  // El motor de DER (la base de datos del navegador) lo piden las vistas: alias con SHA fijo.
+  importMap: IMPORT_MAP_DER,
   html: [
     // El playground de TODO (componentes y vistas) vive en `demo/` (regla del autor, 10-dic-2026):
     // el shell compartido del kit (iswc-doc-demo + montarGaleria).
@@ -39,6 +45,8 @@ const opts = {
     // `demo/<vista>/index.html` (su playground, en la galería).
     { archivo: 'view/panel/index.html', ...PAGINAS_PANEL },
     { archivo: 'demo/panel/index.html', ...PAGINAS_PANEL },
+    // La vista de la comanda (QA del tablero con ítems y bloqueo por grupo).
+    { archivo: 'view/kanban/index.html', ...PAGINAS_KANBAN },
     // El playground de cada vista (la vista aislada, con sus datos de muestra).
     { archivo: 'demo/vistas/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.vistas, MODULO_ARRANQUE] },
     { archivo: 'demo/editores/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.editores, MODULO_ARRANQUE] },

@@ -94,6 +94,41 @@
 
 .meta { font-size: 0.8em; color: var(--muted); }
 .content { font-size: 0.85em; color: color-mix(in srgb, var(--fg) 80%, transparent); line-height: 1.4; }
+
+/* Ítems de la comanda: cada plato con su nota de cocción. */
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  font-size: 0.82em;
+  &[hidden] { display: none; }
+  .item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    flex-wrap: wrap;
+    &.hecho .item-name { text-decoration: line-through; opacity: 0.65; }
+  }
+  .item-done { margin: 0; inline-size: 0.9em; block-size: 0.9em; accent-color: var(--_ac); }
+  .item-qty { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .item-note { flex-basis: 100%; color: var(--muted); font-size: 0.9em; }
+}
+
+/* Aviso de bloqueo: por qué la tarjeta no puede avanzar (el grupo no está completo). */
+.bloqueo {
+  font-size: 0.78em;
+  color: var(--iswc-warning-text, var(--warning));
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
+  border-radius: 0.375em;
+  padding: 0.25em 0.5em;
+  &[hidden] { display: none; }
+}
+.card.bloqueada { cursor: default; }
+
 .footer { font-size: 0.8em; display: flex; align-items: center; gap: .625em; color: var(--muted); border-block-start: 1px solid var(--border); padding-block-start: .625em; margin-block-start: .3125em; &[hidden] { display: none; }; }
 
 

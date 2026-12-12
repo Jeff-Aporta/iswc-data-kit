@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comanda · iswc-kanban</title>
+<meta name="robots" content="noindex">
+<!-- La vista aislada (QA) del tablero de comanda: los ítems con su nota de cocción y el bloqueo por grupo. -->
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/dom.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-ZUKNGWMF.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/kanban.min.mjs?v=s7r7o5">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=pfwfws">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=vf1aoe"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  h1 { font-size: 1.25rem; }
+  p.sub { margin: 0 0 1rem; opacity: 0.75; font-size: 0.9rem; }
+  iswc-kanban { display: block; max-inline-size: 72rem; }
+</style>
+<script type="module">
+  // La base de datos de la vista: el motor de navegador de DER (IndexedDB, con respaldo en localStorage),
+  // importado por CDN con el SHA pinado (el alias `@der/navegador` lo pone el import map del build).
+  import { crearMotorNavegador } from '@der/navegador';
+
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 8000);
+  try {
+    const L = globalThis.iswcLoader;
+    await L.load('iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column');
+
+    /** La comanda: la mesa, su grupo (las comandas de una misma mesa) y sus platos con su nota. */
+    const Comanda = {
+      plural: 'comandas',
+      singular: 'comanda',
+      schema: {
+        columns: {
+          id: { type: 'string', pk: true, length: 40 },
+          mesa: { type: 'string', length: 20 },
+          grupo: { type: 'string', length: 20 },
+          titulo: { type: 'string', length: 80 },
+          items: { type: 'json' },
+          stage: { type: 'string', length: 20 },
+          creado: { type: 'int' },
+        },
+      },
+    };
+
+    const motor = crearMotorNavegador({ base: 'iswc-vista-kanban', entidades: [Comanda] });
+    await motor.abrir();
+
+    const MESA = 'M-1';
+    const COMANDAS = [
+      {
+        id: 'c-entradas',
+        mesa: MESA,
+        grupo: MESA,
+        titulo: 'Entradas',
+        stage: 'cocina',
+        items: [
+          { nombre: 'Ensalada de tomate', cantidad: 2, nota: 'sin mayonesa y el pan aparte' },
+          { nombre: 'Calamares a la romana', cantidad: 1, nota: 'ajo muyPicante: lo pide allergy' },
+        ],
+      },
+      {
+        id: 'c-principales',
+        mesa: MESA,
+        grupo: MESA,
+        titulo: 'Principales',
+        stage: 'cocina',
+        items: [
+          { nombre: 'Lubina al horno', cantidad: 1, nota: 'al punto, con la piel' },
+          { nombre: 'Arroz criollo', cantidad: 1, hecho: true },
+        ],
+      },
+      {
+        id: 'c-postre',
+        mesa: 'M-2',
+        grupo: 'M-2',
+        titulo: 'Postre de la casa',
+        stage: 'cocina',
+        items: [{ nombre: 'Tarta de limón', cantidad: 1, nota: 'sin gluten', hecho: true }],
+      },
+      {
+        id: 'c-vinos',
+        mesa: 'M-3',
+        grupo: '',
+        titulo: 'Vinos de la casa',
+        stage: 'cocina',
+        items: [],
+      },
+    ];
+
+    const tablero = document.getElementById('tablero');
+    const columnas = { cocina: tablero.querySelector('iswc-kanban-column[stage="cocina"]'), montaje: tablero.querySelector('iswc-kanban-column[stage="montaje"]') };
+
+    for (const c of COMANDAS) {
+      await motor.insertar('comandas', { ...c, creado: Date.now() });
+      const card = document.createElement('iswc-kanban-card');
+      card.setAttribute('heading', c.titulo);
+      card.setAttribute('meta', 'Mesa ' + c.mesa);
+      card.setAttribute('group', c.grupo);
+      if (c.items.length) card.setAttribute('items', JSON.stringify(c.items));
+      (columnas[c.stage] ?? columnas.cocina).append(card);
+    }
+    const guardadas = await motor.listar('comandas');
+    document.getElementById('info').textContent = guardadas.length + ' comandas sembradas en el navegador (motor de DER)';
+    listo();
+  } catch (e) {
+    document.getElementById('info').textContent = 'No se pudo sembrar: ' + e.message;
+    listo();
+  } finally {
+    clearTimeout(watchdog);
+  }
+</script>
+</head>
+<body>
+  <h1>Comanda</h1>
+  <p class="sub">Cada tarjeta es una comanda: sus ítems con su nota de cocción y el bloqueo por grupo (una comanda no avanza si su grupo no está completo).</p>
+  <p id="info" class="sub"></p>
+  <iswc-kanban id="tablero" next-button flow="cocina,montaje" group-block>
+    <iswc-kanban-column stage="cocina" title="En cocina" accent="#f59e0b" next-label="A montaje" sla="900"></iswc-kanban-column>
+    <iswc-kanban-column stage="montaje" title="En montaje" accent="#14b8a6"></iswc-kanban-column>
+  </iswc-kanban>
+</body>
+</html>
