@@ -131,16 +131,19 @@ function readLive(host: Host | null, fallback: unknown): unknown {
   return fallback;
 }
 
-/** Componentes del kit que usa el estudio: salen del kit por el alias del import map de la página (una instancia). */
+/**
+ * Componentes que usa el estudio: los del NUCLEO salen del kit por el alias del import map de la pagina (una
+ * instancia) y los que son de la LIB de interfaz (iswc-ui-kit) de su propio CDN: el nucleo ya no los publica.
+ */
 async function ensureStudioKit(): Promise<void> {
   await Promise.all([
-    import('@jeff-aporta/iswc-base/layout/split-panel.min.mjs'),
-    import('@jeff-aporta/iswc-base/navigation/tab-group.min.mjs'),
-    import('@jeff-aporta/iswc-base/code/code.min.mjs'),
-    import('@jeff-aporta/iswc-base/actions/share-button.min.mjs'),
-    import('@jeff-aporta/iswc-base/actions/button.min.mjs'),
+    import('@jeff-aporta/iswc-ui-kit/js/components/iswu/layout/split-panel.min.mjs'),
+    import('@jeff-aporta/iswc-ui-kit/js/components/iswu/navigation/tab-group.min.mjs'),
+    import('@jeff-aporta/iswc-ui-kit/js/components/iswu/code/code.min.mjs'),
+    import('@jeff-aporta/iswc-ui-kit/js/components/iswu/actions/share-button.min.mjs'),
+    import('@jeff-aporta/iswc-ui-kit/js/components/iswu/actions/button.min.mjs'),
     import('@jeff-aporta/iswc-base/media/icon.min.mjs'),
-    import('@jeff-aporta/iswc-base/feedback/theme-toggle.min.mjs'),
+    import('@jeff-aporta/iswc-ui-kit/js/components/iswu/feedback/theme-toggle.min.mjs'),
   ]);
 }
 

@@ -10,7 +10,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/construir-app.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@6973a7c6f048958a37ceabf1d66f5ec584834efc/dist/cdn/build/construir-app.ts';
 import { APP_TAGS, KIT_TAGS, mapaRutas, PREFIJO, SHELL_CRITICO, tagsArranque, VIEW_TAGS } from '../js/kit-tags.ts';
 
 // La ruta publicada de un tag (en `RUTAS`) no lleva extensión: aquí se pasa a su fuente `.ts`.
@@ -26,7 +26,10 @@ const ALIAS_LOADERS = ['iswdLoader'];
 const raiz = join(import.meta.dirname!, '..', '..');
 const version = (JSON.parse(Deno.readTextFileSync(join(raiz, 'deno.json'))) as { version?: string }).version ?? '0.1.0';
 
+const UIKIT_CDN = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@f8ff1bab264e3f71f807cda634d708aa4ce1f70c/dist/cdn/';
 const opts = {
+  // Los componentes que son de la LIB de interfaz (iswc-ui-kit) se piden a su CDN: el nucleo ya no los publica.
+  aliases: { '@jeff-aporta/iswc-ui-kit/': UIKIT_CDN },
   raiz,
   prefijo: PREFIJO,
   planos: ['src/js/boot.ts'],
