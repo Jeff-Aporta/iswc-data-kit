@@ -44,6 +44,7 @@ No lo reimplementes ni lo uses para sustituir al padre. La guía del padre docum
 | `value` | Identificador del ítem. |
 | `selected` | Empieza en la lista de destino. |
 | `disabled` | No se puede mover. |
+| (cualquiera) | Los atributos que el padre declara en `filter-attributes` (un turno, un tipo…) son los que filtran. |
 
 ## Eventos
 

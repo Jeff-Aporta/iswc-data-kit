@@ -15,7 +15,8 @@ preview: ./transfer.json
 
 Doble lista de selección tipo Material/Ant. Mueve elementos entre
 origen y destino con botones, click individual, filtro de búsqueda y
-límite máximo configurable.
+límite máximo configurable. Además, puede filtrar las dos listas por
+cualquier atributo del item (un turno, un tipo de movimiento…).
 
 Este módulo registra `<iswc-transfer>`, `<iswc-transfer-item>`.
 
@@ -58,6 +59,9 @@ import './transfer.js';
 | `without-buttons` | boolean | Fuente define default/restricción. |
 | `without-headings` | boolean | Fuente define default/restricción. |
 | `max-target` | number | Máximo de elementos en destino. |
+| `filter-attributes` | string | Atributos del item que filtran (separados por comas): `turno,tipo`. |
+| `filter-labels` | string | Etiqueta visible de cada filtro (en el mismo orden). |
+| `filter-values` | string | Valor inicial de cada filtro: `turno=t1,tipo=egreso`. |
 | `value` | string | Valor de `<iswc-transfer-item>`. |
 | `selected` | boolean | Fuente define default/restricción. |
 | `disabled` | boolean | Fuente define default/restricción. |
@@ -67,6 +71,13 @@ import './transfer.js';
 | Propiedad | Acceso | Notas |
 | --- | --- | --- |
 | `values` | solo lectura | Declarada por clase. |
+| `filters` | lectura y escritura | Filtros activos: atributo → valor (vacío = todos). |
+
+### Métodos
+
+| Método | Qué hace |
+| --- | --- |
+| `filterBy(atributo, valor)` | Aplica un filtro (valor vacío = todos) y repinta. |
 
 ### Slots
 
@@ -80,7 +91,8 @@ import './transfer.js';
 
 | Evento | detail | cancelable |
 | --- | --- | --- |
-| `iswc-transfer-change` | `{ source: number; target: number; values: string[] }` | no |
+| `iswc-transfer-change` | `{ source: number; target: number; values: string[]; item?: HTMLElement; filters: TransferFilters }` | no |
+| `iswc-transfer-filter` | `{ attributes: string[]; filters: TransferFilters; visible: number }` | no |
 
 <!-- /eventos -->
 
@@ -113,6 +125,7 @@ Propiedades públicas aparecen en tabla anterior; APIs heredadas se verifican en
 | Part | Uso |
 | --- | --- |
 | `base` | Personalizable con `::part(base)`. |
+| `filters` | Barra de filtros (un desplegable por atributo). |
 | `pane` | Personalizable con `::part(pane)`. |
 | `pane-head` | Personalizable con `::part(pane-head)`. |
 | `title` | Personalizable con `::part(title)`. |
@@ -168,6 +181,9 @@ Documentación de cabecera preservada desde fuente:
 >   without-buttons    boolean  — sin botones prev/next
 >   without-headings   boolean
 >   max-target         number   — máximo de items en target.
+>   filter-attributes  string   — atributos del item que filtran (separados por comas).
+>   filter-labels      string   — etiqueta de cada filtro (mismo orden).
+>   filter-values      string   — valor inicial de cada filtro ("turno=t1,tipo=egreso").
 > Atributos <iswc-transfer-item>
 >   value        string
 >   disabled     boolean
@@ -175,7 +191,8 @@ Documentación de cabecera preservada desde fuente:
 >   <iswc-transfer-item>
 >     (default)   label.
 > Eventos
->   iswc-transfer-change  detail: { item, source, target, values }
+>   iswc-transfer-change  detail: { item, source, target, values, filters }
+>   iswc-transfer-filter  detail: { attributes, filters, visible }
 
 ## Dependencias y componentes relacionados
 
@@ -183,9 +200,28 @@ Documentación de cabecera preservada desde fuente:
 
 Tags del módulo: `<iswc-transfer>`, `<iswc-transfer-item>`.
 
+## Filtros (turno, tipo de movimiento…)
+
+`filter-attributes` declara qué atributos del `<iswc-transfer-item>` filtran las dos listas. Por cada
+atributo aparece un desplegable (`<iswc-select>`) con los valores distintos que tienen los items y la
+opción «Todos». Elegir un valor deja visibles solo los items que lo llevan; el texto de búsqueda se
+aplica encima. Los botones centrales mueven **solo los items que pasan los filtros**.
+
+```html
+<iswc-transfer filter-attributes="turno,tipo" filter-labels="Turno,Tipo de movimiento" searchable>
+  <iswc-transfer-item value="m1" turno="t1" tipo="egreso">Pago deProps</iswc-transfer-item>
+  <iswc-transfer-item value="m2" turno="t1" tipo="ingreso">Venta del turno</iswc-transfer-item>
+  <iswc-transfer-item value="m3" turno="t2" tipo="egreso">Compra de insumos</iswc-transfer-item>
+</iswc-transfer>
+```
+
+- `filter-values="turno=t1"` fija el valor inicial de un filtro.
+- La propiedad `filters` (lectura y escritura) expone los filtros activos.
+- El evento `iswc-transfer-filter` avisa de cada cambio de filtro.
+
 ## Accesibilidad
 
-Cada elemento se enfoca con Tab y pasa a la otra lista con Enter o Espacio; el foco lo acompaña. Un elemento `disabled` no se mueve ni recibe foco. Con `max-target` alcanzado, el paso a destino se bloquea y se anuncia. Los botones centrales mueven **todos** los elementos habilitados. ARIA detectado: `aria-label`, `aria-multiselectable`, `aria-hidden`, `aria-disabled`.
+Cada elemento se enfoca con Tab y pasa a la otra lista con Enter o Espacio; el foco lo acompaña. Un elemento `disabled` no se mueve ni recibe foco. Con `max-target` alcanzado, el paso a destino se bloquea y se anuncia. Los botones centrales mueven **todos** los elementos habilitados (los que pasan los filtros, si hay filtros). Cada desplegable de filtro lleva su etiqueta visible; el cambio de filtro se anuncia por la región `aria-live`. ARIA detectado: `aria-label`, `aria-multiselectable`, `aria-hidden`, `aria-disabled`.
 
 ## Ejemplo avanzado
 

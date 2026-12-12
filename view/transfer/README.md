@@ -1,0 +1,63 @@
+# Vista `transfer`
+
+> Pagina de prueba del componente `<iswc-transfer>`: el traspaso con sus filtros (por turno y por tipo
+> de movimiento). Es la pagina aislada de QA visual y funcional del componente.
+
+## Que es
+
+La vista `transfer` es la **pagina de prueba** del componente de traspaso:
+
+| Pieza | Componente | Que pinta |
+|---|---|---|
+| Traspaso | `iswc-transfer` | Las dos listas (origen y destino) con sus filtros. |
+| Item | `iswc-transfer-item` | Un movimiento de caja, con su turno y su tipo. |
+
+Los movimientos se siembran con el **motor de navegador de DER** (IndexedDB, con `localStorage` como
+respaldo), importado por CDN con el SHA pinado (`@der/navegador`). El componente no guarda nada: el
+traspaso vive en los atributos de sus items (`selected`).
+
+## Alcance
+
+**Dentro de la vista**: los tres casos de la pagina (el filtro por turno y tipo, el tope del destino
+con un item bloqueado, y la variante sin chrome) y el registro de los eventos del componente.
+
+**Fuera de la vista**: el componente (vive en `src/js/components/iswdt/data/transfer.ts`), la galeria
+compartida (`demo/`) y el nucleo del kit.
+
+## Estructura
+
+```
+view/transfer/index.html          ← la pagina de prueba (aislada)
+demo/transfer/index.html           ← su playground en la galeria
+src/js/components/iswdt/data/      ← el componente (`transfer.ts` + `transfer.scss` + `transfer.md` + `transfer.json`)
+```
+
+## Contrato
+
+1. **Los items llevan los datos del filtro**: cada `<iswc-transfer-item>` trae sus atributos
+   (`turno`, `tipo`…); el padre declara cuales filtran con `filter-attributes`.
+2. **El filtro es del padre**: el componente pinta un desplegable por atributo y filtra las dos listas.
+3. **Los textos salen por `t()`**: los del componente, en su diccionario (`core/localize` del kit).
+4. **Los colores salen de los tokens `--iswc-*`**: el SCSS del componente no fija colores.
+
+## Que no hacer
+
+- No meter datos de una app en la pagina: la pagina siembra datos de ejemplo, el app trae los suyos.
+- No anadir markup suelto para tapar un hueco: el componente es el que compone sus dos listas.
+- No guardar el estado del traspaso en la pagina: el traspaso vive en los items.
+
+## Como se prueba
+
+```bash
+deno task build          # compila el componente y escribe el bloque de precarga de las dos paginas
+deno task check          # typecheck (incluye `view/`)
+deno task test:all       # el gate entero
+```
+
+Para verla en el navegador: `deno task serve` y abrir
+`http://127.0.0.1:4300/view/transfer/index.html` (y `.../demo/transfer/index.html`).
+
+## Registro
+
+La vista esta en `src/js/kit-tags.ts` (`VIEW_TAGS.transfer`) y sus paginas en `src/utils/build.ts`
+(`opts.html`). El componente tiene su demo en la galeria compartida (`demo/manifest.json`).

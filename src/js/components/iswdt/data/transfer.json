@@ -4,12 +4,17 @@
   "category": "data",
   "title": "&lt;iswc-transfer&gt;",
   "titleHtml": false,
-  "description": "Doble lista para pasar elementos de una lista disponible a una seleccionada y viceversa.",
+  "description": "Doble lista para pasar elementos de una lista disponible a una seleccionada y viceversa, con filtros por cualquier atributo del item (turno, tipo de movimiento…).",
   "storageKey": "docs-iswc-transfer",
   "events": [
     {
       "name": "iswc-transfer-change",
       "detail": "{ source: number; target: number; values: string[] }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-transfer-filter",
+      "detail": "{ attributes: string[]; filters: TransferFilters; visible: number }",
       "cancelable": false
     }
   ],
@@ -101,6 +106,44 @@
       ]
     },
     {
+      "id": "filtros",
+      "title": "Filtros (turno y tipo de movimiento)",
+      "lede": "Con <code class=\"code\">filter-attributes=\"turno,tipo\"</code> cada atributo del item abre un desplegable: solo quedan visibles los items que lo llevan.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-transfer id=\"tr2\" source-title=\"Movimientos\" target-title=\"Turno\" searchable",
+            "            filter-attributes=\"turno,tipo\" filter-labels=\"Turno,Tipo\">",
+            "            <iswc-transfer-item value=\"m1\" turno=\"t1\" tipo=\"egreso\">Pago deProps</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"m2\" turno=\"t1\" tipo=\"ingreso\">Venta del turno</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"m3\" turno=\"t2\" tipo=\"egreso\">Compra de insumos</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"m4\" turno=\"t2\" tipo=\"ingreso\">Venta del turno 2</iswc-transfer-item>",
+            "            <iswc-transfer-item value=\"m5\" turno=\"t2\" tipo=\"egreso\" selected>Caja inicial</iswc-transfer-item>",
+            "          </iswc-transfer>"
+          ],
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:filter-attributes",
+              "label": "filter-attributes"
+            },
+            {
+              "control": "text",
+              "prop": "attr:filter-labels",
+              "label": "filter-labels"
+            },
+            {
+              "control": "text",
+              "prop": "attr:filter-values",
+              "label": "filter-values"
+            }
+          ],
+          "target": "#tr2"
+        }
+      ]
+    },
+    {
       "id": "disabled",
       "title": "Disabled",
       "lede": "Con <code class=\"code\">disabled</code> en algunos items.",
@@ -174,6 +217,18 @@
             [
               "<code>max-target</code>",
               "Máximo de items en target."
+            ],
+            [
+              "<code>filter-attributes</code>",
+              "Atributos del item que filtran (separados por comas)."
+            ],
+            [
+              "<code>filter-labels</code>",
+              "Etiqueta visible de cada filtro."
+            ],
+            [
+              "<code>filter-values</code>",
+              "Valor inicial de cada filtro."
             ]
           ]
         },
@@ -216,6 +271,10 @@
             [
               "<code>iswc-transfer-change</code>",
               "Cambia selección. <code>detail: { item, source, target, values }</code>."
+            ],
+            [
+              "<code>iswc-transfer-filter</code>",
+              "Cambia un filtro. <code>detail: { attributes, filters, visible }</code>."
             ]
           ]
         }
@@ -227,8 +286,8 @@
       "anatomia": {
         "content": [
           "Doble lista de selección tipo Material/Ant. Mueve elementos entre",
-          "          origen y destino con botones, click individual, filtro de búsqueda y",
-          "          límite máximo configurable."
+          "          origen y destino con botones, click individual, filtro de búsqueda,",
+          "          límite máximo configurable y filtros por atributo del item."
         ]
       },
       "atributos": {
@@ -286,6 +345,24 @@
             "type": "boolean",
             "default": "false",
             "desc": "No se puede mover."
+          },
+          {
+            "name": "<code>filter-attributes</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Atributos del item que filtran."
+          },
+          {
+            "name": "<code>filter-labels</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Etiqueta visible de cada filtro."
+          },
+          {
+            "name": "<code>filter-values</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Valor inicial de cada filtro."
           }
         ]
       },
@@ -294,16 +371,18 @@
           {
             "evento": "<code>iswc-transfer-change</code>",
             "cuando": "Cambia selección. <code>detail: { item, source, target, values }</code>."
+          },
+          {
+            "evento": "<code>iswc-transfer-filter</code>",
+            "cuando": "Cambia un filtro. <code>detail: { attributes, filters, visible }</code>."
           }
         ]
       },
       "ejemplos": {
         "content": [
           "```html",
-          "<iswc-transfer searchable>",
-          "  <iswc-transfer-item value=\"a\">Alpha</iswc-transfer-item>",
-          "  <iswc-transfer-item value=\"b\" selected>Beta</iswc-transfer-item>",
-          "  <iswc-transfer-item value=\"c\">Gamma</iswc-transfer-item>",
+          "<iswc-transfer filter-attributes=\"turno,tipo\" filter-labels=\"Turno,Tipo\">",
+          "  <iswc-transfer-item value=\"m1\" turno=\"t1\" tipo=\"egreso\">Pago deProps</iswc-transfer-item>",
           "  …",
           "</iswc-transfer>",
           "```"

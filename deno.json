@@ -43,6 +43,7 @@
     "@jeff-aporta/iswc-base/core/color.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/color.ts",
     "@jeff-aporta/iswc-base/core/diagram-grid.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/diagram-grid.ts",
     "@jeff-aporta/iswc-base/core/dom.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/dom.ts",
+    "@jeff-aporta/iswc-base/core/localize.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.ts",
     "@jeff-aporta/iswc-base/core/iswc-element.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.ts",
     "@jeff-aporta/iswc-base/core/iswc-storage.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-storage.ts",
     "@jeff-aporta/iswc-base/core/oklch.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/oklch.ts",

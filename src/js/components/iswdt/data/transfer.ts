@@ -1,10 +1,29 @@
 // @contexto INDICE.md · src/components/data/transfer.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
-void Promise.all(['iswc-input'].map((t) => pedirTag(t)));
+import { observarIdioma, registrarTerminos, resolverLocale, termino } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import css from 'iswc:css';
-import type { TransferEventos } from './schemas/transfer.schemas.js';
+import type { TransferEventos, TransferFilters } from './schemas/transfer.schemas.js';
+
+// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
+void Promise.all(['iswc-input', 'iswc-select', 'iswc-option'].map((t) => pedirTag(t)));
+
+// Los textos del componente, en su propio diccionario (el del kit los resuelve por idioma).
+registrarTerminos('es', {
+  transferSourceTitle: 'Disponibles',
+  transferTargetTitle: 'Asignados',
+  transferSearch: 'Buscar…',
+  transferAll: 'Todos',
+  transferNoResults: 'Sin resultados',
+  transferNoItems: 'Sin elementos',
+  transferMoveAllToTarget: 'Mover todos a destino',
+  transferMoveAllToSource: 'Mover todos a origen',
+  transferMaxReached: 'Se alcanzó el máximo de elementos asignados',
+  transferMovedTo: (n: unknown, destino: unknown, lista: unknown) => `Movidos ${String(n)} elemento${Number(n) === 1 ? '' : 's'} a ${String(destino)}: ${String(lista)}`,
+  transferItemMoved: (label: unknown, destino: unknown) => `${String(label)} movido a ${String(destino)}`,
+  transferFilterApplied: (label: unknown, value: unknown, n: unknown) => `Filtro ${String(label)}: ${String(value)} (${String(n)} elementos visibles)`,
+  transferFilterCleared: (label: unknown) => `Filtro ${String(label)}: todos`,
+});
 
 /**
  * <iswc-transfer> — Doble lista de selección (vanilla, zero dependencies).
@@ -16,6 +35,12 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
  *     <iswc-transfer-item value="b" selected>Beta</iswc-transfer-item>
  *   </iswc-transfer>
  *
+ * Con filtros (por turno y por tipo de movimiento, o por lo que se le pida):
+ *
+ *   <iswc-transfer filter-attributes="turno,tipo" filter-labels="Turno,Tipo">
+ *     <iswc-transfer-item value="m1" turno="t1" tipo="egreso">Egreso caja</iswc-transfer-item>
+ *   </iswc-transfer>
+ *
  * Atributos <iswc-transfer>
  *   source-title       string
  *   target-title       string
@@ -23,6 +48,9 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
  *   without-buttons    boolean  — sin botones prev/next
  *   without-headings   boolean
  *   max-target         number   — máximo de items en target.
+ *   filter-attributes  string   — atributos del item que filtran (separados por comas).
+ *   filter-labels      string   — etiqueta de cada filtro (mismo orden).
+ *   filter-values      string   — valor inicial de cada filtro ("turno=t1,tipo=egreso").
  *
  * Atributos <iswc-transfer-item>
  *   value        string
@@ -33,12 +61,14 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
  *     (default)   label.
  *
  * Eventos
- *   iswc-transfer-change  detail: { item, source, target, values }
+ *   iswc-transfer-change  detail: { item, source, target, values, filters }
+ *   iswc-transfer-filter  detail: { attributes, filters, visible }
  */
 (() => {
   const TRANSFER_TEMPLATE = document.createElement('template');
   TRANSFER_TEMPLATE.innerHTML = /* html */ `
     <div class="transfer" part="base">
+      <div class="filters" part="filters" hidden></div>
       <div class="pane source" part="pane">
         <div class="pane-head" part="pane-head">
           <span class="title" part="title">Source</span>
@@ -71,7 +101,10 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
     </div>
   `;
 
-  const TRANSFER_OBSERVED = ['source-title', 'target-title', 'searchable', 'without-buttons', 'without-headings', 'max-target'];
+  const TRANSFER_OBSERVED = ['source-title', 'target-title', 'searchable', 'without-buttons', 'without-headings', 'max-target', 'filter-attributes', 'filter-labels', 'filter-values'];
+
+  /** Valor centinela del desplegable de un filtro: "todos" (nunca vacío: el select no admite valor vacío). */
+  const FILTRO_TODOS = '__todos__';
 
   class IswcTransfer extends IswcElement {
     static override tag = 'iswc-transfer';
@@ -91,6 +124,13 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
     #titleSource!: HTMLElement;
     #titleTarget!: HTMLElement;
     #srStatus!: HTMLElement;
+    #filtersBar!: HTMLElement;
+    /** Filtros activos: atributo del item → valor elegido (FILTRO_TODOS = todos). */
+    #filters = new Map<string, string>();
+    /** Firma de la barra de filtros: si no cambia, no se reconstruye (el foco no se pierde). */
+    #filtersSignature = '';
+    /** Los desplegables de filtro, por atributo. */
+    #filterSelects = new Map<string, HTMLElement>();
 
     constructor() {
       super();
@@ -107,6 +147,7 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       this.#titleSource = this.#panelSource.querySelector<HTMLElement>('.title')!;
       this.#titleTarget = this.#panelTarget.querySelector<HTMLElement>('.title')!;
       this.#srStatus = shadow.querySelector<HTMLElement>('.sr-status')!;
+      this.#filtersBar = shadow.querySelector<HTMLElement>('.filters')!;
       shadow.querySelector('[data-action="to-target"]')!.addEventListener('click', () => this.#move(true));
       shadow.querySelector('[data-action="to-source"]')!.addEventListener('click', () => this.#move(false));
       this.#searchSource.addEventListener('iswc-input', () => this.#render());
@@ -114,23 +155,64 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
     }
 
     override onConnected() {
-      if (!this.hasAttribute('source-title')) this.setAttribute('source-title', 'Disponibles');
-      if (!this.hasAttribute('target-title')) this.setAttribute('target-title', 'Asignados');
+      if (!this.hasAttribute('source-title')) this.setAttribute('source-title', this.#t('transferSourceTitle'));
+      if (!this.hasAttribute('target-title')) this.setAttribute('target-title', this.#t('transferTargetTitle'));
+      this.#readFilterValues();
+      observarIdioma(this, true);
       this.#render();
     }
 
+    override onDisconnected() {
+      observarIdioma(this, false);
+    }
+
     override onAttributeChanged(name: string, oldVal: string | null, newVal: string | null) {
+      if (name === 'filter-values') this.#readFilterValues();
       this.#sync();
       this.#render();
+    }
+
+    /** El idioma cambió (o el observador lo pide): se repinta. */
+    solicitarRender(): void {
+      this.#render();
+    }
+
+    /** Texto del componente en el idioma heredado. */
+    #t(clave: string, ...args: unknown[]): string {
+      return termino(resolverLocale(this), clave, ...args);
     }
 
     get values() {
       return [...this.querySelectorAll<HTMLElement>(':scope > iswc-transfer-item[selected]')].map((it: HTMLElement) => it.getAttribute('value'));
     }
 
+    /** Filtros activos: atributo del item → valor elegido (FILTRO_TODOS = todos). */
+    get filters(): TransferFilters {
+      const out: TransferFilters = {};
+      for (const [attr, value] of this.#filters) out[attr] = value === FILTRO_TODOS ? '' : value;
+      return out;
+    }
+
+    set filters(valores: TransferFilters) {
+      this.#filters = new Map();
+      for (const attr of this.#filterAttributes()) {
+        const value = (valores[attr] ?? '').toString().trim();
+        this.#filters.set(attr, value || FILTRO_TODOS);
+      }
+      this.#render();
+    }
+
+    /** Aplica un filtro (valor vacío = todos) y repinta. */
+    filterBy(attribute: string, value: string): void {
+      if (!this.#filterAttributes().includes(attribute)) return;
+      this.#filters.set(attribute, value.trim() || FILTRO_TODOS);
+      this.#render();
+      this.#emitFilter(attribute);
+    }
+
     #sync() {
-      const titleSource = this.getAttribute('source-title') || 'Disponibles';
-      const titleTarget = this.getAttribute('target-title') || 'Asignados';
+      const titleSource = this.getAttribute('source-title') || this.#t('transferSourceTitle');
+      const titleTarget = this.getAttribute('target-title') || this.#t('transferTargetTitle');
       this.#titleSource.textContent = titleSource;
       this.#titleTarget.textContent = titleTarget;
       // aria-label de los listboxes (las etiquetas accesibles).
@@ -141,6 +223,14 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       this.shadowRoot!.querySelector<HTMLElement>('.controls')?.toggleAttribute('hidden', this.hasAttribute('without-buttons'));
       this.#panelSource.querySelector<HTMLElement>('.pane-head')?.toggleAttribute('hidden', this.hasAttribute('without-headings'));
       this.#panelTarget.querySelector<HTMLElement>('.pane-head')?.toggleAttribute('hidden', this.hasAttribute('without-headings'));
+      const search = this.shadowRoot!.querySelectorAll<HTMLElement>('.search iswc-input');
+      search.forEach((el) => el.setAttribute('placeholder', this.#t('transferSearch')));
+      const moveTarget = this.shadowRoot!.querySelector<HTMLElement>('[data-action="to-target"]');
+      const moveSource = this.shadowRoot!.querySelector<HTMLElement>('[data-action="to-source"]');
+      moveTarget?.setAttribute('aria-label', this.#t('transferMoveAllToTarget'));
+      moveTarget?.setAttribute('title', this.#t('transferMoveAllToTarget'));
+      moveSource?.setAttribute('aria-label', this.#t('transferMoveAllToSource'));
+      moveSource?.setAttribute('title', this.#t('transferMoveAllToSource'));
     }
 
     /** Anuncia un mensaje al lector de pantalla (región aria-live). */
@@ -155,14 +245,67 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       return [...this.querySelectorAll<HTMLElement>(':scope > iswc-transfer-item')];
     }
 
+    /** Atributos del item que filtran (los declarados en `filter-attributes`). */
+    #filterAttributes(): string[] {
+      return (this.getAttribute('filter-attributes') ?? '').split(',').map((a) => a.trim()).filter((a) => a !== '');
+    }
+
+    /** Etiqueta visible de cada filtro (en el orden de los atributos). */
+    #filterLabels(): string[] {
+      const labels = (this.getAttribute('filter-labels') ?? '').split(',').map((l) => l.trim());
+      return this.#filterAttributes().map((attr, i) => labels[i] || (attr.charAt(0).toUpperCase() + attr.slice(1)));
+    }
+
+    /** Lee los valores iniciales de los filtros (`filter-values="turno=t1,tipo=egreso"`). */
+    #readFilterValues(): void {
+      const leidos = new Map<string, string>();
+      for (const par of (this.getAttribute('filter-values') ?? '').split(',')) {
+        const partes = par.split('=');
+        const attr = (partes[0] ?? '').trim();
+        if (!attr) continue;
+        leidos.set(attr, partes.slice(1).join('=').trim());
+      }
+      this.#filters = new Map();
+      for (const attr of this.#filterAttributes()) {
+        const valor = (leidos.get(attr) ?? '').trim();
+        this.#filters.set(attr, valor || FILTRO_TODOS);
+      }
+      this.#filtersSignature = '';
+    }
+
+    /** Valores distintos que tienen los items para un atributo (en el orden en que aparecen). */
+    #distinctValues(attribute: string): string[] {
+      const values: string[] = [];
+      for (const it of this.#items()) {
+        const value = (it.getAttribute(attribute) ?? '').trim();
+        if (value && !values.includes(value)) values.push(value);
+      }
+      return values;
+    }
+
+    /** ¿El item pasa los filtros activos? */
+    #matches(it: HTMLElement): boolean {
+      for (const [attr, value] of this.#filters) {
+        if (value === FILTRO_TODOS) continue;
+        if ((it.getAttribute(attr) ?? '').trim() !== value) return false;
+      }
+      return true;
+    }
+
+    /** Items que pasan los filtros activos (el texto de búsqueda va aparte). */
+    #filteredItems(): HTMLElement[] {
+      return this.#items().filter((it) => this.#matches(it));
+    }
+
     #visibleItems(inTarget: boolean): HTMLElement[] {
       const term = (inTarget ? this.#searchTarget : this.#searchSource).value?.trim().toLowerCase() ?? '';
-      return this.#items().filter((it: HTMLElement) => it.hasAttribute('selected') === inTarget)
+      return this.#filteredItems().filter((it: HTMLElement) => it.hasAttribute('selected') === inTarget)
         .filter((it) => !term || (it.textContent ?? '').toLowerCase().includes(term));
     }
 
     #render() {
       this.#sync();
+      this.#paintFilters();
       const source = this.#visibleItems(false);
       const target = this.#visibleItems(true);
       this.#listSource.innerHTML = '';
@@ -175,13 +318,72 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       this.shadowRoot!.querySelector('[data-action="to-target"]')?.toggleAttribute('disabled', this.#lleno());
     }
 
+    /** Construye (o actualiza) la barra de filtros: un desplegable por atributo. */
+    #paintFilters(): void {
+      const attributes = this.#filterAttributes();
+      const labels = this.#filterLabels();
+      const values = attributes.map((a) => this.#distinctValues(a).join('|'));
+      const signature = `${attributes.join(',')}|${values.join(',')}|${labels.join(',')}`;
+      if (signature !== this.#filtersSignature) {
+        this.#filtersSignature = signature;
+        this.#filtersBar.innerHTML = '';
+        this.#filterSelects.clear();
+        if (!attributes.length) {
+          this.#filtersBar.setAttribute('hidden', '');
+          return;
+        }
+        this.#filtersBar.removeAttribute('hidden');
+        attributes.forEach((attribute, i) => {
+          const label = labels[i] ?? attribute;
+          const select = document.createElement('iswc-select');
+          select.setAttribute('label', label);
+          select.setAttribute('name', `filtro-${attribute}`);
+          select.setAttribute('aria-label', label);
+          const todos = document.createElement('iswc-option');
+          todos.setAttribute('value', FILTRO_TODOS);
+          todos.textContent = this.#t('transferAll');
+          select.appendChild(todos);
+          for (const value of this.#distinctValues(attribute)) {
+            const option = document.createElement('iswc-option');
+            option.setAttribute('value', value);
+            option.textContent = value;
+            select.appendChild(option);
+          }
+          select.addEventListener('iswc-change', (ev) => {
+            const detail = (ev as CustomEvent<{ value?: string }>).detail;
+            const value = (detail?.value ?? FILTRO_TODOS).toString();
+            this.#filters.set(attribute, value || FILTRO_TODOS);
+            this.#render();
+            this.#emitFilter(attribute);
+          });
+          this.#filterSelects.set(attribute, select);
+          this.#filtersBar.appendChild(select);
+        });
+      }
+      // El desplegable muestra el filtro activo (tambien cuando lo cambia la app, no el usuario).
+      for (const [attribute, select] of this.#filterSelects) {
+        const active = this.#filters.get(attribute) ?? FILTRO_TODOS;
+        if (select.getAttribute('value') !== active) select.setAttribute('value', active);
+      }
+    }
+
+    /** Avisa del filtro que cambia (qué filtro, qué valor y cuántos items quedan visibles). */
+    #emitFilter(attribute: string): void {
+      const value = this.#filters.get(attribute) ?? FILTRO_TODOS;
+      const label = this.#filterLabels()[this.#filterAttributes().indexOf(attribute)] ?? attribute;
+      const visibles = this.#filteredItems().length;
+      if (value === FILTRO_TODOS) this.#announce(this.#t('transferFilterCleared', label));
+      else this.#announce(this.#t('transferFilterApplied', label, value, visibles));
+      emit(this, 'iswc-transfer-filter', { attributes: this.#filterAttributes(), filters: this.filters, visible: visibles });
+    }
+
     #pintarLista(lista: HTMLElement, items: HTMLElement[], termino: string): void {
       if (items.length) {
         items.forEach((it) => lista.appendChild(this.#renderItem(it)));
         return;
       }
       const vacio = document.createElement('iswc-empty-state');
-      vacio.setAttribute('titulo', termino.trim() ? 'Sin resultados' : 'Sin elementos');
+      vacio.setAttribute('titulo', termino.trim() ? this.#t('transferNoResults') : this.#t('transferNoItems'));
       lista.appendChild(vacio);
     }
 
@@ -198,6 +400,13 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       div.setAttribute('aria-selected', String(it.hasAttribute('selected')));
       div.dataset.value = it.getAttribute('value') || '';
       div.textContent = it.textContent;
+      const meta = this.#itemMeta(it);
+      if (meta) {
+        const span = document.createElement('span');
+        span.className = 'meta';
+        span.textContent = meta;
+        div.appendChild(span);
+      }
       if (it.hasAttribute('disabled')) {
         div.classList.add('disabled');
         div.setAttribute('aria-disabled', 'true');
@@ -213,10 +422,24 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       return div;
     }
 
+    /** Los valores de filtro del item, como etiqueta (lo que el filtro muestra). */
+    #itemMeta(it: HTMLElement): string {
+      const attributes = this.#filterAttributes();
+      if (!attributes.length) return '';
+      const labels = this.#filterLabels();
+      const parts: string[] = [];
+      attributes.forEach((attribute, i) => {
+        const value = (it.getAttribute(attribute) ?? '').trim();
+        if (!value) return;
+        parts.push(`${labels[i] ?? attribute}: ${value}`);
+      });
+      return parts.join(' · ');
+    }
+
     /** Pasa un elemento a la otra lista; el foco queda en él para seguir con el teclado. */
     #alternar(it: HTMLElement): void {
       if (!it.hasAttribute('selected') && this.#lleno()) {
-        this.#announce('Se alcanzó el máximo de elementos asignados');
+        this.#announce(this.#t('transferMaxReached'));
         return;
       }
       it.toggleAttribute('selected');
@@ -228,7 +451,7 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
     }
 
     #move(toTarget: boolean): void {
-      const items = this.#items();
+      const items = this.#filteredItems();
       const movedLabels: string[] = [];
       items.forEach((it: HTMLElement) => {
         if (it.hasAttribute('disabled')) return;
@@ -245,20 +468,21 @@ import type { TransferEventos } from './schemas/transfer.schemas.js';
       // Anuncio al lector de pantalla.
       if (movedLabels.length > 0) {
         const dest = toTarget ? 'destino' : 'origen';
-        this.#announce(`Movidos ${movedLabels.length} elemento${movedLabels.length === 1 ? '' : 's'} a ${dest}: ${movedLabels.slice(0, 3).join(', ')}${movedLabels.length > 3 ? '…' : ''}`);
+        this.#announce(this.#t('transferMovedTo', movedLabels.length, dest, `${movedLabels.slice(0, 3).join(', ')}${movedLabels.length > 3 ? '…' : ''}`));
       }
-      emit(this, 'iswc-transfer-change', { source: items.length - this.values.length, target: this.values.length, values: this.values });
+      emit(this, 'iswc-transfer-change', { source: this.#items().filter((it: HTMLElement) => !it.hasAttribute('selected')).length, target: this.values.length, values: this.values, filters: this.filters });
     }
 
     #emitChange(item: HTMLElement): void {
       const label = (item.textContent || item.getAttribute('value') || '').trim();
       const wasSelected = !item.hasAttribute('selected');
-      this.#announce(`${label} ${wasSelected ? 'movido a origen' : 'movido a destino'}`);
+      this.#announce(this.#t('transferItemMoved', label, wasSelected ? 'origen' : 'destino'));
       emit(this, 'iswc-transfer-change', {
         item,
         source: this.#items().filter((it: HTMLElement) => !it.hasAttribute('selected')).length,
         target: this.values.length,
         values: this.values,
+        filters: this.filters,
       });
     }
   }

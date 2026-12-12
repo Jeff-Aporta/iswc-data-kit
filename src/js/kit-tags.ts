@@ -47,6 +47,7 @@ export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'i
  */
 export const VIEW_TAGS: Record<string, readonly string[]> = {
   panel: ['iswdt-panel'],
+  transfer: ['iswc-transfer'],
   vistas: ['iswd-flowchart', 'iswd-sequence-diagram', 'iswd-diagram-lightbox', 'iswd-class-diagram', 'iswd-state-diagram', 'iswd-er-diagram', 'iswd-block-diagram', 'iswd-component-diagram', 'iswd-mindmap', 'iswd-gantt', 'iswd-timeline', 'iswd-org-chart', 'iswd-sankey-diagram', 'iswd-quadrant-chart', 'iswd-venn-diagram', 'iswd-use-case-diagram', 'iswd-swimlane-diagram', 'iswd-journey-map'],
   editores: ['iswd-er-editor'],
 };
@@ -85,6 +86,11 @@ export const VISTAS: Record<string, { titulo: string; ruta: string; tags: readon
     ruta: 'view/vistas/index.html',
     tags: [...tagsDeVista('vistas')],
   },
+  transfer: {
+    titulo: 'Prueba de iswc-transfer (filtros por turno y tipo)',
+    ruta: 'view/transfer/index.html',
+    tags: [...tagsDeVista('transfer')],
+  },
 };
 
 /** LAYOUTS (armazones) que publica el plugin: nombre → `{titulo, tags}`. */
@@ -101,6 +107,7 @@ export const RUTAS_PUBLICAS: Record<string, string> = {
   '/estudio': 'estudio',
   '/editores': 'editores',
   '/vistas': 'vistas',
+  '/transfer': 'transfer',
 };
 
 /**
@@ -175,4 +182,4 @@ export function mapaRutas(): Record<string, string> {
 export const tagsArranque = (): string[] => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
 
 /** Tags de las VISTAS de diagramas (`iswd-*`): el interruptor de estilo del shell solo manda sobre ellos. */
-export const tagsDiagramas = (): string[] => Object.entries(VIEW_TAGS).filter(([vista]) => vista !== 'panel').flatMap(([, tags]) => [...tags]);
+export const tagsDiagramas = (): string[] => Object.entries(VIEW_TAGS).filter(([vista]) => vista !== 'panel' && vista !== 'transfer').flatMap(([, tags]) => [...tags]);

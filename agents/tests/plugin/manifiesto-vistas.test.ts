@@ -2,7 +2,7 @@
 /**
  * manifiesto-vistas.test.ts — el plugin publica sus vistas, su layout y sus rutas (caja negra del manifiesto).
  *
- *   W-PLG-01  el manifiesto (`dist/cdn/plugin.json`) publica 4 vistas, 1 layout y 4 rutas
+ *   W-PLG-01  el manifiesto (`dist/cdn/plugin.json`) publica 5 vistas, 1 layout y 5 rutas
  *   W-PLG-02  cada vista apunta a una pagina que existe y pide tags que el plugin publica
  *   W-PLG-03  cada ruta publica una vista declarada, y la vista `panel` usa el layout declarado
  *   W-PLG-04  el manifiesto declara el pin del kit (SHA de 40 hex) y su propio registro de tags
@@ -33,16 +33,16 @@ const manifiesto = (): Manifiesto | null => {
 
 export default definirPruebas([
   {
-    nombre: 'W-PLG-01 el manifiesto publica 4 vistas, 1 layout y 4 rutas',
+    nombre: 'W-PLG-01 el manifiesto publica 5 vistas, 1 layout y 5 rutas',
     categoria: 'what',
     async correr({ expect, eq }) {
       const m = manifiesto();
       expect('el manifiesto existe (corre el build antes)', m !== null);
       if (!m) return;
       eq('el plugin es el kit de datos', m.app, 'iswc-data-kit');
-      eq('las vistas publicadas', Object.keys(m.vistas ?? {}).length, 4);
+      eq('las vistas publicadas', Object.keys(m.vistas ?? {}).length, 5);
       eq('los layouts publicados', Object.keys(m.layouts ?? {}).length, 1);
-      eq('las rutas publicadas', Object.keys(m.rutas ?? {}).length, 4);
+      eq('las rutas publicadas', Object.keys(m.rutas ?? {}).length, 5);
     },
   },
   {

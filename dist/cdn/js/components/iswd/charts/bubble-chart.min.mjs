@@ -1,1 +1,1 @@
-import{d as b}from"../../../../_chunks/chunk-6WNRHPO6.mjs";import"../../../../_chunks/chunk-OISOVM3D.mjs";import"../../../../_chunks/chunk-UMYMQRC7.mjs";window.__isDefineTypedChart?.("iswc-bubble-chart","bubble",b);
+import{d as b}from"../../../../_chunks/chunk-6WNRHPO6.mjs";import"../../../../_chunks/chunk-H4QLE5IL.mjs";import"../../../../_chunks/chunk-UMYMQRC7.mjs";window.__isDefineTypedChart?.("iswc-bubble-chart","bubble",b);

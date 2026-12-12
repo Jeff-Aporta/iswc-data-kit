@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-transfer · filtros por turno y tipo de movimiento</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-MSQE7ZLR.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/transfer.min.mjs?v=okg3dx">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=6czid2">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=tgifre"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+  .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
+</style>
+<script type="module">
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pinado (los movimientos de caja, con su turno y su tipo).
+  import { crearMotorNavegador } from '@der/navegador';
+
+  const MOVIMIENTOS = {
+    plural: 'movimientos',
+    singular: 'movimiento',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        turno: { type: 'string', length: 20 },
+        tipo: { type: 'string', length: 20 },
+        monto: { type: 'int' },
+      },
+    },
+  };
+
+  const SEMILLA = [
+    { id: 'm1', nombre: 'Pago deProps', turno: 'Mañana', tipo: 'Egreso', monto: 120000 },
+    { id: 'm2', nombre: 'Venta del turno', turno: 'Mañana', tipo: 'Ingreso', monto: 940000 },
+    { id: 'm3', nombre: 'Compra de insumos', turno: 'Tarde', tipo: 'Egreso', monto: 310000 },
+    { id: 'm4', nombre: 'Venta del turno 2', turno: 'Tarde', tipo: 'Ingreso', monto: 1200000 },
+    { id: 'm5', nombre: 'Caja inicial', turno: 'Tarde', tipo: 'Egreso', monto: 500000 },
+    { id: 'm6', nombre: 'Retiro a bóveda', turno: 'Noche', tipo: 'Egreso', monto: 80000 },
+  ];
+
+  const motor = crearMotorNavegador({ base: 'iswc-prueba-transfer', entidades: [MOVIMIENTOS] });
+  await motor.abrir();
+  const guardados = await motor.listar('movimientos');
+  if (!guardados.length) for (const fila of SEMILLA) await motor.insertar('movimientos', fila);
+  const filas = await motor.listar('movimientos');
+  globalThis.pruebaTransfer = { motor, filas };
+
+  /** Un item del traspaso: el movimiento de caja, con su turno y su tipo. */
+  const item = (fila, seleccionado) => {
+    const el = document.createElement('iswc-transfer-item');
+    el.setAttribute('value', fila.id);
+    el.setAttribute('turno', fila.turno);
+    el.setAttribute('tipo', fila.tipo);
+    el.textContent = `${fila.nombre} · ${fila.monto}`;
+    if (seleccionado) el.setAttribute('selected', '');
+    return el;
+  };
+
+  /** El traspaso con sus items (se arma antes de conectarlo: el componente los lee al pintarse). */
+  const traspaso = (id, atributos, items) => {
+    const el = document.createElement('iswc-transfer');
+    el.id = id;
+    for (const [nombre, valor] of Object.entries(atributos)) el.setAttribute(nombre, valor);
+    for (const it of items) el.appendChild(it);
+    return el;
+  };
+
+  // 1) El caso del encargo: el traspaso se filtra por turno y por tipo de movimiento.
+  const principal = traspaso('tr-filtros', {
+    'source-title': 'Movimientos de caja',
+    'target-title': 'Turno cerrado',
+    'filter-attributes': 'turno,tipo',
+    'filter-labels': 'Turno,Tipo de movimiento',
+    searchable: '',
+  }, filas.map((f) => item(f, f.id === 'm5')));
+
+  // 2) Los estados: el tope del destino y un item que no se puede mover.
+  const tope = traspaso('tr-tope', {
+    'source-title': 'Por revisar',
+    'target-title': 'Turno (máx 2)',
+    'max-target': '2',
+    searchable: '',
+  }, filas.slice(0, 4).map((f, i) => {
+    const el = item(f, i < 1);
+    if (i === 2) el.setAttribute('disabled', '');
+    return el;
+  }));
+
+  // 3) La variante sin chrome (sin botones ni cabeceras).
+  const simple = traspaso('tr-simple', {
+    'without-buttons': '',
+    'without-headings': '',
+    variant: 'plain',
+  }, filas.slice(0, 3).map((f, i) => item(f, i === 0)));
+
+  document.getElementById('c-filtros').appendChild(principal);
+  document.getElementById('c-tope').appendChild(tope);
+  document.getElementById('c-simple').appendChild(simple);
+
+  // El registro de lo que avisa el componente (la prueba mira aquí).
+  const log = document.getElementById('log');
+  for (const el of [principal, tope, simple]) {
+    el.addEventListener('iswc-transfer-change', (ev) => {
+      log.textContent = `iswc-transfer-change ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
+    });
+    el.addEventListener('iswc-transfer-filter', (ev) => {
+      log.textContent = `iswc-transfer-filter ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
+    });
+  }
+
+  // El watchdog: si algo falla al sembrar, la pagina se marca igual (el watchdog del kit son 6 s).
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  setTimeout(listo, 6000);
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <section>
+      <h2>Filtro por turno y por tipo de movimiento</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo). Cada movimiento lleva su turno y su tipo; los desplegables de arriba filtran las dos listas.</p>
+      <div id="c-filtros"></div>
+    </section>
+    <section class="dos">
+      <div>
+        <h2>Tope del destino y un item bloqueado</h2>
+        <div id="c-tope"></div>
+      </div>
+      <div>
+        <h2>Sin botones ni cabeceras</h2>
+        <div id="c-simple"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

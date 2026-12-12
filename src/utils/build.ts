@@ -46,10 +46,17 @@ const opts = {
     // El estudio de diagramas: visor y editor por enlace.
     { archivo: 'demo/estudio/view.html', ...PAGINAS_ESTUDIO },
     { archivo: 'demo/estudio/edit.html', ...PAGINAS_ESTUDIO },
+    // La pagina de prueba del componente (aislada, con sus datos sembrados por el motor de DER).
+    { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
+    { archivo: 'demo/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
   ],
   // `registra`: los tags que el plugin publica y que NO llevan su prefijo (`iswc-*` los del ecosistema: el kit
   // no renombra tags). Sin esta lista el build los rechaza; el registro del kit (`scripts/plugins.json`) tiene
   // que declarar LOS MISMOS tags.
+  // El motor de navegador de DER (por CDN, con el SHA pinado): lo usan las paginas que siembran datos.
+  importMap: {
+    '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js',
+  },
   plugin: {
     app: 'iswc-data-kit',
     repo: 'Jeff-Aporta/iswc-data-kit',

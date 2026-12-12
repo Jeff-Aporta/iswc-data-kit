@@ -126,6 +126,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/editores/README.md) — view/editores — los componentes que dibujan y dejan editar
 - [README](view/estudio/README.md) — view/estudio — el visor y el editor de diagramas
 - [README](view/panel/README.md) — Vista propia de la LIB `iswc-datos`: los componentes de datos (indicadores, tabla y metadatos)
+- [README](view/transfer/README.md) — Página de prueba del traspaso: los filtros por turno y por tipo de movimiento
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación
@@ -199,7 +200,7 @@ iswc-datos/
 │   ├── utils/build.ts          ← build (construirApp con `plugin`)
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
 ├── demo/                       ← EL PLAYGROUND: index.html (galería + vistas) y manifest.json (catálogo)
-├── view/                       ← SOLO vistas (cada carpeta, un index.html): panel, vistas, editores, estudio
+├── view/                       ← SOLO vistas (cada carpeta, un index.html): panel, vistas, editores, estudio, transfer
 ├── agents/scripts/{build,gate,vendor}/ ← pipeline del producto (build, gate, vendor): NO se mueve
 ├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── agents/                     ← material de los agentes
