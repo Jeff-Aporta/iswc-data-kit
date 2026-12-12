@@ -1,1 +1,1 @@
-import{a as i}from"../../../../_chunks/chunk-IHNMF7HP.mjs";import"../../../../_chunks/chunk-FLREURCX.mjs";import"../../../../_chunks/chunk-VSQPXQDE.mjs";window.__isDefineTypedChart?.("iswc-pie-chart","pie",i);
+import{a as i}from"../../../../_chunks/chunk-IHNMF7HP.mjs";import"../../../../_chunks/chunk-OWXFWQXU.mjs";import"../../../../_chunks/chunk-VSQPXQDE.mjs";window.__isDefineTypedChart?.("iswc-pie-chart","pie",i);
