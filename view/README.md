@@ -22,6 +22,7 @@ del componente.
 | --- | --- | --- |
 | `iswc-stat-group` (+ `iswc-stat`) | [`stat-group/index.html`](stat-group/index.html) | El grupo con filtro activo y comparación contra el periodo anterior, los esqueletos mientras carga, la variante sin comparación y las variantes del `iswc-stat`. |
 | `iswc-transfer` (+ `iswc-transfer-item`) | [`transfer/index.html`](transfer/index.html) | El traspaso con los filtros por turno y por tipo de movimiento. |
+| `iswc-kanban` (+ `iswc-kanban-card`) | [`kanban/index.html`](kanban/index.html) | La comanda del tablero: los ítems con su nota de cocción y el bloqueo por grupo. |
 
 Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
 el DER del navegador por CDN con su SHA (`@der/navegador`).
