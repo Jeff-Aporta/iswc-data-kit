@@ -34,8 +34,12 @@ export function cellName(r: number, c: number): string {
 export function parseCell(text: string): { r: number; c: number } | null {
   const m = /^\$?([A-Za-z]{1,3})\$?(\d{1,7})$/.exec(text.trim());
   if (!m) return null;
-  const r = Number(m[2]) - 1;
-  const c = colIndex(m[1]);
+  const letters = m[1];
+  const digits = m[2];
+  // El patrón exige ambos grupos: si no están, la celda no es válida.
+  if (letters === undefined || digits === undefined) return null;
+  const r = Number(digits) - 1;
+  const c = colIndex(letters);
   if (r < 0 || r >= MAX_ROWS || c >= MAX_COLS) return null;
   return { r, c };
 }
@@ -49,10 +53,18 @@ export function normalize(x: Rect): Rect {
 export function parseRange(text: string, rows = MAX_ROWS, cols = MAX_COLS): Rect | null {
   const t = text.trim().replace(/\$/g, '');
   const whole = /^([A-Za-z]{1,3}):([A-Za-z]{1,3})$/.exec(t);
-  if (whole) return normalize({ r1: 0, c1: colIndex(whole[1]), r2: rows - 1, c2: colIndex(whole[2]) });
+  if (whole) {
+    const first = whole[1];
+    const second = whole[2];
+    // El patrón exige las dos columnas: sin ellas no hay rango.
+    if (first === undefined || second === undefined) return null;
+    return normalize({ r1: 0, c1: colIndex(first), r2: rows - 1, c2: colIndex(second) });
+  }
   const wholeRows = /^(\d+):(\d+)$/.exec(t);
   if (wholeRows) return normalize({ r1: Number(wholeRows[1]) - 1, c1: 0, r2: Number(wholeRows[2]) - 1, c2: cols - 1 });
-  const [a, b] = t.split(':');
+  const parts = t.split(':');
+  const a = parts[0] ?? '';
+  const b = parts[1];
   const p = parseCell(a);
   if (!p) return null;
   const q = b === undefined ? p : parseCell(b);

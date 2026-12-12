@@ -73,7 +73,8 @@ export class CfEvaluator {
     if (text === undefined) return null;
     if (text.startsWith('=')) {
       const v = this.#doc.engine.evalText(shiftFormula(text, r - x.r1, c - x.c1, sheet.rows, sheet.cols), sheet, r, c);
-      return Array.isArray(v) ? v[0][0] : v;
+      // La matriz puede venir vacia: se normaliza a celda vacia (null).
+      return Array.isArray(v) ? (v[0]?.[0] ?? null) : v;
     }
     const n = Number(text);
     return text !== '' && !Number.isNaN(n) ? n : text;
@@ -105,7 +106,10 @@ export class CfEvaluator {
         if (typeof v !== 'number') return false;
         const s = this.#statsOf(sheet, x, rule.range);
         const k = Math.max(1, rule.rank ?? 10);
-        return rule.type === 'top' ? v >= (s.nums[s.nums.length - k] ?? s.nums[0]) : v <= (s.nums[k - 1] ?? s.nums[s.nums.length - 1]);
+        const ref = rule.type === 'top' ? (s.nums[s.nums.length - k] ?? s.nums[0]) : (s.nums[k - 1] ?? s.nums[s.nums.length - 1]);
+        // Sin valor de referencia la regla no puede cumplirse.
+        if (ref === undefined) return false;
+        return rule.type === 'top' ? v >= ref : v <= ref;
       }
       case 'aboveAverage': return typeof v === 'number' && v > this.#statsOf(sheet, x, rule.range).avg;
       case 'belowAverage': return typeof v === 'number' && v < this.#statsOf(sheet, x, rule.range).avg;
@@ -140,7 +144,10 @@ export class CfEvaluator {
           const colors = rule.colors?.length ? rule.colors : ['#f8696b', '#ffeb84', '#63be7b'];
           const seg = t * (colors.length - 1);
           const i = Math.min(colors.length - 2, Math.floor(seg));
-          out.bg ??= mix(colors[i], colors[i + 1], seg - i);
+          const colorA = colors[i];
+          const colorB = colors[i + 1];
+          // Con menos de dos colores no hay escala que mezclar.
+          if (colorA !== undefined && colorB !== undefined) out.bg ??= mix(colorA, colorB, seg - i);
         } else if (rule.type === 'dataBar') {
           out.bar ??= { pct: Math.max(4, t * 100), color: rule.colors?.[0] ?? '#5b9bd5' };
         } else {

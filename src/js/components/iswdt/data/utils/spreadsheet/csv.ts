@@ -8,7 +8,8 @@ export function detectDelimiter(text: string): string {
   let score = -1;
   for (const d of [',', ';', '\t', '|']) {
     const counts = head.filter(Boolean).map((l) => parseDelimited(l, d)[0]?.length ?? 1);
-    const stable = counts.length > 0 && counts.every((n) => n === counts[0]) ? counts[0] : 0;
+    const first = counts[0] ?? 0;
+    const stable = counts.length > 0 && counts.every((n) => n === first) ? first : 0;
     if (stable > 1 && stable > score) {
       best = d;
       score = stable;

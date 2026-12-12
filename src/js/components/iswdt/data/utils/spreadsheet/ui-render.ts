@@ -46,7 +46,9 @@ export class Axis {
     let hi = this.#keys.length;
     while (lo < hi) {
       const m = (lo + hi) >> 1;
-      if (this.#keys[m] < i) lo = m + 1;
+      const k = this.#keys[m];
+      if (k === undefined) hi = m;
+      else if (k < i) lo = m + 1;
       else hi = m;
     }
     return lo;
@@ -55,7 +57,8 @@ export class Axis {
   /** Posición del borde inicial de un índice. */
   offset(i: number): number {
     const rank = this.#rank(i);
-    return i * this.#size + (rank ? this.#delta[rank - 1] : 0);
+    const d = rank ? this.#delta[rank - 1] : undefined;
+    return i * this.#size + (d ?? 0);
   }
 
   /** Índice que contiene una posición. */
@@ -96,9 +99,10 @@ export function safeColor(c: string | undefined): string {
 function luminance(hex: string): number | null {
   const m = /^#([0-9a-f]{6}|[0-9a-f]{3})/i.exec(hex);
   if (!m) return null;
-  const h = m[1].length === 3 ? [...m[1]].map((x) => x + x).join('') : m[1];
+  const raw = m[1] ?? '';
+  const h = raw.length === 3 ? [...raw].map((x) => x + x).join('') : raw;
   const ch = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  return 0.2126 * (ch[0] ?? 0) + 0.7152 * (ch[1] ?? 0) + 0.0722 * (ch[2] ?? 0);
 }
 
 /** Texto legible sobre un relleno: la hoja se lee igual en tema claro y oscuro. */
@@ -285,6 +289,7 @@ export function renderGrid(doc: SpreadsheetDoc, sheet: Sheet, axes: { rows: Axis
           let room = 0;
           for (let i = ci + 1; i < win.cols.length && room < need; i++) {
             const x = win.cols[i];
+            if (x === undefined) continue;
             const next = engine.getCell(sheet, r, x);
             if (next?.v !== undefined || next?.f !== undefined || engine.getValue(sheet, r, x) !== null) break;
             room += ca.size(x);
@@ -317,5 +322,5 @@ function filterInfo(doc: SpreadsheetDoc, sheet: Sheet): { r1: number; c1: number
   const m = /^([A-Z]+)(\d+)(?::([A-Z]+)\d+)?$/.exec(f.range);
   if (!m) return null;
   const toCol = (s: string): number => [...s].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
-  return { r1: Number(m[2]) - 1, c1: toCol(m[1]), c2: toCol(m[3] ?? m[1]), active: new Set(Object.keys(f.columns).map(Number)) };
+  return { r1: Number(m[2] ?? '') - 1, c1: toCol(m[1] ?? ''), c2: toCol(m[3] ?? m[1] ?? ''), active: new Set(Object.keys(f.columns).map(Number)) };
 }

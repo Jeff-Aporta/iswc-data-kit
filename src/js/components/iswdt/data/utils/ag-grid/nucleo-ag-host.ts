@@ -194,7 +194,13 @@ export function crearNucleo(el: HTMLElement, shadow: ShadowRoot, piezas: PiezasN
     if (i1 < 0 || i2 < 0 || j1 < 0 || j2 < 0) return vacio;
     const celdas: { fila: string; col: string }[] = [];
     for (let i = Math.min(i1, i2); i <= Math.max(i1, i2); i++) {
-      for (let j = Math.min(j1, j2); j <= Math.max(j1, j2); j++) celdas.push({ fila: filas[i], col: cols[j] });
+      for (let j = Math.min(j1, j2); j <= Math.max(j1, j2); j++) {
+        const fila = filas[i];
+        const col = cols[j];
+        // Los indices van dentro de i1..i2 y j1..j2: la fila y la columna existen.
+        if (fila === undefined || col === undefined) continue;
+        celdas.push({ fila, col });
+      }
     }
     return {
       filas: [...new Set(celdas.map((c) => c.fila))],

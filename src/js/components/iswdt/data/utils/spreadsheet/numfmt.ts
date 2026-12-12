@@ -48,7 +48,7 @@ function compileSection(raw: string): Section {
     const low = inner.toLowerCase();
     if (COLORS[low]) { color = COLORS[low]; return ''; }
     const c = /^(<=|>=|<>|<|>|=)\s*(-?[\d.]+)$/.exec(inner);
-    if (c) { cond = { op: c[1], v: Number(c[2]) }; return ''; }
+    if (c) { cond = { op: c[1] ?? '=', v: Number(c[2]) }; return ''; }
     const cur = /^\$([^-\]]*)(-[0-9A-Fa-f]+)?$/.exec(inner);
     if (cur) return `"${cur[1]}"`;
     return /^[hms]+$/i.test(inner) ? whole : '';
@@ -72,6 +72,8 @@ function compile(fmt: string): Compiled {
 /** Elige la sección de un número. */
 function pick(c: Compiled, n: number): { s: Section; abs: boolean } {
   const list = c.sections;
+  // Invariante: `splitSections` siempre deja al menos una sección.
+  const first = list[0]!;
   if (list.some((x) => x.cond)) {
     for (const s of list) {
       const k = s.cond;
@@ -79,13 +81,18 @@ function pick(c: Compiled, n: number): { s: Section; abs: boolean } {
       const ok = k.op === '<' ? n < k.v : k.op === '>' ? n > k.v : k.op === '<=' ? n <= k.v : k.op === '>=' ? n >= k.v : k.op === '=' ? n === k.v : n !== k.v;
       if (ok) return { s, abs: list.indexOf(s) > 0 };
     }
-    return { s: list[list.length - 1], abs: true };
+    // Invariante: la lista tiene secciones, luego la última existe.
+    return { s: list[list.length - 1]!, abs: true };
   }
-  if (list.length === 1) return { s: list[0], abs: false };
-  if (list.length === 2 || list[2].kind === 'text') return n < 0 ? { s: list[1], abs: true } : { s: list[0], abs: false };
-  if (n < 0) return { s: list[1], abs: true };
-  if (n === 0) return { s: list[2], abs: true };
-  return { s: list[0], abs: false };
+  if (list.length === 1) return { s: first, abs: false };
+  // A partir de aquí la lista tiene al menos dos secciones.
+  const second = list[1]!;
+  const third = list[2];
+  if (list.length === 2 || third?.kind === 'text') return n < 0 ? { s: second, abs: true } : { s: first, abs: false };
+  if (n < 0) return { s: second, abs: true };
+  // Invariante: hay tercera sección, porque la lista tiene más de dos.
+  if (n === 0) return { s: third!, abs: true };
+  return { s: first, abs: false };
 }
 
 
@@ -97,7 +104,7 @@ function partsOf(body: string): { parts: Part[]; percent: number; scale: number;
   let grouped = false;
   const lit = (v: string): void => { parts.push({ k: 'lit', v }); };
   for (let i = 0; i < body.length; i++) {
-    const ch = body[i];
+    const ch = body[i] ?? '';
     if (ch === '"') {
       const j = body.indexOf('"', i + 1);
       lit(body.slice(i + 1, j < 0 ? body.length : j));
@@ -114,7 +121,7 @@ function partsOf(body: string): { parts: Part[]; percent: number; scale: number;
         while (body[j] === ',') { scale++; j++; }
         i = j - 1;
       } else lit(',');
-    } else if (ch === '%') { percent++; lit('%'); } else if ((ch === 'E' || ch === 'e') && /[+-]/.test(body[i + 1] ?? '')) { parts.push({ k: 'exp', v: body[i + 1] }); i++; } else if (ch === '/') parts.push({ k: 'slash' });
+    } else if (ch === '%') { percent++; lit('%'); } else if ((ch === 'E' || ch === 'e') && /[+-]/.test(body[i + 1] ?? '')) { parts.push({ k: 'exp', v: body[i + 1] ?? '' }); i++; } else if (ch === '/') parts.push({ k: 'slash' });
     else lit(ch);
   }
   return { parts, percent, scale, grouped };
@@ -132,12 +139,12 @@ function fillInteger(digits: string, marks: string[], grouped: boolean): string[
   for (let i = marks.length - 1; i >= 0; i--) {
     const m = marks[i];
     if (d.length > 0) {
-      let take = d[d.length - 1];
+      let take = d[d.length - 1] ?? '';
       d = d.slice(0, -1);
       take = sep(take);
       if (i === 0) {
         while (d.length > 0) {
-          const nx = sep(d[d.length - 1]);
+          const nx = sep(d[d.length - 1] ?? '');
           d = d.slice(0, -1);
           take = nx + take;
         }
@@ -205,7 +212,7 @@ function renderNumber(value: number, body: string): string {
   const neg = n < 0;
   const abs = Math.abs(n);
   const fixed = abs >= 1e21 ? BigInt(Math.round(abs)).toString() : abs.toFixed(Math.min(decMarks.length, 100));
-  const [intStr, decStr = ''] = fixed.split('.');
+  const [intStr = '', decStr = ''] = fixed.split('.');
   const filled = fillInteger(intStr, intMarks, grouped);
   let i = 0;
   let out = neg && /[1-9]/.test(fixed) ? '-' : '';
@@ -245,7 +252,7 @@ function renderDate(n: number, body: string, locale: 'es' | 'en'): string {
   const tokens: { t: string; v: string }[] = [];
   let i = 0;
   while (i < body.length) {
-    const ch = body[i];
+    const ch = body[i] ?? '';
     const low = ch.toLowerCase();
     if (ch === '"') {
       const j = body.indexOf('"', i + 1);
@@ -276,7 +283,7 @@ function renderDate(n: number, body: string, locale: 'es' | 'en'): string {
     if (tok.t === 'lit') { out += tok.v; return; }
     if (tok.t === 'y') { out += len <= 2 ? String(p.y % 100).padStart(2, '0') : String(p.y); return; }
     if (tok.t === 'd') {
-      out += len === 1 ? p.d : len === 2 ? String(p.d).padStart(2, '0') : len === 3 ? days[p.wd].slice(0, 3) : days[p.wd];
+      out += len === 1 ? p.d : len === 2 ? String(p.d).padStart(2, '0') : len === 3 ? (days[p.wd] ?? '').slice(0, 3) : (days[p.wd] ?? '');
       return;
     }
     if (tok.t === 'h') { const h = ampm ? h12 : p.hh; out += len === 1 ? h : String(h).padStart(2, '0'); return; }
@@ -285,7 +292,7 @@ function renderDate(n: number, body: string, locale: 'es' | 'en'): string {
     const next = tokens.slice(x + 1).find((q) => q.t !== 'lit');
     const isMinute = prev?.t === 'h' || (next?.t === 's');
     if (isMinute) { out += len === 1 ? p.mm : String(p.mm).padStart(2, '0'); return; }
-    out += len === 1 ? p.m : len === 2 ? String(p.m).padStart(2, '0') : len === 3 ? months[p.m - 1].slice(0, 3) : len === 5 ? months[p.m - 1][0] : months[p.m - 1];
+    out += len === 1 ? p.m : len === 2 ? String(p.m).padStart(2, '0') : len === 3 ? (months[p.m - 1] ?? '').slice(0, 3) : len === 5 ? ((months[p.m - 1] ?? '')[0] ?? '') : (months[p.m - 1] ?? '');
   });
   return out;
 }
@@ -327,7 +334,7 @@ export function formatValue(v: Scalar, fmt: string | undefined, locale: 'es' | '
 
 /** ¿El formato es de fecha u hora? */
 export function isDateFormat(fmt: string | undefined): boolean {
-  return !!fmt && fmt !== 'General' && compile(fmt).sections[0].kind === 'date';
+  return !!fmt && fmt !== 'General' && compile(fmt).sections[0]?.kind === 'date';
 }
 
 /** Cambia los decimales de un formato. */

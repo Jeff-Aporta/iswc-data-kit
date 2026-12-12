@@ -17,51 +17,70 @@ function sortCompare(a: Scalar, b: Scalar): number {
   return compare(a, b);
 }
 
+/** Fila de la matriz; si la fila no existe, el acceso falla igual que antes. */
+function rowAt(m: Matrix, i: number): Scalar[] {
+  return m[i]!;
+}
+
+/** Primera fila de la matriz; si no hay filas, el acceso falla igual que antes. */
+function headRow(m: Matrix): Scalar[] {
+  return m[0]!;
+}
+
+/** Celda de la fila; si la celda no existe, el valor sigue siendo undefined como antes. */
+function cellAt(r: Scalar[], i: number): Scalar {
+  return r[i]!;
+}
+
 /** Tamaño pedido: no vacío. */
 const nonEmpty = (m: Matrix): Matrix => {
-  if (!m.length || !m[0].length) throw ERR.CALC;
+  const first = m[0];
+  if (!first || !first.length) throw ERR.CALC;
   return m;
 };
 
 d('SORT', 'matriz, [indice], [orden], [por_columna]', 'Ordena filas o columnas.', (a, c) => {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   const idx = optNum(a[1], c, 1) - 1;
   const asc = optNum(a[2], c, 1) >= 0;
   if (optBool(a[3], c, false)) {
-    const order = m[0].map((_, i) => i).sort((p, q) => (asc ? 1 : -1) * sortCompare(m[idx][p], m[idx][q]));
-    return m.map((row) => order.map((i) => row[i]));
+    const column = rowAt(m, idx);
+    const order = headRow(m).map((_, i) => i).sort((p, q) => (asc ? 1 : -1) * sortCompare(cellAt(column, p), cellAt(column, q)));
+    return m.map((row) => order.map((i) => cellAt(row, i)));
   }
-  return [...m].sort((p, q) => (asc ? 1 : -1) * sortCompare(p[idx], q[idx]));
+  return [...m].sort((p, q) => (asc ? 1 : -1) * sortCompare(cellAt(p, idx), cellAt(q, idx)));
 });
 d('SORTBY', 'matriz, por1, [orden1], ...', 'Ordena según otras matrices.', (a, c) => {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   const keys: { v: Scalar[]; dir: number }[] = [];
-  for (let i = 1; i < a.length; i += 2) keys.push({ v: flat(matrix(a[i], c)), dir: optNum(a[i + 1], c, 1) >= 0 ? 1 : -1 });
+  for (let i = 1; i < a.length; i += 2) keys.push({ v: flat(matrix(a[i] ?? null, c)), dir: optNum(a[i + 1], c, 1) >= 0 ? 1 : -1 });
   if (keys.some((k) => k.v.length !== m.length)) throw ERR.VALUE;
   const order = m.map((_, i) => i).sort((p, q) => {
     for (const k of keys) {
-      const s = sortCompare(k.v[p], k.v[q]);
+      // Cada clave tiene la longitud de la matriz (comprobado arriba): p y q son índices válidos.
+      const s = sortCompare(cellAt(k.v, p), cellAt(k.v, q));
       if (s) return k.dir * s;
     }
     return p - q;
   });
-  return order.map((i) => m[i]);
+  return order.map((i) => rowAt(m, i));
 });
 d('FILTER', 'matriz, incluir, [si_vacio]', 'Filtra filas o columnas con una matriz lógica.', (a, c) => {
-  const m = matrix(a[0], c);
-  const inc = matrix(a[1], c);
+  const m = matrix(a[0] ?? null, c);
+  const inc = matrix(a[1] ?? null, c);
   const test = (v: Scalar): boolean => {
     if (v instanceof CellError) throw v;
     return toBool(v);
   };
   let out: Matrix;
-  if (inc[0].length === 1 && inc.length === m.length) out = m.filter((_, i) => test(inc[i][0]));
-  else if (inc.length === 1 && inc[0].length === m[0].length) {
-    const keep = inc[0].map(test);
+  if (headRow(inc).length === 1 && inc.length === m.length) out = m.filter((_, i) => test(cellAt(rowAt(inc, i), 0)));
+  else if (inc.length === 1 && headRow(inc).length === headRow(m).length) {
+    const keep = headRow(inc).map(test);
     out = m.map((row) => row.filter((_, i) => keep[i]));
   } else throw ERR.VALUE;
-  if (!out.length || !out[0].length) {
-    if (a[2] !== undefined) return matrix(a[2], c);
+  const first = out[0];
+  if (!out.length || !first || !first.length) {
+    if (a[2] !== undefined) return matrix(a[2] ?? null, c);
     throw ERR.CALC;
   }
   return out;
@@ -69,8 +88,8 @@ d('FILTER', 'matriz, incluir, [si_vacio]', 'Filtra filas o columnas con una matr
 d('UNIQUE', 'matriz, [por_columna], [solo_una_vez]', 'Valores distintos.', (a, c) => {
   const byCol = optBool(a[1], c, false);
   const once = optBool(a[2], c, false);
-  const m = matrix(a[0], c);
-  const lines = byCol ? m[0].map((_, k) => m.map((row) => row[k])) : m;
+  const m = matrix(a[0] ?? null, c);
+  const lines = byCol ? headRow(m).map((_, k) => m.map((row) => cellAt(row, k))) : m;
   const key = (l: Scalar[]): string => JSON.stringify(l.map((v) => (typeof v === 'string' ? v.toLowerCase() : v instanceof CellError ? v.code : v)));
   const count = new Map<string, number>();
   for (const l of lines) count.set(key(l), (count.get(key(l)) ?? 0) + 1);
@@ -83,10 +102,11 @@ d('UNIQUE', 'matriz, [por_columna], [solo_una_vez]', 'Valores distintos.', (a, c
     out.push(l);
   }
   if (!out.length) throw ERR.CALC;
-  return byCol ? out[0].map((_, r) => out.map((l) => l[r])) : out;
+  // La lista no está vacía (se comprobó arriba): su primera fila existe.
+  return byCol ? headRow(out).map((_, r) => out.map((l) => cellAt(l, r))) : out;
 });
 d('SEQUENCE', 'filas, [columnas], [inicio], [paso]', 'Serie numérica.', (a, c) => {
-  const rows = num(a[0], c);
+  const rows = num(a[0] ?? null, c);
   const cols = optNum(a[1], c, 1);
   const start = optNum(a[2], c, 1);
   const step = optNum(a[3], c, 1);
@@ -117,62 +137,67 @@ d('RANDARRAY', '[filas], [columnas], [minimo], [maximo], [entero]', 'Matriz alea
 }, { volatile: true });
 d('VSTACK', 'matriz1, ...', 'Apila matrices en vertical.', (a, c) => {
   const ms = a.map((x) => matrix(x, c));
-  const w = Math.max(...ms.map((m) => m[0].length));
-  return ms.flatMap((m) => m.map((row) => Array.from({ length: w }, (_, i): Scalar => (i < row.length ? row[i] : ERR.NA))));
+  const w = Math.max(...ms.map((m) => headRow(m).length));
+  return ms.flatMap((m) => m.map((row) => Array.from({ length: w }, (_, i): Scalar => (i < row.length ? cellAt(row, i) : ERR.NA))));
 });
 d('HSTACK', 'matriz1, ...', 'Apila matrices en horizontal.', (a, c) => {
   const ms = a.map((x) => matrix(x, c));
   const h = Math.max(...ms.map((m) => m.length));
-  return Array.from({ length: h }, (_, r) => ms.flatMap((m) => m[r] ?? new Array<Scalar>(m[0].length).fill(ERR.NA)));
+  return Array.from({ length: h }, (_, r) => ms.flatMap((m) => m[r] ?? new Array<Scalar>(headRow(m).length).fill(ERR.NA)));
 });
 d('TAKE', 'matriz, filas, [columnas]', 'Toma filas o columnas de un extremo.', (a, c) => {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   const r = a[1] === undefined ? m.length : num(a[1], c);
-  const k = a[2] === undefined ? m[0].length : num(a[2], c);
+  const k = a[2] === undefined ? headRow(m).length : num(a[2], c);
   if (r === 0 || k === 0) throw ERR.CALC;
   const rows = r > 0 ? m.slice(0, r) : m.slice(r);
   return rows.map((row) => (k > 0 ? row.slice(0, k) : row.slice(k)));
 });
 d('DROP', 'matriz, filas, [columnas]', 'Quita filas o columnas de un extremo.', (a, c) => {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   const r = a[1] === undefined ? 0 : num(a[1], c);
   const k = a[2] === undefined ? 0 : num(a[2], c);
   const rows = r >= 0 ? m.slice(r) : m.slice(0, r);
   return nonEmpty(rows.map((row) => (k >= 0 ? row.slice(k) : row.slice(0, k))));
 });
 d('EXPAND', 'matriz, filas, [columnas], [relleno]', 'Amplía una matriz.', (a, c) => {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   const r = a[1] === undefined ? m.length : num(a[1], c);
-  const k = a[2] === undefined ? m[0].length : num(a[2], c);
-  const pad: Scalar = a[3] === undefined ? ERR.NA : (matrix(a[3], c)[0][0]);
-  if (r < m.length || k < m[0].length) throw ERR.VALUE;
-  return Array.from({ length: r }, (_, y) => Array.from({ length: k }, (_x, x) => (y < m.length && x < m[0].length ? m[y][x] : pad)));
+  const k = a[2] === undefined ? headRow(m).length : num(a[2], c);
+  const pad: Scalar = a[3] === undefined ? ERR.NA : firstCell(matrix(a[3], c));
+  if (r < m.length || k < headRow(m).length) throw ERR.VALUE;
+  return Array.from({ length: r }, (_, y) => Array.from({ length: k }, (_x, x) => (y < m.length && x < headRow(m).length ? cellAt(rowAt(m, y), x) : pad)));
 });
+
+/** Primera celda de una matriz; si la matriz está vacía, el acceso falla igual que antes. */
+function firstCell(m: Matrix): Scalar {
+  return m[0]![0]!;
+}
 
 /** Celdas en orden, omitiendo vacíos o errores si se pide. */
 function ordered(a: EvalValue[], c: Ctx): Scalar[] {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   const skip = optNum(a[1], c, 0);
   const byCol = optBool(a[2], c, false);
-  const list = byCol ? m[0].flatMap((_, k) => m.map((row) => row[k])) : flat(m);
+  const list = byCol ? headRow(m).flatMap((_, k) => m.map((row) => cellAt(row, k))) : flat(m);
   return list.filter((v) => !((skip === 1 || skip === 3) && v === null) && !((skip === 2 || skip === 3) && v instanceof CellError));
 }
 
 d('TOCOL', 'matriz, [omitir], [por_columna]', 'Matriz a una columna.', (a, c) => ordered(a, c).map((v) => [v]));
 d('TOROW', 'matriz, [omitir], [por_columna]', 'Matriz a una fila.', (a, c) => [ordered(a, c)]);
 const wrap = (rows: boolean) => (a: EvalValue[], c: Ctx): EvalValue => {
-  const list = flat(matrix(a[0], c));
-  const n = num(a[1], c);
-  const pad: Scalar = a[2] === undefined ? ERR.NA : matrix(a[2], c)[0][0];
+  const list = flat(matrix(a[0] ?? null, c));
+  const n = num(a[1] ?? null, c);
+  const pad: Scalar = a[2] === undefined ? ERR.NA : firstCell(matrix(a[2], c));
   if (n < 1) throw ERR.NUM;
   const lines: Matrix = [];
-  for (let i = 0; i < list.length; i += n) lines.push(Array.from({ length: n }, (_, j) => (i + j < list.length ? list[i + j] : pad)));
-  return rows ? lines : lines[0].map((_, k) => lines.map((l) => l[k]));
+  for (let i = 0; i < list.length; i += n) lines.push(Array.from({ length: n }, (_, j) => (i + j < list.length ? list[i + j]! : pad)));
+  return rows ? lines : headRow(lines).map((_, k) => lines.map((l) => cellAt(l, k)));
 };
 d('WRAPROWS', 'vector, ancho, [relleno]', 'Reparte un vector en filas.', wrap(true));
 d('WRAPCOLS', 'vector, alto, [relleno]', 'Reparte un vector en columnas.', wrap(false));
 d('CHOOSEROWS', 'matriz, fila1, ...', 'Elige filas.', (a, c) => {
-  const m = matrix(a[0], c);
+  const m = matrix(a[0] ?? null, c);
   return a.slice(1).flatMap((x) => flat(matrix(x, c)).map(toNumber)).map((i) => {
     const row = m[i < 0 ? m.length + i : i - 1];
     if (!row) throw ERR.VALUE;
@@ -180,8 +205,8 @@ d('CHOOSEROWS', 'matriz, fila1, ...', 'Elige filas.', (a, c) => {
   });
 });
 d('CHOOSECOLS', 'matriz, columna1, ...', 'Elige columnas.', (a, c) => {
-  const m = matrix(a[0], c);
-  const ids = a.slice(1).flatMap((x) => flat(matrix(x, c)).map(toNumber)).map((i) => (i < 0 ? m[0].length + i : i - 1));
-  if (ids.some((i) => i < 0 || i >= m[0].length)) throw ERR.VALUE;
-  return m.map((row) => ids.map((i) => row[i]));
+  const m = matrix(a[0] ?? null, c);
+  const ids = a.slice(1).flatMap((x) => flat(matrix(x, c)).map(toNumber)).map((i) => (i < 0 ? headRow(m).length + i : i - 1));
+  if (ids.some((i) => i < 0 || i >= headRow(m).length)) throw ERR.VALUE;
+  return m.map((row) => ids.map((i) => cellAt(row, i)));
 });

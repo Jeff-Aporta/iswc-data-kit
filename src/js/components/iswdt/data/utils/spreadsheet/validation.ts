@@ -26,7 +26,11 @@ function operand(doc: SpreadsheetDoc, sheet: Sheet, text: string | undefined): n
   const t = (text ?? '').trim();
   if (t.startsWith('=')) {
     const v = doc.engine.evalText(t, sheet);
-    return Number(Array.isArray(v) ? v[0][0] : v);
+    if (Array.isArray(v)) {
+      const cell = v[0]?.[0];
+      return Number(cell === undefined ? NaN : cell);
+    }
+    return Number(v);
   }
   return parseDateText(t)?.value ?? Number(t);
 }
@@ -76,5 +80,8 @@ export function isValid(doc: SpreadsheetDoc, sheet: Sheet, rule: ValidationRule,
 
 /** Primer valor de un resultado. */
 function firstOf(v: Scalar | Scalar[][]): Scalar {
-  return Array.isArray(v) ? v[0][0] : v;
+  if (!Array.isArray(v)) return v;
+  const cell = v[0]?.[0];
+  // Una matriz sin celdas no aporta valor: se trata como vacío.
+  return cell === undefined ? null : cell;
 }

@@ -14,7 +14,10 @@ const CRC_TABLE = (() => {
 /** CRC-32. */
 function crc32(b: Uint8Array): number {
   let c = 0xffffffff;
-  for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xff] ^ (c >>> 8);
+  for (let i = 0; i < b.length; i++) {
+    const byte = b[i] ?? 0;
+    c = (CRC_TABLE[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
+  }
   return (c ^ 0xffffffff) >>> 0;
 }
 

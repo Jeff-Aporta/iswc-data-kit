@@ -43,12 +43,13 @@ function broadcast(a: Scalar | Matrix, b: Scalar | Matrix, fn: (x: Scalar, y: Sc
   const x = (ma ? a : [[a]]) as Matrix;
   const y = (mb ? b : [[b]]) as Matrix;
   const rows = Math.max(x.length, y.length);
-  const cols = Math.max(x[0].length, y[0].length);
+  const cols = Math.max(x[0]?.length ?? 0, y[0]?.length ?? 0);
   const pick = (m: Matrix, r: number, c: number): Scalar => {
     const rr = m.length === 1 ? 0 : r;
-    const cc = m[0].length === 1 ? 0 : c;
-    if (rr >= m.length || cc >= m[0].length) return ERR.NA;
-    return m[rr][cc];
+    const cc = (m[0]?.length ?? 0) === 1 ? 0 : c;
+    if (rr >= m.length || cc >= (m[0]?.length ?? 0)) return ERR.NA;
+    const cell = m[rr]?.[cc];
+    return cell === undefined ? ERR.NA : cell;
   };
   const out: Matrix = [];
   for (let r = 0; r < rows; r++) {
@@ -113,7 +114,8 @@ export function evalNode(n: Node, ctx: Ctx): EvalValue {
     case 'bin': return evalBinary(n.op, n.l, n.r, ctx);
     case 'arr': return n.rows.map((row) => row.map((x) => {
       const v = operand(evalNode(x, ctx), ctx);
-      return Array.isArray(v) ? v[0][0] : v;
+      if (Array.isArray(v)) return v[0]?.[0] ?? null;
+      return v;
     }));
     case 'spill': {
       const v = evalNode(n.x, ctx);
@@ -154,7 +156,7 @@ function evalUnary(op: string, x: Node, ctx: Ctx): EvalValue {
       if (v.rows === 1 && ctx.c >= v.c1 && ctx.c <= v.c2) return ctx.host.value(v.sheet, v.r1, ctx.c);
       return ERR.VALUE;
     }
-    return Array.isArray(v) ? v[0][0] : v;
+    return Array.isArray(v) ? v[0]?.[0] ?? null : v;
   }
   const sign = op === '-' ? -1 : 1;
   return mapValue(operand(v, ctx), (s) => (s instanceof CellError ? s : op === '+' && typeof s === 'string' ? s : sign * toNumber(s)));
@@ -186,12 +188,17 @@ function evalCall(name: string, args: Node[], ctx: Ctx): EvalValue {
   if (named instanceof LambdaValue) return callLambda(named, args.map((a) => evalNode(a, ctx)), ctx);
   const def = lookupFn(name);
   if (!def) return ERR.NAME;
-  const count = args.length === 1 && args[0].t === 'miss' ? 0 : args.length;
+  const count = args.length === 1 && args[0]?.t === 'miss' ? 0 : args.length;
   if (count < def.min || count > def.max) return ERR.VALUE;
   if (def.lazy) return def.lazy(args, ctx);
-  const vals = new Array<EvalValue>(args.length);
-  for (let i = 0; i < args.length; i++) vals[i] = args[i].t === 'miss' ? undefined as unknown as EvalValue : evalNode(args[i], ctx);
-  return def.fn!(vals, ctx);
+  // Un argumento omitido viaja como undefined: así lo distingue la familia de funciones.
+  const vals: (EvalValue | undefined)[] = new Array<EvalValue>(args.length);
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (!a) continue;
+    vals[i] = a.t === 'miss' ? undefined : evalNode(a, ctx);
+  }
+  return def.fn!(vals as EvalValue[], ctx);
 }
 
 /** Evalúa una fórmula completa: nunca lanza; los errores salen como valor de celda. */

@@ -110,7 +110,8 @@ class StyleTable {
   }
 
   get(id: number | undefined): CellStyle {
-    return id === undefined ? this.#list[0] : this.#list[id] ?? this.#list[0];
+    const empty = this.#list[0] ?? {};
+    return id === undefined ? empty : this.#list[id] ?? empty;
   }
 }
 
@@ -136,7 +137,11 @@ export class SpreadsheetDoc {
 
   // ---- acceso ----
 
-  get sheet(): Sheet { return this.engine.sheets[this.active] ?? this.engine.sheets[0]; }
+  get sheet(): Sheet {
+    const s = this.engine.sheets[this.active] ?? this.engine.sheets[0];
+    // Un libro tiene siempre al menos una hoja: la activa o la primera.
+    return s!;
+  }
   extras(sheet: Sheet): SheetExtras { return this.#extras.get(sheet.id)!; }
   uid(prefix: string): string { return `${prefix}${Date.now().toString(36)}${(this.#nextId++).toString(36)}`; }
   styleAt(sheet: Sheet, r: number, c: number): CellStyle { return this.styles.get(this.engine.getCell(sheet, r, c)?.s); }
@@ -705,8 +710,9 @@ export class SpreadsheetDoc {
       const blank = (v: Scalar): boolean => v === null || v === '';
       rows.sort((a, b) => {
         for (const k of keys) {
-          const p = a.vals[k.col - x.c1];
-          const q = b.vals[k.col - x.c1];
+          // La columna de la clave está dentro del rango ordenado: el valor existe.
+          const p = a.vals[k.col - x.c1]!;
+          const q = b.vals[k.col - x.c1]!;
           if (blank(p) || blank(q)) {
             if (blank(p) && blank(q)) continue;
             return blank(p) ? 1 : -1;
@@ -832,7 +838,7 @@ export class SpreadsheetDoc {
   fill(sheet: Sheet, src: Rect, target: Rect, alternate = false): void {
     const vertical = target.r1 < src.r1 || target.r2 > src.r2;
     const backward = vertical ? target.r1 < src.r1 : target.c1 < src.c1;
-    const lanes = vertical ? [src.c1, src.c2] : [src.r1, src.r2];
+    const lanes: [number, number] = vertical ? [src.c1, src.c2] : [src.r1, src.r2];
     this.transact('Rellenar', () => {
       for (let lane = lanes[0]; lane <= lanes[1]; lane++) {
         const len = vertical ? src.r2 - src.r1 + 1 : src.c2 - src.c1 + 1;
@@ -873,7 +879,11 @@ export class SpreadsheetDoc {
     const out = flashFill(examples, pending.map((r) => text(r, sourceCol)));
     if (!out) return 0;
     this.transact('Relleno rápido', () => {
-      out.forEach((v, i) => { if (v !== null) this.setInput(sheet, pending[i], col, v); });
+      out.forEach((v, i) => {
+        // `out` tiene un elemento por fila pendiente: el índice existe.
+        const row = pending[i]!;
+        if (v !== null) this.setInput(sheet, row, col, v);
+      });
     });
     return out.length;
   }
@@ -916,7 +926,8 @@ export class SpreadsheetDoc {
           const dc = x % sw;
           const pr = opts.transpose ? dc : dr;
           const pc = opts.transpose ? dr : dc;
-          const cc = block.cells[pr * w + pc];
+          // El bloque guarda h*w celdas y pr,pc van de 0 a h-1 y w-1: la celda existe.
+          const cc = block.cells[pr * w + pc]!;
           const r = to.r1 + y;
           const c = to.c1 + x;
           if (r >= sheet.rows || c >= sheet.cols) continue;
@@ -986,7 +997,9 @@ export class SpreadsheetDoc {
         for (let c = x.c1; c <= x.c2; c++) {
           const i = r - top;
           const cell = copy[i]?.[c - x.c1];
-          this.#write(sheet, r, c, i < keep.length ? (cell?.f !== undefined ? { ...cell, f: shiftFormula(cell.f, r - keep[i], 0, sheet.rows, sheet.cols) } : cell) : undefined);
+          const kept = i < keep.length ? keep[i] : undefined;
+          const next = kept === undefined ? undefined : (cell?.f !== undefined ? { ...cell, f: shiftFormula(cell.f, r - kept, 0, sheet.rows, sheet.cols) } : cell);
+          this.#write(sheet, r, c, next);
         }
       }
     });

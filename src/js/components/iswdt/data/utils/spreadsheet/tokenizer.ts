@@ -17,9 +17,9 @@ const IDENT_CHAR = /[\p{L}\p{N}_.]/u;
 function readEnd(text: string): RefEnd | null {
   const m = CELL.exec(text);
   if (!m) return null;
-  const r = Number(m[2]) - 1;
+  const r = Number(m[2] ?? '') - 1;
   if (r < 0 || r >= 1048576) return null;
-  const c = colIndex(m[1]);
+  const c = colIndex(m[1] ?? '');
   if (c >= 16384) return null;
   return { r, c, ra: text.lastIndexOf('$') > 0, ca: text.startsWith('$') };
 }
@@ -28,20 +28,20 @@ function readEnd(text: string): RefEnd | null {
 function readCol(text: string): RefEnd | null {
   const m = /^(\$?)([A-Za-z]{1,3})$/.exec(text);
   if (!m) return null;
-  return { r: -1, c: colIndex(m[2]), ra: false, ca: m[1] === '$' };
+  return { r: -1, c: colIndex(m[2] ?? ''), ra: false, ca: m[1] === '$' };
 }
 
 /** Lee `$3` de una fila completa. */
 function readRow(text: string): RefEnd | null {
   const m = /^(\$?)(\d{1,7})$/.exec(text);
-  if (!m || Number(m[2]) < 1) return null;
-  return { r: Number(m[2]) - 1, c: -1, ra: m[1] === '$', ca: false };
+  if (!m || Number(m[2] ?? '') < 1) return null;
+  return { r: Number(m[2] ?? '') - 1, c: -1, ra: m[1] === '$', ca: false };
 }
 
 /** Fin del identificador que empieza en i. */
 function identEnd(s: string, i: number): number {
   let j = i;
-  while (j < s.length && IDENT_CHAR.test(s[j])) j++;
+  while (j < s.length && IDENT_CHAR.test(s[j] ?? '')) j++;
   return j;
 }
 
@@ -54,7 +54,7 @@ export function tokenize(s: string, base = 0): Token[] {
     i = end;
   };
   while (i < s.length) {
-    const ch = s[i];
+    const ch = s[i] ?? '';
     if (/\s/.test(ch)) { i++; continue; }
     if (ch === '"') {
       let j = i + 1;
@@ -79,8 +79,8 @@ export function tokenize(s: string, base = 0): Token[] {
       const row = /^\$?\d{1,7}:\$?\d{1,7}/.exec(s.slice(i, i + 20));
       if (row) {
         const [x, y] = row[0].split(':');
-        const a = readRow(x);
-        const b = readRow(y);
+        const a = readRow(x ?? '');
+        const b = readRow(y ?? '');
         if (a && b) { push('ref', i + row[0].length, { a, b }); continue; }
       }
       const m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
@@ -150,14 +150,14 @@ function readReference(s: string, i: number): { end: number; extra: Partial<Toke
   }
   const cols = /^(\$?[A-Za-z]{1,3}):(\$?[A-Za-z]{1,3})(?![\p{L}\p{N}_.(])/u.exec(tail);
   if (cols) {
-    const a = readCol(cols[1]);
-    const b = readCol(cols[2]);
+    const a = readCol(cols[1] ?? '');
+    const b = readCol(cols[2] ?? '');
     if (a && b) return { end: p + cols[0].length, extra: { sheet, a, b } };
   }
   const rows = /^(\$?\d{1,7}):(\$?\d{1,7})/.exec(tail);
   if (rows && sheet !== undefined) {
-    const a = readRow(rows[1]);
-    const b = readRow(rows[2]);
+    const a = readRow(rows[1] ?? '');
+    const b = readRow(rows[2] ?? '');
     if (a && b) return { end: p + rows[0].length, extra: { sheet, a, b } };
   }
   return null;

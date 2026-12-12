@@ -16,8 +16,10 @@ class Parser {
     this.#t = tokens;
   }
 
-  #peek(): MacroToken { return this.#t[this.#i]; }
-  #next(): MacroToken { return this.#t[this.#i++]; }
+  // Invariante: el léxico deja siempre un token 'eof' al final y el índice no
+  // se avanza más allá de él, así que el token existe.
+  #peek(): MacroToken { return this.#t[this.#i]!; }
+  #next(): MacroToken { return this.#t[this.#i++]!; }
   #is(text: string, type?: string): boolean {
     const t = this.#peek();
     return t.text === text && (type ? t.type === type : t.type === 'op' || t.type === 'kw');
@@ -125,7 +127,7 @@ class Parser {
       if (!this.#accept(op)) continue;
       if (x.k !== 'var' && x.k !== 'index') throw new MacroError('Solo se puede asignar a una variable o elemento', line);
       const right = this.#expr(0);
-      return { k: 'assign', target: x, value: op === '=' ? right : { k: 'bin', op: op[0], l: x, r: right, line }, line };
+      return { k: 'assign', target: x, value: op === '=' ? right : { k: 'bin', op: op.charAt(0), l: x, r: right, line }, line };
     }
     return { k: 'expr', x, line };
   }
@@ -148,7 +150,8 @@ class Parser {
     let left = this.#expr(level + 1);
     for (;;) {
       const t = this.#peek();
-      if (!LEVELS[level].includes(t.text) || t.type === 'str' || t.type === 'id') return left;
+      const ops = LEVELS[level];
+      if (!ops || !ops.includes(t.text) || t.type === 'str' || t.type === 'id') return left;
       this.#next();
       left = { k: 'bin', op: t.text, l: left, r: this.#expr(level + 1), line: t.line };
     }

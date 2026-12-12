@@ -17,7 +17,7 @@ export function scalar(v: EvalValue, ctx: Ctx): Scalar {
     if (v.single) return ctx.host.value(v.sheet, v.r1, v.c1);
     throw ERR.VALUE;
   }
-  if (Array.isArray(v)) return v[0][0];
+  if (Array.isArray(v)) return v[0]?.[0] ?? null;
   if (v instanceof LambdaValue) throw ERR.CALC;
   return v;
 }
@@ -110,7 +110,7 @@ export function lifted(fn: (a: Scalar[], ctx: Ctx) => Scalar): (args: EvalValue[
     for (const m of ms) {
       if (!m) continue;
       rows = Math.max(rows, m.length);
-      cols = Math.max(cols, m[0].length);
+      cols = Math.max(cols, m[0]?.length ?? 0);
     }
     const out: Matrix = [];
     for (let r = 0; r < rows; r++) {
@@ -120,8 +120,10 @@ export function lifted(fn: (a: Scalar[], ctx: Ctx) => Scalar): (args: EvalValue[
           const m = ms[i];
           if (!m) return scalar(a, ctx);
           const rr = m.length === 1 ? 0 : r;
-          const cc = m[0].length === 1 ? 0 : c;
-          return rr < m.length && cc < m[0].length ? m[rr][cc] : ERR.NA;
+          const cc = (m[0]?.length ?? 0) === 1 ? 0 : c;
+          if (rr >= m.length || cc >= (m[0]?.length ?? 0)) return ERR.NA;
+          const cell = m[rr]?.[cc];
+          return cell === undefined ? ERR.NA : cell;
         });
         try {
           const bad = cell.find((x) => x instanceof CellError);

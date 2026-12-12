@@ -44,7 +44,11 @@ const text = (b: Uint8Array | undefined): string => (b ? new TextDecoder().decod
 /** Estilos del libro. */
 function readStyles(root: XNode | undefined, theme: string[]): { xfs: CellStyle[]; dxfs: CfRule['style'][] } {
   const fmts = new Map<number, string>();
-  for (const n of children(child(root, 'numFmts'), 'numFmt')) fmts.set(Number(n.attrs.numFmtId), n.attrs.formatCode);
+  for (const n of children(child(root, 'numFmts'), 'numFmt')) {
+    const code = n.attrs.formatCode;
+    if (code === undefined) continue;
+    fmts.set(Number(n.attrs.numFmtId), code);
+  }
   const font = (f: XNode | undefined): Partial<CellStyle> => {
     const s: Partial<CellStyle> = {};
     if (!f) return s;
@@ -120,7 +124,7 @@ const cleanFormula = (f: string): string => mapTokens(`=${f}`, (t) => (t.type ==
 
 /** Reglas de formato condicional admitidas. */
 function readCf(n: XNode, dxfs: CfRule['style'][], theme: string[], seq: () => string): CfRule[] {
-  const range = (n.attrs.sqref ?? '').split(' ')[0];
+  const range = (n.attrs.sqref ?? '').split(' ')[0] ?? '';
   const out: CfRule[] = [];
   const OPS: Record<string, CfRule['op']> = { greaterThan: 'gt', lessThan: 'lt', greaterThanOrEqual: 'gte', lessThanOrEqual: 'lte', equal: 'eq', notEqual: 'ne', between: 'between' };
   for (const r of children(n, 'cfRule')) {
@@ -129,7 +133,7 @@ function readCf(n: XNode, dxfs: CfRule['style'][], theme: string[], seq: () => s
     const base = { id: seq(), range, style };
     const value = (t: string | undefined): string | undefined => (t === undefined ? undefined : /^-?[\d.]+$/.test(t) ? t : /^".*"$/.test(t) ? t.slice(1, -1) : `=${t}`);
     switch (r.attrs.type) {
-      case 'cellIs': out.push({ ...base, type: 'cell', op: OPS[r.attrs.operator] ?? 'eq', a: value(f[0]), b: value(f[1]) }); break;
+      case 'cellIs': out.push({ ...base, type: 'cell', op: OPS[r.attrs.operator ?? ''] ?? 'eq', a: value(f[0]), b: value(f[1]) }); break;
       case 'containsText': out.push({ ...base, type: 'text', a: r.attrs.text }); break;
       case 'expression': out.push({ ...base, type: 'formula', a: `=${f[0] ?? ''}` }); break;
       case 'top10': out.push({ ...base, type: r.attrs.bottom === '1' ? 'bottom' : 'top', rank: Number(r.attrs.rank ?? 10) }); break;
@@ -160,7 +164,7 @@ function readValidations(root: XNode, seq: () => string): ValidationRule[] {
     const f2 = child(d, 'formula2')?.text;
     const a = t === 'list' && /^".*"$/.test(f1) ? f1.slice(1, -1) : /^-?[\d.]+$/.test(f1) ? f1 : `=${f1}`;
     return [{
-      id: seq(), range: (d.attrs.sqref ?? '').split(' ')[0], type: t, op: OPS[d.attrs.operator ?? 'between'], a,
+      id: seq(), range: (d.attrs.sqref ?? '').split(' ')[0] ?? '', type: t, op: OPS[d.attrs.operator ?? 'between'], a,
       b: f2 === undefined ? undefined : /^-?[\d.]+$/.test(f2) ? f2 : `=${f2}`,
       allowBlank: d.attrs.allowBlank === '1', message: d.attrs.error,
       severity: d.attrs.errorStyle === 'warning' ? 'warning' : d.attrs.errorStyle === 'information' ? 'info' : 'stop',
@@ -172,7 +176,12 @@ function readValidations(root: XNode, seq: () => string): ValidationRule[] {
 function rels(xml: string): Map<string, string> {
   const out = new Map<string, string>();
   if (!xml) return out;
-  for (const r of children(parseXml(xml), 'Relationship')) out.set(r.attrs.Id, r.attrs.Target);
+  for (const r of children(parseXml(xml), 'Relationship')) {
+    const id = r.attrs.Id;
+    const target = r.attrs.Target;
+    if (id === undefined || target === undefined) continue;
+    out.set(id, target);
+  }
   return out;
 }
 
@@ -192,14 +201,14 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
     const scheme = child(child(parseXml(themeXml), 'themeElements'), 'clrScheme');
     const pick = (n: string): string | undefined => { const c = child(scheme, n)?.children[0]; return c ? `#${(c.attrs.lastClr ?? c.attrs.val ?? '').toLowerCase()}` : undefined; };
     const names = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'];
-    theme = names.map((n, i) => pick(n) ?? THEME[i]);
+    theme = names.map((n, i) => pick(n) ?? THEME[i] ?? '#000000');
   }
   const styleRoot = zip.has('xl/styles.xml') ? parseXml(text(zip.get('xl/styles.xml'))) : undefined;
   const { xfs, dxfs } = readStyles(styleRoot, theme);
   let seq = 0;
   const nextId = (): string => `x${++seq}`;
   const sheets: SheetDoc[] = children(child(wb, 'sheets'), 'sheet').map((sh) => {
-    const target = wbRels.get(sh.attrs['r:id']) ?? '';
+    const target = wbRels.get(sh.attrs['r:id'] ?? '') ?? '';
     const path = target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`;
     const root = parseXml(text(zip.get(path)));
     const cells: Record<string, CellDoc> = {};
@@ -214,6 +223,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
       if (row.attrs.hidden === '1') hiddenRows.push(y);
       for (const c of children(row, 'c')) {
         const ref = c.attrs.r;
+        if (ref === undefined) continue;
         const pos = parseCell(ref);
         if (!pos) continue;
         rows = Math.max(rows, pos.r + 1);
@@ -225,7 +235,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
         const raw = child(c, 'v')?.text;
         if (fn) {
           if (fn.attrs.t === 'shared') {
-            const si = fn.attrs.si;
+            const si = fn.attrs.si ?? '';
             if (fn.text) shared.set(si, { f: `=${fn.text}`, r: pos.r, c: pos.c });
             const base = shared.get(si);
             if (base) out.f = cleanFormula(shiftFormula(base.f, pos.r - base.r, pos.c - base.c).slice(1));
@@ -242,7 +252,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
         if (out.v !== undefined || out.f !== undefined || out.s) cells[ref] = out;
       }
     }
-    const doc: SheetDoc = { name: sh.attrs.name, cells, rows: Math.max(rows + 20, 40), cols: Math.max(cols + 4, 26) };
+    const doc: SheetDoc = { name: sh.attrs.name ?? '', cells, rows: Math.max(rows + 20, 40), cols: Math.max(cols + 4, 26) };
     if (sh.attrs.state === 'hidden' || sh.attrs.state === 'veryHidden') doc.hidden = true;
     if (Object.keys(rowHeights).length) doc.rowHeights = rowHeights;
     if (hiddenRows.length) doc.hiddenRows = hiddenRows;
@@ -258,7 +268,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
     }
     if (Object.keys(colWidths).length) doc.colWidths = colWidths;
     if (hiddenCols.length) doc.hiddenCols = hiddenCols;
-    const merges = children(child(root, 'mergeCells'), 'mergeCell').map((m) => m.attrs.ref);
+    const merges = children(child(root, 'mergeCells'), 'mergeCell').map((m) => m.attrs.ref ?? '');
     if (merges.length) doc.merges = merges;
     const view = child(child(root, 'sheetViews'), 'sheetView');
     const pane = child(view, 'pane');
@@ -284,6 +294,7 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
         const tn = child(com, 'text');
         const body = child(tn, 't')?.text ?? children(tn, 'r').map((r) => child(r, 't')?.text ?? '').join('');
         const ref = com.attrs.ref;
+        if (ref === undefined) continue;
         cells[ref] = { ...cells[ref], c: body };
       }
     }
@@ -291,8 +302,8 @@ export async function readXlsx(bytes: Uint8Array): Promise<WorkbookDoc> {
   });
   if (!sheets.length) throw new Error('El libro no tiene hojas');
   const names = children(child(wb, 'definedNames'), 'definedName')
-    .filter((n) => !n.attrs.name.startsWith('_xlnm.'))
-    .map((n) => ({ name: n.attrs.name, ref: `=${n.text}` }));
+    .filter((n) => !(n.attrs.name ?? '').startsWith('_xlnm.'))
+    .map((n) => ({ name: n.attrs.name ?? '', ref: `=${n.text}` }));
   return { $schema: 'iswc-spreadsheet/v1', sheets, names, active: Number(child(child(wb, 'bookViews'), 'workbookView')?.attrs.activeTab ?? 0) };
 }
 

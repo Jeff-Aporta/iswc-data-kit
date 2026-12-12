@@ -38,13 +38,17 @@ export function parseInput(text: string, locale: 'es' | 'en' = 'es', keepText = 
   if (!Number.isNaN(n)) return { v: n };
   const pct = /^([+-]?[\d.,]+)\s*%$/.exec(t);
   if (pct) {
-    const p = parseLocaleNumber(pct[1], locale);
-    if (!Number.isNaN(p)) return { v: p / 100, numFmt: /[.,]\d/.test(pct[1]) ? '0.00%' : '0%' };
+    const pctText = pct[1] ?? '';
+    const p = parseLocaleNumber(pctText, locale);
+    if (!Number.isNaN(p)) return { v: p / 100, numFmt: /[.,]\d/.test(pctText) ? '0.00%' : '0%' };
   }
   const cur = /^([+-]?)\s*([$€£])\s*([\d.,]+)$/.exec(t);
   if (cur) {
-    const c = parseLocaleNumber(cur[3], locale);
-    if (!Number.isNaN(c)) return { v: cur[1] === '-' ? -c : c, numFmt: `${cur[2]}#,##0${/[.,]\d{1,2}$/.test(cur[3]) ? '.00' : ''}` };
+    const sign = cur[1] ?? '';
+    const symbol = cur[2] ?? '';
+    const amount = cur[3] ?? '';
+    const c = parseLocaleNumber(amount, locale);
+    if (!Number.isNaN(c)) return { v: sign === '-' ? -c : c, numFmt: `${symbol}#,##0${/[.,]\d{1,2}$/.test(amount) ? '.00' : ''}` };
   }
   if (/^[\d/:\- ]+(a\.?m\.?|p\.?m\.?)?$/i.test(t) && /[/:-]/.test(t)) {
     const d = parseDateText(t, locale === 'es');

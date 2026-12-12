@@ -6,7 +6,7 @@ import type { FillSource, FillStep, Series } from './fill.schemas.js';
 
 
 
-const cap = (s: string): string => s[0].toUpperCase() + s.slice(1);
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const short = (s: string): string => s.slice(0, 3);
 
 /** Listas cíclicas integradas. */
@@ -33,7 +33,8 @@ function linear(values: number[]): Series {
   const step = num / den;
   const start = my - step * mx;
   const exact = values.every((v, i) => Math.abs(start + step * i - v) < 1e-9);
-  const last = values[n - 1];
+  // `linear` siempre recibe al menos un valor: es invariante de sus llamadores.
+  const last = values[n - 1]!;
   return (k) => {
     const r = exact ? last + step * k : start + step * (n - 1 + k);
     return Number(r.toPrecision(15));
@@ -42,12 +43,19 @@ function linear(values: number[]): Series {
 
 /** Serie de fechas: mes a mes si conservan el día; si no, por días. */
 function dateSeries(values: number[]): Series {
-  if (values.length === 1) return (k) => values[0] + k;
+  if (values.length === 1) {
+    const only = values[0] ?? 0;
+    return (k) => only + k;
+  }
   const parts = values.map(fromSerial);
-  const monthly = parts.every((p) => p.d === parts[0].d) && (parts[1].y !== parts[0].y || parts[1].m !== parts[0].m);
+  const first = parts[0];
+  const second = parts[1];
+  // Con menos de dos partes no hay serie mensual posible: se cae a la lineal.
+  if (!first || !second) return linear(values);
+  const monthly = parts.every((p) => p.d === first.d) && (second.y !== first.y || second.m !== first.m);
   if (!monthly) return linear(values);
-  const delta = (parts[1].y - parts[0].y) * 12 + parts[1].m - parts[0].m;
-  const base = parts[parts.length - 1];
+  const delta = (second.y - first.y) * 12 + second.m - first.m;
+  const base = parts[parts.length - 1] ?? first;
   return (k) => {
     const total = base.y * 12 + base.m - 1 + delta * k;
     const y = Math.floor(total / 12);
@@ -61,10 +69,10 @@ function listSeries(values: string[]): Series | null {
   for (const list of LISTS) {
     const idx = values.map((v) => list.indexOf(v));
     if (idx.some((i) => i < 0)) continue;
-    const step = values.length > 1 ? (idx[1] - idx[0] + list.length) % list.length : 1;
-    if (idx.some((v, i) => i > 0 && (v - idx[i - 1] + list.length) % list.length !== step)) continue;
-    const last = idx[idx.length - 1];
-    return (k) => list[((last + step * k) % list.length + list.length) % list.length];
+    const step = values.length > 1 ? ((idx[1] ?? 0) - (idx[0] ?? 0) + list.length) % list.length : 1;
+    if (idx.some((v, i) => i > 0 && (v - (idx[i - 1] ?? 0) + list.length) % list.length !== step)) continue;
+    const last = idx[idx.length - 1] ?? 0;
+    return (k) => list[((last + step * k) % list.length + list.length) % list.length] ?? '';
   }
   return null;
 }
@@ -74,9 +82,11 @@ function numberedSeries(values: string[]): Series | null {
   const parts = values.map((v) => NUMBERED.exec(v));
   if (parts.some((p) => !p) || parts.some((p) => p![1] !== parts[0]![1])) return null;
   const nums = parts.map((p) => Number(p![2]));
-  const width = parts[0]![2].startsWith('0') ? parts[0]![2].length : 0;
-  const next = nums.length > 1 ? linear(nums) : (k: number): number => nums[0] + k;
-  return (k) => `${parts[0]![1]}${String(Math.abs(Number(next(k)))).padStart(width, '0')}`;
+  const head = parts[0]![1] ?? '';
+  const digits = parts[0]![2] ?? '';
+  const width = digits.startsWith('0') ? digits.length : 0;
+  const next = nums.length > 1 ? linear(nums) : (k: number): number => (nums[0] ?? 0) + k;
+  return (k) => `${head}${String(Math.abs(Number(next(k)))).padStart(width, '0')}`;
 }
 
 /** Detecta la serie de una lista de celdas, o null si solo se repite. */
@@ -86,7 +96,7 @@ function detect(src: FillSource[], alternate: boolean): Series | null {
   if (vals.every((v) => typeof v === 'number')) {
     const nums = vals as number[];
     if (src.every((s) => s.isDate)) return alternate ? null : dateSeries(nums);
-    if (nums.length === 1) return alternate ? (k) => nums[0] + k : null;
+    if (nums.length === 1) return alternate ? (k) => (nums[0] ?? 0) + k : null;
     return alternate ? null : linear(nums);
   }
   if (vals.every((v) => typeof v === 'string')) {
@@ -138,11 +148,11 @@ export function flashFill(examples: { source: string; result: string }[], inputs
     for (let i = 0; i < 6; i++) {
       rules.push((s) => {
         const p = s.split(sep);
-        return i < p.length ? p[i].trim() : null;
+        return i < p.length ? (p[i] ?? '').trim() : null;
       });
       rules.push((s) => {
         const p = s.split(sep);
-        return i < p.length ? p[p.length - 1 - i].trim() : null;
+        return i < p.length ? (p[p.length - 1 - i] ?? '').trim() : null;
       });
     }
   }

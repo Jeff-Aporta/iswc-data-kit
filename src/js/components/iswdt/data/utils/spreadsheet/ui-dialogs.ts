@@ -162,6 +162,7 @@ export function findDialog(h: DialogHost): void {
     if (!hits.length) { status(f, 'Sin resultados'); return; }
     at = (at + dir + hits.length) % hits.length;
     const hit = hits[at];
+    if (!hit) { status(f, 'Sin resultados'); return; }
     h.select(hit.sheet, hit.r, hit.c);
     status(f, `${at + 1} de ${hits.length}: ${cellName(hit.r, hit.c)}`);
   };
@@ -321,7 +322,8 @@ export function sortDialog(h: DialogHost): void {
     onOk: (f) => {
       const keys: SortKey[] = [0, 1, 2].filter((i) => f.get(`col${i}`) !== '').map((i) => ({ col: Number(f.get(`col${i}`)), desc: f.get(`dir${i}`) === 'desc' }));
       h.doc.sort(sheet, box, keys, f.on('head'));
-      h.record('ordenar', rangeName(box), colName(keys[0].col), !!keys[0].desc, f.on('head'));
+      const first = keys[0];
+      h.record('ordenar', rangeName(box), colName(first?.col ?? 0), !!first?.desc, f.on('head'));
     },
   });
 }

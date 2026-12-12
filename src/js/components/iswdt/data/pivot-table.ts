@@ -25,8 +25,10 @@ import type { PivotTableEventos } from './schemas/pivot-table.schemas.js';
   const OBSERVED = ['rows', 'cols', 'measure', 'agg', 'format', 'decimals'];
 
   type AggInput = readonly number[] | number;
+  /** Suma: agregación por defecto. */
+  const AGG_SUM = (vs: AggInput): number => (vs as readonly number[]).reduce((a, b) => a + b, 0);
   const AGG_FNS: Record<string, (vs: AggInput) => number> = {
-    sum: (vs) => (vs as readonly number[]).reduce((a, b) => a + b, 0),
+    sum: AGG_SUM,
     avg: (vs) => {
       const arr = vs as readonly number[];
       return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
@@ -77,7 +79,7 @@ import type { PivotTableEventos } from './schemas/pivot-table.schemas.js';
       const colsField = this.getAttribute('cols');
       const measure = this.getAttribute('measure');
       const aggFnName = this.getAttribute('agg') || 'sum';
-      const agg: (vs: AggInput) => number = AGG_FNS[aggFnName] || AGG_FNS.sum;
+      const agg: (vs: AggInput) => number = AGG_FNS[aggFnName] || AGG_SUM;
       const fmt = new Intl.NumberFormat(this.getAttribute('format') || 'es-CO', {
         minimumFractionDigits: Number(this.getAttribute('decimals')) || 0,
         maximumFractionDigits: Number(this.getAttribute('decimals')) || 2,

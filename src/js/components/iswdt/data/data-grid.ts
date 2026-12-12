@@ -95,9 +95,11 @@ function aEm(u: number): string {
 }
 
 (() => {
+  /** La densidad por defecto (tambien el respaldo cuando la clave pedida no existe). */
+  const DENSITY_STANDARD = { row: 52, header: 52 };
   const DENSITY: Record<string, { row: number; header: number }> = {
     compact: { row: 36, header: 40 },
-    standard: { row: 52, header: 52 },
+    standard: DENSITY_STANDARD,
     comfortable: { row: 67, header: 60 },
   };
 
@@ -816,13 +818,15 @@ function aEm(u: number): string {
 
     get rowHeight(): number {
       const n = Number(this.getAttribute('row-height'));
-      return Number.isFinite(n) && n > 0 ? n : DENSITY[this.density].row;
+      const d = DENSITY[this.density] ?? DENSITY_STANDARD;
+      return Number.isFinite(n) && n > 0 ? n : d.row;
     }
     set rowHeight(v: number) { this.setAttribute('row-height', String(v)); }
 
     get headerHeight(): number {
       const n = Number(this.getAttribute('header-height'));
-      return Number.isFinite(n) && n > 0 ? n : DENSITY[this.density].header;
+      const d = DENSITY[this.density] ?? DENSITY_STANDARD;
+      return Number.isFinite(n) && n > 0 ? n : d.header;
     }
 
     get pageSize(): number {
@@ -1113,7 +1117,7 @@ function aEm(u: number): string {
       const html = `<!doctype html><meta charset="utf-8"><title>${escapeHtml(opts.fileName || document.title)}</title>
         <style>body{font:12px system-ui;margin:16px}table{border-collapse:collapse;width:100%}
         th,td{border:1px solid #ccc;padding:4px 6px;text-align:left}th{background:#f2f2f2}</style>
-        <table><thead><tr>${matrix[0].map((h: string) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+        <table><thead><tr>${(matrix[0] ?? []).map((h: string) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
         <tbody>${matrix.slice(1).map((r: string[]) => `<tr>${r.map((c: string) => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
       const frame = document.createElement('iframe');
       frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
@@ -1553,7 +1557,7 @@ function aEm(u: number): string {
             btn.className = 'hmenu';
             btn.dataset.action = 'column-menu';
             btn.setAttribute('aria-label', `Menú de ${col.headerName ?? ''}`);
-            btn.textContent = ICONS.menu;
+            btn.textContent = ICONS.menu ?? '';
             cell.appendChild(btn);
           }
           if (col.resizable !== false && !this.hasAttribute('disable-column-resize')) {
@@ -1882,7 +1886,7 @@ function aEm(u: number): string {
           btn.dataset.action = 'group';
           btn.setAttribute('aria-expanded', String(open));
           btn.setAttribute('aria-label', open ? 'Colapsar' : 'Expandir');
-          btn.textContent = open ? ICONS.collapse : ICONS.expand;
+          btn.textContent = open ? (ICONS.collapse ?? '') : (ICONS.expand ?? '');
           el.appendChild(btn);
           const label = document.createElement('span');
           label.className = 'group-label';
@@ -1951,7 +1955,7 @@ function aEm(u: number): string {
           btn.dataset.action = 'row-action-menu';
           btn.setAttribute('aria-label', 'Más acciones');
           btn.tabIndex = el.tabIndex;
-          btn.textContent = ICONS.menu;
+          btn.textContent = ICONS.menu ?? '';
           (btn as HTMLElement & { __actions?: RowAction[] }).__actions = menu;
           el.appendChild(btn);
         }
@@ -2235,7 +2239,7 @@ function aEm(u: number): string {
       let next: string | null = forcedDir as string | null;
       if (next === undefined) {
         const at = current ? order.indexOf(current.sort) : -1;
-        next = order[(at + 1) % order.length];
+        next = order[(at + 1) % order.length] ?? null;
       }
       const allowMulti = multiple && !this.hasAttribute('disable-multiple-sorting');
       let model: SortEntry[] = allowMulti ? this.#sortModel.filter((s: SortEntry) => s.field !== field) : [];
@@ -3023,7 +3027,7 @@ function aEm(u: number): string {
           return;
         case 'Home':
           e.preventDefault();
-          if (e.ctrlKey || e.metaKey) this.#focusCell(this.#nodes[0]?.id, fields[0]);
+          if (e.ctrlKey || e.metaKey) this.#focusCell(this.#nodes[0]?.id, fields[0] ?? '');
           else this.#focusCell(focus.id, fields[0]!);
           return;
         case 'End':

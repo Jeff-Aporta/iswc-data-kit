@@ -31,7 +31,7 @@ export function lexMacro(src: string): MacroToken[] {
   let lineStart = 0;
   const push = (type: MacroTokenType, text: string, at = i): void => { out.push({ type, text, line, col: at - lineStart + 1 }); };
   while (i < src.length) {
-    const ch = src[i];
+    const ch = src[i] ?? '';
     if (ch === '\n') {
       push('nl', '\n');
       i++;

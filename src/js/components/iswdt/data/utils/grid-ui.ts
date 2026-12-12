@@ -252,7 +252,8 @@ export function filterValueInput(col: ColumnDef | undefined, op: Operator | unde
     const sel = document.createElement('iswc-select') as HTMLElement & { className: string };
     sel.className = 'filter-input';
     sel.setAttribute('aria-label', 'Valor');
-    for (const [value, label] of [['', 'cualquiera'], ['true', 'sí'], ['false', 'no']]) {
+    const options: [string, string][] = [['', 'cualquiera'], ['true', 'sí'], ['false', 'no']];
+    for (const [value, label] of options) {
       const opt = document.createElement('iswc-option') as HTMLElement & { value: string; textContent: string };
       opt.value = value;
       opt.textContent = label;

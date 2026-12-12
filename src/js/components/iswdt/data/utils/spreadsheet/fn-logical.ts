@@ -11,6 +11,31 @@ import { def, defLazy } from './fn-registry.js';
 const CAT = 'Lógica';
 const INFO = 'Información';
 
+/** Nodo de los argumentos; la aridad mínima de la función garantiza que el nodo existe. */
+function nodeAt(n: Node[], i: number): Node {
+  return n[i]!;
+}
+
+/** Primera fila de una matriz; si no hay filas, el acceso falla igual que antes. */
+function headRow(m: Matrix | undefined): Scalar[] {
+  return m![0]!;
+}
+
+/** Celda de la fila; si la celda no existe, el valor sigue siendo undefined como antes. */
+function cellAt(r: Scalar[], i: number): Scalar {
+  return r[i]!;
+}
+
+/** Primera celda de una matriz; si la matriz está vacía, el acceso falla igual que antes. */
+function firstCell(m: Matrix): Scalar {
+  return m[0]![0]!;
+}
+
+/** Primera matriz de la lista; si la lista está vacía, el acceso falla igual que antes. */
+function firstMatrix(ms: Matrix[]): Matrix {
+  return ms[0]!;
+}
+
 /** Evalúa la condición de IF; si es matricial, resuelve fila a fila. */
 function condition(v: EvalValue, c: Ctx): boolean {
   const s = scalar(v, c);
@@ -38,7 +63,7 @@ function logicals(a: EvalValue[], c: Ctx): boolean[] {
 }
 
 defLazy(CAT, 'IF', 'condicion, si_verdadero, [si_falso]', 'Devuelve un valor u otro según la condición.', (n, c) => {
-  const t = evalNode(n[0], c);
+  const t = evalNode(nodeAt(n, 0), c);
   const pick = (cond: Scalar, a: Scalar, b: Scalar): Scalar => {
     if (cond instanceof CellError) return cond;
     try { return toBool(cond) ? a : b; } catch (e) { return e as CellError; }
@@ -49,15 +74,16 @@ defLazy(CAT, 'IF', 'condicion, si_verdadero, [si_falso]', 'Devuelve un valor u o
     const no = n[2] ? evalNode(n[2], c) : false;
     const y = matrix(yes, c);
     const f = matrix(no, c);
-    return m.map((row, r) => row.map((cond, k) => pick(cond, y[y.length === 1 ? 0 : r]?.[y[0].length === 1 ? 0 : k] ?? ERR.NA, f[f.length === 1 ? 0 : r]?.[f[0].length === 1 ? 0 : k] ?? ERR.NA)));
+    return m.map((row, r) => row.map((cond, k) => pick(cond, y[y.length === 1 ? 0 : r]?.[headRow(y).length === 1 ? 0 : k] ?? ERR.NA, f[f.length === 1 ? 0 : r]?.[headRow(f).length === 1 ? 0 : k] ?? ERR.NA)));
   }
-  if (condition(t, c)) return n[1].t === 'miss' ? 0 : evalNode(n[1], c);
+  if (condition(t, c)) return nodeAt(n, 1).t === 'miss' ? 0 : evalNode(nodeAt(n, 1), c);
   if (n[2] === undefined) return false;
   return n[2].t === 'miss' ? 0 : evalNode(n[2], c);
 });
 defLazy(CAT, 'IFS', 'condicion1, valor1, ...', 'Primera condición verdadera.', (n, c) => {
   if (n.length % 2) throw ERR.NA;
-  for (let i = 0; i < n.length; i += 2) if (condition(evalNode(n[i], c), c)) return evalNode(n[i + 1], c);
+  // El número de argumentos es par: i e i+1 siempre existen.
+  for (let i = 0; i < n.length; i += 2) if (condition(evalNode(nodeAt(n, i), c), c)) return evalNode(nodeAt(n, i + 1), c);
   throw ERR.NA;
 });
 defLazy(CAT, 'IFERROR', 'valor, si_error', 'Valor alterno si hay error.', (n, c) => handle(n, c, () => true));
@@ -66,29 +92,29 @@ defLazy(CAT, 'IFNA', 'valor, si_na', 'Valor alterno si hay #N/A.', (n, c) => han
 /** Sustituye errores que cumplen `test`, también dentro de matrices. */
 function handle(n: Node[], c: Ctx, test: (e: CellError) => boolean): EvalValue {
   let v: EvalValue;
-  try { v = evalNode(n[0], c); } catch (e) {
+  try { v = evalNode(nodeAt(n, 0), c); } catch (e) {
     if (!(e instanceof CellError) || !test(e)) throw e;
-    return evalNode(n[1], c);
+    return evalNode(nodeAt(n, 1), c);
   }
   if (isArrayLike(v)) {
-    const alt = scalar(evalNode(n[1], c), c);
+    const alt = scalar(evalNode(nodeAt(n, 1), c), c);
     return matrix(v, c).map((row) => row.map((x) => (x instanceof CellError && test(x) ? alt : x)));
   }
   const s = scalar(v, c);
-  return s instanceof CellError && test(s) ? evalNode(n[1], c) : v;
+  return s instanceof CellError && test(s) ? evalNode(nodeAt(n, 1), c) : v;
 }
 
 def(CAT, 'AND', 'logico1, ...', 'Verdadero si todos lo son.', (a, c) => logicals(a, c).every(Boolean));
 def(CAT, 'OR', 'logico1, ...', 'Verdadero si alguno lo es.', (a, c) => logicals(a, c).some(Boolean));
 def(CAT, 'XOR', 'logico1, ...', 'Verdadero si un número impar lo es.', (a, c) => logicals(a, c).filter(Boolean).length % 2 === 1);
-def(CAT, 'NOT', 'logico', 'Invierte un lógico.', lifted(([x]) => !toBool(x)));
+def(CAT, 'NOT', 'logico', 'Invierte un lógico.', lifted(([x]) => !toBool(x ?? null)));
 def(CAT, 'TRUE', '', 'Valor verdadero.', () => true);
 def(CAT, 'FALSE', '', 'Valor falso.', () => false);
 defLazy(CAT, 'SWITCH', 'expresion, valor1, resultado1, ..., [por_defecto]', 'Elige por coincidencia exacta.', (n, c) => {
-  const v = scalar(evalNode(n[0], c), c);
+  const v = scalar(evalNode(nodeAt(n, 0), c), c);
   let i = 1;
-  for (; i + 1 < n.length; i += 2) if (compare(v, scalar(evalNode(n[i], c), c)) === 0) return evalNode(n[i + 1], c);
-  if (i < n.length) return evalNode(n[i], c);
+  for (; i + 1 < n.length; i += 2) if (compare(v, scalar(evalNode(nodeAt(n, i), c), c)) === 0) return evalNode(nodeAt(n, i + 1), c);
+  if (i < n.length) return evalNode(nodeAt(n, i), c);
   throw ERR.NA;
 });
 defLazy(CAT, 'LET', 'nombre1, valor1, ..., calculo', 'Asigna nombres dentro de la fórmula.', (n, c) => {
@@ -96,11 +122,11 @@ defLazy(CAT, 'LET', 'nombre1, valor1, ..., calculo', 'Asigna nombres dentro de l
   const env: Env = { vars: new Map(), parent: c.env };
   const inner: Ctx = { ...c, env };
   for (let i = 0; i + 1 < n.length; i += 2) {
-    const id = n[i];
+    const id = nodeAt(n, i);
     if (id.t !== 'name') throw ERR.VALUE;
-    env.vars.set(id.name.toUpperCase(), evalNode(n[i + 1], inner));
+    env.vars.set(id.name.toUpperCase(), evalNode(nodeAt(n, i + 1), inner));
   }
-  return evalNode(n[n.length - 1], inner);
+  return evalNode(nodeAt(n, n.length - 1), inner);
 });
 defLazy(CAT, 'LAMBDA', 'parametro1, ..., calculo', 'Crea una función propia.', (n, c) => {
   const params = n.slice(0, -1).map((p) => {
@@ -110,7 +136,7 @@ defLazy(CAT, 'LAMBDA', 'parametro1, ..., calculo', 'Crea una función propia.', 
   return new LambdaValue(params, n[n.length - 1], c.env);
 });
 defLazy(CAT, 'ISOMITTED', 'argumento', 'Verdadero si el argumento de LAMBDA se omitió.', (n, c) => {
-  const id = n[0];
+  const id = nodeAt(n, 0);
   if (id.t !== 'name') return false;
   for (let e = c.env; e; e = e.parent) if (e.vars.has(id.name.toUpperCase())) return e.vars.get(id.name.toUpperCase()) === undefined;
   return false;
@@ -126,28 +152,28 @@ function lambdaArg(v: EvalValue): LambdaValue {
 function run(fn: LambdaValue, args: EvalValue[], c: Ctx): Scalar {
   const r = callLambda(fn, args, c);
   if (r instanceof RefValue) return scalar(r, c);
-  if (Array.isArray(r)) return r[0][0];
+  if (Array.isArray(r)) return firstCell(r);
   if (r instanceof LambdaValue) throw ERR.CALC;
   return r;
 }
 
 def(CAT, 'MAP', 'matriz1, ..., lambda', 'Aplica una LAMBDA a cada celda.', (a, c) => {
-  const fn = lambdaArg(a[a.length - 1]);
+  const fn = lambdaArg(a[a.length - 1] ?? null);
   const ms = a.slice(0, -1).map((x) => matrix(x, c));
-  return ms[0].map((row, r) => row.map((_, k) => run(fn, ms.map((m) => m[r]?.[k] ?? null), c)));
+  return firstMatrix(ms).map((row, r) => row.map((_, k) => run(fn, ms.map((m) => m[r]?.[k] ?? null), c)));
 });
 def(CAT, 'REDUCE', '[inicial], matriz, lambda', 'Acumula con una LAMBDA.', (a, c) => {
-  const fn = lambdaArg(a[a.length - 1]);
-  const items = matrix(a[a.length - 2], c).flat();
-  let acc: Scalar = a.length === 3 ? scalar(a[0], c) : items.shift() ?? null;
+  const fn = lambdaArg(a[a.length - 1] ?? null);
+  const items = matrix(a[a.length - 2] ?? null, c).flat();
+  let acc: Scalar = a.length === 3 ? scalar(a[0] ?? null, c) : items.shift() ?? null;
   for (const x of items) acc = run(fn, [acc, x], c);
   return acc;
 });
 def(CAT, 'SCAN', '[inicial], matriz, lambda', 'Acumula y devuelve cada paso.', (a, c) => {
-  const fn = lambdaArg(a[a.length - 1]);
-  const m = matrix(a[a.length - 2], c);
+  const fn = lambdaArg(a[a.length - 1] ?? null);
+  const m = matrix(a[a.length - 2] ?? null, c);
   let started = a.length === 3;
-  let acc: Scalar = started ? scalar(a[0], c) : null;
+  let acc: Scalar = started ? scalar(a[0] ?? null, c) : null;
   return m.map((row) => row.map((x) => {
     acc = started ? run(fn, [acc, x], c) : x;
     started = true;
@@ -155,18 +181,18 @@ def(CAT, 'SCAN', '[inicial], matriz, lambda', 'Acumula y devuelve cada paso.', (
   }));
 });
 def(CAT, 'BYROW', 'matriz, lambda', 'Aplica una LAMBDA a cada fila.', (a, c) => {
-  const fn = lambdaArg(a[1]);
-  return matrix(a[0], c).map((row) => [run(fn, [[row]], c)]);
+  const fn = lambdaArg(a[1] ?? null);
+  return matrix(a[0] ?? null, c).map((row) => [run(fn, [[row]], c)]);
 });
 def(CAT, 'BYCOL', 'matriz, lambda', 'Aplica una LAMBDA a cada columna.', (a, c) => {
-  const fn = lambdaArg(a[1]);
-  const m = matrix(a[0], c);
-  return [m[0].map((_, k) => run(fn, [m.map((row) => [row[k]])], c))];
+  const fn = lambdaArg(a[1] ?? null);
+  const m = matrix(a[0] ?? null, c);
+  return [headRow(m).map((_, k) => run(fn, [m.map((row) => [cellAt(row, k)])], c))];
 });
 def(CAT, 'MAKEARRAY', 'filas, columnas, lambda', 'Construye una matriz con una LAMBDA.', (a, c) => {
-  const rows = Number(scalar(a[0], c));
-  const cols = Number(scalar(a[1], c));
-  const fn = lambdaArg(a[2]);
+  const rows = Number(scalar(a[0] ?? null, c));
+  const cols = Number(scalar(a[1] ?? null, c));
+  const fn = lambdaArg(a[2] ?? null);
   if (!(rows >= 1) || !(cols >= 1)) throw ERR.CALC;
   const out: Matrix = [];
   for (let r = 1; r <= rows; r++) {
@@ -181,7 +207,7 @@ def(CAT, 'MAKEARRAY', 'filas, columnas, lambda', 'Construye una matriz con una L
 
 const is = (name: string, desc: string, fn: (v: Scalar) => boolean): void => {
   def(INFO, name, 'valor', desc, (a, c) => {
-    const x = a[0];
+    const x = a[0] ?? null;
     if (isArrayLike(x)) return matrix(x, c).map((row) => row.map(fn));
     return fn(scalar(x, c));
   });
@@ -196,7 +222,7 @@ is('ISNONTEXT', '¿No es texto?', (v) => typeof v !== 'string');
 is('ISLOGICAL', '¿Es lógico?', (v) => typeof v === 'boolean');
 is('ISEVEN', '¿Es par?', (v) => Math.trunc(Number(v)) % 2 === 0);
 is('ISODD', '¿Es impar?', (v) => Math.abs(Math.trunc(Number(v))) % 2 === 1);
-defLazy(INFO, 'ISREF', 'valor', '¿Es una referencia?', (n, c) => { try { return evalNode(n[0], c) instanceof RefValue; } catch { return false; } });
+defLazy(INFO, 'ISREF', 'valor', '¿Es una referencia?', (n, c) => { try { return evalNode(nodeAt(n, 0), c) instanceof RefValue; } catch { return false; } });
 def(INFO, 'ISFORMULA', 'referencia', '¿La celda tiene fórmula?', (a, c) => {
   const r = a[0];
   if (!(r instanceof RefValue)) throw ERR.VALUE;
@@ -212,13 +238,13 @@ def(INFO, 'FORMULATEXT', 'referencia', 'Texto de la fórmula.', (a, c) => {
 def(INFO, 'N', 'valor', 'Valor como número.', lifted(([x]) => (typeof x === 'number' ? x : typeof x === 'boolean' ? (x ? 1 : 0) : 0)));
 def(INFO, 'NA', '', 'Devuelve #N/A.', () => ERR.NA);
 def(INFO, 'TYPE', 'valor', 'Tipo: 1 número, 2 texto, 4 lógico, 16 error, 64 matriz.', (a, c) => {
-  const x = a[0];
+  const x = a[0] ?? null;
   if (isArrayLike(x)) return 64;
   const v = scalar(x, c);
   return typeof v === 'number' || v === null ? 1 : typeof v === 'string' ? 2 : typeof v === 'boolean' ? 4 : 16;
 });
 def(INFO, 'ERROR.TYPE', 'error', 'Número del tipo de error.', (a, c) => {
-  const v = scalar(a[0], c);
+  const v = scalar(a[0] ?? null, c);
   const list = [ERR.NULL, ERR.DIV0, ERR.VALUE, ERR.REF, ERR.NAME, ERR.NUM, ERR.NA];
   const i = list.indexOf(v as never);
   if (i < 0) throw ERR.NA;
@@ -236,7 +262,7 @@ def(INFO, 'SHEET', '[valor]', 'Número de hoja.', (a, c) => {
 });
 def(INFO, 'SHEETS', '', 'Número de hojas del libro.', (_a, c) => c.host.sheetCount());
 def(INFO, 'CELL', 'tipo, [referencia]', 'Información de una celda: address, col, row, contents, type.', (a, c) => {
-  const k = str(a[0], c).toLowerCase();
+  const k = str(a[0] ?? null, c).toLowerCase();
   const r = a[1] instanceof RefValue ? a[1] : new RefValue(c.sheet, c.r, c.c, c.r, c.c);
   if (k === 'row') return r.r1 + 1;
   if (k === 'col') return r.c1 + 1;

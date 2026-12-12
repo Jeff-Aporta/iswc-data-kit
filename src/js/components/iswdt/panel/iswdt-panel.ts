@@ -30,14 +30,14 @@ const DEPS = ['iswc-stat-group', 'iswc-data-grid', 'iswc-meta-list'] as const;
 const ESPERA_MS = 3000;
 
 class IswdtPanel extends Componente<PanelProps> {
-  static tag = 'iswdt-panel';
-  static css = css;
+  static override tag = 'iswdt-panel';
+  static override css = css;
   /** Los hijos que el loader trae al conectar. */
-  static deps = [...DEPS];
+  static override deps = [...DEPS];
   /** Solo el titulo se puede poner como atributo: los datos son un objeto (van por la prop o por el JSON hijo). */
-  static observed = ['titulo'];
+  static override observed = ['titulo'];
 
-  #root: ShadowRoot;
+  #root: ShadowRoot | null = null;
 
   constructor() {
     super();

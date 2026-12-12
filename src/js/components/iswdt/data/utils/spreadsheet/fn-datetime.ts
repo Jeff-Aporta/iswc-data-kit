@@ -23,7 +23,9 @@ function dateOf(v: Scalar): number {
   return n;
 }
 
-const part = (name: string, desc: string, fn: (s: number) => number): void => d(name, 'fecha', desc, lifted(([x]) => fn(dateOf(x))));
+// Los argumentos obligatorios llegan siempre definidos: el evaluador comprueba la aridad y
+// `lifted` convierte cada argumento en un escalar (los omitidos se vuelven `null`).
+const part = (name: string, desc: string, fn: (s: number) => number): void => d(name, 'fecha', desc, lifted(([x = null]) => fn(dateOf(x))));
 part('YEAR', 'Año.', (s) => fromSerial(s).y);
 part('MONTH', 'Mes.', (s) => fromSerial(s).m);
 part('DAY', 'Día del mes.', (s) => fromSerial(s).d);
@@ -31,22 +33,22 @@ part('HOUR', 'Hora.', (s) => fromSerial(s).hh);
 part('MINUTE', 'Minuto.', (s) => fromSerial(s).mm);
 part('SECOND', 'Segundo.', (s) => fromSerial(s).ss);
 
-d('DATE', 'anio, mes, dia', 'Serial de una fecha.', lifted(([y, m, dd]) => {
+d('DATE', 'anio, mes, dia', 'Serial de una fecha.', lifted(([y = null, m = null, dd = null]) => {
   let a = Math.trunc(toNumber(y));
   if (a < 0 || a > 9999) throw ERR.NUM;
   if (a < 1900) a += 1900;
   return serial(a, Math.trunc(toNumber(m)), Math.trunc(toNumber(dd)));
 }));
-d('TIME', 'hora, minuto, segundo', 'Fracción de día de una hora.', lifted(([h, m, s]) => {
+d('TIME', 'hora, minuto, segundo', 'Fracción de día de una hora.', lifted(([h = null, m = null, s = null]) => {
   const t = (toNumber(h) * 3600 + toNumber(m) * 60 + toNumber(s)) / 86400;
   if (t < 0) throw ERR.NUM;
   return t - Math.floor(t);
 }));
-d('DATEVALUE', 'texto', 'Texto a serial de fecha.', lifted(([t]) => Math.floor(dateOf(toText(t)))));
-d('TIMEVALUE', 'texto', 'Texto a fracción de día.', lifted(([t]) => { const v = dateOf(toText(t)); return v - Math.floor(v); }));
+d('DATEVALUE', 'texto', 'Texto a serial de fecha.', lifted(([t = null]) => Math.floor(dateOf(toText(t)))));
+d('TIMEVALUE', 'texto', 'Texto a fracción de día.', lifted(([t = null]) => { const v = dateOf(toText(t)); return v - Math.floor(v); }));
 d('NOW', '', 'Fecha y hora actuales.', () => nowSerial(), { volatile: true });
 d('TODAY', '', 'Fecha actual.', () => Math.floor(nowSerial()), { volatile: true });
-d('WEEKDAY', 'fecha, [tipo]', 'Día de la semana.', lifted(([x, t]) => {
+d('WEEKDAY', 'fecha, [tipo]', 'Día de la semana.', lifted(([x = null, t]) => {
   const wd = fromSerial(dateOf(x)).wd;
   const kind = t === undefined || t === null ? 1 : toNumber(t);
   if (kind === 1 || kind === 17) return wd + 1;
@@ -55,7 +57,7 @@ d('WEEKDAY', 'fecha, [tipo]', 'Día de la semana.', lifted(([x, t]) => {
   if (kind >= 12 && kind <= 16) return ((wd + 7 - (kind - 10)) % 7) + 1;
   throw ERR.NUM;
 }));
-d('WEEKNUM', 'fecha, [tipo]', 'Número de semana.', lifted(([x, t]) => {
+d('WEEKNUM', 'fecha, [tipo]', 'Número de semana.', lifted(([x = null, t]) => {
   const s = Math.floor(dateOf(x));
   const kind = t === undefined || t === null ? 1 : toNumber(t);
   if (kind === 21) return isoWeek(s);
@@ -64,7 +66,7 @@ d('WEEKNUM', 'fecha, [tipo]', 'Número de semana.', lifted(([x, t]) => {
   const offset = (fromSerial(jan1).wd - start + 7) % 7;
   return Math.floor((s - jan1 + offset) / 7) + 1;
 }));
-d('ISOWEEKNUM', 'fecha', 'Semana ISO.', lifted(([x]) => isoWeek(Math.floor(dateOf(x)))));
+d('ISOWEEKNUM', 'fecha', 'Semana ISO.', lifted(([x = null]) => isoWeek(Math.floor(dateOf(x)))));
 
 /** Semana ISO 8601 de un serial. */
 function isoWeek(s: number): number {
@@ -74,22 +76,22 @@ function isoWeek(s: number): number {
   return Math.floor((thu - jan1) / 7) + 1;
 }
 
-d('EDATE', 'fecha, meses', 'Fecha desplazada en meses.', lifted(([x, m]) => {
+d('EDATE', 'fecha, meses', 'Fecha desplazada en meses.', lifted(([x = null, m = null]) => {
   const p = fromSerial(dateOf(x));
   const total = p.y * 12 + p.m - 1 + Math.trunc(toNumber(m));
   const y = Math.floor(total / 12);
   const mo = (total % 12 + 12) % 12 + 1;
   return serial(y, mo, Math.min(p.d, daysInMonth(y, mo)));
 }));
-d('EOMONTH', 'fecha, meses', 'Último día del mes desplazado.', lifted(([x, m]) => {
+d('EOMONTH', 'fecha, meses', 'Último día del mes desplazado.', lifted(([x = null, m = null]) => {
   const p = fromSerial(dateOf(x));
   const total = p.y * 12 + p.m - 1 + Math.trunc(toNumber(m));
   const y = Math.floor(total / 12);
   const mo = (total % 12 + 12) % 12 + 1;
   return serial(y, mo, daysInMonth(y, mo));
 }));
-d('DAYS', 'fin, inicio', 'Días entre fechas.', lifted(([e, s]) => Math.floor(dateOf(e)) - Math.floor(dateOf(s))));
-d('DAYS360', 'inicio, fin, [metodo]', 'Días con año de 360.', lifted(([s, e, m]) => days360(dateOf(s), dateOf(e), !!m)));
+d('DAYS', 'fin, inicio', 'Días entre fechas.', lifted(([e = null, s = null]) => Math.floor(dateOf(e)) - Math.floor(dateOf(s))));
+d('DAYS360', 'inicio, fin, [metodo]', 'Días con año de 360.', lifted(([s = null, e = null, m]) => days360(dateOf(s), dateOf(e), !!m)));
 
 /** Días 30/360. */
 function days360(a: number, b: number, european: boolean): number {
@@ -108,7 +110,7 @@ function days360(a: number, b: number, european: boolean): number {
   return (q.y - p.y) * 360 + (q.m - p.m) * 30 + d2 - d1;
 }
 
-d('DATEDIF', 'inicio, fin, unidad', 'Diferencia en Y, M, D, YM, MD o YD.', lifted(([s, e, u]) => {
+d('DATEDIF', 'inicio, fin, unidad', 'Diferencia en Y, M, D, YM, MD o YD.', lifted(([s = null, e = null, u = null]) => {
   const a = fromSerial(dateOf(s));
   const b = fromSerial(dateOf(e));
   if (dateOf(s) > dateOf(e)) throw ERR.NUM;
@@ -126,7 +128,7 @@ d('DATEDIF', 'inicio, fin, unidad', 'Diferencia en Y, M, D, YM, MD o YD.', lifte
   }
   throw ERR.NUM;
 }));
-d('YEARFRAC', 'inicio, fin, [base]', 'Fracción de año.', lifted(([s, e, b]) => {
+d('YEARFRAC', 'inicio, fin, [base]', 'Fracción de año.', lifted(([s = null, e = null, b]) => {
   const a = Math.min(dateOf(s), dateOf(e));
   const z = Math.max(dateOf(s), dateOf(e));
   const k = b === undefined || b === null ? 0 : toNumber(b);
@@ -185,7 +187,7 @@ function addWorkdays(a: number, n: number, wk: Set<number>, hol: Set<number>): n
   return s;
 }
 
-d('NETWORKDAYS', 'inicio, fin, [festivos]', 'Días laborables entre fechas.', (a, c) => workdays(Math.floor(dateOf(scalar(a[0], c))), Math.floor(dateOf(scalar(a[1], c))), new Set([6, 0]), holidaySet(a[2], c)));
-d('NETWORKDAYS.INTL', 'inicio, fin, [fin_de_semana], [festivos]', 'Días laborables con fin de semana a medida.', (a, c) => workdays(Math.floor(dateOf(scalar(a[0], c))), Math.floor(dateOf(scalar(a[1], c))), weekendSet(a[2], c), holidaySet(a[3], c)));
-d('WORKDAY', 'inicio, dias, [festivos]', 'Fecha tras n días laborables.', (a, c) => addWorkdays(Math.floor(dateOf(scalar(a[0], c))), num(a[1], c), new Set([6, 0]), holidaySet(a[2], c)));
-d('WORKDAY.INTL', 'inicio, dias, [fin_de_semana], [festivos]', 'Fecha tras n días laborables, fin de semana a medida.', (a, c) => addWorkdays(Math.floor(dateOf(scalar(a[0], c))), num(a[1], c), weekendSet(a[2], c), holidaySet(a[3], c)));
+d('NETWORKDAYS', 'inicio, fin, [festivos]', 'Días laborables entre fechas.', (a, c) => workdays(Math.floor(dateOf(scalar(a[0] ?? null, c))), Math.floor(dateOf(scalar(a[1] ?? null, c))), new Set([6, 0]), holidaySet(a[2], c)));
+d('NETWORKDAYS.INTL', 'inicio, fin, [fin_de_semana], [festivos]', 'Días laborables con fin de semana a medida.', (a, c) => workdays(Math.floor(dateOf(scalar(a[0] ?? null, c))), Math.floor(dateOf(scalar(a[1] ?? null, c))), weekendSet(a[2], c), holidaySet(a[3], c)));
+d('WORKDAY', 'inicio, dias, [festivos]', 'Fecha tras n días laborables.', (a, c) => addWorkdays(Math.floor(dateOf(scalar(a[0] ?? null, c))), num(a[1] ?? null, c), new Set([6, 0]), holidaySet(a[2], c)));
+d('WORKDAY.INTL', 'inicio, dias, [fin_de_semana], [festivos]', 'Fecha tras n días laborables, fin de semana a medida.', (a, c) => addWorkdays(Math.floor(dateOf(scalar(a[0] ?? null, c))), num(a[1] ?? null, c), weekendSet(a[2], c), holidaySet(a[3], c)));

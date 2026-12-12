@@ -370,7 +370,8 @@ class IswcSpreadsheet extends IswcElement {
   // ---- utilidades de estado ----
 
   get #sheet(): Sheet { return this.#doc.sheet; }
-  get #rect(): Rect { return this.#sel.ranges[this.#sel.ranges.length - 1]; }
+  // Invariante: la seleccion siempre tiene al menos un rango (se inicializa con uno y nunca se vacia).
+  get #rect(): Rect { return this.#sel.ranges[this.#sel.ranges.length - 1]!; }
 
   #publicValue(r: number, c: number): string | number {
     const v = this.#doc.engine.getValue(this.#sheet, r, c);
@@ -491,7 +492,8 @@ class IswcSpreadsheet extends IswcElement {
     });
     const clip = this.#clip && this.#clip.block.sheet === sheet.id ? this.#clip.block.rect : null;
     const fill = this.#drag?.kind === 'fill' ? this.#drag.target ?? null : null;
-    const multi = ranges.length > 1 || ranges[0].r1 !== ranges[0].r2 || ranges[0].c1 !== ranges[0].c2;
+    const first = ranges[0];
+    const multi = ranges.length > 1 || (first !== undefined && (first.r1 !== first.r2 || first.c1 !== first.c2));
     const edges = (el: HTMLElement, x: Rect, r1: number, c1: number, r2: number, c2: number): void => {
       if (r1 <= x.r1) el.classList.add('e-t');
       if (r2 >= x.r2) el.classList.add('e-b');
@@ -678,7 +680,8 @@ class IswcSpreadsheet extends IswcElement {
       datasets.push({ label: hasHead ? this.#doc.displayText(sheet, x.r1, c).text : colName(c), data });
     }
     if (def.type === 'scatter' && datasets.length > 1) {
-      const xs = datasets[0].data as number[];
+      const primero = datasets[0];
+      const xs = primero ? (primero.data as number[]) : [];
       return { datasets: datasets.slice(1).map((d) => ({ label: d.label, data: (d.data as number[]).map((y, i) => ({ x: xs[i], y })) })) };
     }
     return { labels, datasets };
@@ -1170,7 +1173,9 @@ class IswcSpreadsheet extends IswcElement {
     if (!s) return;
     const el = this.#editElement();
     const text = el.value;
-    const insert = s.items[i].insert;
+    const item = s.items[i];
+    if (!item) { this.#hideAssist(); return; }
+    const insert = item.insert;
     this.#hideAssist();
     this.#setEditText(text.slice(0, s.start) + insert + text.slice(s.end), s.start + insert.length);
     el.focus({ preventScroll: true });
@@ -1854,7 +1859,9 @@ class IswcSpreadsheet extends IswcElement {
 
   #switchSheet(i: number): void {
     const list = this.#doc.engine.sheets;
-    if (i < 0 || i >= list.length || this.#doc.extras(list[i]).hidden) return;
+    if (i < 0 || i >= list.length) return;
+    const sheet = list[i];
+    if (!sheet || this.#doc.extras(sheet).hidden) return;
     const pointing = this.#edit && /^\s*=/.test(this.#editElement().value);
     if (this.#edit && !pointing && !this.#endEdit(true)) return;
     this.#doc.active = i;
@@ -1866,7 +1873,7 @@ class IswcSpreadsheet extends IswcElement {
     this.#renderAll();
     if (pointing) this.#edit?.input.focus({ preventScroll: true });
     else this.#focusActive();
-    this.#rec.record('hoja', list[i].name);
+    this.#rec.record('hoja', sheet.name);
     if (!pointing) this.#emitSelect();
   }
 
@@ -1916,6 +1923,7 @@ class IswcSpreadsheet extends IswcElement {
     if (Number.isNaN(from) || !tab) return;
     const to = Number(tab.dataset.sheet);
     const sheet = this.#doc.engine.sheets[from];
+    if (!sheet) return;
     const current = this.#sheet;
     this.#doc.moveSheet(sheet, to);
     this.#doc.active = this.#doc.engine.sheets.indexOf(current);
@@ -2629,7 +2637,7 @@ class IswcSpreadsheet extends IswcElement {
       case 'formula-bar': this.#bar.hidden = !this.#bar.hidden; this.#syncRibbon(); break;
       case 'zoom-in': case 'zoom-out': case 'zoom-reset': {
         const i = ZOOMS.indexOf(this.#zoom);
-        this.#zoom = cmd === 'zoom-reset' ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + (cmd === 'zoom-in' ? 1 : -1)))];
+        this.#zoom = cmd === 'zoom-reset' ? 1 : (ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + (cmd === 'zoom-in' ? 1 : -1)))] ?? 1);
         this.#render();
         this.#renderStatus();
         break;

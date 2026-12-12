@@ -39,7 +39,7 @@ export function suggestionsAt(text: string, caret: number, locale: 'es' | 'en', 
   const fn = suggest(w.word, locale, 10).map((s): Suggestion => ({ label: s.label, hint: s.def.desc, insert: `${s.label}(` }));
   const nm = names.filter((n) => n.toUpperCase().startsWith(up)).slice(0, 4).map((n): Suggestion => ({ label: n, hint: 'Nombre definido', insert: n }));
   const items = [...nm, ...fn];
-  if (!items.length || (items.length === 1 && items[0].label === up)) return null;
+  if (!items.length || (items.length === 1 && items[0]?.label === up)) return null;
   return { items, start: w.start, end: caret };
 }
 
@@ -57,11 +57,14 @@ export function signatureAt(text: string, caret: number): { def: FnDef; arg: num
     }
     pendingFn = null;
     if (t.type === 'rp') stack.pop();
-    else if (t.type === 'sep' && stack.length) stack[stack.length - 1].arg++;
+    else if (t.type === 'sep' && stack.length) {
+      const top = stack[stack.length - 1];
+      if (top) top.arg++;
+    }
   }
   for (let i = stack.length - 1; i >= 0; i--) {
     const f = stack[i];
-    if (!f.name) continue;
+    if (!f || !f.name) continue;
     const def = lookupFn(f.name);
     return def ? { def, arg: f.arg } : null;
   }
@@ -87,7 +90,7 @@ export function formulaRefs(text: string): { pos: number; end: number; sheet?: s
     const b = t.b ?? a;
     const rect = { r1: Math.min(a.r, b.r), c1: Math.min(a.c, b.c), r2: Math.max(a.r, b.r), c2: Math.max(a.c, b.c) };
     const key = `${t.sheet ?? ''}!${JSON.stringify(rect)}`;
-    if (!seen.has(key)) seen.set(key, REF_COLORS[seen.size % REF_COLORS.length]);
+    if (!seen.has(key)) seen.set(key, REF_COLORS[seen.size % REF_COLORS.length] ?? REF_COLORS[0] ?? '#3b82f6');
     out.push({ pos: t.pos, end: t.end, sheet: t.sheet, rect, color: seen.get(key)! });
   }
   return out;

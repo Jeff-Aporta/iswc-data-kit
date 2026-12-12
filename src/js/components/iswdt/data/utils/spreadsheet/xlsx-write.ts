@@ -215,7 +215,8 @@ function sheetXml(doc: SpreadsheetDoc, sheet: Sheet, st: StyleSheet, shared: Map
 function vmlXml(notes: { ref: string }[]): string {
   const shapes = notes.map((n, i) => {
     const m = /^([A-Z]+)(\d+)$/.exec(n.ref)!;
-    const col = m[1].split('').reduce((s, ch) => s * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+    const letters = m[1] ?? '';
+    const col = letters.split('').reduce((s, ch) => s * 26 + ch.charCodeAt(0) - 64, 0) - 1;
     return `<v:shape id="_x0000_s${1025 + i}" type="#_x0000_t202" style="position:absolute;margin-left:80pt;margin-top:5pt;width:120pt;height:60pt;z-index:${i + 1};visibility:hidden" fillcolor="#ffffe1"><v:shadow on="t" color="black" obscured="t"/><v:path o:connecttype="none"/><x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/><x:AutoFill>False</x:AutoFill><x:Row>${Number(m[2]) - 1}</x:Row><x:Column>${col}</x:Column></x:ClientData></v:shape>`;
   }).join('');
   return `<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="1"/></o:shapelayout><v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe"><v:stroke joinstyle="miter"/><v:path gradientshapeok="t" o:connecttype="rect"/></v:shapetype>${shapes}</xml>`;

@@ -22,7 +22,7 @@ function fromBase(text: string, radix: number): number {
   return s.length === 10 && n >= 2 ** (bits - 1) ? n - 2 ** bits : n;
 }
 
-function toBase(n: number, radix: number, places: Scalar): string {
+function toBase(n: number, radix: number, places: Scalar | undefined): string {
   const bits = radix === 2 ? 10 : radix === 8 ? 30 : 40;
   if (n < -(2 ** (bits - 1)) || n >= 2 ** (bits - 1)) throw ERR.NUM;
   if (n < 0) return (2 ** bits + n).toString(radix).toUpperCase();
@@ -38,26 +38,26 @@ for (const [a, ra] of BASES) {
     if (a === b) continue;
     const name = `${a}2${b}`;
     const read = (x: Scalar): number => (ra === 10 ? toNumber(x) : fromBase(toText(x), ra));
-    if (rb === 10) d(name, 'numero', `De base ${ra} a decimal.`, lifted(([x]) => read(x)));
-    else d(name, 'numero, [digitos]', `De base ${ra} a base ${rb}.`, lifted(([x, p]) => toBase(read(x), rb, p)));
+    if (rb === 10) d(name, 'numero', `De base ${ra} a decimal.`, lifted(([x = null]) => read(x)));
+    else d(name, 'numero, [digitos]', `De base ${ra} a base ${rb}.`, lifted(([x = null, p]) => toBase(read(x), rb, p)));
   }
 }
 
-const bits = (name: string, desc: string, fn: (a: bigint, b: bigint) => bigint): void => d(name, 'numero1, numero2', desc, lifted(([x, y]) => {
+const bits = (name: string, desc: string, fn: (a: bigint, b: bigint) => bigint): void => d(name, 'numero1, numero2', desc, lifted(([x = null, y = null]) => {
   if (toNumber(x) < 0 || toNumber(y) < 0) throw ERR.NUM;
   return Number(fn(BigInt(Math.trunc(toNumber(x))), BigInt(Math.trunc(toNumber(y)))));
 }));
 bits('BITAND', 'Y bit a bit.', (a, b) => a & b);
 bits('BITOR', 'O bit a bit.', (a, b) => a | b);
 bits('BITXOR', 'O exclusivo bit a bit.', (a, b) => a ^ b);
-d('BITLSHIFT', 'numero, desplazamiento', 'Desplaza bits a la izquierda.', lifted(([x, s]) => Math.trunc(toNumber(x)) * 2 ** toNumber(s)));
-d('BITRSHIFT', 'numero, desplazamiento', 'Desplaza bits a la derecha.', lifted(([x, s]) => Math.floor(Math.trunc(toNumber(x)) / 2 ** toNumber(s))));
-d('DELTA', 'numero1, [numero2]', '1 si son iguales.', lifted(([x, y]) => (toNumber(x) === (y === undefined || y === null ? 0 : toNumber(y)) ? 1 : 0)));
-d('GESTEP', 'numero, [umbral]', '1 si el número alcanza el umbral.', lifted(([x, y]) => (toNumber(x) >= (y === undefined || y === null ? 0 : toNumber(y)) ? 1 : 0)));
-d('ERF', 'inferior, [superior]', 'Función de error.', lifted(([x, y]) => (y === undefined || y === null ? erf(toNumber(x)) : erf(toNumber(y)) - erf(toNumber(x)))));
-d('ERF.PRECISE', 'x', 'Función de error.', lifted(([x]) => erf(toNumber(x))));
-d('ERFC', 'x', 'Función de error complementaria.', lifted(([x]) => 1 - erf(toNumber(x))));
-d('ERFC.PRECISE', 'x', 'Función de error complementaria.', lifted(([x]) => 1 - erf(toNumber(x))));
+d('BITLSHIFT', 'numero, desplazamiento', 'Desplaza bits a la izquierda.', lifted(([x = null, s = null]) => Math.trunc(toNumber(x)) * 2 ** toNumber(s)));
+d('BITRSHIFT', 'numero, desplazamiento', 'Desplaza bits a la derecha.', lifted(([x = null, s = null]) => Math.floor(Math.trunc(toNumber(x)) / 2 ** toNumber(s))));
+d('DELTA', 'numero1, [numero2]', '1 si son iguales.', lifted(([x = null, y]) => (toNumber(x) === (y === undefined || y === null ? 0 : toNumber(y)) ? 1 : 0)));
+d('GESTEP', 'numero, [umbral]', '1 si el número alcanza el umbral.', lifted(([x = null, y]) => (toNumber(x) >= (y === undefined || y === null ? 0 : toNumber(y)) ? 1 : 0)));
+d('ERF', 'inferior, [superior]', 'Función de error.', lifted(([x = null, y]) => (y === undefined || y === null ? erf(toNumber(x)) : erf(toNumber(y)) - erf(toNumber(x)))));
+d('ERF.PRECISE', 'x', 'Función de error.', lifted(([x = null]) => erf(toNumber(x))));
+d('ERFC', 'x', 'Función de error complementaria.', lifted(([x = null]) => 1 - erf(toNumber(x))));
+d('ERFC.PRECISE', 'x', 'Función de error complementaria.', lifted(([x = null]) => 1 - erf(toNumber(x))));
 
 /** Factores a la unidad base por familia. */
 const UNITS: Record<string, Record<string, number>> = {
@@ -78,7 +78,7 @@ function toKelvin(v: number, u: string): number {
   return NaN;
 }
 
-d('CONVERT', 'numero, desde, hacia', 'Convierte entre unidades.', lifted(([x, a, b]) => {
+d('CONVERT', 'numero, desde, hacia', 'Convierte entre unidades.', lifted(([x = null, a = null, b = null]) => {
   const v = toNumber(x);
   const from = toText(a);
   const to = toText(b);
@@ -98,27 +98,28 @@ d('CONVERT', 'numero, desde, hacia', 'Convierte entre unidades.', lifted(([x, a,
 
 /** Filas que cumplen la tabla de criterios (OR entre filas, AND entre columnas). */
 function dbRows(a: EvalValue[], c: Ctx): { header: Scalar[]; rows: Matrix; field: number } {
-  const m = matrix(a[0], c);
-  const crit = matrix(a[2], c);
-  const header = m[0];
+  const m = matrix(a[0] ?? null, c);
+  const crit = matrix(a[2] ?? null, c);
+  const header = m[0] ?? [];
   const rows = m.slice(1);
-  const f = scalar(a[1], c);
+  const f = scalar(a[1] ?? null, c);
   let field = -1;
   if (typeof f === 'number') field = f - 1;
   else if (f !== null) field = header.findIndex((h) => compare(h, f) === 0);
-  const tests = crit.slice(1).map((line) => crit[0].flatMap((h, i) => {
+  const critHead = crit[0] ?? [];
+  const tests = crit.slice(1).map((line) => critHead.flatMap((h, i) => {
     if (line[i] === null) return [];
     const k = header.findIndex((x) => compare(x, h) === 0);
-    return k < 0 ? [] : [{ k, t: criterion(line[i]) }];
+    return k < 0 ? [] : [{ k, t: criterion(line[i] ?? null) }];
   }));
-  return { header, field, rows: rows.filter((row) => tests.some((all) => all.every(({ k, t }) => t(row[k])))) };
+  return { header, field, rows: rows.filter((row) => tests.some((all) => all.every(({ k, t }) => t(row[k] ?? null)))) };
 }
 
 /** Define una función D* delegando en su agregado. */
 const dfn = (name: string, target: string, desc: string): void => def(DB, name, 'base, campo, criterios', desc, (a, c) => {
   const { rows, field } = dbRows(a, c);
   if (field < 0) throw ERR.VALUE;
-  return lookupFn(target)!.fn!([rows.length ? rows.map((row) => [row[field]]) : [[null]]], c);
+  return lookupFn(target)!.fn!([rows.length ? rows.map((row) => [row[field] ?? null]) : [[null]]], c);
 });
 dfn('DSUM', 'SUM', 'Suma de la base según criterios.');
 dfn('DAVERAGE', 'AVERAGE', 'Promedio de la base según criterios.');
@@ -135,5 +136,5 @@ def(DB, 'DGET', 'base, campo, criterios', 'Un único valor según criterios.', (
   const { rows, field } = dbRows(a, c);
   if (rows.length === 0) throw ERR.VALUE;
   if (rows.length > 1) throw ERR.NUM;
-  return rows[0][field];
+  return rows[0]?.[field] ?? null;
 });

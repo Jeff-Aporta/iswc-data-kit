@@ -10,7 +10,7 @@ import type { Predicate } from './criteria.schemas.js';
 export function wildcardRegex(pattern: string): RegExp {
   let re = '';
   for (let i = 0; i < pattern.length; i++) {
-    const ch = pattern[i];
+    const ch = pattern[i] ?? '';
     if (ch === '~' && (pattern[i + 1] === '*' || pattern[i + 1] === '?' || pattern[i + 1] === '~')) re += `\\${pattern[++i]}`;
     else if (ch === '*') re += '[\\s\\S]*';
     else if (ch === '?') re += '[\\s\\S]';
@@ -34,7 +34,7 @@ export function criterion(c: Scalar): Predicate {
   if (c instanceof CellError) return (v) => v === c;
   const m = /^(<=|>=|<>|<|>|=)?([\s\S]*)$/.exec(c)!;
   const op = m[1] ?? '=';
-  const rest = m[2];
+  const rest = m[2] ?? '';
   const n = operandNumber(rest);
   if (!Number.isNaN(n)) {
     const test = (v: Scalar): boolean => {

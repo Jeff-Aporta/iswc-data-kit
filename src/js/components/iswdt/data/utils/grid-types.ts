@@ -179,7 +179,7 @@ export const SINGLE_SELECT_OPERATORS: Operator[] = [
 
 const numberFormatter = new Intl.NumberFormat();
 
-export const COLUMN_TYPES: Record<string, ColumnType> = {
+export const COLUMN_TYPES: Record<ColumnTypeName, ColumnType> = {
   string: {
     align: 'left',
     comparator: stringComparator,

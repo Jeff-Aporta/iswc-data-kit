@@ -363,9 +363,11 @@ export class Engine implements EvalHost {
       };
       open(seed);
       while (frames.length) {
-        const f = frames[frames.length - 1];
+        // El bucle solo corre con la pila de marcos no vacía: el último existe.
+        const f = frames[frames.length - 1]!;
         if (f.i < f.next.length) {
-          const to = f.next[f.i++];
+          // `f.i` está dentro de `f.next`: el nodo destino existe.
+          const to = f.next[f.i++]!;
           if (to === f.node) cyclic.add(to);
           if (!index.has(to)) open(to);
           else if (onStack.has(to)) low.set(f.node, Math.min(low.get(f.node)!, index.get(to)!));
@@ -452,7 +454,10 @@ export class Engine implements EvalHost {
     const ck = cellKey(info.r, info.c);
     const ctx: Ctx = { host: this, sheet: sheet.id, r: info.r, c: info.c, env: null, depth: 0 };
     let value = this.materialize(result, ctx);
-    if (Array.isArray(value) && value.length === 1 && value[0].length === 1) value = value[0][0];
+    if (Array.isArray(value) && value.length === 1) {
+      const row = value[0];
+      if (row && row.length === 1) value = row[0] ?? null;
+    }
     const old = sheet.spills.get(ck);
     if (Array.isArray(value)) {
       this.#spill(sheet, info.r, info.c, value, old);
@@ -466,7 +471,7 @@ export class Engine implements EvalHost {
   #spill(sheet: Sheet, r: number, c: number, m: Matrix, old: { rows: number; cols: number } | undefined): void {
     const ck = cellKey(r, c);
     const rows = m.length;
-    const cols = m[0].length;
+    const cols = m[0]?.length ?? 0;
     const rect = { r1: r, c1: c, r2: r + rows - 1, c2: c + cols - 1 };
     let blocked = rect.r2 >= sheet.rows || rect.c2 >= sheet.cols;
     for (let y = rect.r1; y <= rect.r2 && !blocked; y++) {
@@ -489,12 +494,12 @@ export class Engine implements EvalHost {
     }
     sheet.blocked.delete(ck);
     sheet.spills.set(ck, { rows, cols });
-    sheet.calc.set(ck, m[0][0] ?? 0);
+    sheet.calc.set(ck, m[0]?.[0] ?? 0);
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         if (y === 0 && x === 0) continue;
         const k = cellKey(r + y, c + x);
-        const v = m[y][x];
+        const v = m[y]?.[x] ?? null;
         const had = sheet.calc.get(k);
         sheet.spillOwner.set(k, ck);
         sheet.calc.set(k, v);
@@ -551,7 +556,8 @@ export class Engine implements EvalHost {
         if (f !== cell.f) s.cells.set(k, { ...cell, f });
       }
     }
-    const own = this.sheets[0];
+    // Un libro con fórmulas tiene al menos una hoja: la primera es la de referencia.
+    const own = this.sheets[0]!;
     for (const def of this.names.values()) {
       const ref = fn(def.ref, own);
       if (ref === def.ref) continue;

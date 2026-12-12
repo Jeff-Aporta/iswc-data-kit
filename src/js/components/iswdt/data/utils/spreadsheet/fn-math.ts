@@ -7,8 +7,13 @@ import { finite, flat, lifted, matrix, num, numbers, optNum } from './fn-helpers
 import { def, lookupFn } from './fn-registry.js';
 
 const CAT = 'Matemáticas';
+/** Número de un argumento obligatorio: si falta, se lanza #VALUE!. */
+const reqNum = (v: Scalar | undefined): number => {
+  if (v === undefined) throw ERR.VALUE;
+  return toNumber(v);
+};
 const d = (name: string, sig: string, desc: string, fn: (a: EvalValue[], c: Ctx) => EvalValue, opts?: { volatile?: boolean }): void => def(CAT, name, sig, desc, fn, opts);
-const m1 = (name: string, desc: string, fn: (x: number) => number): void => d(name, 'numero', desc, lifted(([a]) => finite(fn(toNumber(a)))));
+const m1 = (name: string, desc: string, fn: (x: number) => number): void => d(name, 'numero', desc, lifted(([a]) => finite(fn(reqNum(a)))));
 
 /** Redondeo decimal sin el ruido binario de 1.005 * 100. */
 export function roundTo(x: number, digits: number, mode: 'near' | 'up' | 'down' = 'near'): number {
@@ -40,20 +45,26 @@ const gcd2 = (a: number, b: number): number => (b === 0 ? a : gcd2(b, a % b));
 /** Reducción gaussiana: determinante e inversa. */
 function gauss(src: number[][]): { det: number; inv: number[][] | null } {
   const n = src.length;
-  const a = src.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
+  // Invariante: `a` es una matriz cuadrada de 2n columnas de números, así que toda celda existe.
+  const a: number[][] = src.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
   let det = 1;
   for (let i = 0; i < n; i++) {
     let p = i;
-    for (let r = i + 1; r < n; r++) if (Math.abs(a[r][i]) > Math.abs(a[p][i])) p = r;
-    if (Math.abs(a[p][i]) < 1e-14) return { det: 0, inv: null };
-    if (p !== i) { [a[p], a[i]] = [a[i], a[p]]; det = -det; }
-    det *= a[i][i];
-    const piv = a[i][i];
-    for (let c = 0; c < 2 * n; c++) a[i][c] /= piv;
+    for (let r = i + 1; r < n; r++) if (Math.abs(a[r]![i]!) > Math.abs(a[p]![i]!)) p = r;
+    if (Math.abs(a[p]![i]!) < 1e-14) return { det: 0, inv: null };
+    if (p !== i) {
+      const tmp = a[p]!;
+      a[p] = a[i]!;
+      a[i] = tmp;
+      det = -det;
+    }
+    det *= a[i]![i]!;
+    const piv = a[i]![i]!;
+    for (let c = 0; c < 2 * n; c++) a[i]![c]! /= piv;
     for (let r = 0; r < n; r++) {
       if (r === i) continue;
-      const f = a[r][i];
-      for (let c = 0; c < 2 * n; c++) a[r][c] -= f * a[i][c];
+      const f = a[r]![i]!;
+      for (let c = 0; c < 2 * n; c++) a[r]![c]! -= f * a[i]![c]!;
     }
   }
   return { det, inv: a.map((r) => r.slice(n)) };
@@ -81,15 +92,18 @@ d('PRODUCT', 'numero1, ...', 'Multiplica números y rangos.', (a, c) => finite(n
 d('SUMSQ', 'numero1, ...', 'Suma de cuadrados.', (a, c) => numbers(a, c).reduce((s, x) => s + x * x, 0));
 d('SUMPRODUCT', 'matriz1, ...', 'Suma los productos de matrices del mismo tamaño.', (a, c) => {
   const ms = a.map((x) => matrix(x, c));
-  const rows = ms[0].length;
-  const cols = ms[0][0].length;
-  if (ms.some((m) => m.length !== rows || m[0].length !== cols)) throw ERR.VALUE;
+  const first = ms[0];
+  const firstRow = first?.[0];
+  if (!first || !firstRow) throw ERR.VALUE;
+  const rows = first.length;
+  const cols = firstRow.length;
+  if (ms.some((m) => m.length !== rows || m[0]?.length !== cols)) throw ERR.VALUE;
   let sum = 0;
   for (let r = 0; r < rows; r++) {
     for (let k = 0; k < cols; k++) {
       let p = 1;
       for (const m of ms) {
-        const x = m[r][k];
+        const x = m[r]?.[k];
         if (x instanceof CellError) throw x;
         p *= typeof x === 'number' ? x : 0;
       }
@@ -145,78 +159,78 @@ m1('ODD', 'Redondea alejándose de cero al impar.', (x) => {
 
 d('PI', '', 'Número π.', () => Math.PI);
 d('ATAN2', 'x, y', 'Arcotangente de y/x.', lifted(([x, y]) => {
-  if (toNumber(x) === 0 && toNumber(y) === 0) throw ERR.DIV0;
-  return Math.atan2(toNumber(y), toNumber(x));
+  if (reqNum(x) === 0 && reqNum(y) === 0) throw ERR.DIV0;
+  return Math.atan2(reqNum(y), reqNum(x));
 }));
-d('ROUND', 'numero, decimales', 'Redondea a los decimales indicados.', lifted(([x, n]) => roundTo(toNumber(x), Math.trunc(toNumber(n)))));
-d('ROUNDUP', 'numero, decimales', 'Redondea alejándose de cero.', lifted(([x, n]) => roundTo(toNumber(x), Math.trunc(toNumber(n)), 'up')));
-d('ROUNDDOWN', 'numero, decimales', 'Redondea hacia cero.', lifted(([x, n]) => roundTo(toNumber(x), Math.trunc(toNumber(n)), 'down')));
-d('TRUNC', 'numero, [decimales]', 'Trunca a los decimales indicados.', lifted(([x, n]) => roundTo(toNumber(x), n === undefined || n === null ? 0 : Math.trunc(toNumber(n)), 'down')));
+d('ROUND', 'numero, decimales', 'Redondea a los decimales indicados.', lifted(([x, n]) => roundTo(reqNum(x), Math.trunc(reqNum(n)))));
+d('ROUNDUP', 'numero, decimales', 'Redondea alejándose de cero.', lifted(([x, n]) => roundTo(reqNum(x), Math.trunc(reqNum(n)), 'up')));
+d('ROUNDDOWN', 'numero, decimales', 'Redondea hacia cero.', lifted(([x, n]) => roundTo(reqNum(x), Math.trunc(reqNum(n)), 'down')));
+d('TRUNC', 'numero, [decimales]', 'Trunca a los decimales indicados.', lifted(([x, n]) => roundTo(reqNum(x), n === undefined || n === null ? 0 : Math.trunc(reqNum(n)), 'down')));
 d('MROUND', 'numero, multiplo', 'Redondea al múltiplo más cercano.', lifted(([x, m]) => {
-  const a = toNumber(x);
-  const b = toNumber(m);
+  const a = reqNum(x);
+  const b = reqNum(m);
   if (b === 0) return 0;
   if (a * b < 0) throw ERR.NUM;
   return Math.round(Number((a / b).toPrecision(15))) * b;
 }));
-d('CEILING', 'numero, multiplo', 'Redondea hacia arriba al múltiplo.', lifted(([x, m]) => toMultiple(toNumber(x), toNumber(m), true)));
-d('FLOOR', 'numero, multiplo', 'Redondea hacia abajo al múltiplo.', lifted(([x, m]) => toMultiple(toNumber(x), toNumber(m), false)));
+d('CEILING', 'numero, multiplo', 'Redondea hacia arriba al múltiplo.', lifted(([x, m]) => toMultiple(reqNum(x), reqNum(m), true)));
+d('FLOOR', 'numero, multiplo', 'Redondea hacia abajo al múltiplo.', lifted(([x, m]) => toMultiple(reqNum(x), reqNum(m), false)));
 d('CEILING.MATH', 'numero, [multiplo], [modo]', 'Redondea hacia arriba al múltiplo.', lifted(([x, m, k]) => {
-  const n = toNumber(x);
-  const s = Math.abs(m === undefined || m === null ? 1 : toNumber(m));
+  const n = reqNum(x);
+  const s = Math.abs(m === undefined || m === null ? 1 : reqNum(m));
   return n < 0 && k ? -toMultiple(-n, s, true) : toMultiple(n, s, true);
 }));
 d('FLOOR.MATH', 'numero, [multiplo], [modo]', 'Redondea hacia abajo al múltiplo.', lifted(([x, m, k]) => {
-  const n = toNumber(x);
-  const s = Math.abs(m === undefined || m === null ? 1 : toNumber(m));
+  const n = reqNum(x);
+  const s = Math.abs(m === undefined || m === null ? 1 : reqNum(m));
   return n < 0 && k ? -toMultiple(-n, s, false) : toMultiple(n, s, false);
 }));
-d('CEILING.PRECISE', 'numero, [multiplo]', 'Redondea hacia arriba, sin importar el signo.', lifted(([x, m]) => toMultiple(toNumber(x), Math.abs(m === undefined || m === null ? 1 : toNumber(m)), true)));
-d('FLOOR.PRECISE', 'numero, [multiplo]', 'Redondea hacia abajo, sin importar el signo.', lifted(([x, m]) => toMultiple(toNumber(x), Math.abs(m === undefined || m === null ? 1 : toNumber(m)), false)));
-d('ISO.CEILING', 'numero, [multiplo]', 'Redondeo ISO hacia arriba.', lifted(([x, m]) => toMultiple(toNumber(x), Math.abs(m === undefined || m === null ? 1 : toNumber(m)), true)));
+d('CEILING.PRECISE', 'numero, [multiplo]', 'Redondea hacia arriba, sin importar el signo.', lifted(([x, m]) => toMultiple(reqNum(x), Math.abs(m === undefined || m === null ? 1 : reqNum(m)), true)));
+d('FLOOR.PRECISE', 'numero, [multiplo]', 'Redondea hacia abajo, sin importar el signo.', lifted(([x, m]) => toMultiple(reqNum(x), Math.abs(m === undefined || m === null ? 1 : reqNum(m)), false)));
+d('ISO.CEILING', 'numero, [multiplo]', 'Redondeo ISO hacia arriba.', lifted(([x, m]) => toMultiple(reqNum(x), Math.abs(m === undefined || m === null ? 1 : reqNum(m)), true)));
 d('MOD', 'numero, divisor', 'Resto de la división, con el signo del divisor.', lifted(([x, m]) => {
-  const b = toNumber(m);
+  const b = reqNum(m);
   if (b === 0) throw ERR.DIV0;
-  const a = toNumber(x);
+  const a = reqNum(x);
   return a - b * Math.floor(a / b);
 }));
 d('QUOTIENT', 'numerador, denominador', 'Parte entera de la división.', lifted(([x, m]) => {
-  if (toNumber(m) === 0) throw ERR.DIV0;
-  return Math.trunc(toNumber(x) / toNumber(m));
+  if (reqNum(m) === 0) throw ERR.DIV0;
+  return Math.trunc(reqNum(x) / reqNum(m));
 }));
 d('POWER', 'base, exponente', 'Potencia.', lifted(([x, y]) => {
-  if (toNumber(x) === 0 && toNumber(y) < 0) throw ERR.DIV0;
-  return finite(toNumber(x) ** toNumber(y));
+  if (reqNum(x) === 0 && reqNum(y) < 0) throw ERR.DIV0;
+  return finite(reqNum(x) ** reqNum(y));
 }));
 d('LOG', 'numero, [base]', 'Logaritmo en la base indicada (10 por defecto).', lifted(([x, b]) => {
-  const n = toNumber(x);
-  const base = b === undefined || b === null ? 10 : toNumber(b);
+  const n = reqNum(x);
+  const base = b === undefined || b === null ? 10 : reqNum(b);
   if (n <= 0 || base <= 0) throw ERR.NUM;
   if (base === 1) throw ERR.DIV0;
   return Math.log(n) / Math.log(base);
 }));
 d('RAND', '', 'Aleatorio entre 0 y 1.', () => Math.random(), { volatile: true });
 d('RANDBETWEEN', 'inferior, superior', 'Entero aleatorio entre dos límites.', (a, c) => {
-  const lo = Math.ceil(num(a[0], c));
-  const hi = Math.floor(num(a[1], c));
+  const lo = Math.ceil(num(a[0] ?? null, c));
+  const hi = Math.floor(num(a[1] ?? null, c));
   if (lo > hi) throw ERR.NUM;
   return lo + Math.floor(Math.random() * (hi - lo + 1));
 }, { volatile: true });
-d('COMBIN', 'n, k', 'Combinaciones sin repetición.', lifted(([n, k]) => combin(Math.trunc(toNumber(n)), Math.trunc(toNumber(k)))));
+d('COMBIN', 'n, k', 'Combinaciones sin repetición.', lifted(([n, k]) => combin(Math.trunc(reqNum(n)), Math.trunc(reqNum(k)))));
 d('COMBINA', 'n, k', 'Combinaciones con repetición.', lifted(([n, k]) => {
-  const a = Math.trunc(toNumber(n));
-  const b = Math.trunc(toNumber(k));
+  const a = Math.trunc(reqNum(n));
+  const b = Math.trunc(reqNum(k));
   return a === 0 && b === 0 ? 1 : combin(a + b - 1, b);
 }));
 d('PERMUT', 'n, k', 'Permutaciones sin repetición.', lifted(([n, k]) => {
-  const a = Math.trunc(toNumber(n));
-  const b = Math.trunc(toNumber(k));
+  const a = Math.trunc(reqNum(n));
+  const b = Math.trunc(reqNum(k));
   if (b > a || b < 0) throw ERR.NUM;
   let r = 1;
   for (let i = 0; i < b; i++) r *= a - i;
   return r;
 }));
-d('PERMUTATIONA', 'n, k', 'Permutaciones con repetición.', lifted(([n, k]) => toNumber(n) ** toNumber(k)));
+d('PERMUTATIONA', 'n, k', 'Permutaciones con repetición.', lifted(([n, k]) => reqNum(n) ** reqNum(k)));
 d('MULTINOMIAL', 'numero1, ...', 'Coeficiente multinomial.', (a, c) => {
   const v = numbers(a, c).map(Math.trunc);
   if (v.some((x) => x < 0)) throw ERR.NUM;
@@ -225,7 +239,7 @@ d('MULTINOMIAL', 'numero1, ...', 'Coeficiente multinomial.', (a, c) => {
 d('GCD', 'numero1, ...', 'Máximo común divisor.', (a, c) => numbers(a, c).map((x) => { if (x < 0) throw ERR.NUM; return Math.trunc(x); }).reduce(gcd2, 0));
 d('LCM', 'numero1, ...', 'Mínimo común múltiplo.', (a, c) => numbers(a, c).map((x) => { if (x < 0) throw ERR.NUM; return Math.trunc(x); }).reduce((p, x) => (x === 0 || p === 0 ? 0 : (p * x) / gcd2(p, x)), 1));
 d('ROMAN', 'numero, [forma]', 'Número romano.', lifted(([x]) => {
-  let n = Math.trunc(toNumber(x));
+  let n = Math.trunc(reqNum(x));
   if (n < 0 || n > 3999) throw ERR.VALUE;
   let s = '';
   for (const [v, t] of ROMAN) while (n >= v) { s += t; n -= v; }
@@ -236,27 +250,30 @@ d('ARABIC', 'texto', 'De romano a número.', lifted(([t]) => {
   const s = String(t ?? '').toUpperCase().trim();
   let total = 0;
   for (let i = 0; i < s.length; i++) {
-    const v = map[s[i]];
+    const ch = s[i];
+    const v = ch === undefined ? undefined : map[ch];
     if (!v) throw ERR.VALUE;
-    total += v < (map[s[i + 1]] ?? 0) ? -v : v;
+    const next = s[i + 1];
+    const nv = next === undefined ? 0 : (map[next] ?? 0);
+    total += v < nv ? -v : v;
   }
   return total;
 }));
 d('BASE', 'numero, base, [longitud]', 'Número en otra base.', lifted(([x, b, l]) => {
-  const radix = toNumber(b);
-  if (radix < 2 || radix > 36 || toNumber(x) < 0) throw ERR.NUM;
-  return Math.trunc(toNumber(x)).toString(radix).toUpperCase().padStart(l === undefined || l === null ? 0 : toNumber(l), '0');
+  const radix = reqNum(b);
+  if (radix < 2 || radix > 36 || reqNum(x) < 0) throw ERR.NUM;
+  return Math.trunc(reqNum(x)).toString(radix).toUpperCase().padStart(l === undefined || l === null ? 0 : reqNum(l), '0');
 }));
 d('DECIMAL', 'texto, base', 'De otra base a decimal.', lifted(([t, b]) => {
-  const n = parseInt(String(t), toNumber(b));
+  const n = parseInt(String(t), reqNum(b));
   if (Number.isNaN(n)) throw ERR.NUM;
   return n;
 }));
 d('SERIESSUM', 'x, n, m, coeficientes', 'Suma de una serie de potencias.', (a, c) => {
-  const x = num(a[0], c);
-  const n = num(a[1], c);
-  const m = num(a[2], c);
-  return flat(matrix(a[3], c)).reduce<number>((s, k, i) => s + toNumber(k) * x ** (n + i * m), 0);
+  const x = num(a[0] ?? null, c);
+  const n = num(a[1] ?? null, c);
+  const m = num(a[2] ?? null, c);
+  return flat(matrix(a[3] ?? null, c)).reduce<number>((s, k, i) => s + reqNum(k) * x ** (n + i * m), 0);
 });
 d('SUMX2MY2', 'x, y', 'Suma de la diferencia de cuadrados.', (a, c) => paired(a, c, (x, y) => x * x - y * y));
 d('SUMX2PY2', 'x, y', 'Suma de la suma de cuadrados.', (a, c) => paired(a, c, (x, y) => x * x + y * y));
@@ -264,8 +281,8 @@ d('SUMXMY2', 'x, y', 'Suma de cuadrados de las diferencias.', (a, c) => paired(a
 
 /** Suma una función sobre pares numéricos. */
 function paired(a: EvalValue[], c: Ctx, fn: (x: number, y: number) => number): number {
-  const x = flat(matrix(a[0], c));
-  const y = flat(matrix(a[1], c));
+  const x = flat(matrix(a[0] ?? null, c));
+  const y = flat(matrix(a[1] ?? null, c));
   if (x.length !== y.length) throw ERR.NA;
   let s = 0;
   x.forEach((v, i) => {
@@ -276,25 +293,31 @@ function paired(a: EvalValue[], c: Ctx, fn: (x: number, y: number) => number): n
 }
 
 d('MMULT', 'matriz1, matriz2', 'Producto de matrices.', (a, c) => {
-  const x = numericMatrix(a[0], c);
-  const y = numericMatrix(a[1], c);
-  if (x[0].length !== y.length) throw ERR.VALUE;
-  return x.map((row) => y[0].map((_, k) => row.reduce((s, v, i) => s + v * y[i][k], 0)));
+  const x = numericMatrix(a[0] ?? null, c);
+  const y = numericMatrix(a[1] ?? null, c);
+  const x0 = x[0];
+  const y0 = y[0];
+  if (!x0 || !y0) throw ERR.VALUE;
+  if (x0.length !== y.length) throw ERR.VALUE;
+  // Invariante: x e y comparten las dimensiones comprobadas, así que y[i][k] existe.
+  return x.map((row) => y0.map((_, k) => row.reduce((s, v, i) => s + v * y[i]![k]!, 0)));
 });
 d('MDETERM', 'matriz', 'Determinante.', (a, c) => {
-  const m = numericMatrix(a[0], c);
-  if (m.length !== m[0].length) throw ERR.VALUE;
+  const m = numericMatrix(a[0] ?? null, c);
+  const m0 = m[0];
+  if (!m0 || m.length !== m0.length) throw ERR.VALUE;
   return gauss(m).det;
 });
 d('MINVERSE', 'matriz', 'Matriz inversa.', (a, c) => {
-  const m = numericMatrix(a[0], c);
-  if (m.length !== m[0].length) throw ERR.VALUE;
+  const m = numericMatrix(a[0] ?? null, c);
+  const m0 = m[0];
+  if (!m0 || m.length !== m0.length) throw ERR.VALUE;
   const r = gauss(m).inv;
   if (!r) throw ERR.NUM;
   return r;
 });
 d('MUNIT', 'dimension', 'Matriz identidad.', (a, c) => {
-  const n = num(a[0], c);
+  const n = num(a[0] ?? null, c);
   if (n < 1) throw ERR.VALUE;
   return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_x, j): Scalar => (i === j ? 1 : 0)));
 });
@@ -327,10 +350,10 @@ function aggregate(code: number, args: EvalValue[], c: Ctx, ignoreErrors: boolea
 }
 
 d('SUBTOTAL', 'funcion, rango1, ...', 'Subtotal: 1 promedio, 2 contar, 3 contara, 4 max, 5 min, 6 producto, 7-8 desviación, 9 suma, 10-11 varianza.', (a, c) => {
-  const code = num(a[0], c);
+  const code = num(a[0] ?? null, c);
   return aggregate(code > 100 ? code - 100 : code, a.slice(1), c, false);
 });
 d('AGGREGATE', 'funcion, opciones, rango1, ...', 'Agregado que puede ignorar errores.', (a, c) => {
   const opt = optNum(a[1], c, 0);
-  return aggregate(num(a[0], c), a.slice(2), c, opt === 2 || opt === 3 || opt === 6 || opt === 7);
+  return aggregate(num(a[0] ?? null, c), a.slice(2), c, opt === 2 || opt === 3 || opt === 6 || opt === 7);
 });

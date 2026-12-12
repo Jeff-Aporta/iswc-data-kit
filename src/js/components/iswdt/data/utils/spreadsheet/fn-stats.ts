@@ -3,12 +3,17 @@
 import { criterion } from './criteria.js';
 import type { Ctx } from './evaluator.schemas.js';
 import { CellError, ERR, RefValue, toNumber } from './values.js';
-import type { EvalValue, Matrix } from './values.schemas.js';
+import type { EvalValue, Matrix, Scalar } from './values.schemas.js';
 import { finite, flat, forEach, lifted, matrix, num, numbers, numbersA, optNum, scalar } from './fn-helpers.js';
 import { numericMatrix } from './fn-math.js';
 import { def } from './fn-registry.js';
 
 const CAT = 'Estadística';
+/** Número de un argumento obligatorio: si falta, se lanza #VALUE!. */
+const reqNum = (v: Scalar | undefined): number => {
+  if (v === undefined) throw ERR.VALUE;
+  return toNumber(v);
+};
 const d = (name: string, sig: string, desc: string, fn: (a: EvalValue[], c: Ctx) => EvalValue): void => def(CAT, name, sig, desc, fn);
 
 const mean = (v: number[]): number => {
@@ -35,7 +40,8 @@ function percentile(v: number[], p: number, exc: boolean): number {
   if (exc && (pos < 0 || pos > n - 1)) throw ERR.NUM;
   const lo = Math.floor(pos);
   const hi = Math.min(lo + 1, n - 1);
-  return s[lo] + (s[hi] - s[lo]) * (pos - lo);
+  // Invariante: 0 <= lo <= hi < n, así que ambas celdas existen.
+  return s[lo]! + (s[hi]! - s[lo]!) * (pos - lo);
 }
 
 /** Moda(s) en orden de aparición. */
@@ -66,7 +72,8 @@ function pairs(a: EvalValue, b: EvalValue, c: Ctx): [number[], number[]] {
 const covariance = (p: number[], q: number[]): number => {
   const mx = mean(p);
   const my = mean(q);
-  return p.reduce((s, x, i) => s + (x - mx) * (q[i] - my), 0);
+  // Invariante: p y q se llenan en pares, así que q[i] existe.
+  return p.reduce((s, x, i) => s + (x - mx) * (q[i]! - my), 0);
 };
 
 /** Regresión lineal simple de y sobre x. */
@@ -95,7 +102,7 @@ d('COUNTA', 'valor1, ...', 'Cuenta celdas no vacías.', (a, c) => {
   for (const x of a) forEach(x, c, (v) => { if (v !== null) n++; });
   return n;
 });
-d('COUNTBLANK', 'rango', 'Cuenta celdas vacías.', (a, c) => flat(matrix(a[0], c)).filter((v) => v === null || v === '').length);
+d('COUNTBLANK', 'rango', 'Cuenta celdas vacías.', (a, c) => flat(matrix(a[0] ?? null, c)).filter((v) => v === null || v === '').length);
 d('MAX', 'numero1, ...', 'Mayor valor.', (a, c) => { const v = numbers(a, c); return v.length ? v.reduce((p, x) => (x > p ? x : p)) : 0; });
 d('MIN', 'numero1, ...', 'Menor valor.', (a, c) => { const v = numbers(a, c); return v.length ? v.reduce((p, x) => (x < p ? x : p)) : 0; });
 d('MAXA', 'valor1, ...', 'Mayor valor contando texto como 0.', (a, c) => { const v = numbersA(a, c); return v.length ? Math.max(...v) : 0; });
@@ -105,8 +112,8 @@ d('MEDIAN', 'numero1, ...', 'Mediana.', (a, c) => {
   if (!v.length) throw ERR.NUM;
   return percentile(v, 0.5, false);
 });
-d('MODE', 'numero1, ...', 'Valor más frecuente.', (a, c) => modes(numbers(a, c))[0]);
-d('MODE.SNGL', 'numero1, ...', 'Valor más frecuente.', (a, c) => modes(numbers(a, c))[0]);
+d('MODE', 'numero1, ...', 'Valor más frecuente.', (a, c) => modes(numbers(a, c))[0] ?? 0);
+d('MODE.SNGL', 'numero1, ...', 'Valor más frecuente.', (a, c) => modes(numbers(a, c))[0] ?? 0);
 d('MODE.MULT', 'numero1, ...', 'Todos los valores más frecuentes.', (a, c) => modes(numbers(a, c)).map((x) => [x]));
 
 for (const [names, sample] of [[['STDEV', 'STDEV.S'], true], [['STDEVP', 'STDEV.P'], false]] as const) {
@@ -121,28 +128,30 @@ d('VARA', 'valor1, ...', 'Varianza con texto como 0.', (a, c) => variance(number
 d('VARPA', 'valor1, ...', 'Varianza poblacional con texto como 0.', (a, c) => variance(numbersA(a, c), false));
 
 for (const [name, exc] of [['PERCENTILE', false], ['PERCENTILE.INC', false], ['PERCENTILE.EXC', true]] as const) {
-  d(name, 'matriz, k', 'Percentil k.', (a, c) => percentile(numbers([a[0]], c), num(a[1], c), exc));
+  d(name, 'matriz, k', 'Percentil k.', (a, c) => percentile(numbers([a[0] ?? null], c), num(a[1] ?? null, c), exc));
 }
 for (const [name, exc] of [['QUARTILE', false], ['QUARTILE.INC', false], ['QUARTILE.EXC', true]] as const) {
   d(name, 'matriz, cuartil', 'Cuartil.', (a, c) => {
-    const q = Math.trunc(num(a[1], c));
+    const q = Math.trunc(num(a[1] ?? null, c));
     if (q < 0 || q > 4) throw ERR.NUM;
-    return percentile(numbers([a[0]], c), q / 4, exc);
+    return percentile(numbers([a[0] ?? null], c), q / 4, exc);
   });
 }
 for (const [name, exc] of [['PERCENTRANK', false], ['PERCENTRANK.INC', false], ['PERCENTRANK.EXC', true]] as const) {
   d(name, 'matriz, x, [cifras]', 'Rango porcentual de un valor.', (a, c) => {
-    const s = sorted(numbers([a[0]], c));
-    const x = num(a[1], c);
+    const s = sorted(numbers([a[0] ?? null], c));
+    const x = num(a[1] ?? null, c);
     const digits = optNum(a[2], c, 3);
-    if (!s.length || x < s[0] || x > s[s.length - 1]) throw ERR.NA;
+    // Invariante: con s no vacío, s[0] y s[s.length - 1] existen.
+    if (!s.length || x < s[0]! || x > s[s.length - 1]!) throw ERR.NA;
     const lo = s.filter((v) => v < x).length;
     const pos = s.indexOf(x);
     let rank: number;
     if (pos >= 0) rank = exc ? (lo + 1) / (s.length + 1) : lo / (s.length - 1);
     else {
-      const a0 = s[lo - 1];
-      const b0 = s[lo];
+      // Invariante: 1 <= lo <= s.length - 1, así que las dos celdas existen.
+      const a0 = s[lo - 1]!;
+      const b0 = s[lo]!;
       const f = (x - a0) / (b0 - a0);
       rank = exc ? (lo + f) / (s.length + 1) : (lo - 1 + f) / (s.length - 1);
     }
@@ -151,8 +160,8 @@ for (const [name, exc] of [['PERCENTRANK', false], ['PERCENTRANK.INC', false], [
 }
 for (const [name, avg] of [['RANK', false], ['RANK.EQ', false], ['RANK.AVG', true]] as const) {
   d(name, 'numero, referencia, [orden]', 'Posición de un número en una lista.', (a, c) => {
-    const x = num(a[0], c);
-    const list = numbers([a[1]], c);
+    const x = num(a[0] ?? null, c);
+    const list = numbers([a[1] ?? null], c);
     const asc = optNum(a[2], c, 0) !== 0;
     if (!list.includes(x)) throw ERR.NA;
     const better = list.filter((v) => (asc ? v < x : v > x)).length;
@@ -161,16 +170,18 @@ for (const [name, avg] of [['RANK', false], ['RANK.EQ', false], ['RANK.AVG', tru
   });
 }
 d('LARGE', 'matriz, k', 'k-ésimo mayor.', (a, c) => {
-  const s = sorted(numbers([a[0]], c)).reverse();
-  const k = Math.ceil(num(a[1], c));
+  const s = sorted(numbers([a[0] ?? null], c)).reverse();
+  const k = Math.ceil(num(a[1] ?? null, c));
   if (k < 1 || k > s.length) throw ERR.NUM;
-  return s[k - 1];
+  // Invariante: 1 <= k <= s.length, así que la celda existe.
+  return s[k - 1]!;
 });
 d('SMALL', 'matriz, k', 'k-ésimo menor.', (a, c) => {
-  const s = sorted(numbers([a[0]], c));
-  const k = Math.ceil(num(a[1], c));
+  const s = sorted(numbers([a[0] ?? null], c));
+  const k = Math.ceil(num(a[1] ?? null, c));
   if (k < 1 || k > s.length) throw ERR.NUM;
-  return s[k - 1];
+  // Invariante: 1 <= k <= s.length, así que la celda existe.
+  return s[k - 1]!;
 });
 d('GEOMEAN', 'numero1, ...', 'Media geométrica.', (a, c) => {
   const v = numbers(a, c);
@@ -183,8 +194,8 @@ d('HARMEAN', 'numero1, ...', 'Media armónica.', (a, c) => {
   return v.length / v.reduce((s, x) => s + 1 / x, 0);
 });
 d('TRIMMEAN', 'matriz, porcentaje', 'Media sin los extremos.', (a, c) => {
-  const s = sorted(numbers([a[0]], c));
-  const p = num(a[1], c);
+  const s = sorted(numbers([a[0] ?? null], c));
+  const p = num(a[1] ?? null, c);
   if (p < 0 || p >= 1) throw ERR.NUM;
   const cut = Math.floor((s.length * p) / 2);
   return mean(s.slice(cut, s.length - cut));
@@ -215,12 +226,12 @@ d('KURT', 'numero1, ...', 'Curtosis.', (a, c) => {
   return (n * (n + 1) * sum) / ((n - 1) * (n - 2) * (n - 3)) - (3 * (n - 1) ** 2) / ((n - 2) * (n - 3));
 });
 d('STANDARDIZE', 'x, media, desviacion', 'Valor normalizado.', lifted(([x, m, s]) => {
-  if (toNumber(s) <= 0) throw ERR.NUM;
-  return (toNumber(x) - toNumber(m)) / toNumber(s);
+  if (reqNum(s) <= 0) throw ERR.NUM;
+  return (reqNum(x) - reqNum(m)) / reqNum(s);
 }));
 d('FREQUENCY', 'datos, grupos', 'Distribución de frecuencias.', (a, c) => {
-  const data = numbers([a[0]], c);
-  const bins = sorted(numbers([a[1]], c));
+  const data = numbers([a[0] ?? null], c);
+  const bins = sorted(numbers([a[1] ?? null], c));
   const out = new Array(bins.length + 1).fill(0);
   for (const x of data) {
     const i = bins.findIndex((b) => x <= b);
@@ -229,47 +240,49 @@ d('FREQUENCY', 'datos, grupos', 'Distribución de frecuencias.', (a, c) => {
   return out.map((n) => [n]);
 });
 d('PROB', 'x, probabilidades, inferior, [superior]', 'Probabilidad de un intervalo.', (a, c) => {
-  const [x, p] = pairs(a[0], a[1], c);
-  const lo = num(a[2], c);
-  const hi = a[3] === undefined ? lo : num(a[3], c);
-  return x.reduce((s, v, i) => (v >= lo && v <= hi ? s + p[i] : s), 0);
+  const [x, p] = pairs(a[0] ?? null, a[1] ?? null, c);
+  const lo = num(a[2] ?? null, c);
+  const hi = a[3] === undefined ? lo : num(a[3] ?? null, c);
+  // Invariante: x y p se llenan en pares, así que p[i] existe.
+  return x.reduce((s, v, i) => (v >= lo && v <= hi ? s + p[i]! : s), 0);
 });
 
 // ---- Relaciones ----
 
 for (const n of ['CORREL', 'PEARSON']) {
   d(n, 'matriz1, matriz2', 'Coeficiente de correlación.', (a, c) => {
-    const [x, y] = pairs(a[0], a[1], c);
+    const [x, y] = pairs(a[0] ?? null, a[1] ?? null, c);
     const den = Math.sqrt(sumSq(x) * sumSq(y));
     if (den === 0) throw ERR.DIV0;
     return covariance(x, y) / den;
   });
 }
 d('RSQ', 'y, x', 'Coeficiente de determinación.', (a, c) => {
-  const [y, x] = pairs(a[0], a[1], c);
+  const [y, x] = pairs(a[0] ?? null, a[1] ?? null, c);
   const den = sumSq(x) * sumSq(y);
   if (den === 0) throw ERR.DIV0;
   return covariance(x, y) ** 2 / den;
 });
 for (const [n, s] of [['COVAR', false], ['COVARIANCE.P', false], ['COVARIANCE.S', true]] as const) {
   d(n, 'matriz1, matriz2', 'Covarianza.', (a, c) => {
-    const [x, y] = pairs(a[0], a[1], c);
+    const [x, y] = pairs(a[0] ?? null, a[1] ?? null, c);
     return covariance(x, y) / (x.length - (s ? 1 : 0));
   });
 }
-d('SLOPE', 'y, x', 'Pendiente de la regresión.', (a, c) => { const [y, x] = pairs(a[0], a[1], c); return regress(y, x).slope; });
-d('INTERCEPT', 'y, x', 'Intersección de la regresión.', (a, c) => { const [y, x] = pairs(a[0], a[1], c); return regress(y, x).intercept; });
+d('SLOPE', 'y, x', 'Pendiente de la regresión.', (a, c) => { const [y, x] = pairs(a[0] ?? null, a[1] ?? null, c); return regress(y, x).slope; });
+d('INTERCEPT', 'y, x', 'Intersección de la regresión.', (a, c) => { const [y, x] = pairs(a[0] ?? null, a[1] ?? null, c); return regress(y, x).intercept; });
 d('STEYX', 'y, x', 'Error típico de la predicción.', (a, c) => {
-  const [y, x] = pairs(a[0], a[1], c);
+  const [y, x] = pairs(a[0] ?? null, a[1] ?? null, c);
   const { slope, intercept } = regress(y, x);
   if (y.length < 3) throw ERR.DIV0;
-  return Math.sqrt(y.reduce((s, v, i) => s + (v - slope * x[i] - intercept) ** 2, 0) / (y.length - 2));
+  // Invariante: y y x salen de pairs() con la misma longitud, así que x[i] existe.
+  return Math.sqrt(y.reduce((s, v, i) => s + (v - slope * x[i]! - intercept) ** 2, 0) / (y.length - 2));
 });
 for (const n of ['FORECAST', 'FORECAST.LINEAR']) {
   d(n, 'x, y_conocidos, x_conocidos', 'Pronóstico lineal.', (a, c) => {
-    const [y, x] = pairs(a[1], a[2], c);
+    const [y, x] = pairs(a[1] ?? null, a[2] ?? null, c);
     const { slope, intercept } = regress(y, x);
-    return intercept + slope * num(a[0], c);
+    return intercept + slope * num(a[0] ?? null, c);
   });
 }
 d('TREND', 'y_conocidos, [x_conocidos], [x_nuevos]', 'Valores sobre una tendencia lineal.', (a, c) => fit(a, c, (v) => v, (v) => v));
@@ -277,17 +290,17 @@ d('GROWTH', 'y_conocidos, [x_conocidos], [x_nuevos]', 'Valores sobre una tendenc
 
 /** Ajuste lineal, opcionalmente transformado. */
 function fit(a: EvalValue[], c: Ctx, tf: (v: number) => number, inv: (v: number) => number): Matrix {
-  const y = numbers([a[0]], c).map(tf);
-  const x = a[1] === undefined ? y.map((_, i) => i + 1) : numbers([a[1]], c);
+  const y = numbers([a[0] ?? null], c).map(tf);
+  const x = a[1] === undefined ? y.map((_, i) => i + 1) : numbers([a[1] ?? null], c);
   if (x.length !== y.length) throw ERR.REF;
   const { slope, intercept } = regress(y, x);
-  const shape = a[2] === undefined ? (a[1] === undefined ? matrix(a[0], c) : matrix(a[1], c)) : matrix(a[2], c);
-  return shape.map((row) => row.map((v) => inv(intercept + slope * toNumber(v))));
+  const shape = a[2] === undefined ? (a[1] === undefined ? matrix(a[0] ?? null, c) : matrix(a[1] ?? null, c)) : matrix(a[2] ?? null, c);
+  return shape.map((row) => row.map((v) => inv(intercept + slope * reqNum(v))));
 }
 
 d('LINEST', 'y_conocidos, [x_conocidos]', 'Pendiente e intersección de la recta.', (a, c) => {
-  const y = numbers([a[0]], c);
-  const x = a[1] === undefined ? y.map((_, i) => i + 1) : numbers([a[1]], c);
+  const y = numbers([a[0] ?? null], c);
+  const x = a[1] === undefined ? y.map((_, i) => i + 1) : numbers([a[1] ?? null], c);
   const { slope, intercept } = regress(y, x);
   return [[slope, intercept]];
 });
@@ -296,16 +309,19 @@ d('LINEST', 'y_conocidos, [x_conocidos]', 'Pendiente e intersección de la recta
 
 /** Pares rango/criterio de *IFS sobre filas alineadas. */
 function matchMask(c: Ctx, pairsList: EvalValue[]): { mask: boolean[]; rows: number; cols: number } {
-  const first = matrix(pairsList[0], c);
+  const first = matrix(pairsList[0] ?? null, c);
+  const firstRow = first[0];
+  if (!firstRow) throw ERR.VALUE;
   const rows = first.length;
-  const cols = first[0].length;
+  const cols = firstRow.length;
   const mask = new Array<boolean>(rows * cols).fill(true);
   for (let i = 0; i < pairsList.length; i += 2) {
-    const m = matrix(pairsList[i], c);
-    if (m.length !== rows || m[0].length !== cols) throw ERR.VALUE;
-    const test = criterion(scalar(pairsList[i + 1], c));
+    const m = matrix(pairsList[i] ?? null, c);
+    if (m.length !== rows || m[0]?.length !== cols) throw ERR.VALUE;
+    const test = criterion(scalar(pairsList[i + 1] ?? null, c));
     for (let r = 0; r < rows; r++) {
-      for (let k = 0; k < cols; k++) if (mask[r * cols + k] && !test(m[r][k])) mask[r * cols + k] = false;
+      // Invariante: m tiene las mismas dimensiones que first, así que m[r][k] existe.
+      for (let k = 0; k < cols; k++) if (mask[r * cols + k] && !test(m[r]![k]!)) mask[r * cols + k] = false;
     }
   }
   return { mask, rows, cols };
@@ -337,13 +353,13 @@ d('COUNTIF', 'rango, criterio', 'Cuenta celdas que cumplen un criterio.', countI
 d('COUNTIFS', 'rango1, criterio1, ...', 'Cuenta celdas que cumplen varios criterios.', (a, c) => { if (a.length % 2) throw ERR.VALUE; return countIfs(a, c); });
 
 const single = (fn: (v: number[]) => number) => (a: EvalValue[], c: Ctx): number => {
-  const { mask, rows, cols } = matchMask(c, [a[0], a[1]]);
-  return fn(picked(valueRange(a[2], a[0], c, rows, cols), mask, rows, cols));
+  const { mask, rows, cols } = matchMask(c, [a[0] ?? null, a[1] ?? null]);
+  return fn(picked(valueRange(a[2], a[0] ?? null, c, rows, cols), mask, rows, cols));
 };
 const multi = (fn: (v: number[]) => number) => (a: EvalValue[], c: Ctx): number => {
   if (a.length % 2 === 0) throw ERR.VALUE;
   const { mask, rows, cols } = matchMask(c, a.slice(1));
-  return fn(picked(matrix(a[0], c), mask, rows, cols));
+  return fn(picked(matrix(a[0] ?? null, c), mask, rows, cols));
 };
 const total = (v: number[]): number => v.reduce((s, x) => s + x, 0);
 d('SUMIF', 'rango, criterio, [rango_suma]', 'Suma según un criterio.', single(total));
@@ -444,10 +460,10 @@ const normCdf = (z: number): number => 0.5 * (1 + erf(z / Math.SQRT2));
 /** Inversa de la normal estándar (Acklam). */
 function normInv(p: number): number {
   if (p <= 0 || p >= 1) throw ERR.NUM;
-  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
-  const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
-  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
-  const e = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+  const a: [number, number, number, number, number, number] = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
+  const b: [number, number, number, number, number] = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+  const c: [number, number, number, number, number, number] = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+  const e: [number, number, number, number] = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
   const lo = 0.02425;
   let x: number;
   if (p < lo) {
@@ -489,41 +505,41 @@ const chiCdf = (x: number, df: number): number => gammaP(df / 2, x / 2);
 const fCdf = (x: number, a: number, b: number): number => (x <= 0 ? 0 : betaI((a * x) / (a * x + b), a / 2, b / 2));
 
 const normDist = lifted(([x, m, s, cum]) => {
-  const sd = toNumber(s);
+  const sd = reqNum(s);
   if (sd <= 0) throw ERR.NUM;
-  const z = (toNumber(x) - toNumber(m)) / sd;
+  const z = (reqNum(x) - reqNum(m)) / sd;
   return cum ? normCdf(z) : Math.exp((-z * z) / 2) / (sd * Math.sqrt(2 * Math.PI));
 });
 d('NORM.DIST', 'x, media, desviacion, acumulada', 'Distribución normal.', normDist);
 d('NORMDIST', 'x, media, desviacion, acumulada', 'Distribución normal.', normDist);
 d('NORM.S.DIST', 'z, [acumulada]', 'Normal estándar.', lifted(([z, cum]) => {
-  const v = toNumber(z);
+  const v = reqNum(z);
   return cum === false ? Math.exp((-v * v) / 2) / Math.sqrt(2 * Math.PI) : normCdf(v);
 }));
-d('NORMSDIST', 'z', 'Normal estándar acumulada.', lifted(([z]) => normCdf(toNumber(z))));
+d('NORMSDIST', 'z', 'Normal estándar acumulada.', lifted(([z]) => normCdf(reqNum(z))));
 const normInvFn = lifted(([p, m, s]) => {
-  if (toNumber(s) <= 0) throw ERR.NUM;
-  return toNumber(m) + toNumber(s) * normInv(toNumber(p));
+  if (reqNum(s) <= 0) throw ERR.NUM;
+  return reqNum(m) + reqNum(s) * normInv(reqNum(p));
 });
 d('NORM.INV', 'probabilidad, media, desviacion', 'Inversa de la normal.', normInvFn);
 d('NORMINV', 'probabilidad, media, desviacion', 'Inversa de la normal.', normInvFn);
-d('NORM.S.INV', 'probabilidad', 'Inversa de la normal estándar.', lifted(([p]) => normInv(toNumber(p))));
-d('NORMSINV', 'probabilidad', 'Inversa de la normal estándar.', lifted(([p]) => normInv(toNumber(p))));
-d('CONFIDENCE.NORM', 'alfa, desviacion, tamano', 'Intervalo de confianza normal.', lifted(([a, s, n]) => (normInv(1 - toNumber(a) / 2) * toNumber(s)) / Math.sqrt(toNumber(n))));
-d('CONFIDENCE', 'alfa, desviacion, tamano', 'Intervalo de confianza normal.', lifted(([a, s, n]) => (normInv(1 - toNumber(a) / 2) * toNumber(s)) / Math.sqrt(toNumber(n))));
+d('NORM.S.INV', 'probabilidad', 'Inversa de la normal estándar.', lifted(([p]) => normInv(reqNum(p))));
+d('NORMSINV', 'probabilidad', 'Inversa de la normal estándar.', lifted(([p]) => normInv(reqNum(p))));
+d('CONFIDENCE.NORM', 'alfa, desviacion, tamano', 'Intervalo de confianza normal.', lifted(([a, s, n]) => (normInv(1 - reqNum(a) / 2) * reqNum(s)) / Math.sqrt(reqNum(n))));
+d('CONFIDENCE', 'alfa, desviacion, tamano', 'Intervalo de confianza normal.', lifted(([a, s, n]) => (normInv(1 - reqNum(a) / 2) * reqNum(s)) / Math.sqrt(reqNum(n))));
 d('GAMMA', 'x', 'Función gamma.', lifted(([x]) => {
-  const v = toNumber(x);
+  const v = reqNum(x);
   if (v <= 0 && Number.isInteger(v)) throw ERR.NUM;
   return finite(v > 0 ? Math.exp(gammaln(v)) : Math.PI / (Math.sin(Math.PI * v) * Math.exp(gammaln(1 - v))));
 }));
-d('GAMMALN', 'x', 'Logaritmo de gamma.', lifted(([x]) => { if (toNumber(x) <= 0) throw ERR.NUM; return gammaln(toNumber(x)); }));
-d('GAMMALN.PRECISE', 'x', 'Logaritmo de gamma.', lifted(([x]) => { if (toNumber(x) <= 0) throw ERR.NUM; return gammaln(toNumber(x)); }));
+d('GAMMALN', 'x', 'Logaritmo de gamma.', lifted(([x]) => { if (reqNum(x) <= 0) throw ERR.NUM; return gammaln(reqNum(x)); }));
+d('GAMMALN.PRECISE', 'x', 'Logaritmo de gamma.', lifted(([x]) => { if (reqNum(x) <= 0) throw ERR.NUM; return gammaln(reqNum(x)); }));
 
 const binom = (k: number, n: number, p: number): number => Math.exp(gammaln(n + 1) - gammaln(k + 1) - gammaln(n - k + 1) + (k ? k * Math.log(p) : 0) + (n - k ? (n - k) * Math.log(1 - p) : 0));
 const binomDist = lifted(([k, n, p, cum]) => {
-  const K = Math.trunc(toNumber(k));
-  const N = Math.trunc(toNumber(n));
-  const P = toNumber(p);
+  const K = Math.trunc(reqNum(k));
+  const N = Math.trunc(reqNum(n));
+  const P = reqNum(p);
   if (K < 0 || K > N || P < 0 || P > 1) throw ERR.NUM;
   if (P === 0) return cum || K === 0 ? 1 : 0;
   if (P === 1) return K === N ? 1 : cum ? 0 : 0;
@@ -535,8 +551,8 @@ const binomDist = lifted(([k, n, p, cum]) => {
 d('BINOM.DIST', 'exitos, ensayos, probabilidad, acumulada', 'Distribución binomial.', binomDist);
 d('BINOMDIST', 'exitos, ensayos, probabilidad, acumulada', 'Distribución binomial.', binomDist);
 const poisson = lifted(([x, m, cum]) => {
-  const k = Math.trunc(toNumber(x));
-  const l = toNumber(m);
+  const k = Math.trunc(reqNum(x));
+  const l = reqNum(m);
   if (k < 0 || l < 0) throw ERR.NUM;
   const pmf = (i: number): number => (l === 0 ? (i === 0 ? 1 : 0) : Math.exp(i * Math.log(l) - l - gammaln(i + 1)));
   if (!cum) return pmf(k);
@@ -547,79 +563,80 @@ const poisson = lifted(([x, m, cum]) => {
 d('POISSON.DIST', 'x, media, acumulada', 'Distribución de Poisson.', poisson);
 d('POISSON', 'x, media, acumulada', 'Distribución de Poisson.', poisson);
 const expon = lifted(([x, l, cum]) => {
-  const v = toNumber(x);
-  const r = toNumber(l);
+  const v = reqNum(x);
+  const r = reqNum(l);
   if (v < 0 || r <= 0) throw ERR.NUM;
   return cum ? 1 - Math.exp(-r * v) : r * Math.exp(-r * v);
 });
 d('EXPON.DIST', 'x, lambda, acumulada', 'Distribución exponencial.', expon);
 d('EXPONDIST', 'x, lambda, acumulada', 'Distribución exponencial.', expon);
 d('T.DIST', 'x, grados, acumulada', 'Distribución t.', lifted(([t, df, cum]) => {
-  const x = toNumber(t);
-  const n = toNumber(df);
+  const x = reqNum(t);
+  const n = reqNum(df);
   if (n < 1) throw ERR.NUM;
   if (cum) return tCdf(x, n);
   return Math.exp(gammaln((n + 1) / 2) - gammaln(n / 2)) / Math.sqrt(n * Math.PI) * (1 + (x * x) / n) ** (-(n + 1) / 2);
 }));
-d('T.DIST.2T', 'x, grados', 'Distribución t de dos colas.', lifted(([t, df]) => { if (toNumber(t) < 0) throw ERR.NUM; return 2 * (1 - tCdf(toNumber(t), toNumber(df))); }));
-d('T.DIST.RT', 'x, grados', 'Distribución t de cola derecha.', lifted(([t, df]) => 1 - tCdf(toNumber(t), toNumber(df))));
+d('T.DIST.2T', 'x, grados', 'Distribución t de dos colas.', lifted(([t, df]) => { if (reqNum(t) < 0) throw ERR.NUM; return 2 * (1 - tCdf(reqNum(t), reqNum(df))); }));
+d('T.DIST.RT', 'x, grados', 'Distribución t de cola derecha.', lifted(([t, df]) => 1 - tCdf(reqNum(t), reqNum(df))));
 d('T.INV', 'probabilidad, grados', 'Inversa de t.', lifted(([p, df]) => {
-  const q = toNumber(p);
+  const q = reqNum(p);
   if (q <= 0 || q >= 1) throw ERR.NUM;
-  const n = toNumber(df);
+  const n = reqNum(df);
   return q < 0.5 ? -invert((x) => tCdf(x, n), 1 - q, 0, 10) : invert((x) => tCdf(x, n), q, 0, 10);
 }));
 const tinv2 = lifted(([p, df]) => {
-  const q = toNumber(p);
+  const q = reqNum(p);
   if (q <= 0 || q > 1) throw ERR.NUM;
-  const n = toNumber(df);
+  const n = reqNum(df);
   return invert((x) => tCdf(x, n), 1 - q / 2, 0, 10);
 });
 d('T.INV.2T', 'probabilidad, grados', 'Inversa de t de dos colas.', tinv2);
 d('TINV', 'probabilidad, grados', 'Inversa de t de dos colas.', tinv2);
 d('CHISQ.DIST', 'x, grados, acumulada', 'Ji cuadrado.', lifted(([x, df, cum]) => {
-  const v = toNumber(x);
-  const n = toNumber(df);
+  const v = reqNum(x);
+  const n = reqNum(df);
   if (v < 0 || n < 1) throw ERR.NUM;
   if (cum) return chiCdf(v, n);
   return Math.exp((n / 2 - 1) * Math.log(v) - v / 2 - (n / 2) * Math.LN2 - gammaln(n / 2));
 }));
-const chiRt = lifted(([x, df]) => 1 - chiCdf(toNumber(x), toNumber(df)));
+const chiRt = lifted(([x, df]) => 1 - chiCdf(reqNum(x), reqNum(df)));
 d('CHISQ.DIST.RT', 'x, grados', 'Ji cuadrado de cola derecha.', chiRt);
 d('CHIDIST', 'x, grados', 'Ji cuadrado de cola derecha.', chiRt);
-d('CHISQ.INV', 'probabilidad, grados', 'Inversa de ji cuadrado.', lifted(([p, df]) => invert((x) => chiCdf(x, toNumber(df)), toNumber(p), 0, 10)));
-d('CHISQ.INV.RT', 'probabilidad, grados', 'Inversa de ji cuadrado de cola derecha.', lifted(([p, df]) => invert((x) => chiCdf(x, toNumber(df)), 1 - toNumber(p), 0, 10)));
+d('CHISQ.INV', 'probabilidad, grados', 'Inversa de ji cuadrado.', lifted(([p, df]) => invert((x) => chiCdf(x, reqNum(df)), reqNum(p), 0, 10)));
+d('CHISQ.INV.RT', 'probabilidad, grados', 'Inversa de ji cuadrado de cola derecha.', lifted(([p, df]) => invert((x) => chiCdf(x, reqNum(df)), 1 - reqNum(p), 0, 10)));
 d('F.DIST', 'x, gl1, gl2, acumulada', 'Distribución F.', lifted(([x, a, b, cum]) => {
-  const v = toNumber(x);
-  const n = toNumber(a);
-  const m = toNumber(b);
+  const v = reqNum(x);
+  const n = reqNum(a);
+  const m = reqNum(b);
   if (cum) return fCdf(v, n, m);
   const bt = Math.exp(gammaln(n / 2) + gammaln(m / 2) - gammaln((n + m) / 2));
   return (Math.sqrt(((n * v) ** n * m ** m) / (n * v + m) ** (n + m)) / (v * bt));
 }));
-const fRt = lifted(([x, a, b]) => 1 - fCdf(toNumber(x), toNumber(a), toNumber(b)));
+const fRt = lifted(([x, a, b]) => 1 - fCdf(reqNum(x), reqNum(a), reqNum(b)));
 d('F.DIST.RT', 'x, gl1, gl2', 'Distribución F de cola derecha.', fRt);
 d('FDIST', 'x, gl1, gl2', 'Distribución F de cola derecha.', fRt);
-d('F.INV', 'probabilidad, gl1, gl2', 'Inversa de F.', lifted(([p, a, b]) => invert((x) => fCdf(x, toNumber(a), toNumber(b)), toNumber(p), 0, 10)));
+d('F.INV', 'probabilidad, gl1, gl2', 'Inversa de F.', lifted(([p, a, b]) => invert((x) => fCdf(x, reqNum(a), reqNum(b)), reqNum(p), 0, 10)));
 d('BETA.DIST', 'x, alfa, beta, acumulada, [a], [b]', 'Distribución beta.', lifted(([x, al, be, cum, lo, hi]) => {
-  const a = lo === undefined || lo === null ? 0 : toNumber(lo);
-  const b = hi === undefined || hi === null ? 1 : toNumber(hi);
-  const t = (toNumber(x) - a) / (b - a);
-  const p = toNumber(al);
-  const q = toNumber(be);
+  const a = lo === undefined || lo === null ? 0 : reqNum(lo);
+  const b = hi === undefined || hi === null ? 1 : reqNum(hi);
+  const t = (reqNum(x) - a) / (b - a);
+  const p = reqNum(al);
+  const q = reqNum(be);
   if (cum) return betaI(t, p, q);
   return Math.exp((p - 1) * Math.log(t) + (q - 1) * Math.log(1 - t) + gammaln(p + q) - gammaln(p) - gammaln(q)) / (b - a);
 }));
 const tTest = (a: EvalValue[], c: Ctx): number => {
-  const x = numbers([a[0]], c);
-  const y = numbers([a[1]], c);
-  const tails = num(a[2], c);
-  const type = num(a[3], c);
+  const x = numbers([a[0] ?? null], c);
+  const y = numbers([a[1] ?? null], c);
+  const tails = num(a[2] ?? null, c);
+  const type = num(a[3] ?? null, c);
   let t: number;
   let df: number;
   if (type === 1) {
     if (x.length !== y.length) throw ERR.NA;
-    const dv = x.map((v, i) => v - y[i]);
+    // Invariante: x e y tienen la misma longitud comprobada arriba.
+    const dv = x.map((v, i) => v - y[i]!);
     t = mean(dv) / Math.sqrt(variance(dv, true) / dv.length);
     df = dv.length - 1;
   } else {
@@ -642,15 +659,18 @@ const tTest = (a: EvalValue[], c: Ctx): number => {
 d('T.TEST', 'matriz1, matriz2, colas, tipo', 'Prueba t de Student.', tTest);
 d('TTEST', 'matriz1, matriz2, colas, tipo', 'Prueba t de Student.', tTest);
 d('CHISQ.TEST', 'observado, esperado', 'Prueba de ji cuadrado.', (a, c) => {
-  const o = numericMatrix(a[0], c);
-  const e = numericMatrix(a[1], c);
+  const o = numericMatrix(a[0] ?? null, c);
+  const e = numericMatrix(a[1] ?? null, c);
   let x = 0;
-  o.forEach((row, i) => row.forEach((v, j) => { x += (v - e[i][j]) ** 2 / e[i][j]; }));
-  const df = o.length > 1 && o[0].length > 1 ? (o.length - 1) * (o[0].length - 1) : Math.max(o.length, o[0].length) - 1;
+  // Invariante: observado y esperado tienen las mismas dimensiones, así que e[i][j] existe.
+  o.forEach((row, i) => row.forEach((v, j) => { x += (v - e[i]![j]!) ** 2 / e[i]![j]!; }));
+  const o0 = o[0];
+  if (!o0) throw ERR.VALUE;
+  const df = o.length > 1 && o0.length > 1 ? (o.length - 1) * (o0.length - 1) : Math.max(o.length, o0.length) - 1;
   return 1 - chiCdf(x, df);
 });
 d('Z.TEST', 'matriz, x, [desviacion]', 'Prueba z de una cola.', (a, c) => {
-  const v = numbers([a[0]], c);
-  const s = a[2] === undefined ? Math.sqrt(variance(v, true)) : num(a[2], c);
-  return 1 - normCdf((mean(v) - num(a[1], c)) / (s / Math.sqrt(v.length)));
+  const v = numbers([a[0] ?? null], c);
+  const s = a[2] === undefined ? Math.sqrt(variance(v, true)) : num(a[2] ?? null, c);
+  return 1 - normCdf((mean(v) - num(a[1] ?? null, c)) / (s / Math.sqrt(v.length)));
 });

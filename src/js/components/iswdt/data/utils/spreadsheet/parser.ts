@@ -22,7 +22,8 @@ class Parser {
 
   parse(): Node {
     const n = this.#expr(0);
-    if (this.#i < this.#toks.length) throw new FormulaSyntaxError(`Sobra «${this.#toks[this.#i].text}»`);
+    const extra = this.#toks[this.#i];
+    if (extra) throw new FormulaSyntaxError(`Sobra «${extra.text}»`);
     return n;
   }
 
@@ -106,14 +107,17 @@ class Parser {
   #array(): Node {
     const rows: Node[][] = [[]];
     for (;;) {
-      rows[rows.length - 1].push(this.#unary());
+      const last = rows[rows.length - 1];
+      // Siempre hay una fila en curso: la matriz se inicializa con una.
+      if (!last) throw new FormulaSyntaxError('Falta «}»');
+      last.push(this.#unary());
       const e = this.#next();
       if (!e) throw new FormulaSyntaxError('Falta «}»');
       if (e.type === 'rb') break;
       if (e.type !== 'sep') throw new FormulaSyntaxError('Matriz mal formada');
       if (e.text === ';') rows.push([]);
     }
-    const w = rows[0].length;
+    const w = rows[0]?.length ?? 0;
     if (rows.some((r) => r.length !== w)) throw new FormulaSyntaxError('Matriz no rectangular');
     return { t: 'arr', rows };
   }

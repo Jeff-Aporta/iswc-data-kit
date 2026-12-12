@@ -20,6 +20,11 @@ export function escapeXml(s: string): string {
 
 const ATTR = /([\w:.-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
 
+/** Nodo de cabeza de la pila: la raíz está siempre en ella, así que nunca falta. */
+function top(stack: XNode[], root: XNode): XNode {
+  return stack[stack.length - 1] ?? root;
+}
+
 /** Parsea un documento y devuelve su raíz. */
 export function parseXml(xml: string): XNode {
   const root: XNode = { name: '#root', attrs: {}, children: [], text: '' };
@@ -28,10 +33,10 @@ export function parseXml(xml: string): XNode {
   while (i < xml.length) {
     const lt = xml.indexOf('<', i);
     if (lt < 0) break;
-    if (lt > i) stack[stack.length - 1].text += unescapeXml(xml.slice(i, lt));
+    if (lt > i) top(stack, root).text += unescapeXml(xml.slice(i, lt));
     if (xml.startsWith('<![CDATA[', lt)) {
       const end = xml.indexOf(']]>', lt);
-      stack[stack.length - 1].text += xml.slice(lt + 9, end);
+      top(stack, root).text += xml.slice(lt + 9, end);
       i = end + 3;
       continue;
     }
@@ -50,9 +55,14 @@ export function parseXml(xml: string): XNode {
     const node: XNode = { name, attrs: {}, children: [], text: '' };
     if (space >= 0) {
       ATTR.lastIndex = space;
-      for (let m = ATTR.exec(inner); m; m = ATTR.exec(inner)) node.attrs[m[1]] = unescapeXml(m[3] ?? m[4] ?? '');
+      for (let m = ATTR.exec(inner); m; m = ATTR.exec(inner)) {
+        const key = m[1];
+        // El grupo 1 del patrón ATTR siempre participa: sin él no hay atributo.
+        if (key === undefined) continue;
+        node.attrs[key] = unescapeXml(m[3] ?? m[4] ?? '');
+      }
     }
-    stack[stack.length - 1].children.push(node);
+    top(stack, root).children.push(node);
     if (!selfClose) stack.push(node);
     i = gt + 1;
   }
