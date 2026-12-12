@@ -17,7 +17,7 @@ Datos: tablas, rejillas, tableros y hojas de calculo.
 | `iswc-kanban` | Kanban | [kanban.md](kanban.md) |
 | `iswc-kanban-column` | Kanban Column | [kanban-column.md](kanban-column.md) |
 | `iswc-kanban-card` | Kanban Card | [kanban-card.md](kanban-card.md) |
-| `iswc-pivot-table` | Pivot Table | [pivot-table.md](pivot-table.md) |
+| `iswc-pivot-table` | Pivot Table (puente: `iswc-data-grid mode="pivot"`) | [pivot-table.md](pivot-table.md) |
 | `iswc-spreadsheet` | Spreadsheet | [spreadsheet.md](spreadsheet.md) |
 | `iswc-ag-grid` | AG Grid | [ag-grid.md](ag-grid.md) |
 <!-- /generado:componentes -->

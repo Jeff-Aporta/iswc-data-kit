@@ -47,6 +47,13 @@ import './data-grid.js';
 | Atributo | Tipo | Notas |
 | --- | --- | --- |
 | `density` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
+| `mode` | `grid` \| `pivot` | `grid`: la tabla normal. `pivot`: la tabla dinamica (filas × columnas con una medida). |
+| `rows` | string | Modo pivot: campo que hace de fila (requerido). |
+| `cols` | string | Modo pivot: campo que hace de columna (requerido). |
+| `measure` | string | Modo pivot: campo a agregar. Sin medida cuenta filas. |
+| `agg` | `sum` \| `avg` \| `count` \| `min` \| `max` | Modo pivot: agregacion (default `sum`). |
+| `format` | string | Modo pivot: locale de `Intl.NumberFormat` (default `es-CO`). |
+| `decimals` | number | Modo pivot: decimales del formato (default 0). |
 | `row-height` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `header-height` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `auto-height` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
@@ -364,6 +371,29 @@ Tres piezas opcionales; el consumidor usa las que necesite:
 | `filled` | Superficie sólida elevada. |
 
 `--iswc-grid-surface` fija el color del entorno que usa el vidrio (útil si el grid está sobre una tarjeta).
+
+## La tabla dinamica (modo pivot)
+
+Con `mode="pivot"` el componente deja de ser la rejilla y se vuelve la tabla dinamica: agrupa una
+coleccion por un campo de filas (`rows`) y otro de columnas (`cols`), agrega una medida (`measure`)
+con `agg` y pinta totales por fila, por columna y gran total.
+
+```html
+<iswc-data-grid mode="pivot" rows="region" cols="trimestre" measure="ventas" agg="sum">
+  <script type="application/json">
+    [
+      { "region": "Norte", "trimestre": "Q1", "ventas": 320 },
+      { "region": "Sur",   "trimestre": "Q1", "ventas": 220 }
+    ]
+  </script>
+</iswc-data-grid>
+```
+
+- **Datos**: la propiedad `rows` del componente o el `<script type="application/json">` hijo.
+- **Totales**: agregan los valores de origen (el total de un `avg` es la media de lo que hay debajo).
+- **Evento**: `iswc-cell-click` con `{ id, field, row, rowLabel, colLabel, value }`; solo las celdas de datos.
+- **Sin barra ni pie**: en este modo no hay busqueda, herramientas, paginacion ni edicion.
+- **Es la tabla que antes era `<iswc-pivot-table>`** (11-dic-2026): ese tag queda como puente.
 
 ## Sticky por fila
 

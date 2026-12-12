@@ -34,7 +34,7 @@ embebe su WASM.
 
 - Datos de servidor que solo se muestran o se paginan: [`<iswc-data-grid>`](./data-grid.md) o
   [`<iswc-ag-grid>`](./ag-grid.md).
-- Cruzar dimensiones y totalizar: [`<iswc-pivot-table>`](./pivot-table.md).
+- Cruzar dimensiones y totalizar: [`<iswc-data-grid mode="pivot">`](./data-grid.md).
 - Una tabla pequeña sin fórmulas: un `<iswc-data-grid>` pesa mucho menos.
 
 ## Importación
@@ -233,7 +233,7 @@ Los valores se recalculan al abrir.
 Dentro de la hoja las fórmulas ajustan sus referencias.
 
 **Fuera de alcance por ahora.** Tablas estructuradas (`Tabla1[Col]`), referencias 3-D, R1C1, cálculo iterativo,
-tablas dinámicas (usa `iswc-pivot-table`), minigráficos, formas e imágenes, protección de hoja, grupos de esquema,
+tablas dinámicas (usa `iswc-data-grid` con `mode="pivot"`), minigráficos, formas e imágenes, protección de hoja, grupos de esquema,
 libros externos, impresión y PDF, gráficos dentro del XLSX, arrastrar celdas por el borde, intersección con espacio.
 
 ## Dependencias y componentes relacionados

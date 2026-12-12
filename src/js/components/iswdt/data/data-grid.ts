@@ -36,6 +36,8 @@ import {
 } from './utils/grid-ui.js';
 import type { FilterPanelModel, GridPopoverEl } from "./schemas/grid-ui.schemas.js";
 import type { ResolvedColumn } from "./schemas/grid-data.schemas.js";
+import { renderPivotView } from './utils/datagrid-core/pivot-view.js';
+import type { PivotAgg } from './schemas/pivot-tabla.schemas.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-dropdown-item', 'iswc-input', 'iswc-select', 'iswc-option', 'iswc-checkbox', 'iswc-pagination', 'iswc-button', 'iswc-icon'].map((t) => pedirTag(t)));
@@ -196,6 +198,9 @@ function aEm(u: number): string {
         <div class="summary-rows" part="summary-rows" hidden role="rowgroup"></div>
       </div>
 
+      <!-- La tabla dinamica (el modo pivot): su propio contenedor, fuera del viewport del grid. -->
+      <div class="pivot-wrap" part="pivot" hidden></div>
+
       <div class="overlay" part="overlay" hidden></div>
 
       <div part="footer" class="footer">
@@ -220,6 +225,8 @@ function aEm(u: number): string {
     'loading', 'loading-variant', 'list-view', 'tree-data', 'row-reorder',
     'detail-height', 'tab-navigation', 'clipboard', 'undo-redo',
     'aggregation-position', 'selectable', 'filterable',
+    // La tabla dinamica (el modo `pivot`) y sus dimensiones.
+    'mode', 'rows', 'cols', 'measure', 'agg', 'format', 'decimals',
   ];
 
   /** Tipos internos: viven aquí para poder usar `IswcDataGrid` como tipo. */
@@ -392,6 +399,7 @@ function aEm(u: number): string {
     #bottomFlowRows: HTMLElement[] = [];
     #bottomFlow!: HTMLElement;
     #overlay!: HTMLElement;
+    #pivotWrap!: HTMLElement;
     #footer!: HTMLElement;
     #selCount!: HTMLElement;
     #rowCount!: HTMLElement;
@@ -484,6 +492,7 @@ function aEm(u: number): string {
       this.#pinnedTopFlow = $('.pinned-top-flow');
       this.#bottomFlow = $('.pinned-bottom-flow');
       this.#overlay = $('.overlay');
+      this.#pivotWrap = $('.pivot-wrap');
       this.#footer = $('.footer');
       this.#selCount = $('.sel-count');
       this.#rowCount = $('.row-count');
@@ -950,6 +959,35 @@ function aEm(u: number): string {
       return Number.isFinite(n) && n > 0 ? n : 160;
     }
 
+    /** El modo del componente: `grid` (la tabla normal) o `pivot` (la tabla dinamica). */
+    get mode(): 'grid' | 'pivot' {
+      return this.getAttribute('mode') === 'pivot' ? 'pivot' : 'grid';
+    }
+
+    /** El campo que hace de fila en la tabla dinamica. */
+    get pivotRowsField(): string { return this.getAttribute('rows') || ''; }
+
+    /** El campo que hace de columna en la tabla dinamica. */
+    get pivotColsField(): string { return this.getAttribute('cols') || ''; }
+
+    /** La medida que se agrega en la tabla dinamica (sin medida: cuenta filas). */
+    get pivotMeasure(): string | null { return this.getAttribute('measure'); }
+
+    /** La agregacion de la tabla dinamica. */
+    get pivotAgg(): PivotAgg {
+      const v = this.getAttribute('agg');
+      return v === 'avg' || v === 'count' || v === 'min' || v === 'max' ? v : 'sum';
+    }
+
+    /** El locale del formato de los numeros de la tabla dinamica. */
+    get pivotFormat(): string { return this.getAttribute('format') || 'es-CO'; }
+
+    /** Los decimales del formato de los numeros de la tabla dinamica. */
+    get pivotDecimals(): number {
+      const n = Number(this.getAttribute('decimals'));
+      return Number.isFinite(n) && n >= 0 ? n : 0;
+    }
+
     /* ── API imperativa ──────────────────────────────────────────────── */
 
     get api(): IswcDataGrid { return this; }
@@ -1242,6 +1280,11 @@ function aEm(u: number): string {
 
     #compute(): void {
       if (!this.#mounted) return;
+      // El modo `pivot` es otra tabla: no pasa por el pipeline del grid.
+      if (this.mode === 'pivot') {
+        this.#renderPivotTable();
+        return;
+      }
       const ctx = this.#ctx();
       this.#pivot = this.#pivotModel
         ? pivotData(this.#rows, this.#pivotModel, this.#cols as readonly ResolvedColumn[], ctx) as { rows: Row[]; columns: ColumnDef[] }
@@ -1352,13 +1395,57 @@ function aEm(u: number): string {
         const hideTool = !tools.has(tool) || (tool === 'filters' && this.hasAttribute('disable-column-filter'));
         btn.hidden = hideTool;
       }
+      // El modo `pivot` sustituye la rejilla por la tabla dinamica: fuera la barra, el pie y la rejilla.
+      const pivot = this.mode === 'pivot';
       // Si no hay búsqueda ni tools, la barra no aporta nada: ocultarla.
-      this.#toolbar.hidden = !showToolbar || (!showSearch && !showTools);
+      this.#toolbar.hidden = pivot || !showToolbar || (!showSearch && !showTools);
       const quickEl = this.#quick as unknown as { placeholder: string };
       quickEl.placeholder = this.#text.quickFilter;
-      this.#footer.hidden = this.hasAttribute('hide-footer');
+      this.#footer.hidden = pivot || this.hasAttribute('hide-footer');
       this.#filterHead.hidden = !this.hasAttribute('header-filters');
       this.#viewport.setAttribute('role', this.#isGrouped() ? 'treegrid' : 'grid');
+      this.#viewport.hidden = pivot;
+      this.#pivotWrap.hidden = !pivot;
+    }
+
+    /* ── La tabla dinamica (el modo `pivot`) ─────────────────────────── */
+
+    /** Los datos de la tabla dinamica: la propiedad `rows` o el `<script type="application/json">` hijo. */
+    #pivotRows(): Row[] {
+      if (this.#rows.length) return this.#rows;
+      const script = [...this.children].find(
+        (c): c is HTMLScriptElement => c.tagName === 'SCRIPT' && /json/i.test((c as HTMLScriptElement).type || ''),
+      );
+      if (!script) return [];
+      try {
+        const parsed = JSON.parse(script.textContent || '[]') as unknown;
+        return Array.isArray(parsed) ? (parsed as Row[]) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    /** Pinta la tabla dinamica: filas por una dimension, columnas por otra y una medida agregada. */
+    #renderPivotTable(): void {
+      renderPivotView(this.#pivotWrap, {
+        data: this.#pivotRows(),
+        rowsField: this.pivotRowsField,
+        colsField: this.pivotColsField,
+        measure: this.pivotMeasure,
+        agg: this.pivotAgg,
+        locale: this.pivotFormat,
+        decimals: this.pivotDecimals,
+        onCellClick: (cell) => {
+          emit(this, 'iswc-cell-click', {
+            id: `pivot:${cell.row}\u0002${cell.col}`,
+            field: cell.col,
+            row: cell.index,
+            rowLabel: cell.row,
+            colLabel: cell.col,
+            value: cell.value,
+          });
+        },
+      });
     }
 
     #renderAll(totalRows: number): void {

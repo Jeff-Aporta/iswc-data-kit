@@ -428,3 +428,64 @@
 .filter-novalue { opacity: 0.5; }
 .act-btn--texto { inline-size: auto; padding-inline: 0.6em; border: 1px solid var(--iswc-grid-border); border-radius: var(--iswc-radius-sm); background: var(--iswc-control-bg); white-space: nowrap; &:hover { background: var(--iswc-grid-row-hover); color: var(--iswc-grid-accent); }; }
 .filter-panel { max-block-size: min(70vh, 34em); }
+
+/* ── La tabla dinamica (el modo `pivot`) ──────────────────────────────────
+   El contenedor vive fuera del viewport del grid: es otra tabla, con su propio
+   scroll y su propio encabezado pegado. */
+.viewport[hidden] { display: none; }
+.pivot-wrap {
+  display: block;
+  overflow: auto;
+  max-block-size: var(--iswc-grid-height);
+  padding: var(--iswc-grid-pad);
+  font-variant-numeric: tabular-nums;
+
+  &[hidden] { display: none; }
+}
+
+.pivot-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+
+  :is(th, td) {
+    padding: 0.4878em 0.6707em;
+    border-block-end: 1px solid var(--iswc-grid-border-soft);
+    border-inline-end: 1px solid var(--iswc-grid-border-soft);
+    text-align: end;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--iswc-grid-bg);
+    font-weight: 600;
+
+    &.corner {
+      z-index: 3;
+      inset-inline-start: 0;
+      text-align: start;
+    }
+  }
+
+  :is(th.corner, td.row-head) {
+    position: sticky;
+    inset-inline-start: 0;
+    text-align: start;
+    background: color-mix(in srgb, var(--iswc-grid-bg) 92%, transparent);
+    z-index: 2;
+  }
+
+  .cell { cursor: pointer; &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 14%, transparent); } }
+
+  .total {
+    font-weight: 600;
+    background: color-mix(in srgb, var(--iswc-grid-accent) 8%, transparent);
+  }
+
+  tfoot td { border-block-end: 0; border-block-start: 2px solid var(--iswc-grid-border); }
+  .empty { padding: 1.2195em; text-align: center; color: var(--iswc-text-soft); }
+}
