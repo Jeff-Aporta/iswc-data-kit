@@ -29,11 +29,11 @@
   },
   {
     "tag": "iswc-stat-group",
-    "file": "../src/js/components/iswdt/data/stat-group.json?v=ec2be7a0"
+    "file": "../src/js/components/iswdt/data/stat-group.json?v=ce38b9aa"
   },
   {
     "tag": "iswc-stat",
-    "file": "../src/js/components/iswdt/data/stat.json?v=5eb3d6b6"
+    "file": "../src/js/components/iswdt/data/stat.json?v=bc8e22d8"
   },
   {
     "tag": "iswc-trace-log",

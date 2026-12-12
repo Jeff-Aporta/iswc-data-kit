@@ -59,6 +59,8 @@ icon="mdi:cash-multiple"
 | `trend-direction` | `up` \| `down` \| `flat` | Se deduce del signo de `trend` si falta. |
 | `icon` | string | Ícono `grupo:nombre`. |
 | `color` | `brand` \| `neutral` \| `text` \| `success` \| `warning` \| `danger` | Por defecto `brand`. |
+| `previous-value` | string | Cifra del periodo anterior (la comparación). |
+| `previous-label` | string | Etiqueta del periodo anterior («noviembre 2026»). |
 
 #### Propiedades públicas
 
@@ -73,6 +75,7 @@ No expone.
 | `value` | Contenido proyectado. |
 | `trend` | Contenido proyectado. |
 | `helper` | Contenido proyectado. |
+| `previous` | Contenido proyectado (la línea del periodo anterior). |
 
 ### Eventos
 
@@ -113,6 +116,7 @@ Propiedades públicas aparecen en tabla anterior; APIs heredadas se verifican en
 | `foot` | Personalizable con `::part(foot)`. |
 | `trend` | Personalizable con `::part(trend)`. |
 | `helper` | Personalizable con `::part(helper)`. |
+| `previous` | Personalizable con `::part(previous)`. |
 
 ### Custom states
 
@@ -152,24 +156,27 @@ Documentación de cabecera preservada desde fuente:
 
 > <iswc-stat> — Stat / KPI Card (vanilla, zero dependencies).
 > Bloque para KPI en dashboards: label, número principal, helper text,
-> cambio/trend opcional e icono.
+> cambio/trend opcional, icono y el valor del periodo anterior (la comparación).
 >   <iswc-stat label="Ingresos" value="€ 1.249,00" helper="vs mes anterior" trend="+12.5"></iswc-stat>
 > Atributos
 >   label       string
->   value       string (texto del número principal; admite formato HTML)
+>   value       string (texto del número principal)
 >   helper      string
 >   trend       string (e.g. "+12.5%" o "-3.2%")
 >   trend-direction up | down | flat   (auto-detect si trend empieza con + o -)
 >   icon        string (iconify id)
->   color     brand | neutral | success | warning | danger (default 'brand')
+>   color     brand | neutral | text | success | warning | danger (default 'brand')
+>   previous-value string (cifra del periodo anterior)
+>   previous-label string (etiqueta del periodo anterior)
 > Slots
 >   label       override del label
 >   value       override del valor
 >   helper      override del helper
 >   trend       override del trend
 >   icon        override del icono
+>   previous    override de la línea del periodo anterior
 > CSS Parts
->   ::part(base) ::part(label) ::part(value) ::part(helper) ::part(trend) ::part(icon)
+>   ::part(base) ::part(label) ::part(value) ::part(helper) ::part(trend) ::part(icon) ::part(previous)
 
 ## Dependencias y componentes relacionados
 

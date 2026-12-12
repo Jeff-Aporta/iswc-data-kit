@@ -47,6 +47,9 @@ const opts = {
     { archivo: 'demo/panel/index.html', ...PAGINAS_PANEL },
     // La vista de la comanda (QA del tablero con ítems y bloqueo por grupo).
     { archivo: 'view/kanban/index.html', ...PAGINAS_KANBAN },
+    // El indice de prueba de la LIB y la pagina de prueba propia de `iswc-stat-group` (datos sembrados con DER navegador).
+    { archivo: 'view/index.html', kit: [...SHELL_CRITICO] },
+    { archivo: 'view/stat-group/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stat-group', 'iswc-stat', MODULO_ARRANQUE] },
     // El playground de cada vista (la vista aislada, con sus datos de muestra).
     { archivo: 'demo/vistas/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.vistas, MODULO_ARRANQUE] },
     { archivo: 'demo/editores/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.editores, MODULO_ARRANQUE] },
@@ -58,6 +61,12 @@ const opts = {
     { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
     { archivo: 'demo/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
   ],
+  // El DER del navegador (IndexedDB/localStorage) entra por CDN con su SHA: las paginas que siembran datos
+  // lo usan por el alias `@der/navegador`.
+  importMap: {
+    '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js',
+  },
+  externos: ['@der/navegador'],
   // `registra`: los tags que el plugin publica y que NO llevan su prefijo (`iswc-*` los del ecosistema: el kit
   // no renombra tags). Sin esta lista el build los rechaza; el registro del kit (`scripts/plugins.json`) tiene
   // que declarar LOS MISMOS tags.

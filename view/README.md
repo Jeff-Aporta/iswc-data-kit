@@ -1,0 +1,26 @@
+# view — las páginas de la LIB
+
+Cada carpeta de `view/` es una página aislada de la LIB `iswc-data-kit`: mismo kit, mismo pin y mismo bootstrap
+que la demo. Las **vistas** (las que publica el plugin y enruta el gateway) están en `src/js/kit-tags.ts`.
+
+## Vistas
+
+| Carpeta | Qué es | Ruta |
+| --- | --- | --- |
+| `panel/` | El shell del panel de datos (indicadores, tabla y metadatos). | `/panel` |
+| `estudio/` | El estudio de datos (el visor). | `/estudio` |
+| `editores/` | Los editores de diagramas. | `/editores` |
+| `vistas/` | Los diagramas (flujo, clases, ER…). | `/vistas` |
+
+## Páginas de prueba de los componentes
+
+Cada componente tiene su propia página de prueba: los datos van sembrados (por el DER del navegador cuando el
+componente los tiene) y **todos sus estados y variantes se ven a la vez**. Es la página que abre la prueba e2e
+del componente.
+
+| Componente | Página de prueba | Qué se ve |
+| --- | --- | --- |
+| `iswc-stat-group` (+ `iswc-stat`) | [`stat-group/index.html`](stat-group/index.html) | El grupo con filtro activo y comparación contra el periodo anterior, los esqueletos mientras carga, la variante sin comparación y las variantes del `iswc-stat`. |
+
+Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
+el DER del navegador por CDN con su SHA (`@der/navegador`).

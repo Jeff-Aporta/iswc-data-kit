@@ -4,13 +4,13 @@
   "category": "data",
   "title": "&lt;iswc-stat-group&gt;",
   "titleHtml": false,
-  "description": "Fila de indicadores que se acomoda al ancho, con esqueletos mientras carga.",
+  "description": "Fila de indicadores que se acomoda al ancho, con esqueletos mientras carga, comparación contra el periodo anterior y filtro activo.",
   "storageKey": "docs-iswc-stat-group",
   "sections": [
     {
       "id": "intro",
       "title": "Uso",
-      "lede": "Fila de indicadores: <code class=\"code\">iswc-stat</code> en una rejilla que se acomoda al ancho. Con <code class=\"code\">items: null</code> pinta esqueletos, y un refresco con los mismos <code class=\"code\">id</code> solo actualiza las cifras, sin parpadeo.",
+      "lede": "Fila de indicadores: <code class=\"code\">iswc-stat</code> en una rejilla que se acomoda al ancho. Con <code class=\"code\">items: null</code> pinta esqueletos, y un refresco con los mismos <code class=\"code\">id</code> solo actualiza las cifras, sin parpadeo. Con <code class=\"code\">periodo</code> compara contra el periodo anterior y con <code class=\"code\">filtro</code> respeta el filtro activo.",
       "blocks": [
         {
           "kind": "demo",
@@ -39,6 +39,50 @@
         {
           "kind": "html",
           "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>Arriba de una vista de negocio, bajo la cabecera.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>Tablas de cifras: <code class=\"code\">iswc-data-grid</code>.</iswc-callout>"
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Comparación y filtro",
+      "lede": "La variante de dashboard: cada indicador se compara contra el periodo anterior y el grupo respeta el filtro activo (solo se pintan los indicadores de ese filtro).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-stat-group id=\"kg\"></iswc-stat-group>"
+          ],
+          "target": "#kg",
+          "controls": [
+            {
+              "control": "json",
+              "prop": "props:items",
+              "label": "items",
+              "default": "[\n  {\n    \"id\": \"ing\",\n    \"label\": \"Ventas brutas\",\n    \"value\": \"$ 31.780.000\",\n    \"actual\": 31780000,\n    \"previous\": 28000000,\n    \"previousValue\": \"$ 28.000.000\",\n    \"filtroId\": \"centro\",\n    \"icon\": \"mdi:trending-up\",\n    \"color\": \"success\"\n  },\n  {\n    \"id\": \"gas\",\n    \"label\": \"Descuentos\",\n    \"value\": \"$ 1.270.000\",\n    \"actual\": 1270000,\n    \"previous\": 1500000,\n    \"previousValue\": \"$ 1.500.000\",\n    \"filtroId\": \"centro\",\n    \"icon\": \"mdi:percent\",\n    \"color\": \"warning\"\n  },\n  {\n    \"id\": \"iva\",\n    \"label\": \"IVA\",\n    \"value\": \"$ 5.710.000\",\n    \"actual\": 5710000,\n    \"previous\": 5710000,\n    \"previousValue\": \"$ 5.710.000\",\n    \"filtroId\": \"centro\"\n  },\n  {\n    \"id\": \"margen\",\n    \"label\": \"Margen\",\n    \"value\": \"32,4 %\",\n    \"actual\": 32.4,\n    \"previous\": 30.1,\n    \"previousValue\": \"30,1 %\",\n    \"filtroId\": \"centro\",\n    \"color\": \"brand\"\n  },\n  {\n    \"id\": \"ing-norte\",\n    \"label\": \"Ventas brutas\",\n    \"value\": \"$ 12.100.000\",\n    \"actual\": 12100000,\n    \"previous\": 11000000,\n    \"previousValue\": \"$ 11.000.000\",\n    \"filtroId\": \"norte\"\n  }\n]"
+            },
+            {
+              "control": "json",
+              "prop": "props:periodo",
+              "label": "periodo",
+              "default": "{\n  \"actual\": \"diciembre 2026\",\n  \"anterior\": \"noviembre 2026\"\n}"
+            },
+            {
+              "control": "json",
+              "prop": "props:filtro",
+              "label": "filtro",
+              "default": "{\n  \"id\": \"centro\",\n  \"etiqueta\": \"Local\",\n  \"valor\": \"Centro\"\n}"
+            },
+            {
+              "control": "select",
+              "prop": "props:comparacion",
+              "label": "comparacion",
+              "options": [
+                "auto",
+                "periodo",
+                "ninguna"
+              ]
+            }
+          ]
         }
       ]
     }

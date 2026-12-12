@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas · iswc-stat-group</title>
+<meta name="robots" content="noindex">
+<!-- Vista de prueba propia del componente: mismos kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/dom.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/props-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-FBNZETTY.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-PNNK5ZMA.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-ZUKNGWMF.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stat-group.min.mjs?v=up51m5">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stat.min.mjs?v=yfstot">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=pfwfws">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=s7cti2"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 0.95rem; margin: 0 0 0.5rem; color: var(--iswc-text-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .fila { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .controles { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  select { font: inherit; padding: 0.35em 0.5em; border-radius: 0.5em; border: 0.0625em solid var(--iswc-border); background: var(--iswc-bg-elev); color: var(--iswc-text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>iswc-stat-group · comparación contra el periodo anterior y filtro activo</h1>
+
+  <section>
+    <h2>Con filtro y con periodo anterior</h2>
+    <div class="controles">
+      <label for="filtro">Filtro activo</label>
+      <select id="filtro">
+        <option value="centro">Local: Centro</option>
+        <option value="norte">Local: Norte</option>
+      </select>
+    </div>
+    <iswc-stat-group id="grupo"></iswc-stat-group>
+  </section>
+
+  <section>
+    <h2>Esqueletos (los datos aún no llegan)</h2>
+    <iswc-stat-group id="cargando"></iswc-stat-group>
+  </section>
+
+  <section>
+    <h2>Sin comparación</h2>
+    <iswc-stat-group id="sinc"></iswc-stat-group>
+  </section>
+
+  <section>
+    <h2>iswc-stat · variantes</h2>
+    <div class="fila">
+      <iswc-stat label="Ventas brutas" value="$ 31.780.000" previous-value="$ 28.000.000" previous-label="noviembre 2026" trend="+13,5 %" icon="mdi:trending-up" color="success"></iswc-stat>
+      <iswc-stat label="Descuentos" value="$ 1.270.000" previous-value="$ 1.500.000" previous-label="noviembre 2026" trend="-15,3 %" icon="mdi:percent" color="warning"></iswc-stat>
+      <iswc-stat label="Margen" value="32,4 %" previous-value="30,1 %" previous-label="noviembre 2026" trend="+7,6 %" color="brand"></iswc-stat>
+      <iswc-stat label="Sin periodo anterior" value="$ 4.120.000" helper="dato suelto" color="neutral"></iswc-stat>
+      <iswc-stat label="Con slot"><span slot="value">$ 9.900.000</span></iswc-stat>
+    </div>
+  </section>
+</main>
+<script type="module">
+  // El filtro y el periodo: la página los carga del DER del navegador (IndexedDB/localStorage).
+  const L = globalThis.iswcLoader;
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 8000);
+
+  const PERIODO_ACTUAL = '2026-12';
+  const PERIODO_ANTERIOR = '2026-11';
+  const LOCALES = [
+    { id: 'centro', nombre: 'Centro' },
+    { id: 'norte', nombre: 'Norte' },
+  ];
+  const METRICAS = [
+    { id: 'bruta', nombre: 'Ventas brutas', color: 'success' },
+    { id: 'descuentos', nombre: 'Descuentos', color: 'warning' },
+    { id: 'iva', nombre: 'IVA', color: 'brand' },
+    { id: 'margen', nombre: 'Margen', color: 'neutral' },
+  ];
+  // La semilla: dos locales, dos periodos, cuatro métricas.
+  const SEMILLA = [
+    { local_id: 'centro', metrica: 'bruta', fecha: '2026-12-01', valor: 31780000 },
+    { local_id: 'centro', metrica: 'bruta', fecha: '2026-11-01', valor: 28000000 },
+    { local_id: 'centro', metrica: 'descuentos', fecha: '2026-12-01', valor: 1270000 },
+    { local_id: 'centro', metrica: 'descuentos', fecha: '2026-11-01', valor: 1500000 },
+    { local_id: 'centro', metrica: 'iva', fecha: '2026-12-01', valor: 5710000 },
+    { local_id: 'centro', metrica: 'iva', fecha: '2026-11-01', valor: 5710000 },
+    { local_id: 'centro', metrica: 'margen', fecha: '2026-12-01', valor: 32.4 },
+    { local_id: 'centro', metrica: 'margen', fecha: '2026-11-01', valor: 30.1 },
+    { local_id: 'norte', metrica: 'bruta', fecha: '2026-12-01', valor: 12100000 },
+    { local_id: 'norte', metrica: 'bruta', fecha: '2026-11-01', valor: 11000000 },
+    { local_id: 'norte', metrica: 'descuentos', fecha: '2026-12-01', valor: 610000 },
+    { local_id: 'norte', metrica: 'descuentos', fecha: '2026-11-01', valor: 540000 },
+    { local_id: 'norte', metrica: 'iva', fecha: '2026-12-01', valor: 2178000 },
+    { local_id: 'norte', metrica: 'iva', fecha: '2026-11-01', valor: 1980000 },
+    { local_id: 'norte', metrica: 'margen', fecha: '2026-12-01', valor: 29.8 },
+    { local_id: 'norte', metrica: 'margen', fecha: '2026-11-01', valor: 31.2 },
+  ];
+
+  const dinero = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+  const numero = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+
+  // El motor del DER llega por CDN (import map): se pide al arrancar y se usa para sembrar y leer.
+  let motor = null;
+
+  const sembrar = async () => {
+    if (!motor) return;
+    await motor.abrir();
+    const existentes = await motor.listar('metrica_diaria');
+    if (existentes.length === SEMILLA.length) return;
+    for (const [i, fila] of SEMILLA.entries()) {
+      await motor.insertar('metrica_diaria', { id: `m${i + 1}`, ...fila });
+    }
+  };
+
+  // Los indicadores del local: el periodo actual y el anterior, con sus cifras.
+  const indicadores = async (localId) => {
+    if (!motor) return [];
+    const filas = await motor.consultar('metrica_diaria', { where: { local_id: localId } });
+    const suma = (metrica, periodo) => filas
+      .filter((f) => f.metrica === metrica && String(f.fecha).startsWith(periodo))
+      .reduce((suma, f) => suma + Number(f.valor), 0);
+    return METRICAS.map((m) => {
+      const actual = suma(m.id, PERIODO_ACTUAL);
+      const anterior = suma(m.id, PERIODO_ANTERIOR);
+      const texto = (v) => (m.id === 'margen' ? `${numero.format(v)} %` : dinero.format(v));
+      return {
+        id: `${localId}-${m.id}`,
+        label: m.nombre,
+        value: texto(actual),
+        actual,
+        previous: anterior,
+        previousValue: texto(anterior),
+        color: m.color,
+        filtroId: localId,
+      };
+    });
+  };
+
+  const grupo = document.querySelector('#grupo');
+  const cargando = document.querySelector('#cargando');
+  const sinc = document.querySelector('#sinc');
+  const selector = document.querySelector('#filtro');
+
+  const pintar = async (localId) => {
+    const items = await indicadores(localId);
+    const periodo = { actual: 'diciembre 2026', anterior: 'noviembre 2026' };
+    const filtro = { id: localId, etiqueta: 'Local', valor: LOCALES.find((l) => l.id === localId)?.nombre ?? localId };
+    grupo.props = { titulo: 'Ventas del mes', items, periodo, filtro, comparacion: 'auto' };
+    sinc.props = { titulo: 'Ventas del mes (sin comparación)', items, periodo, filtro, comparacion: 'ninguna' };
+  };
+
+  try {
+    const { crearMotorNavegador } = await import('@der/navegador');
+    motor = crearMotorNavegador({
+      base: 'iswc-data-kit-pruebas',
+      entidades: [
+        {
+          plural: 'metrica_diaria',
+          singular: 'metrica_diaria',
+          schema: {
+            columns: {
+              id: { type: 'string', pk: true },
+              local_id: { type: 'string' },
+              fecha: { type: 'string' },
+              metrica: { type: 'string' },
+              valor: { type: 'float' },
+            },
+            primaryKey: ['id'],
+          },
+        },
+      ],
+    });
+    await sembrar();
+    const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=pfwfws');
+    await L.load(...KIT_TAGS, 'iswc-stat-group', 'iswc-stat');
+    cargando.props = { items: null, esqueletos: 4 };
+    await pintar('centro');
+    // El filtro se avisa en el documento: el grupo lo adopta (así lo hace la barra de filtros real).
+    selector.addEventListener('change', async () => {
+      const localId = selector.value;
+      const items = await indicadores(localId);
+      grupo.props = { items };
+      document.dispatchEvent(new CustomEvent('iswc-filtro-cambio', {
+        detail: { id: localId, etiqueta: 'Local', valor: LOCALES.find((l) => l.id === localId)?.nombre ?? localId },
+      }));
+    });
+  } catch (error) {
+    console.warn('la página no pudo sembrar sus datos:', error);
+  } finally {
+    clearTimeout(watchdog);
+    listo();
+  }
+</script>
+</body>
+</html>

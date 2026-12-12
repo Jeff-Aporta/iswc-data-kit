@@ -65,8 +65,11 @@
 .trend { display: inline-flex; align-items: center; gap: 0.25em; padding: 0.125em 0.5em; border-radius: 999em; font-weight: 500; background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--muted); }
 
 /* Sin contenido no se pinta la caja (ni el cuadro del ícono ni la píldora de tendencia). */
-.icon[hidden], .trend[hidden], .helper[hidden], .foot[hidden] { display: none; }
+.icon[hidden], .trend[hidden], .helper[hidden], .foot[hidden], .previous[hidden] { display: none; }
 .helper { color: var(--muted); }
+
+/* La comparación contra el periodo anterior: la cifra de referencia va debajo, discreta. */
+.previous { font-size: 0.8em; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 
 /* ── Variantes (catálogo común: plain · outlined · soft · filled · filled-outlined · accent). Default: filled

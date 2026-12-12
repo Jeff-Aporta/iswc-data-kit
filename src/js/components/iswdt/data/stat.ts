@@ -1,23 +1,28 @@
 // @contexto INDICE.md · src/components/data/stat.md
-import { IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
+import { StatPropsSchema } from './schemas/stat.schemas.js';
+import type { StatProps } from './schemas/stat.schemas.js';
 import css from 'iswc:css';
 
 /**
  * <iswc-stat> — Stat / KPI Card (vanilla, zero dependencies).
  *
  * Bloque para KPI en dashboards: label, número principal, helper text,
- * cambio/trend opcional e icono.
+ * cambio/trend opcional, icono y el valor del periodo anterior (la comparación).
  *
  *   <iswc-stat label="Ingresos" value="€ 1.249,00" helper="vs mes anterior" trend="+12.5"></iswc-stat>
  *
  * Atributos
  *   label       string
- *   value       string (texto del número principal; admite formato HTML)
+ *   value       string (texto del número principal)
  *   helper      string
  *   trend       string (e.g. "+12.5%" o "-3.2%")
  *   trend-direction up | down | flat   (auto-detect si trend empieza con + o -)
  *   icon        string (iconify id)
  *   color     brand | neutral | text | success | warning | danger (default 'brand')
+ *   previous-value string (cifra del periodo anterior)
+ *   previous-label string (etiqueta del periodo anterior)
  *
  * Slots
  *   label       override del label
@@ -25,9 +30,10 @@ import css from 'iswc:css';
  *   helper      override del helper
  *   trend       override del trend
  *   icon        override del icono
+ *   previous    override de la línea del periodo anterior
  *
  * CSS Parts
- *   ::part(base) ::part(label) ::part(value) ::part(helper) ::part(trend) ::part(icon)
+ *   ::part(base) ::part(label) ::part(value) ::part(helper) ::part(trend) ::part(icon) ::part(previous)
  */
 (() => {
   const TEMPLATE = document.createElement('template');
@@ -42,40 +48,47 @@ import css from 'iswc:css';
         <span class="trend" part="trend"><slot name="trend"></slot></span>
         <span class="helper" part="helper"><slot name="helper"></slot></span>
       </div>
+      <div class="previous" part="previous"><slot name="previous"></slot></div>
     </div>
   `;
 
-  const OBSERVED = ['label', 'value', 'helper', 'trend', 'trend-direction', 'icon', 'color'];
+  const INICIAL: StatProps = {
+    label: '',
+    value: '',
+    helper: '',
+    trend: '',
+    trendDirection: '',
+    icon: '',
+    color: 'brand',
+    previousValue: '',
+    previousLabel: '',
+  };
 
-  class IswcStat extends IswcElement {
+  class IswcStat extends PropsElement<StatProps> {
     static override tag = 'iswc-stat';
     static override css = css;
-    static override observed = OBSERVED;
+    static override deps = ['iswc-icon'];
+    static override observed = atributosDe(INICIAL);
     #root!: HTMLElement;
+
     constructor() {
-      super();
+      super(INICIAL, StatPropsSchema.partial());
       const shadow = this.shadowRoot!;
       shadow.appendChild(TEMPLATE.content.cloneNode(true));
       this.#root = shadow.querySelector<HTMLElement>('.stat')!;
     }
 
-    override onConnected() {
-      this.#sync();
-    }
-
-    override onAttributeChanged(name: string, oldVal: string | null, newVal: string | null) {
+    protected override pintar(): void {
       this.#sync();
     }
 
     #sync(): void {
-      const label = this.getAttribute('label');
-      const value = this.getAttribute('value');
-      const helper = this.getAttribute('helper');
-      const trend = this.getAttribute('trend');
-      const variant = this.getAttribute('color') || 'brand';
-      this.#root.dataset.color = variant;
+      const { label, value, helper, trend, icon, color, previousValue, previousLabel } = this.props;
+      this.#root.dataset.color = color;
       const direction = this.#detectTrendDirection(trend);
       this.#root.dataset.trend = direction;
+      // El lector de pantalla oye el nombre y la cifra: el autor que ponga su propio `aria-label` manda.
+      if (label && value && !this.hasAttribute('aria-label')) this.setAttribute('aria-label', `${label}: ${value}`);
       // Los atributos llenan el contenido de reserva del slot: siguen vivos en cada cambio y lo proyectado manda.
       const slotDe = (slotName: string): HTMLSlotElement => this.shadowRoot!.querySelector<HTMLSlotElement>(`slot[name="${slotName}"]`)!;
       const proyectado = (slotName: string): boolean => slotDe(slotName).assignedNodes().length > 0;
@@ -95,8 +108,14 @@ import css from 'iswc:css';
       this.#root.querySelector<HTMLElement>('.helper')!.hidden = !hayHelper;
       this.#root.querySelector<HTMLElement>('.trend')!.hidden = !hayTrend;
       this.#root.querySelector<HTMLElement>('.foot')!.hidden = !hayHelper && !hayTrend;
+      // La comparación contra el periodo anterior: cifra y etiqueta del periodo previo.
+      const anterior = previousValue || proyectado('previous');
+      this.#root.querySelector<HTMLElement>('.previous')!.hidden = !anterior;
+      if (!proyectado('previous')) {
+        const texto = anterior ? `${this.t('anterior')}: ${previousValue}${previousLabel ? ` · ${previousLabel}` : ''}` : '';
+        slotDe('previous').textContent = texto;
+      }
       // Icon
-      const icon = this.getAttribute('icon');
       const slotIcono = slotDe('icon');
       this.#root.querySelector<HTMLElement>('.icon')!.hidden = !icon && !proyectado('icon');
       if (proyectado('icon')) return;
@@ -115,8 +134,8 @@ import css from 'iswc:css';
       slotIcono.replaceChildren(ic);
     }
 
-    #detectTrendDirection(trend: string | null): 'up' | 'down' | 'flat' {
-      const explicit = this.getAttribute('trend-direction');
+    #detectTrendDirection(trend: string): 'up' | 'down' | 'flat' {
+      const explicit = this.props.trendDirection;
       if (explicit === 'up' || explicit === 'down' || explicit === 'flat') return explicit;
       if (!trend) return 'flat';
       const trimmed = trend.trim();

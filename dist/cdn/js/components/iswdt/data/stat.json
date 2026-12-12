@@ -55,6 +55,16 @@
               "label": "trend"
             },
             {
+              "control": "text",
+              "prop": "attr:previous-value",
+              "label": "previous-value"
+            },
+            {
+              "control": "text",
+              "prop": "attr:previous-label",
+              "label": "previous-label"
+            },
+            {
               "control": "select",
               "prop": "attr:trend-direction",
               "label": "trend-direction",
@@ -128,8 +138,8 @@
           "kind": "demo",
           "html": [
             "<div class=\"stats-grid\">",
-            "            <iswc-stat label=\"MRR\" value=\"€ 48.230\" helper=\"Monthly recurring revenue\" trend=\"+12.5%\" icon=\"mdi:trending-up\" color=\"success\"></iswc-stat>",
-            "            <iswc-stat label=\"Churn\" value=\"1.8%\" helper=\"Cancelaciones del mes\" trend=\"-0.4%\" icon=\"mdi:account-remove\" color=\"danger\"></iswc-stat>",
+            "            <iswc-stat label=\"MRR\" value=\"€ 48.230\" helper=\"Monthly recurring revenue\" trend=\"+12.5%\" previous-value=\"€ 42.800\" previous-label=\"noviembre\" icon=\"mdi:trending-up\" color=\"success\"></iswc-stat>",
+            "            <iswc-stat label=\"Churn\" value=\"1.8%\" helper=\"Cancelaciones del mes\" trend=\"-0.4%\" previous-value=\"1.9%\" previous-label=\"noviembre\" icon=\"mdi:account-remove\" color=\"danger\"></iswc-stat>",
             "            <iswc-stat label=\"LTV\" value=\"€ 1.249\" helper=\"Promedio 12 meses\" trend=\"+5.2%\" icon=\"mdi:cash-multiple\" color=\"brand\"></iswc-stat>",
             "            <iswc-stat label=\"CAC\" value=\"€ 89\" helper=\"Coste de adquisición\" trend=\"flat\" icon=\"mdi:cart-outline\"></iswc-stat>",
             "          </div>"
@@ -197,6 +207,14 @@
               "Iconify id."
             ],
             [
+              "<code>previous-value</code>",
+              "Cifra del periodo anterior."
+            ],
+            [
+              "<code>previous-label</code>",
+              "Etiqueta del periodo anterior."
+            ],
+            [
               "<code>variant</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
               "Color. (valor por defecto)"
             ]
@@ -251,6 +269,18 @@
             "type": "string",
             "default": "—",
             "desc": "Iconify id."
+          },
+          {
+            "name": "<code>previous-value</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Cifra del periodo anterior."
+          },
+          {
+            "name": "<code>previous-label</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Etiqueta del periodo anterior."
           },
           {
             "name": "<code>variant</code>",

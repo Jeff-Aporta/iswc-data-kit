@@ -126,6 +126,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [vector-flow](src/js/diagrams/utils/vector-flow.md) — Un **vector de diagramas**: cada columna es un sub-diagrama restringido a los tipos de entidad que
 - [README](view/editores/README.md) — view/editores — los componentes que dibujan y dejan editar
 - [README](view/estudio/README.md) — view/estudio — el visor y el editor de diagramas
+- [README](view/README.md) — view — las vistas de la LIB y las páginas de prueba de cada componente
 - [README](view/panel/README.md) — Vista propia de la LIB `iswc-datos`: los componentes de datos (indicadores, tabla y metadatos)
 - [README](view/transfer/README.md) — Página de prueba del traspaso: los filtros por turno y por tipo de movimiento
 - [README](view/kanban/README.md) — Vista propia de la LIB `iswc-datos`: la comanda (los ítems con su nota y el bloqueo por grupo)
