@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitácora de webhooks · iswc-trace-log</title>
+<meta name="robots" content="noindex">
+<!-- La vista aislada (QA) de la bitácora de webhooks: la carga útil que se envió y el resultado que volvió. -->
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/dom.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/props-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-MSQE7ZLR.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/trace-log.min.mjs?v=r1cahl">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=6czid2">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=j7p13n"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  h1 { font-size: 1.25rem; }
+  h2 { font-size: 1rem; margin-block: 1.5rem 0.5rem; }
+  p.sub { margin: 0 0 1rem; opacity: 0.75; font-size: 0.9rem; }
+  iswc-trace-log { display: block; max-inline-size: 72rem; }
+</style>
+<script type="module">
+  // La base de datos de la vista: el motor de navegador de DER (IndexedDB, con respaldo en localStorage),
+  // importado por CDN con el SHA pineado (el alias `@der/navegador` lo pone el import map del build).
+  import { crearMotorNavegador } from '@der/navegador';
+
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 8000);
+  try {
+    const L = globalThis.iswcLoader;
+    await L.load('iswc-trace-log');
+
+    /** La bitácora: cada fila es una llamada a una integración, con su carga útil y su respuesta. */
+    const EventoWebhook = {
+      plural: 'eventos',
+      singular: 'evento',
+      schema: {
+        columns: {
+          id: { type: 'string', pk: true, length: 40 },
+          proveedor: { type: 'string', length: 40 },
+          etapa: { type: 'string', length: 40 },
+          mensaje: { type: 'string', length: 120 },
+          nivel: { type: 'string', length: 20 },
+          tipo: { type: 'string', length: 20 },
+          destino: { type: 'string', length: 160 },
+          carga: { type: 'json' },
+          estado: { type: 'int' },
+          cuerpo: { type: 'json' },
+          ms: { type: 'int' },
+          creado: { type: 'int' },
+        },
+      },
+    };
+
+    const motor = crearMotorNavegador({ base: 'iswc-vista-trace-log', entidades: [EventoWebhook] });
+    await motor.abrir();
+
+    const FILAS = [
+      {
+        id: 'w-1',
+        proveedor: 'Toteat',
+        etapa: 'pedido',
+        mensaje: 'Pedido enviado a la plataforma',
+        nivel: 'info',
+        tipo: 'webhook',
+        destino: 'https://api.toteat.co/hooks/pedidos',
+        carga: { pedido: 'A-1042', total: 42800, mesa: 'M-1' },
+        estado: 200,
+        cuerpo: { ok: true, id: 'evt_91' },
+        ms: 180,
+        creado: 0,
+      },
+      {
+        id: 'w-2',
+        proveedor: 'Toteat',
+        etapa: 'pago',
+        mensaje: 'El proveedor rechazó la llamada',
+        nivel: 'warn',
+        tipo: 'webhook',
+        destino: 'https://api.toteat.co/hooks/pagos',
+        carga: { pedido: 'A-1042', tarjeta: '**** 4242' },
+        estado: 422,
+        cuerpo: { error: 'total invalido', campo: 'total' },
+        ms: 96,
+        creado: 120,
+      },
+      {
+        id: 'w-3',
+        proveedor: 'Domicilios',
+        etapa: 'envio',
+        mensaje: 'Sin respuesta del proveedor',
+        nivel: 'error',
+        tipo: 'webhook',
+        destino: 'https://api.domicilios.co/hooks/envios',
+        carga: { pedido: 'A-1042', recador: 'R-7' },
+        estado: 500,
+        cuerpo: null,
+        ms: 3000,
+        creado: 260,
+      },
+      {
+        id: 'p-1',
+        proveedor: '—',
+        etapa: 'cache',
+        mensaje: 'Sin coincidencia en caché',
+        nivel: 'debug',
+        tipo: 'paso',
+        destino: '',
+        carga: null,
+        estado: 0,
+        cuerpo: null,
+        ms: 12,
+        creado: 380,
+      },
+    ];
+
+    for (const f of FILAS) await motor.insertar('eventos', { ...f, creado: f.creado });
+
+    const guardados = await motor.listar('eventos');
+    const eventos = guardados
+      .slice()
+      .sort((a, b) => a.creado - b.creado)
+      .map((f, i) => ({
+        seq: i + 1,
+        ts: new Date(Date.UTC(2026, 11, 11, 10, 0, 0, f.creado)).toISOString(),
+        ms: f.creado,
+        nivel: f.nivel,
+        etapa: f.etapa,
+        mensaje: f.mensaje,
+        tipo: f.tipo,
+        ...(f.destino ? { destino: f.destino } : {}),
+        ...(f.carga ? { carga: f.carga } : {}),
+        ...(f.estado ? { resultado: { estado: f.estado, ...(f.cuerpo ? { cuerpo: f.cuerpo } : {}), ms: f.ms } } : {}),
+      }));
+
+    const traza = document.getElementById('traza');
+    traza.setAttribute('titulo', 'Webhooks de la integracion con Toteat');
+    traza.props = { eventos, abierto: true };
+
+    document.getElementById('info').textContent = guardados.length + ' eventos sembrados en el navegador (motor de DER)';
+    listo();
+  } catch (e) {
+    console.error('No se pudo sembrar la bitacora', e);
+    document.getElementById('info').textContent = 'No se pudo sembrar: ' + e.message;
+    listo();
+  } finally {
+    clearTimeout(watchdog);
+  }
+</script>
+</head>
+<body>
+  <h1>Bitácora de webhooks</h1>
+  <p class="sub">Cada fila es una llamada a una integración: con su estado HTTP y, desplegada, la carga útil que se envió y el resultado que volvió.</p>
+  <p id="info" class="sub"></p>
+  <h2>Integraciones</h2>
+  <iswc-trace-log id="traza" abierto></iswc-trace-log>
+</body>
+</html>

@@ -23,6 +23,8 @@ const PAGINAS_PANEL = { kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.panel, MODUL
 const PAGINAS_ESTUDIO = { kit: ['iswc-icon'], app: ['src/js/diagrams/utils/diagram-studio.ts'] };
 // La vista de la comanda (QA del tablero con ítems y bloqueo por grupo): su cierre es el del tablero.
 const PAGINAS_KANBAN = { kit: [...SHELL_CRITICO], app: ['iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', MODULO_ARRANQUE] };
+// La vista de la bitácora de webhooks (QA del log con la carga útil y su resultado): su cierre es el del log.
+const PAGINAS_TRACE = { kit: [...SHELL_CRITICO], app: ['iswc-trace-log', MODULO_ARRANQUE] };
 // El motor de navegador de DER (la base de datos de las vistas): por CDN, con el SHA pinado (nunca `@main`).
 const IMPORT_MAP_DER = { '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js' };
 // Registrador del plugin absorbido (iswc-diagrams → iswd): alias del loader único.
@@ -50,6 +52,8 @@ const opts = {
     // El indice de prueba de la LIB y la pagina de prueba propia de `iswc-stat-group` (datos sembrados con DER navegador).
     { archivo: 'view/index.html', kit: [...SHELL_CRITICO] },
     { archivo: 'view/stat-group/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stat-group', 'iswc-stat', MODULO_ARRANQUE] },
+    // La vista de la bitácora de webhooks (QA del log con la carga útil y su resultado).
+    { archivo: 'view/trace-log/index.html', ...PAGINAS_TRACE },
     // El playground de cada vista (la vista aislada, con sus datos de muestra).
     { archivo: 'demo/vistas/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.vistas, MODULO_ARRANQUE] },
     { archivo: 'demo/editores/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.editores, MODULO_ARRANQUE] },

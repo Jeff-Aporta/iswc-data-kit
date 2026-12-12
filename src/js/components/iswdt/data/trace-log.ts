@@ -21,6 +21,7 @@ const TEXTOS: TraceTextos = {
   evento: 'evento', eventos: 'eventos', aviso: 'aviso', avisos: 'avisos', error: 'error', errores: 'errores', enVivo: 'en vivo',
   filtrar: 'Filtrar por nivel', todo: 'Todo', info: 'Info', warn: 'Avisos', soloErrores: 'Errores',
   copiar: 'Copiar la traza en JSON', listado: 'Eventos de la traza', datos: 'datos', vacio: 'Sin eventos para este filtro.',
+  carga: 'Carga útil', resultado: 'Resultado', webhook: 'Webhook',
 };
 
 const ICONOS: Record<TraceNivel, string> = { debug: 'mdi:bug-outline', info: 'mdi:information-outline', warn: 'mdi:alert-outline', error: 'mdi:alert-circle-outline' };
@@ -64,16 +65,38 @@ class IswcTraceLog extends PropsElement<TraceLogProps> {
     return b;
   }
 
+  /** La insignia del estado HTTP de la respuesta (2xx va bien, 4xx avisa, 5xx falla). */
+  #insigniaEstado(estado: number): HTMLElement {
+    const color = estado >= 500 ? 'danger' : estado >= 400 ? 'warning' : 'success';
+    return crearNodo('iswc-badge', { class: 'estado', part: 'estado', color }, String(estado));
+  }
+
+  /** El bloque del webhook: la carga útil que se envió y el resultado que volvió. */
+  #webhook(e: TraceEvento, t: TraceTextos): HTMLElement {
+    const bloques: Node[] = [];
+    if (e.carga !== undefined) {
+      bloques.push(crearNodo('div', { class: 'bloque' }, crearNodo('span', { class: 'rotulo' }, t.carga), crearNodo('pre', {}, JSON.stringify(e.carga, null, 2))));
+    }
+    if (e.resultado) {
+      const linea = e.resultado.ms !== undefined ? `HTTP ${e.resultado.estado} · ${formatoMs(e.resultado.ms)}` : `HTTP ${e.resultado.estado}`;
+      const cuerpo = e.resultado.cuerpo !== undefined ? crearNodo('pre', {}, JSON.stringify(e.resultado.cuerpo, null, 2)) : null;
+      bloques.push(crearNodo('div', { class: 'bloque' }, crearNodo('span', { class: 'rotulo' }, t.resultado), crearNodo('span', { class: 'linea' }, linea), cuerpo));
+    }
+    const rotulo = e.destino ? `${t.webhook} · ${e.destino}` : t.webhook;
+    return crearNodo('details', { class: 'webhook', part: 'webhook' }, crearNodo('summary', {}, rotulo), ...bloques);
+  }
+
   #fila(e: TraceEvento, marcado: boolean, t: TraceTextos): HTMLElement {
+    const webhook = e.tipo === 'webhook';
     return crearNodo(
       'li',
-      { class: 'evento', 'data-nivel': e.nivel, 'data-etapa': e.etapa, 'data-ultimo': marcado },
+      { class: webhook ? 'evento webhook' : 'evento', 'data-nivel': e.nivel, 'data-etapa': e.etapa, 'data-tipo': webhook ? 'webhook' : 'paso', 'data-ultimo': marcado },
       crearNodo('span', { class: 'ms' }, `+${formatoMs(e.ms)}`),
       crearNodo('iswc-icon', { class: 'nivel', icon: ICONOS[e.nivel], title: e.nivel }),
       crearNodo('span', { class: 'etapa' }, e.etapa),
       crearNodo('span', { class: 'mensaje' }, e.mensaje),
-      e.dur !== undefined && crearNodo('span', { class: 'dur' }, formatoMs(e.dur)),
-      e.datos !== undefined && crearNodo('details', { class: 'datos' }, crearNodo('summary', {}, t.datos), crearNodo('pre', {}, JSON.stringify(e.datos, null, 2))),
+      webhook && e.resultado ? this.#insigniaEstado(e.resultado.estado) : e.dur !== undefined ? crearNodo('span', { class: 'dur' }, formatoMs(e.dur)) : null,
+      webhook ? this.#webhook(e, t) : e.datos !== undefined ? crearNodo('details', { class: 'datos' }, crearNodo('summary', {}, t.datos), crearNodo('pre', {}, JSON.stringify(e.datos, null, 2))) : null,
     );
   }
 

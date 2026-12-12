@@ -7,6 +7,14 @@ import { z } from "zod";
 const TraceNivelSchema = z.enum(["debug", "info", "warn", "error"]);
 export type TraceNivel = z.infer<typeof TraceNivelSchema>;
 
+/** La respuesta de un webhook: el estado HTTP, su cuerpo (si lo devolvió) y cuánto tardó. */
+const TraceResultadoSchema = z.object({
+  estado: z.number().int(),
+  cuerpo: z.json().optional(),
+  ms: z.number().int().nonnegative().optional(),
+});
+export type TraceResultado = z.infer<typeof TraceResultadoSchema>;
+
 /** Un paso del proceso: `ms` desde el inicio, nivel, etapa, mensaje y, si los hay, su duración y sus datos. */
 const TraceEventoSchema = z.object({
   seq: z.number().int().nonnegative(),
@@ -17,6 +25,14 @@ const TraceEventoSchema = z.object({
   mensaje: z.string(),
   dur: z.number().int().nonnegative().optional(),
   datos: z.record(z.string(), z.json()).optional(),
+  /** `webhook`: el paso es una llamada saliente y lleva carga útil y resultado. */
+  tipo: z.enum(["paso", "webhook"]).optional(),
+  /** A dónde va el webhook (URL o nombre de la integración). */
+  destino: z.string().optional(),
+  /** La carga útil que se envió. */
+  carga: z.json().optional(),
+  /** La respuesta que volvió. */
+  resultado: TraceResultadoSchema.optional(),
 });
 export type TraceEvento = z.infer<typeof TraceEventoSchema>;
 
@@ -40,6 +56,9 @@ const TraceTextosSchema = z.object({
   copiar: z.string(),
   listado: z.string(),
   datos: z.string(),
+  carga: z.string(),
+  resultado: z.string(),
+  webhook: z.string(),
   vacio: z.string(),
 });
 export type TraceTextos = z.infer<typeof TraceTextosSchema>;

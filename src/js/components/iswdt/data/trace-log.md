@@ -12,11 +12,12 @@ preview: ./trace-log.json
 
 ## Propósito
 
-Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. Sirve para ver qué hizo, cuánto tardó y dónde falló.
+Log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel, etapa, mensaje, duración y datos. Sirve para ver qué hizo, cuánto tardó y dónde falló. Los pasos de tipo `webhook` añaden la carga útil que se envió y el resultado que volvió.
 
 ## Cuándo usarlo
 
 - Depuración y QA de un proceso, en vivo o al terminar.
+- Bitácora de webhooks: qué se envió a cada integración y qué respondió.
 
 ## Cuándo no usarlo
 
@@ -46,12 +47,12 @@ Los datos van por atributos o por `el.props = { … }` (se mezcla con lo anterio
 
 | Atributo / prop | Tipo | Default | Notas |
 | --- | --- | --- | --- |
-| `eventos` | `TraceEvento[]` | `[]` | `{ seq, ts, ms, nivel, etapa, mensaje, dur?, datos? }`. |
+| `eventos` | `TraceEvento[]` | `[]` | `{ seq, ts, ms, nivel, etapa, mensaje, dur?, datos?, tipo?, destino?, carga?, resultado? }`. |
 | `titulo` | string | `Traza` | Título de la cabecera. |
 | `filtro` | `todo` \| `info` \| `warn` \| `error` | `todo` | Filtro inicial. |
 | `abierto` | boolean | `false` | Nace desplegada. |
 | `en-vivo` | boolean | `false` | Sigue en curso (`enVivo` en `props`). |
-| `textos` | `Partial<TraceTextos>` | `{}` | Reemplaza los textos visibles. |
+| `textos` | `Partial<TraceTextos>` | `{}` | Reemplaza los textos visibles (`carga`, `resultado` y `webhook` son los del bloque del webhook). |
 
 ### Slots
 
@@ -83,6 +84,8 @@ No tiene slots.
 | `cabecera` | El botón plegable. |
 | `barra` | Filtros y copiar. |
 | `eventos` | La lista. |
+| `webhook` | El bloque del webhook (la carga útil y su resultado). |
+| `estado` | La insignia del estado HTTP de la respuesta. |
 
 ### Custom states
 
@@ -104,9 +107,33 @@ No participa en formularios.
 </section>
 ```
 
+## La bitácora de webhooks
+
+Un evento con `tipo: 'webhook'` es una llamada saliente: la fila muestra el estado HTTP de la respuesta y,
+desplegada, la **carga útil** que se envió y el **resultado** que volvió.
+
+```js
+const eventos = [
+  { seq: 1, ts: '2026-12-11T10:00:00.000Z', ms: 0, nivel: 'info', etapa: 'webhook', mensaje: 'Pedido enviado a la plataforma',
+    tipo: 'webhook', destino: 'https://api.toteat.co/hooks/pedidos',
+    carga: { pedido: 'A-1042', total: 42800 },
+    resultado: { estado: 200, ms: 180, cuerpo: { ok: true, id: 'evt_91' } } },
+];
+```
+
+| Campo | Tipo | Qué es |
+| --- | --- | --- |
+| `tipo` | `'paso'` \| `'webhook'` | `'webhook'` marca el evento como una llamada saliente (por defecto, `'paso'`). |
+| `destino` | string | A dónde va la llamada (URL o nombre de la integración). |
+| `carga` | JSON | La carga útil que se envió. |
+| `resultado.estado` | number | El estado HTTP de la respuesta. |
+| `resultado.cuerpo` | JSON | Lo que devolvió la respuesta (si devolvió algo). |
+| `resultado.ms` | number | Cuánto tardó la respuesta. |
+
 ## Comportamiento
 
 - El filtro `warn` incluye errores; `info` excluye `debug`.
+- Un webhook lleva su estado HTTP en una insignia (2xx en verde, 4xx en aviso, 5xx en error) y su carga útil y su resultado en un bloque desplegable.
 - `en-vivo` despliega la traza y marca el último paso.
 - Con movimiento reducido, «en vivo» late más lento.
 
@@ -130,6 +157,7 @@ La cabecera es un botón con `aria-expanded`; los filtros usan `aria-pressed`.
 ## Errores comunes
 
 - Pasar eventos sin `seq`, `ms` o `etapa`: `props` los rechaza y avisa.
+- Confundir `carga` (lo que se envía) con `resultado` (lo que vuelve): la carga va en `carga` y la respuesta en `resultado`.
 
 ## Reglas para LLM
 
