@@ -36,6 +36,10 @@
     "file": "../js/components/iswdt/data/stock-count.json?v=8ea7c1e6"
   },
   {
+    "tag": "iswc-export-bar",
+    "file": "../js/components/iswdt/data/export-bar.json?v=7a13400e"
+  },
+  {
     "tag": "iswc-stock-level",
     "file": "../js/components/iswdt/data/stock-level.json?v=53170b00"
   },

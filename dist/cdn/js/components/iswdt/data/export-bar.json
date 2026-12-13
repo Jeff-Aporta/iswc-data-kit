@@ -1,0 +1,69 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-export-bar",
+  "category": "data",
+  "title": "&lt;iswc-export-bar&gt;",
+  "titleHtml": false,
+  "description": "Exporta el conjunto filtrado a CSV y a Excel y avisa del estado de la descarga.",
+  "storageKey": "docs-iswc-export-bar",
+  "events": [
+    {
+      "name": "iswc-export-bar-estado",
+      "detail": "{ estado, mensaje, formato, filas }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-export-bar-export",
+      "detail": "{ formato, filas, columnas, nombre, contenido, tamano }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": "La barra con un boton por formato: cada boton arma el archivo del conjunto filtrado, dispara la descarga y deja el estado escrito (preparando, listo, sin filas o con error).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-export-bar id=\"b\" titulo=\"Ventas\" nombre=\"ventas\" filtros=\"canal: punto de venta\" filas=\"[{&quot;id&quot;:&quot;v1&quot;,&quot;cliente&quot;:&quot;Ana&quot;,&quot;total&quot;:120.5},{&quot;id&quot;:&quot;v2&quot;,&quot;cliente&quot;:&quot;Luis&quot;,&quot;total&quot;:80}]\"></iswc-export-bar>"
+          ],
+          "target": "#b",
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:titulo",
+              "label": "titulo",
+              "default": "Ventas"
+            },
+            {
+              "control": "text",
+              "prop": "attr:nombre",
+              "label": "nombre",
+              "default": "ventas"
+            },
+            {
+              "control": "text",
+              "prop": "attr:columnas",
+              "label": "columnas",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>La barra de exportación de un reporte: el conjunto filtrado que se descarga a CSV o a Excel.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>La tabla con sus filtros: <code class=\"code\">iswc-data-grid</code>.</iswc-callout>"
+        },
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-export-bar id=\"v\" titulo=\"Sin datos\"></iswc-export-bar>"
+          ],
+          "target": "#v",
+          "controls": []
+        }
+      ]
+    }
+  ]
+}
