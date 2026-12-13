@@ -9,7 +9,9 @@
  * (`<iswdt-panel>`) se monta y pinta. El plugin se sirve desde el `dist/cdn/` local (el host lo sustituye:
  * es lo que permite probar el plugin recien construido, sin publicarlo).
  *
- * Si el kit no se puede cargar (esta maquina sin red hacia el CDN), la prueba se salta con aviso.
+ * Si el kit no se puede cargar (esta maquina sin red hacia el CDN y sin clon local), la prueba se salta con
+ * aviso. Con clon local, el kit y el catalogo del gateway llegan desde el clon, en su SHA pineado: la
+ * prueba no depende de la red (antes dependia de ella y era intermitente).
  */
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -17,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { ISWC_LOADER_HREF } from '../../../src/js/iswc.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { enrutarCdn, hayClones } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const APP = 'iswc-data-kit';
@@ -33,6 +36,7 @@ const PAGINA = (basePlugin: string) => `<!doctype html>
 const salida = { error: null, app: null, vista: null, tags: [], definido: false, pintado: 0, filas: 0 };
 try {
   const L = globalThis.iswcLoader;
+  if (!L) throw new Error('el loader del kit no se cargo');
   const catalogo = await L.gateway.catalogo();
   salida.plugins = catalogo.plugins.length;
   const res = await L.gateway.resolve('/panel');
@@ -97,6 +101,9 @@ export default definirPruebas([
         const page = await ctx.newPage();
         const errores: string[] = [];
         page.on('pageerror', (e) => errores.push(String(e.message).slice(0, 160)));
+        // Sin red, el kit (el loader y el catalogo del gateway) llega del clon local: sin esto, la pagina
+        // se queda esperando al CDN y la prueba falla por el entorno, no por el codigo.
+        if (hayClones) await enrutarCdn(page);
         const srv = await servidor();
         try {
           await page.goto(`${srv.base}/pagina.html`, { waitUntil: 'load' });
@@ -117,6 +124,10 @@ export default definirPruebas([
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           if (salida.error && /Failed to fetch|NetworkError|ERR_/.test(salida.error)) {
             saltar(`el kit no se pudo cargar (sin red hacia el CDN): ${salida.error}`);
+            return;
+          }
+          if (salida.error && !hayClones && /loader del kit no se cargo/.test(salida.error)) {
+            saltar(`el kit no se pudo cargar (sin red hacia el CDN y sin clon local): ${salida.error}`);
             return;
           }
           eq('la pagina no debe fallar', salida.error, null);
