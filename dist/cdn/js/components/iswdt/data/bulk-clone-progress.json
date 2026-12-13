@@ -1,0 +1,143 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-bulk-clone-progress",
+  "category": "data",
+  "title": "&lt;iswc-bulk-clone-progress&gt;",
+  "titleHtml": false,
+  "description": "El progreso de la clonacion masiva entre locales con su historial y su estado.",
+  "storageKey": "docs-iswc-bulk-clone-progress",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-bulk-clone-progress-select",
+      "detail": "{ id: string; origen: string; destino: string; tipo: TipoClonacion; estado: EstadoClonacion }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-bulk-clone-progress-cancel",
+      "detail": "{ id: string; origen: string; destino: string; completados: number; total: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-bulk-clone-progress-retry",
+      "detail": "{ id: string; origen: string; destino: string; tipo: TipoClonacion }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Las clonaciones van en JSON: cada una con su id, el local de origen, el de destino, el tipo de datos que se clona, su estado y cuanto va.",
+        "El panel muestra la clonacion en curso con su barra de progreso y el historial muestra todas con su estado."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-bulk-clone-progress id=\"bcp1\"",
+            "  clonaciones='[{\"id\":\"cl1\",\"origen\":\"Local Norte\",\"destino\":\"Local Sur\",\"tipo\":\"productos\",\"estado\":\"en-proceso\",\"total\":120,\"completados\":78,\"errores\":2,\"fecha\":\"2026-12-11\"},{\"id\":\"cl2\",\"origen\":\"Local Norte\",\"destino\":\"Local Centro\",\"tipo\":\"proveedores\",\"estado\":\"completada\",\"total\":30,\"completados\":30,\"errores\":0,\"fecha\":\"2026-12-10\"}]'>",
+            "</iswc-bulk-clone-progress>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "estados",
+      "title": "Estados",
+      "lede": "Cada clonacion del historial lleva su estado escrito (pendiente, en proceso, completada, con error o cancelada).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-bulk-clone-progress id=\"bcp2\"",
+            "  clonaciones='[{\"id\":\"cl3\",\"origen\":\"Local Sur\",\"destino\":\"Local Este\",\"tipo\":\"ingredientes\",\"estado\":\"error\",\"total\":40,\"completados\":12,\"errores\":3,\"fecha\":\"2026-12-09\"},{\"id\":\"cl4\",\"origen\":\"Local Sur\",\"destino\":\"Local Oeste\",\"tipo\":\"productos\",\"estado\":\"pendiente\",\"total\":10,\"completados\":0,\"errores\":0,\"fecha\":\"2026-12-12\"}]'>",
+            "</iswc-bulk-clone-progress>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacias",
+      "title": "Sin clonaciones",
+      "lede": "Sin clonaciones lo dice (y no inventa cifras).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-bulk-clone-progress id=\"bcp3\" clonaciones='[]'>",
+            "</iswc-bulk-clone-progress>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-bulk-clone-progress&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripcion"
+          ],
+          "rows": [
+            [
+              "<code>clonaciones</code>",
+              "Las clonaciones (JSON con id, origen, destino, tipo, estado, total, completados, errores y fecha)."
+            ],
+            [
+              "<code>actual</code>",
+              "El id de la clonacion que se muestra en el panel de progreso."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "El progreso de la clonacion masiva entre locales con su historial y su estado."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>clonaciones</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las clonaciones (JSON)."
+          },
+          {
+            "name": "<code>actual</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id de la clonacion mostrada en el panel de progreso."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-bulk-clone-progress clonaciones='[{\"id\":\"cl1\",\"origen\":\"Local Norte\",\"destino\":\"Local Sur\",\"tipo\":\"productos\",\"estado\":\"en-proceso\",\"total\":120,\"completados\":78}]'></iswc-bulk-clone-progress>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}
