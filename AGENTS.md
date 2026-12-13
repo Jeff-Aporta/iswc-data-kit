@@ -105,6 +105,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](src/js/components/iswdt/data/README.md) — Datos: tablas, rejillas, tableros y hojas de calculo.
 - [ag-grid](src/js/components/iswdt/data/ag-grid.md) — tag: iswc-ag-grid
 - [ag-grid.paridad](src/js/components/iswdt/data/ag-grid.paridad.md) — Spec de paridad, escrita con palabras propias a partir del comportamiento
+- [bulk-clone-progress](src/js/components/iswdt/data/bulk-clone-progress.md) — tag: iswc-bulk-clone-progress
 - [data-grid](src/js/components/iswdt/data/data-grid.md) — tag: iswc-data-grid
 - [gauge](src/js/components/iswdt/data/gauge.md) — tag: iswc-gauge
 - [kanban-card](src/js/components/iswdt/data/kanban-card.md) — tag: iswc-kanban-card
@@ -146,6 +147,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/stock-count/README.md) — Vista `stock-count` — la toma de inventario: el conteo por insumo, la diferencia y el ajuste
 - [README](view/export-bar/README.md) — Vista `export-bar` — la barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga
 - [README](view/stock-level/README.md) — Vista `stock-level` — el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida
+- [README](view/bulk-clone-progress/README.md) — Vista `bulk-clone-progress` — el progreso de la clonación masiva entre locales con su historial
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación

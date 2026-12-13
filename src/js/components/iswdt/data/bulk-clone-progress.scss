@@ -1,0 +1,160 @@
+@use 'kit' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.base {
+  display: grid;
+  gap: 0.75em;
+}
+
+.titulo {
+  margin: 0 0 0.5em;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+}
+
+/* El panel de la clonacion en curso: la ruta, el tipo, la barra y las cifras. */
+.panel {
+  display: grid;
+  gap: 0.375em;
+  padding: 0.75em;
+  border: 0.0625em solid var(--iswc-border);
+  border-radius: 0.5em;
+  background: var(--iswc-bg-soft);
+}
+
+.actual-ruta {
+  margin: 0;
+  font-weight: 600;
+}
+
+.actual-tipo {
+  margin: 0;
+  font-size: 0.8125em;
+  color: var(--iswc-text-soft);
+}
+
+.barra {
+  inline-size: 100%;
+}
+
+.actual-cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em;
+  margin: 0;
+  font-size: 0.8125em;
+  font-variant-numeric: tabular-nums;
+  color: var(--iswc-text-soft);
+}
+
+/* El estado de la clonacion: en proceso, completada, con error o cancelada. */
+.actual-estado {
+  margin: 0;
+  font-size: 0.8125em;
+  font-weight: 600;
+  width: fit-content;
+  padding: 0.125em 0.5em;
+  border-radius: 999px;
+  border: 0.0625em solid var(--iswc-border);
+}
+
+.actual-estado[data-estado='en-proceso'] {
+  color: var(--iswc-color-info);
+  border-color: var(--iswc-color-info);
+}
+
+.actual-estado[data-estado='completada'] {
+  color: var(--iswc-color-success);
+  border-color: var(--iswc-color-success);
+}
+
+.actual-estado[data-estado='error'] {
+  color: var(--iswc-color-danger);
+  border-color: var(--iswc-color-danger);
+}
+
+.actual-estado[data-estado='cancelada'] {
+  color: var(--iswc-color-warning);
+  border-color: var(--iswc-color-warning);
+}
+
+.actual-estado[data-estado='pendiente'] {
+  color: var(--iswc-text-soft);
+}
+
+/* El historial: una fila por clonacion. */
+.tabla {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875em;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.25em 0.375em;
+  text-align: start;
+  border-block-end: 0.0625em solid var(--iswc-border);
+  vertical-align: middle;
+}
+
+.tabla th {
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+}
+
+.celda-progreso,
+.celda-fecha {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.celda-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+
+/* El estado de cada fila del historial. */
+.celda-estado[data-estado='en-proceso'] {
+  color: var(--iswc-color-info);
+}
+
+.celda-estado[data-estado='completada'] {
+  color: var(--iswc-color-success);
+}
+
+.celda-estado[data-estado='error'] {
+  color: var(--iswc-color-danger);
+}
+
+.celda-estado[data-estado='cancelada'] {
+  color: var(--iswc-color-warning);
+}
+
+.celda-estado[data-estado='pendiente'] {
+  color: var(--iswc-text-soft);
+}
+
+.vacio {
+  margin: 0.25em 0 0;
+  font-size: 0.875em;
+  color: var(--iswc-text-soft);
+}
+
+/* El anuncio para los lectores de pantalla (no se ve, pero se lee). */
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

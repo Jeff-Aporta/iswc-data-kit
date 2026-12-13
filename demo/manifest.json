@@ -1,5 +1,9 @@
 [
   {
+    "tag": "iswc-bulk-clone-progress",
+    "file": "../src/js/components/iswdt/data/bulk-clone-progress.json?v=4f35dd8a"
+  },
+  {
     "tag": "iswc-ag-grid",
     "file": "../src/js/components/iswdt/data/ag-grid.json?v=cb4866e4"
   },

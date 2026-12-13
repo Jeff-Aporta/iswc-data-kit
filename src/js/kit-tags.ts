@@ -19,6 +19,7 @@
  */
 export const KIT_TAGS = [
   'iswc-icon',
+  'iswc-progress-bar',
 ] as const;
 
 /**
@@ -37,7 +38,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-export-bar', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-count', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-bar-chart', 'iswc-bulk-clone-progress', 'iswc-bubble-chart', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-export-bar', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-count', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
 /**
  * Componentes por vista del plugin.
  *
@@ -138,6 +139,7 @@ export const RUTAS: Record<string, string> = {
   'iswc-transfer': 'js/components/iswdt/data/transfer',
   'iswc-unit-converter': 'js/components/iswdt/data/unit-converter',
   'iswc-warehouse-tree': 'js/components/iswdt/data/warehouse-tree',
+  'iswc-bulk-clone-progress': 'js/components/iswdt/data/bulk-clone-progress',
   'iswc-bar-chart': 'js/components/iswd/charts/bar-chart',
   'iswc-bubble-chart': 'js/components/iswd/charts/bubble-chart',
   'iswc-chart': 'js/components/iswd/charts/chart',
