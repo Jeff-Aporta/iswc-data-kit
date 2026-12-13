@@ -245,6 +245,11 @@ export default definirPruebas([
             boton?.click();
           });
           await page.waitForFunction(() => ((globalThis as { pruebaReceivingSheet?: { ingresos?: unknown[] } }).pruebaReceivingSheet?.ingresos?.length ?? 0) > 0, null, { timeout: 30_000 });
+          // El stock se guarda despues: se espera a que la base de datos tenga la existencia nueva.
+          await page.waitForFunction((previo) => {
+            const prueba = (globalThis as { pruebaReceivingSheet?: { motor?: { listar(t: string): Promise<{ bodega_id: string; insumo_id: string; cantidad: number }[]> } } }).pruebaReceivingSheet;
+            return prueba?.motor?.listar('existencias').then((filas) => filas.some((f) => f.bodega_id === 'b1' && f.insumo_id === 'h' && Number(f.cantidad) > previo)) ?? false;
+          }, antes.cantidad, { timeout: 30_000 });
           const despues = await page.evaluate(async () => {
             const prueba = (globalThis as {
               pruebaReceivingSheet?: {
