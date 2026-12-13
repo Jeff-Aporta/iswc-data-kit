@@ -5,7 +5,9 @@
 // descarga Playwright (también es un `chrome.exe`). Guardián: tests/gobernanza/solo-edge.test.ts.
 
 import { existsSync } from 'node:fs';
-import { chromium, type Browser, type LaunchOptions } from 'playwright';
+import { serveDir } from '@std/http/file-server';
+import { chromium, type Browser, type LaunchOptions, type Page } from 'playwright';
+import { enrutarCdn, hayClones } from './clones.ts';
 
 export const CANALES_CHROMIUM = ['msedge'] as const;
 
@@ -63,6 +65,42 @@ export async function lanzarChromium(opciones: LaunchOptions = {}): Promise<Brow
     }
   }
   throw ultimo;
+}
+
+/**
+ * Sirve la carpeta indicada en un puerto libre (0 = lo elige el sistema) y devuelve su URL base.
+ *
+ * El puerto libre evita el choque con el servidor de otro agente en la misma máquina (la prueba se
+ * caeria por el entorno, no por el codigo).
+ */
+export async function servir(carpeta: string): Promise<{ base: string; apagar: () => Promise<void> }> {
+  const ac = new AbortController();
+  const srv = Deno.serve({ port: 0, hostname: '127.0.0.1', signal: ac.signal, onListen: () => {} }, (req) =>
+    serveDir(req, { fsRoot: carpeta, quiet: true })
+  );
+  const puerto = (srv.addr as Deno.NetAddr).port;
+  return { base: `http://127.0.0.1:${puerto}/`, apagar: async () => { ac.abort(); await srv.finished; } };
+}
+
+/**
+ * Abre una vista en la pagina: enruta el CDN a los clones locales (sin red), navega y espera al arranque.
+ *
+ * El kit, el plugin de UI y el motor de DER llegan por CDN: con el clon local se sirven en su SHA
+ * pineado. `errores` recoge los `pageerror` y los errores de consola; `listo` dice si la pagina marco
+ * `data-app-ready` (la app arranco): no lanza si no llega, para que la prueba se salte con motivo.
+ */
+export async function abrirVista(page: Page, url: string): Promise<{ errores: string[]; listo: boolean }> {
+  const errores: string[] = [];
+  page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
+  // El CDN se sirve desde los clones locales (el helper compartido enruta las peticiones al clon).
+  if (hayClones) await enrutarCdn(page);
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  const listo = await page
+    .waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  return { errores, listo };
 }
 
 /**

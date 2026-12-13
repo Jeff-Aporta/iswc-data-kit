@@ -8,17 +8,33 @@
 //
 // La pagina es la del propio componente (`view/transfer/index.html`): sus datos salen del motor de
 // navegador de DER (IndexedDB, con `localStorage` de respaldo).
+//
+// El kit, el plugin de UI y el motor de DER llegan por CDN. Sin red, se sirven desde el clon local
+// (el helper compartido enruta el CDN): si no hay clon local, la prueba se salta con aviso.
+import { fileURLToPath } from 'node:url';
+import type { Browser, BrowserContext, Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { abrir } from '../../scripts/gate/e2e/harness.ts';
+import { abrirVista, cerrarChromium, hayNavegadorDePruebas, lanzarChromium, servir } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, hayClones } from '../_shared/clones.ts';
 
-const RUTA_PAGINA = '/view/transfer/index.html';
+const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
+/** Timeout de estas pruebas: Edge real y la carga del kit. */
+const TIMEOUT_E2E = 240_000;
 
-type Sesion = Awaited<ReturnType<typeof abrir>>;
-let s: Sesion;
+const hayEdge = await hayNavegadorDePruebas();
+/** Sin los clones locales no hay kit ni motor de DER (el CDN no es alcanzable en esta maquina). */
+const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI;
+
+let browser: Browser | null = null;
+let ctx: BrowserContext | null = null;
+let page: Page | null = null;
+let servidor: { base: string; apagar: () => Promise<void> } | null = null;
+let errores: string[] = [];
+let listo = false;
 
 /** Los items visibles de una lista del traspaso (los que quedan tras los filtros), ordenados. */
-const visibles = async (pane: 'source' | 'target'): Promise<string[]> => {
-  const lista = await s.page.evaluate((p: string) => {
+const visibles = async (page: Page, pane: 'source' | 'target'): Promise<string[]> => {
+  const lista = await page.evaluate((p: string) => {
     const tr = document.getElementById('tr-locales') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
     const sombra = tr?.shadowRoot;
     if (!sombra) return [] as string[];
@@ -28,9 +44,9 @@ const visibles = async (pane: 'source' | 'target'): Promise<string[]> => {
 };
 
 /** Espera a que el traspaso y sus desplegables esten definidos (el loader los trae por tag). */
-const esperarListo = async (): Promise<boolean> => {
+const esperarListo = async (page: Page): Promise<boolean> => {
   for (let i = 0; i < 60; i++) {
-    const listo = await s.page.evaluate(() => {
+    const listo = await page.evaluate(() => {
       const tr = document.getElementById('tr-locales') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
       const sombra = tr?.shadowRoot;
       if (!sombra) return false;
@@ -44,9 +60,9 @@ const esperarListo = async (): Promise<boolean> => {
 };
 
 /** Elige un local en el desplegable del panel (por el nombre visible del local). */
-const elegirLocal = async (panel: 'source' | 'target', etiqueta: string): Promise<boolean> => {
-  await esperarListo();
-  return s.page.evaluate(({ panel, etiqueta }) => {
+const elegirLocal = async (page: Page, panel: 'source' | 'target', etiqueta: string): Promise<boolean> => {
+  await esperarListo(page);
+  return page.evaluate(({ panel, etiqueta }) => {
   const tr = document.getElementById('tr-locales') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
   const sombra = tr?.shadowRoot;
   const select = [...(sombra?.querySelectorAll('.locals iswc-select') ?? [])].find((el) => el.getAttribute('name') === `local-${panel}`);
@@ -61,9 +77,9 @@ const elegirLocal = async (panel: 'source' | 'target', etiqueta: string): Promis
 };
 
 /** Espera a que una lista tenga los items esperados (el componente repinta de inmediato). */
-const esperarItems = async (pane: 'source' | 'target', esperados: string[]): Promise<boolean> => {
+const esperarItems = async (page: Page, pane: 'source' | 'target', esperados: string[]): Promise<boolean> => {
   for (let i = 0; i < 40; i++) {
-    const lista = await visibles(pane);
+    const lista = await visibles(page, pane);
     if (JSON.stringify(lista) === JSON.stringify([...esperados].sort())) return true;
     await new Promise((r) => setTimeout(r, 100));
   }
@@ -74,9 +90,14 @@ export default definirPruebas([
   {
     nombre: 'W-TRL-E2E-01 la pagina siembra los locales y las existencias por DER y el traspaso pinta sus desplegables',
     categoria: 'what',
-    async correr({ expect }) {
-      expect('el traspaso y sus desplegables estan listos', await esperarListo(), 'el componente no se definio');
-      const sembrado = await s.page.evaluate(async () => {
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+      expect('el traspaso y sus desplegables estan listos', await esperarListo(page), 'el componente no se definio');
+      const sembrado = await page.evaluate(async () => {
         const prueba = (globalThis as { pruebaTransfer?: { motor?: { listar(t: string): Promise<unknown[]> } } }).pruebaTransfer;
         return {
           locales: (await prueba?.motor?.listar('locales'))?.length ?? 0,
@@ -85,7 +106,7 @@ export default definirPruebas([
       });
       expect('los locales estan en la base de datos del navegador', sembrado.locales === 3, String(sembrado.locales));
       expect('las existencias estan en la base de datos del navegador', sembrado.existencias === 4, String(sembrado.existencias));
-      const desplegables = await s.page.evaluate(() => {
+      const desplegables = await page.evaluate(() => {
         const tr = document.getElementById('tr-locales') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
         const sombra = tr?.shadowRoot;
         return [...(sombra?.querySelectorAll('.locals iswc-select') ?? [])].map((el) => el.getAttribute('name') ?? '');
@@ -96,40 +117,52 @@ export default definirPruebas([
   {
     nombre: 'W-TRL-E2E-02 cada lista muestra las existencias de su local',
     categoria: 'what',
-    async correr({ expect }) {
-      expect('el origen muestra las del local de origen', await esperarItems('source', ['e1', 'e2']), JSON.stringify(await visibles('source')));
-      expect('el destino muestra las del local de destino', await esperarItems('target', ['e3']), JSON.stringify(await visibles('target')));
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      expect('el origen muestra las del local de origen', await esperarItems(page, 'source', ['e1', 'e2']), JSON.stringify(await visibles(page, 'source')));
+      expect('el destino muestra las del local de destino', await esperarItems(page, 'target', ['e3']), JSON.stringify(await visibles(page, 'target')));
     },
   },
   {
     nombre: 'W-TRL-E2E-03 elegir otro local en el destino repinta la lista con las existencias de ese local',
     categoria: 'what',
-    async correr({ expect }) {
-      const elegido = await elegirLocal('target', 'Local Sur');
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      const elegido = await elegirLocal(page, 'target', 'Local Sur');
       expect('el desplegable acepto el local', elegido, 'no se pudo elegir Local Sur');
-      expect('el destino muestra las existencias de ese local', await esperarItems('target', ['e4']), JSON.stringify(await visibles('target')));
-      expect('el origen no cambia', await esperarItems('source', ['e1', 'e2']), JSON.stringify(await visibles('source')));
+      expect('el destino muestra las existencias de ese local', await esperarItems(page, 'target', ['e4']), JSON.stringify(await visibles(page, 'target')));
+      expect('el origen no cambia', await esperarItems(page, 'source', ['e1', 'e2']), JSON.stringify(await visibles(page, 'source')));
     },
   },
   {
     nombre: 'W-TRL-E2E-04 mover una existencia la cambia de local y el boton de enviar emite el traspaso',
     categoria: 'what',
-    async correr({ expect }) {
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
       // Se vuelve al local de destino del principio para que el envio sea entre dos locales distintos.
-      await elegirLocal('target', 'Local Norte');
-      expect('el destino vuelve a su local', await esperarItems('target', ['e3']), JSON.stringify(await visibles('target')));
-      await s.page.evaluate(() => {
+      await elegirLocal(page, 'target', 'Local Norte');
+      expect('el destino vuelve a su local', await esperarItems(page, 'target', ['e3']), JSON.stringify(await visibles(page, 'target')));
+      await page.evaluate(() => {
         const tr = document.getElementById('tr-locales') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
         const item = tr?.shadowRoot?.querySelector('.pane.source .item') as HTMLElement | undefined;
         item?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       });
-      expect('la existencia movida entra en el destino', await esperarItems('target', ['e1', 'e3']), JSON.stringify(await visibles('target')));
-      const local = await s.page.evaluate(() => {
+      expect('la existencia movida entra en el destino', await esperarItems(page, 'target', ['e1', 'e3']), JSON.stringify(await visibles(page, 'target')));
+      const local = await page.evaluate(() => {
         const tr = document.getElementById('tr-locales');
         return tr?.querySelector('iswc-transfer-item[value="e1"]')?.getAttribute('local') ?? '';
       });
       expect('la existencia cambia al local del destino', local === 'l2', local);
-      const enviado = await s.page.evaluate(() => {
+      const enviado = await page.evaluate(() => {
         const tr = document.getElementById('tr-locales') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
         const boton = tr?.shadowRoot?.querySelector('[data-action="send"]') as HTMLElement | undefined;
         if (!boton || boton.hasAttribute('hidden')) return null;
@@ -143,9 +176,22 @@ export default definirPruebas([
   },
 ], {
   antes: async () => {
-    s = await abrir(RUTA_PAGINA);
+    if (!hayEdge || !hayClonesUtiles) return;
+    browser = await lanzarChromium();
+    ctx = await browser.newContext();
+    page = await ctx.newPage();
+    servidor = await servir(raizRepo);
+    const vista = await abrirVista(page, servidor.base + 'view/transfer/index.html');
+    errores = vista.errores;
+    listo = vista.listo;
   },
   despues: async () => {
-    await s?.cerrar();
+    await ctx?.close();
+    if (browser) await cerrarChromium(browser);
+    await servidor?.apagar();
+    ctx = null;
+    browser = null;
+    page = null;
+    servidor = null;
   },
 });

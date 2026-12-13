@@ -22,7 +22,6 @@
  * crea; credenciales fuera del repo (falta = salto con motivo).
  */
 import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
-import { chromium } from 'playwright';
 import { type CredencialesMiniMax, crearGeneradorMiniMax } from './minimax.ts';
 
 /** Edge del sistema: Stagehand buscaría el Chrome del usuario si no se le da ruta (regla: siempre Edge). */
@@ -39,6 +38,20 @@ type Pagina = {
   evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>;
   on(evento: string, fn: (m: { type(): string; text(): string }) => void): void;
 };
+
+/**
+ * Un navegador que muere (el OOM killer de una máquina cargada) suelta el CDP: el rechazo sin capturar tumba
+ * el proceso del archivo de pruebas y el runner se queda sin reporte. Esos rechazos se ignoran (el fallo de
+ * verdad lo ve la prueba que estaba corriendo).
+ */
+globalThis.addEventListener('unhandledrejection', (event) => {
+  const motivo = (event as PromiseRejectionEvent).reason;
+  const texto = String(motivo instanceof Error ? motivo.message : motivo ?? '');
+  if (/CDP connection closed|Unexpected EOF|Target closed|WebSocket/i.test(texto)) {
+    event.preventDefault();
+    console.log(`[harness] el navegador se cerró (${texto.slice(0, 140)})`);
+  }
+});
 
 /**
  * ¿El CDN del kit lo sirve un ESPEJO LOCAL (resuelve a 127.0.0.1)? Entonces el navegador necesita la
@@ -64,44 +77,58 @@ const esEspejoLocal = async (): Promise<boolean> => {
 export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesMiniMax } = {}) {
   const base = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
   const args = (await esEspejoLocal()) ? ['--ignore-certificate-errors'] : [];
-  const headless = Deno.env.get('E2E_HEADLESS') !== 'false';
-  // El gate NO usa act()/extract(): opera la pagina con sus utilidades (que atraviesan shadow roots).
-  // Por eso el navegador es el de Playwright (como el resto de las cajas negras) y Stagehand solo se
-  // adjunta cuando hay LLM. Stagehand 4.1 inicializa un cliente de modelo al arrancar: en una maquina
-  // sin salida a Internet se queda 60 s esperando y la caja negra queda ROJA por el entorno, no por el
-  // codigo. Con `llm`, el modelo es MiniMax con la clave de dev-token.json.
-  const navegador = opciones.llm
-    ? await localBrowser.launch({ headless, executablePath: rutaEdge(), args })
-    : await chromium.launch({ headless, executablePath: rutaEdge(), args });
-  const stagehand = opciones.llm
-    ? await Stagehand.create({
-      browser: navegador,
-      model: { generate: crearGeneradorMiniMax(opciones.llm) },
-      domSettleTimeoutMs: 600,
-    } as Parameters<typeof Stagehand.create>[0])
-    : undefined;
-  // Playwright abre el navegador SIN contexto ni pagina: se crean si no hay.
-  const contexto = 'contexts' in navegador
-    ? (navegador.contexts()[0] ?? await navegador.newContext())
-    : navegador.context;
-  const paginas = contexto.pages();
-  if (!paginas.length) paginas.push(await contexto.newPage());
-  const [page] = paginas as unknown as Pagina[];
-  if (!page) throw new Error('harness: el navegador no abrió página');
-  const errores: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
-  await page.goto(new URL(ruta, base).href, { waitUntil: 'load' });
-  // La app marca `data-app-ready` al terminar el arranque (o a los 6 s por su watchdog).
-  await esperar(page, () => document.documentElement.hasAttribute('data-app-ready'), 15_000);
-  return {
-    page,
-    stagehand,
-    errores: () => [...errores],
-    cerrar: async () => {
-      await stagehand?.close?.().catch(() => {});
-      await navegador.close().catch(() => {});
-    },
-  };
+  let ultimoError: unknown = null;
+  // Reintentos: en una máquina cargada el navegador puede morir al arrancar (el OOM killer lo mata o el
+  // arranque se agota). Es una carrera del entorno, no del código: se reintenta y, si sigue, se lo dice.
+  for (let intento = 1; intento <= INTENTOS_ARRANQUE; intento++) {
+    try {
+      return await abrirUna(ruta, base, args, opciones);
+    } catch (e) {
+      ultimoError = e;
+      console.log(`[harness] el navegador no arrancó (intento ${intento} de ${INTENTOS_ARRANQUE}): ${String(e instanceof Error ? e.message : e).slice(0, 160)}`);
+      if (intento < INTENTOS_ARRANQUE) await new Promise((r) => setTimeout(r, 3000));
+    }
+  }
+  throw ultimoError instanceof Error ? ultimoError : new Error(String(ultimoError));
+}
+
+/** Cuántos intentos de arranque del navegador (la máquina puede estar cargada: el navegador muere al arrancar). */
+const INTENTOS_ARRANQUE = 3;
+
+async function abrirUna(ruta: string, base: string, args: string[], opciones: { llm?: CredencialesMiniMax }): Promise<{ page: Pagina; stagehand: unknown; errores: () => string[]; cerrar: () => Promise<void> }> {
+  let abierto: Awaited<ReturnType<typeof localBrowser.launch>> | null = null;
+  try {
+    const browser = await localBrowser.launch({ headless: Deno.env.get('E2E_HEADLESS') !== 'false', executablePath: rutaEdge(), args });
+    abierto = browser;
+    // Stagehand 4.1 exige adjuntar el navegador antes de usar su contexto. Sin modelo por defecto: el gate
+    // no usa act()/extract(); con `llm`, el modelo es MiniMax con la clave de dev-token.json.
+    const stagehand = await Stagehand.create({
+      browser,
+      ...(opciones.llm ? { model: { generate: crearGeneradorMiniMax(opciones.llm) }, domSettleTimeoutMs: 600 } : {}),
+    } as Parameters<typeof Stagehand.create>[0]);
+    const [page] = (await browser.context.pages()) as unknown as Pagina[];
+    if (!page) throw new Error('harness: el navegador no abrió página');
+    const errores: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
+    await page.goto(new URL(ruta, base).href, { waitUntil: 'load' });
+    // La app marca `data-app-ready` al terminar el arranque (o a los 6 s por su watchdog).
+    await esperar(page, () => document.documentElement.hasAttribute('data-app-ready'), 15_000);
+    return {
+      page,
+      stagehand,
+      errores: () => [...errores],
+      cerrar: async () => {
+        await stagehand.close?.().catch(() => {});
+        await browser.close().catch(() => {});
+      },
+    };
+  } catch (e) {
+    // El fallo más común en una máquina con proxy: el proxy se traga el CDP de 127.0.0.1 y el arranque
+    // se agota. El mensaje lo dice, porque el de Stagehand no lo dice.
+    await abierto?.close().catch(() => {});
+    const texto = String(e instanceof Error ? e.message : e).slice(0, 160);
+    throw new Error(`harness: no se pudo abrir el navegador (${texto}). Si la máquina tiene proxy, el CDP de 127.0.0.1 lo traga: los e2e se arrancan sin proxy (env -u http_proxy -u https_proxy) o con NO_PROXY=127.0.0.1,localhost`);
+  }
 }
 
 /** Sondea `cond` en la página hasta que sea verdadera (timeout en ms). */

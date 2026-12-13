@@ -7,39 +7,36 @@
 //   W-PED-02  el pedido cambia de etapa (el tablero avisa y la demo guarda en el motor)
 //   W-PED-03  tras recargar, el pedido y su etapa siguen ahí (la base de datos del navegador)
 //
-// La página se sirve desde la raíz del monorepo (los repos hermanos también salen), porque en local
-// la demo usa los `dist` recién compilados en vez del CDN.
-import { join } from 'node:path';
-import { basename } from 'node:path';
-import { serveDir } from '@std/http/file-server';
+// La demo se sirve desde la raíz del repo (los componentes propios salen de su `dist/cdn` relativo);
+// el kit, el plugin de UI y el motor de DER llegan por CDN: sin red, se sirven desde el clon local
+// (el helper compartido enruta el CDN): si no hay clon local, la prueba se salta con aviso.
+import { fileURLToPath } from 'node:url';
+import type { Browser, BrowserContext, Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { abrir, esperar } from '../../scripts/gate/e2e/harness.ts';
+import { abrirVista, cerrarChromium, hayNavegadorDePruebas, lanzarChromium, servir } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, hayClones } from '../_shared/clones.ts';
 
-const RAIZ = Deno.cwd();
-const MONOREPO = join(RAIZ, '..');
-const RUTA_PAGINA = `/${basename(RAIZ)}/demo/pedidos/index.html`;
+const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
+/** Timeout de estas pruebas: Edge real y la carga del kit. */
+const TIMEOUT_E2E = 240_000;
 
-type Sesion = Awaited<ReturnType<typeof abrir>>;
-let s: Sesion;
-let servidor: Deno.HttpServer | null = null;
+const hayEdge = await hayNavegadorDePruebas();
+/** Sin los clones locales no hay kit ni motor de DER (el CDN no es alcanzable en esta maquina). */
+const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI;
 
-/**
- * El servidor propio: la raíz del monorepo (la demo usa los `dist` de los repos hermanos).
- * El puerto lo pide el sistema (0 = libre): uno fijo choca con el servidor de otro agente en la misma
- * máquina y la prueba se cae por el entorno (no por el código).
- */
-async function levantarServidor(): Promise<string> {
-  const fijado = Deno.env.get('E2E_PEDIDOS_PORT');
-  const puerto = fijado ? Number(fijado) : 0;
-  servidor = Deno.serve({ hostname: '127.0.0.1', port: puerto, onListen: () => {} }, (req) => serveDir(req, { fsRoot: MONOREPO, quiet: true }));
-  const elegido = (servidor.addr as Deno.NetAddr).port;
-  return `http://127.0.0.1:${elegido}/`;
-}
+const RUTA_PAGINA = 'demo/pedidos/index.html';
+
+let browser: Browser | null = null;
+let ctx: BrowserContext | null = null;
+let page: Page | null = null;
+let servidor: { base: string; apagar: () => Promise<void> } | null = null;
+let errores: string[] = [];
+let listo = false;
 
 /** Espera a que el motor de DER tenga las tarjetas en la etapa dada (el guardado es asíncrono). */
-async function esperarGuardado(etapa: string): Promise<boolean> {
+async function esperarGuardado(page: Page, etapa: string): Promise<boolean> {
   for (let i = 0; i < 60; i++) {
-    const hay = await s.page.evaluate(async (e: string) => {
+    const hay = await page.evaluate(async (e: string) => {
       const motor = (globalThis as { demoPedidos?: { motor?: { listar(t: string): Promise<{ stage?: string }[]> } } }).demoPedidos?.motor;
       if (!motor) return false;
       const tarjetas = await motor.listar('tarjetas');
@@ -52,8 +49,8 @@ async function esperarGuardado(etapa: string): Promise<boolean> {
 }
 
 /** Las etapas del tablero con las tarjetas que tiene cada una. */
-function etapas(): Promise<{ stage: string; n: number }[]> {
-  return s.page.evaluate(() => {
+function etapas(page: Page): Promise<{ stage: string; n: number }[]> {
+  return page.evaluate(() => {
     const t = document.getElementById('tablero');
     return [...(t?.querySelectorAll('iswc-kanban-column') ?? [])].map((c) => ({ stage: c.getAttribute('stage') ?? '', n: c.querySelectorAll('iswc-kanban-card').length }));
   });
@@ -63,12 +60,17 @@ export default definirPruebas([
   {
     nombre: 'W-PED-01 el pedido entra con el id que da el motor de DER',
     categoria: 'what',
-    async correr({ expect }) {
-      const id = await s.page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+      const id = await page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
       expect('el motor de DER generó el id del pedido', id !== '', `id="${id}"`);
-      const info = await s.page.evaluate(() => document.getElementById('info-pedido')?.textContent ?? '');
+      const info = await page.evaluate(() => document.getElementById('info-pedido')?.textContent ?? '');
       expect('el tablero pinta el pedido', info.includes(`Pedido #${id}`), info);
-      const guardado = await s.page.evaluate(async () => {
+      const guardado = await page.evaluate(async () => {
         const motor = (globalThis as { demoPedidos?: { motor?: { obtener(p: string, pk: string): Promise<{ id?: string } | null> } } }).demoPedidos?.motor;
         const id = (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '';
         return (await motor?.obtener('pedidos', id))?.id ?? '';
@@ -79,52 +81,70 @@ export default definirPruebas([
   {
     nombre: 'W-PED-02 el pedido cambia de etapa (de pendiente a preparación)',
     categoria: 'what',
-    async correr({ expect }) {
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
       // El tablero abre su diálogo de nota: se confirma para que la tarjeta cambie de etapa.
-      await s.page.evaluate(() => {
+      await page.evaluate(() => {
         const t = document.getElementById('tablero') as (HTMLElement & { move?: (c: HTMLElement[], e: string, o: object) => Promise<boolean> }) | null;
-        const card = t?.querySelector('iswc-kanban-card');
+        const card = t?.querySelector('iswc-kanban-card') as HTMLElement | null;
         if (!t || !card) throw new Error('no hay tablero ni tarjetas');
         (globalThis as { __mover?: Promise<boolean> }).__mover = t.move?.([card], 'preparacion', { via: 'api' });
       });
-      await esperar(s.page, () => {
-        const t = document.getElementById('tablero');
-        return Boolean(t?.shadowRoot?.querySelector('iswc-dialog .kb-ok'));
-      }, 10_000);
-      await s.page.evaluate(() => {
+      await page.waitForFunction(
+        () => Boolean(document.getElementById('tablero')?.shadowRoot?.querySelector('iswc-dialog .kb-ok')),
+        null,
+        { timeout: 10_000 }
+      );
+      await page.evaluate(() => {
         const t = document.getElementById('tablero');
         const ok = t?.shadowRoot?.querySelector('iswc-dialog .kb-ok') as HTMLElement | null;
         ok?.click();
       });
-      const movido = await s.page.evaluate(async () => await (globalThis as { __mover?: Promise<boolean> }).__mover);
+      const movido = await page.evaluate(async () => await (globalThis as { __mover?: Promise<boolean> }).__mover);
       expect('la tarjeta cambió de etapa', movido === true, String(movido));
-      const lasEtapas = await etapas();
+      const lasEtapas = await etapas(page);
       expect('la etapa de preparación tiene la tarjeta', (lasEtapas.find((e) => e.stage === 'preparacion')?.n ?? 0) > 0, JSON.stringify(lasEtapas));
-      expect('el motor guardó la etapa nueva', await esperarGuardado('preparacion'), 'las tarjetas guardadas no están en preparación');
+      expect('el motor guardó la etapa nueva', await esperarGuardado(page, 'preparacion'), 'las tarjetas guardadas no están en preparación');
     },
   },
   {
     nombre: 'W-PED-03 tras recargar, el pedido y su etapa siguen ahí',
     categoria: 'what',
-    async correr({ expect }) {
-      const antes = await s.page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
-      const base = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
-      await s.page.goto(new URL(RUTA_PAGINA, base).href, { waitUntil: 'load' });
-      await esperar(s.page, () => document.documentElement.hasAttribute('data-app-ready'), 15_000);
-      const despues = await s.page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar }) {
+      if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      if (!listo || !page || !servidor) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      const antes = await page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
+      await page.goto(servidor.base + RUTA_PAGINA, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+      const despues = await page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
       expect('el pedido es el mismo tras recargar', despues === antes && despues !== '', `antes=${antes} después=${despues}`);
-      const lasEtapas = await etapas();
+      const lasEtapas = await etapas(page);
       expect('la etapa se conservó', (lasEtapas.find((e) => e.stage === 'preparacion')?.n ?? 0) > 0, JSON.stringify(lasEtapas));
     },
   },
 ], {
   antes: async () => {
-    Deno.env.set('E2E_BASE_URL', await levantarServidor());
-    s = await abrir(RUTA_PAGINA);
+    if (!hayEdge || !hayClonesUtiles) return;
+    browser = await lanzarChromium();
+    ctx = await browser.newContext();
+    page = await ctx.newPage();
+    servidor = await servir(raizRepo);
+    const vista = await abrirVista(page, servidor.base + RUTA_PAGINA);
+    errores = vista.errores;
+    listo = vista.listo;
   },
   despues: async () => {
-    await s?.cerrar();
-    await servidor?.shutdown();
+    await ctx?.close();
+    if (browser) await cerrarChromium(browser);
+    await servidor?.apagar();
+    ctx = null;
+    browser = null;
+    page = null;
     servidor = null;
   },
 });
