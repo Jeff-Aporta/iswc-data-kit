@@ -1,0 +1,87 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-audit-trail",
+  "category": "data",
+  "title": "&lt;iswc-audit-trail&gt;",
+  "titleHtml": false,
+  "description": "La trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local, con los filtros por local, por usuario y por acción.",
+  "storageKey": "docs-iswc-audit-trail",
+  "events": [
+    {
+      "name": "iswc-audit-trail-filtro",
+      "detail": "{ local: string, usuario: string, accion: string, visibles: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-audit-trail-movimiento",
+      "detail": "{ id: string, movimiento: AuditMovimiento, abierto: boolean }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": "La trazabilidad de los movimientos: cada uno con su actor, su fecha, su acción y su local, y al desplegarlo, el cambio de cada campo. Los filtros son por local, por usuario y por acción.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-audit-trail id=\"t\" titulo=\"Auditoría del local\"></iswc-audit-trail>"
+          ],
+          "target": "#t",
+          "controls": [
+            {
+              "control": "json",
+              "prop": "props:movimientos",
+              "label": "movimientos",
+              "default": "[\n  {\n    \"id\": \"m1\",\n    \"ts\": \"2026-12-01T10:00:00.000Z\",\n    \"usuario\": \"Ana Torres\",\n    \"accion\": \"editó\",\n    \"entidad\": \"Pedido A-1042\",\n    \"local\": \"Local centro\",\n    \"cambios\": [\n      { \"campo\": \"total\", \"antes\": \"100\", \"despues\": \"120\" },\n      { \"campo\": \"estado\", \"antes\": \"abierto\", \"despues\": \"cerrado\" }\n    ]\n  },\n  {\n    \"id\": \"m2\",\n    \"ts\": \"2026-12-01T12:30:00.000Z\",\n    \"usuario\": \"Luis Bongarí\",\n    \"accion\": \"creó\",\n    \"entidad\": \"Producto Pan de queso\",\n    \"local\": \"Local norte\",\n    \"cambios\": [\n      { \"campo\": \"precio\", \"antes\": \"\", \"despues\": \"3200\" }\n    ]\n  },\n  {\n    \"id\": \"m3\",\n    \"ts\": \"2026-12-02T09:15:00.000Z\",\n    \"usuario\": \"Ana Torres\",\n    \"accion\": \"eliminó\",\n    \"entidad\": \"Descuento Fin de semana\",\n    \"local\": \"Local centro\",\n    \"cambios\": []\n  }\n]"
+            },
+            {
+              "control": "text",
+              "prop": "attr:titulo",
+              "label": "titulo",
+              "default": "Auditoría del local"
+            },
+            {
+              "control": "json",
+              "prop": "props:locales",
+              "label": "locales",
+              "default": "[\"Local centro\",\"Local norte\"]"
+            },
+            {
+              "control": "text",
+              "prop": "attr:filtro-local",
+              "label": "filtro-local"
+            }
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>La pantalla de auditoría: qué cambió en los datos, quién lo tocó y desde qué local.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>El log técnico de un proceso: <code class=\"code\">iswc-trace-log</code>.</iswc-callout>"
+        },
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-audit-trail id=\"v\" titulo=\"Movimientos de un solo local\"></iswc-audit-trail>"
+          ],
+          "target": "#v",
+          "controls": [
+            {
+              "control": "json",
+              "prop": "props:movimientos",
+              "label": "movimientos",
+              "default": "[\n  {\n    \"id\": \"m1\",\n    \"ts\": \"2026-12-01T10:00:00.000Z\",\n    \"usuario\": \"Ana Torres\",\n    \"accion\": \"editó\",\n    \"entidad\": \"Pedido A-1042\",\n    \"local\": \"Local centro\",\n    \"cambios\": [\n      { \"campo\": \"total\", \"antes\": \"100\", \"despues\": \"120\" }\n    ]\n  },\n  {\n    \"id\": \"m2\",\n    \"ts\": \"2026-12-01T12:30:00.000Z\",\n    \"usuario\": \"Luis Bongarí\",\n    \"accion\": \"creó\",\n    \"entidad\": \"Producto Pan de queso\",\n    \"local\": \"Local norte\",\n    \"cambios\": [\n      { \"campo\": \"precio\", \"antes\": \"\", \"despues\": \"3200\" }\n    ]\n  }\n]"
+            },
+            {
+              "control": "text",
+              "prop": "attr:filtro-local",
+              "label": "filtro-local",
+              "default": "Local centro"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
