@@ -28,6 +28,7 @@ sus estados y variantes, con los datos sembrados por el motor de navegador de DE
 | --- | --- | --- |
 | [`view/kanban/index.html`](../../view/kanban/index.html) | `iswc-kanban` + `iswc-kanban-card` | la comanda: sus ítems con la nota de cocción y el bloqueo por grupo (la tarjeta no avanza si su grupo no está completo) |
 | [`view/trace-log/index.html`](../../view/trace-log/index.html) | `iswc-trace-log` | la bitácora de webhooks: el estado HTTP de cada llamada, su carga útil y su resultado |
+| [`view/report-filters/index.html`](../../view/report-filters/index.html) | `iswc-report-filters` | la barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, y el conjunto de filtros aplicados |
 
 ## El contrato que comparten
 

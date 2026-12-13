@@ -1,0 +1,103 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-report-filters",
+  "category": "data",
+  "title": "&lt;iswc-report-filters&gt;",
+  "titleHtml": false,
+  "description": "Barra de filtros de los reportes: rango de fechas, local, canal, usuario y turno. Emite el conjunto de filtros aplicados.",
+  "storageKey": "docs-iswc-report-filters",
+  "events": [
+    {
+      "name": "iswc-report-filters-change",
+      "detail": "{ rango, periodo, local, canal, usuario, turno, filtros, aplicados, resumen }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": "El filtro común de los reportes: el periodo (con su rango), el local, el canal, el usuario y el turno. Cada cambio emite el conjunto de filtros aplicados.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-report-filters id=\"f\" periodo=\"30d\" locales=\"l1,l2,l3\" local-labels=\"Local Centro,Local Norte,Local Sur\" canales=\"pos,web\" canal-labels=\"Punto de venta,Web\" turnos=\"manana,tarde\" turno-labels=\"Mañana,Tarde\"></iswc-report-filters>"
+          ],
+          "target": "#f",
+          "controls": [
+            {
+              "control": "select",
+              "prop": "attr:periodo",
+              "label": "periodo",
+              "options": [
+                "hoy",
+                "7d",
+                "30d",
+                "mes",
+                "anio",
+                "personal"
+              ],
+              "default": "30d"
+            },
+            {
+              "control": "text",
+              "prop": "attr:locales",
+              "label": "locales"
+            },
+            {
+              "control": "text",
+              "prop": "attr:local-labels",
+              "label": "local-labels"
+            },
+            {
+              "control": "text",
+              "prop": "attr:canales",
+              "label": "canales"
+            },
+            {
+              "control": "text",
+              "prop": "attr:turnos",
+              "label": "turnos"
+            }
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>El filtro común de una pantalla de reportes: el rango, el local, el canal, el usuario y el turno.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>Los filtros de una tabla: <code class=\"code\">iswc-data-grid</code>.</iswc-callout>"
+        },
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-report-filters id=\"g\" titulo=\"Filtros del cierre\" periodo=\"hoy\" usuarios=\"u1,u2\" usuario-labels=\"Ana,Beto\" valores=\"usuario=u1\"></iswc-report-filters>"
+          ],
+          "target": "#g",
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:titulo",
+              "label": "titulo",
+              "default": "Filtros del cierre"
+            },
+            {
+              "control": "text",
+              "prop": "attr:usuarios",
+              "label": "usuarios"
+            },
+            {
+              "control": "text",
+              "prop": "attr:usuario-labels",
+              "label": "usuario-labels"
+            },
+            {
+              "control": "text",
+              "prop": "attr:valores",
+              "label": "valores",
+              "default": "usuario=u1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

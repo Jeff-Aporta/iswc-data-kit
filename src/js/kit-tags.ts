@@ -37,7 +37,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-heatmap', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-pie-chart', 'iswc-polar-area-chart', 'iswc-radar-chart', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-treemap', 'iswc-waterfall-chart'];
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-report-filters', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-heatmap', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-pie-chart', 'iswc-polar-area-chart', 'iswc-radar-chart', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-treemap', 'iswc-waterfall-chart'];
 
 /**
  * Componentes por vista del plugin.
@@ -124,6 +124,7 @@ export const RUTAS: Record<string, string> = {
   'iswc-kanban': 'js/components/iswdt/data/kanban',
   'iswc-meta-list': 'js/components/iswdt/data/meta-list',
   'iswc-pivot-table': 'js/components/iswdt/data/pivot-table',
+  'iswc-report-filters': 'js/components/iswdt/data/report-filters',
   'iswc-spreadsheet': 'js/components/iswdt/data/spreadsheet',
   'iswc-stat-group': 'js/components/iswdt/data/stat-group',
   'iswc-stat': 'js/components/iswdt/data/stat',

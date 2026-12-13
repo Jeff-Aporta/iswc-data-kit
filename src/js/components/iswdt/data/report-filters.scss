@@ -1,0 +1,45 @@
+@use 'kit' as *;
+/* <iswc-report-filters> — barra de filtros de los reportes: el periodo, el rango y una dimensión por cada una. */
+:host {
+  --_radio: var(--iswc-report-filters-radius, 0.75em);
+  --_borde: var(--iswc-report-filters-border, var(--iswc-border));
+  --_gap: var(--iswc-report-filters-gap, 0.75em);
+  display: block;
+  min-width: 0;
+  font-family: var(--iswc-sans, inherit);
+  color: var(--iswc-text);
+}
+
+:host([hidden]) { @include oculto; }
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--_gap);
+  padding: 0.75em;
+  border: 0.0625em solid var(--_borde);
+  border-radius: var(--_radio);
+  background: var(--iswc-bg-elev);
+}
+
+.campo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5em;
+}
+
+.limpiar { margin-inline-start: auto; }
+
+.resumen {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--iswc-text-soft);
+}
+
+@media (max-width: 40em) {
+  .barra { gap: 0.5em; padding: 0.6em; }
+  .limpiar { margin-inline-start: 0; }
+}

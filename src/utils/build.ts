@@ -63,6 +63,8 @@ const opts = {
     { archivo: 'demo/estudio/edit.html', ...PAGINAS_ESTUDIO },
     // La pagina de prueba del componente (aislada, con sus datos sembrados por el motor de DER).
     { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
+    // La pagina de prueba de la barra de filtros (los locales, los canales, los usuarios y los turnos, por DER).
+    { archivo: 'view/report-filters/index.html', kit: [...SHELL_CRITICO], app: ['iswc-report-filters', MODULO_ARRANQUE] },
     { archivo: 'demo/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
   ],
   // El DER del navegador (IndexedDB/localStorage) entra por CDN con su SHA: las paginas que siembran datos

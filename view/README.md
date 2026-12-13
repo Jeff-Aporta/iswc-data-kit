@@ -24,6 +24,7 @@ del componente.
 | `iswc-transfer` (+ `iswc-transfer-item`) | [`transfer/index.html`](transfer/index.html) | El traspaso con los filtros por turno y por tipo de movimiento, y el traspaso entre locales (origen y destino en locales distintos). |
 | `iswc-kanban` (+ `iswc-kanban-card`) | [`kanban/index.html`](kanban/index.html) | La comanda del tablero: los ítems con su nota de cocción y el bloqueo por grupo. |
 | `iswc-trace-log` | [`trace-log/index.html`](trace-log/index.html) | La bitácora de webhooks: el estado HTTP de cada llamada, su carga útil y su resultado. |
+| `iswc-report-filters` | [`report-filters/index.html`](report-filters/index.html) | La barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, con el conjunto de filtros aplicados. |
 
 Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
 el DER del navegador por CDN con su SHA (`@der/navegador`).
