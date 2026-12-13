@@ -38,3 +38,14 @@ del componente.
 | `iswc-stock-level` | [`stock-level/index.html`](stock-level/index.html) | El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado (bajo, en alerta o correcto). |
 Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
 el DER del navegador por CDN con su SHA (`@der/navegador`).
+
+## El pie de tema y paleta
+
+Todas las páginas de `view/` y de `demo/` terminan con el mismo pie: el selector de paleta y el conmutador de
+modo (los del plugin de UI del kit, que pide el loader por tag). El pie vive en UNA plantilla
+(`src/partials/pie-tema.html`) y lo inyecta `deno task build` en cada página (idempotente, entre las marcas
+`pie-tema: inicio` y `pie-tema: fin`): nadie lo escribe a mano.
+
+Con el pie, la página cambia de verdad de paleta y de modo: los colores salen de los tokens `--iswc-*` y el
+`<html>` lleva `data-palette` y `data-theme`. Para comprobarlo, `agents/scripts/auditoria-tema.mjs` (audita
+`view/` y `demo/` y avisa de los tags que no reaccionan o que quedan sin definir).
