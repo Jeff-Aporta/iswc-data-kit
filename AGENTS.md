@@ -118,6 +118,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [trace-log](src/js/components/iswdt/data/trace-log.md) — tag: iswc-trace-log
 - [recipe-editor](src/js/components/iswdt/data/recipe-editor.md) — tag: iswc-recipe-editor
 - [report-filters](src/js/components/iswdt/data/report-filters.md) — tag: iswc-report-filters
+- [stock-level](src/js/components/iswdt/data/stock-level.md) — tag: iswc-stock-level
 - [transfer-item](src/js/components/iswdt/data/transfer-item.md) — tag: iswc-transfer-item
 - [transfer](src/js/components/iswdt/data/transfer.md) — tag: iswc-transfer
 - [unit-converter](src/js/components/iswdt/data/unit-converter.md) — tag: iswc-unit-converter
@@ -139,6 +140,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/report-filters/README.md) — Vista `report-filters` — la barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno
 - [README](view/recipe-editor/README.md) — Vista `recipe-editor` — el escandallo de la receta: los insumos, el rendimiento, el costo y el margen
 - [README](view/unit-converter/README.md) — Vista `unit-converter` — el convertidor de unidades: las unidades del insumo y el rendimiento de la receta
+- [README](view/stock-level/README.md) — Vista `stock-level` — el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación

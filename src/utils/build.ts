@@ -65,6 +65,8 @@ const opts = {
     { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
     // La pagina de prueba de la barra de filtros (los locales, los canales, los usuarios y los turnos, por DER).
     { archivo: 'view/report-filters/index.html', kit: [...SHELL_CRITICO], app: ['iswc-report-filters', MODULO_ARRANQUE] },
+    // La pagina de prueba del nivel de stock (los niveles de los insumos, por DER).
+    { archivo: 'view/stock-level/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stock-level', MODULO_ARRANQUE] },
     { archivo: 'demo/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
     // La pagina de prueba del convertidor de unidades (las unidades del insumo y el rendimiento de la receta).
     { archivo: 'view/unit-converter/index.html', kit: [...SHELL_CRITICO], app: ['iswc-unit-converter', MODULO_ARRANQUE] },

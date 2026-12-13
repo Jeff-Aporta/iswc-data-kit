@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-stock-level · el nivel de stock de un insumo</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/props-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-J4XB6HN5.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stock-level.min.mjs?v=k3t83o">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=uhgghx">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=acyzli"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; white-space: pre-wrap; }
+  .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
+</style>
+<script type="module">
+  // El watchdog: si el kit o el DER no cargan (esta maquina sin red hacia el CDN), la pagina se marca igual.
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 8000);
+
+  // El componente de la vista (el nivel de stock): el loader del kit lo trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=uhgghx');
+  await L.load(...KIT_TAGS, ...APP_TAGS);
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pinado (los niveles de stock de los insumos). El import es dinamico: si el CDN
+  // no responde, la pagina se marca igual (no es un fallo del componente).
+  let crearMotorNavegador = null;
+  try {
+    ({ crearMotorNavegador } = await import('@der/navegador'));
+  } catch (error) {
+    console.warn('stock-level: el motor de DER no se pudo cargar', error);
+  }
+
+  const STOCK = {
+    plural: 'stock',
+    singular: 'stock',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        insumo: { type: 'string', length: 80 },
+        cantidad: { type: 'float' },
+        minimo: { type: 'float' },
+        alerta: { type: 'float' },
+        unidad: { type: 'string', length: 20 },
+        decimales: { type: 'int' },
+      },
+    },
+  };
+
+  // Los cinco casos: por debajo del minimo, en alerta, correcto, sin existencias y sin minimo ni aviso.
+  const SEMILLA = [
+    { id: 's1', insumo: 'Harina', cantidad: 3, minimo: 5, alerta: 10, unidad: 'kg', decimales: 0 },
+    { id: 's2', insumo: 'Azúcar', cantidad: 12.5, minimo: 5, alerta: 20, unidad: 'kg', decimales: 1 },
+    { id: 's3', insumo: 'Aceite', cantidad: 40, minimo: 10, alerta: 25, unidad: 'L', decimales: 0 },
+    { id: 's4', insumo: 'Sal', cantidad: 0, minimo: 2, alerta: 5, unidad: 'kg', decimales: 0 },
+    { id: 's5', insumo: 'Canela', cantidad: 8, minimo: 0, alerta: 0, unidad: 'kg', decimales: 0 },
+  ];
+
+  const motor = crearMotorNavegador ? crearMotorNavegador({ base: 'iswc-prueba-stock-level', entidades: [STOCK] }) : null;
+  if (motor) await motor.abrir();
+  const filas = [];
+  if (motor) {
+    const guardadas = await motor.listar('stock');
+    if (!guardadas.length) for (const fila of SEMILLA) await motor.insertar('stock', fila);
+    filas.push(...(await motor.listar('stock')));
+  }
+  globalThis.pruebaStockLevel = { motor, filas, cambios: [] };
+
+  /** El componente de un nivel: sus atributos salen de la fila de la base de datos. */
+  const nivel = (fila) => {
+    const el = document.createElement('iswc-stock-level');
+    el.id = `sl-${fila.id}`;
+    el.setAttribute('etiqueta', fila.insumo ?? '');
+    el.setAttribute('cantidad', String(fila.cantidad ?? 0));
+    el.setAttribute('minimo', String(fila.minimo ?? 0));
+    el.setAttribute('alerta', String(fila.alerta ?? 0));
+    el.setAttribute('unidad', fila.unidad ?? '');
+    el.setAttribute('decimales', String(fila.decimales ?? 0));
+    // El aviso se escucha al crear el componente: asi tambien se recoge la primera emision.
+    el.addEventListener('iswc-stock-level-change', (ev) => {
+      globalThis.pruebaStockLevel.cambios.push({ id: el.id, detalle: ev.detail });
+      const registro = document.getElementById('log');
+      if (registro) registro.textContent = `${el.id} ${JSON.stringify(ev.detail)}\n${registro.textContent}`.slice(0, 4000);
+    });
+    return el;
+  };
+
+  // 1) Todos los estados a la vez: los cinco niveles de la base de datos.
+  const todos = document.getElementById('c-todos');
+  for (const fila of filas) todos.appendChild(nivel(fila));
+
+  // 2) Un nivel con decimales y otro sin minimo ni aviso (la barra sin marcas).
+  const sueltos = document.getElementById('c-sueltos');
+  for (const id of ['s2', 's5']) {
+    const fila = filas.find((f) => f.id === id);
+    if (fila) sueltos.appendChild(nivel(fila));
+  }
+
+  clearTimeout(watchdog);
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <section>
+      <h2>Los cinco niveles: bajo, en alerta, correcto, sin existencias y sin mínimo</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): los niveles de stock de los insumos. Cada cambio emite el nivel con su estado.</p>
+      <div id="c-todos" class="dos"></div>
+    </section>
+    <section>
+      <h2>Con decimales y sin marcas</h2>
+      <p class="nota">El azúcar con un decimal y la canela sin mínimo ni aviso (la barra sin marcas).</p>
+      <div id="c-sueltos" class="dos"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -29,6 +29,7 @@ del componente.
 | `iswc-warehouse-tree` | [`warehouse-tree/index.html`](warehouse-tree/index.html) | El arbol de bodegas: la jerarquia, las existencias de cada bodega y el traspaso entre bodegas. |
 | `iswc-trace-log` | [`trace-log/index.html`](trace-log/index.html) | La bitácora de webhooks: el estado HTTP de cada llamada, su carga útil y su resultado. |
 | `iswc-report-filters` | [`report-filters/index.html`](report-filters/index.html) | La barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, con el conjunto de filtros aplicados. |
+| `iswc-stock-level` | [`stock-level/index.html`](stock-level/index.html) | El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado (bajo, en alerta o correcto). |
 
 Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
 el DER del navegador por CDN con su SHA (`@der/navegador`).

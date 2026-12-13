@@ -28,6 +28,10 @@
     "file": "../src/js/components/iswdt/data/report-filters.json?v=4c533a8d"
   },
   {
+    "tag": "iswc-stock-level",
+    "file": "../src/js/components/iswdt/data/stock-level.json?v=53170b00"
+  },
+  {
     "tag": "iswc-pivot-table",
     "file": "../src/js/components/iswdt/data/pivot-table.json?v=956853ae"
   },
