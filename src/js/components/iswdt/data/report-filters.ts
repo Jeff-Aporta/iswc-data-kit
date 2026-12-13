@@ -9,7 +9,8 @@ import type { ReportAplicado, ReportFiltersEventos, ReportFiltersProps, ReportOp
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
-void Promise.all(['iswc-select', 'iswc-option', 'iswc-date-range-picker', 'iswc-button'].map((t) => pedirTag(t)));
+// El popover es del kit: es la capa flotante donde vive el calendario, para que no empuje la barra.
+void Promise.all(['iswc-select', 'iswc-option', 'iswc-date-range-picker', 'iswc-button', 'iswc-popover'].map((t) => pedirTag(t)));
 
 // Los textos del componente, en su propio diccionario (el del kit los resuelve por idioma).
 registrarTerminos('es', {
@@ -23,6 +24,7 @@ registrarTerminos('es', {
   reportFiltersTodos: 'Todos',
   reportFiltersLimpiar: 'Limpiar',
   reportFiltersSinFiltros: 'Sin filtros',
+  reportFiltersSinRango: 'Sin rango',
   reportFiltersPeriodoHoy: 'Hoy',
   reportFiltersPeriodo7d: 'Últimos 7 días',
   reportFiltersPeriodo30d: 'Últimos 30 días',
@@ -134,7 +136,7 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
     turno: '',
   };
   /** Los controles ya pintados (se actualizan en vez de rehacerse, para no perder el foco). */
-  #controles: { periodo?: HTMLElement; rango?: HTMLElement; limpiar?: HTMLElement; resumen?: HTMLElement; dimensiones: Map<string, { campo: HTMLElement; select: HTMLElement }> } = { dimensiones: new Map() };
+  #controles: { periodo?: HTMLElement; rango?: HTMLElement; rangoDisparador?: HTMLElement; limpiar?: HTMLElement; resumen?: HTMLElement; dimensiones: Map<string, { campo: HTMLElement; select: HTMLElement }> } = { dimensiones: new Map() };
   #pintado = false;
 
   constructor() {
@@ -211,13 +213,23 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
     for (const p of PERIODOS) periodo.appendChild(crearNodo('iswc-option', { value: p.id }, this.t(p.texto)));
     periodo.addEventListener('iswc-change', this.#alPeriodo);
     this.#controles.periodo = periodo;
+    barra.appendChild(crearNodo('div', { class: 'campo', part: 'campo' }, periodo));
 
+    // El rango: un boton (el disparador) y el calendario dentro de un popover del kit, que es una capa
+    // flotante: el calendario no empuja la barra ni la pagina.
+    const disparador = crearNodo('iswc-button', { class: 'rango-disparador', id: 'rango-disparador', variant: 'outlined', color: 'neutral' });
+    disparador.appendChild(document.createTextNode(this.t('reportFiltersSinRango')));
     const rango = crearNodo('iswc-date-range-picker', { class: 'rango', name: 'rango' });
     rango.setAttribute('aria-label', this.t('reportFiltersRango'));
     rango.addEventListener('iswc-change', this.#alRango);
+    const popover = crearNodo('iswc-popover', { class: 'rango-popover', for: 'rango-disparador', placement: 'bottom-start', flip: true, shift: true });
+    popover.appendChild(rango);
     this.#controles.rango = rango;
-
-    barra.appendChild(crearNodo('div', { class: 'campo campo-rango', part: 'campo' }, periodo, rango));
+    this.#controles.rangoDisparador = disparador;
+    barra.appendChild(crearNodo('div', { class: 'campo campo-rango', part: 'campo' },
+      crearNodo('span', { class: 'etiqueta' }, this.t('reportFiltersRango')),
+      disparador,
+      popover));
 
     const limpiar = crearNodo('iswc-button', { class: 'limpiar', 'data-action': 'clear', variant: 'soft', color: 'neutral' }, this.t('reportFiltersLimpiar'));
     limpiar.addEventListener('click', this.#alLimpiar);
@@ -266,6 +278,9 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
     const valorRango = rango.desde && rango.hasta ? `${rango.desde}/${rango.hasta}` : '';
     if (valorRango) this.#controles.rango?.setAttribute('value', valorRango);
     else this.#controles.rango?.removeAttribute('value');
+    const textoRango = rango.desde && rango.hasta ? `${rango.desde} - ${rango.hasta}` : this.t('reportFiltersSinRango');
+    this.#controles.rangoDisparador?.setAttribute('aria-label', `${this.t('reportFiltersRango')}: ${textoRango}`);
+    if (this.#controles.rangoDisparador) this.#controles.rangoDisparador.textContent = textoRango;
     for (const dim of DIMENSIONES) {
       const control = this.#controles.dimensiones.get(dim.clave);
       if (!control) continue;

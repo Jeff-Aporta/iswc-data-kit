@@ -28,9 +28,31 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.5em;
+  min-width: 0;
 }
 
-.limpiar { margin-inline-start: auto; }
+/* El rango: la etiqueta arriba y el disparador abajo (el calendario vive en el popover). */
+.campo-rango {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35em;
+}
+
+.etiqueta {
+  font-size: 0.875em;
+  font-weight: 500;
+  color: var(--iswc-text-soft, inherit);
+}
+
+/* El disparador del rango: su ancho lo marca el texto (dos fechas ISO). */
+.rango-disparador {
+  max-inline-size: 100%;
+}
+
+/* «Limpiar»: al final de la fila de campos y alineado a su linea base. */
+.limpiar {
+  align-self: end;
+}
 
 .resumen {
   flex-basis: 100%;
@@ -41,5 +63,4 @@
 
 @media (max-width: 40em) {
   .barra { gap: 0.5em; padding: 0.6em; }
-  .limpiar { margin-inline-start: 0; }
 }

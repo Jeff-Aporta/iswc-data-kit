@@ -11,7 +11,9 @@ La página de pruebas del componente `<iswc-report-filters>`. Es el filtro comú
 |---|---|
 | `iswc-report-filters` | La barra: el periodo (con su rango) y una dimensión por cada una (local, canal, usuario y turno). |
 | `iswc-select` | El desplegable de cada dimensión (con la opción «Todos»). |
-| `iswc-date-range-picker` | El rango de fechas a mano (el periodo corto lo calcula el componente). |
+| `iswc-date-range-picker` | El rango de fechas a mano, dentro del popover del kit (no empuja la barra). |
+| `iswc-popover` | La capa flotante del calendario (la del kit). |
+| `iswc-code` | El registro de lo que emite el componente: el JSON, un evento por linea. |
 | El resumen | Cuántos filtros hay y cuáles son (`aria-live`). |
 
 No inventa nada: el componente es el del plugin (`src/js/components/iswdt/data/report-filters.ts`).
@@ -34,14 +36,14 @@ las demás): los ids y los nombres visibles van en paralelo y en el mismo orden.
 - La barra **completa**: rango, local, canal, usuario y turno (con el canal `pos` ya elegido).
 - La barra **reducida**: solo el rango y el local (una dimensión sin opciones no se pinta).
 - La barra **sin dimensiones**: solo el periodo y el rango.
-- El **registro** de lo que emite el componente (`iswc-report-filters-change`).
+- El **registro** de lo que emite el componente (`iswc-report-filters-change`), en el bloque de codigo del kit.
 
 ## Cómo se prueba
 
 ```bash
 deno task build          # compila y escribe el bloque de precarga de la página
 deno task check          # typecheck (incluye `view/`)
-deno task test:e2e       # e2e (W-E2E-RF-01/02/03)
+deno task test:e2e       # e2e (W-E2E-RF-01/02/03/04/05)
 deno task test:all       # el gate entero
 ```
 

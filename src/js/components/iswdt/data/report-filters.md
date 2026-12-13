@@ -97,7 +97,7 @@ Además avisa en el documento con `iswc-filtro-cambio` (`{ id, etiqueta, valor }
 | Part | Elemento |
 | --- | --- |
 | `barra` | El grupo de filtros. |
-| `campo` | Cada bloque de control (el periodo con el rango, y una dimensión). |
+| `campo` | Cada bloque de control (el periodo, el rango y una dimensión). |
 | `resumen` | La línea que dice cuántos filtros hay y cuáles son. |
 
 ### Custom states
@@ -122,28 +122,39 @@ No participa en formularios.
 
 ```html
 <div part="barra" role="group" aria-label="Filtros">
-  <div part="campo"><iswc-select name="periodo"></iswc-select><iswc-date-range-picker name="rango"></iswc-date-range-picker></div>
+  <div part="campo"><iswc-select name="periodo"></iswc-select></div>
+  <div part="campo">
+    <span class="etiqueta">Rango de fechas</span>
+    <iswc-button class="rango-disparador" id="rango-disparador">2026-11-14 - 2026-12-13</iswc-button>
+    <iswc-popover for="rango-disparador" placement="bottom-start">
+      <iswc-date-range-picker name="rango"></iswc-date-range-picker>
+    </iswc-popover>
+  </div>
   <div part="campo"><iswc-select name="local"></iswc-select></div>
   <iswc-button data-action="clear">Limpiar</iswc-button>
   <p part="resumen" aria-live="polite">2 filtros aplicados</p>
 </div>
 ```
 
+El calendario del rango vive en el popover del kit (una capa flotante): el rango no empuja la barra ni la
+página. El disparador (el botón) es el ancla del popover y muestra el rango elegido.
+
 ## Comportamiento
 
 - El periodo corto (`hoy`, `7d`, `30d`, `mes`, `anio`) lo calcula el componente; al elegir un rango a mano el periodo pasa a `personal`.
+- El rango se elige en el calendario del popover; el disparador muestra las dos fechas y el resumen las cuenta.
 - Cada dimensión trae la opción «Todos» (sin filtro); el valor emitido es vacío cuando está en «Todos».
 - El conjunto se emite al pintarse (para que la app recargue con los valores iniciales) y en cada cambio.
-- «Limpiar» vuelve al periodo por defecto y quita el valor de las dimensiones.
+- «Limpiar» vuelve al periodo por defecto y quita el valor de las dimensiones; es el último control de la fila de campos.
 - Los controles se actualizan en vez de rehacerse: el foco no se pierde al cambiar un filtro.
 
 ## Dependencias y componentes relacionados
 
-Usa `iswc-select`, `iswc-option`, `iswc-date-range-picker` e `iswc-button` (de la LIB `iswc-ui`). Relacionado: `iswc-stat-group` (escucha el filtro), `iswc-data-grid`, `iswc-pivot-table`.
+Usa `iswc-select`, `iswc-option`, `iswc-date-range-picker` e `iswc-button` (de la LIB `iswc-ui`) y `iswc-popover` (del kit). Relacionado: `iswc-stat-group` (escucha el filtro), `iswc-data-grid`, `iswc-pivot-table`.
 
 ## Accesibilidad
 
-La barra es un `role="group"` con su etiqueta; cada control lleva su `label`; el resumen es una región `aria-live` que dice qué se está filtrando; el botón de limpiar es un botón real (teclado y lector de pantalla).
+La barra es un `role="group"` con su etiqueta; cada control lleva su `label`; el disparador del rango es un botón real con su `aria-label` (el popover le pone `aria-haspopup` y `aria-expanded`); el resumen es una región `aria-live` que dice qué se está filtrando; el botón de limpiar es un botón real (teclado y lector de pantalla).
 
 ## Ejemplo avanzado
 

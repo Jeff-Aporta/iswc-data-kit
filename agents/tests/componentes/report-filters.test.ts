@@ -6,7 +6,10 @@
 //   W-RF-03  el rango por defecto (los últimos 30 días) viene en el conjunto;
 //   W-RF-04  la opción «Todos» deja la dimensión sin valor;
 //   W-RF-05  el botón de limpiar deja el conjunto sin dimensiones y con el periodo por defecto;
-//   W-RF-06  el conjunto también se avisa en el documento (`iswc-filtro-cambio`).
+//   W-RF-06  el conjunto también se avisa en el documento (`iswc-filtro-cambio`);
+//   W-RF-07  el calendario del rango vive en un popover del kit (no empuja la barra) y el disparador
+//             muestra el rango;
+//   W-RF-08  «Limpiar» es el último control de la fila de campos.
 //
 // El DOM se monta con jsdom (no hace falta navegador ni red): lo que se mira es lo QUE se ve.
 import { JSDOM } from 'jsdom';
@@ -146,6 +149,39 @@ export default definirPruebas([
       expect('el aviso lleva el identificador del filtro', avisos[0]?.id === 'filtros', String(avisos[0]?.id));
       expect('el aviso lleva el resumen', (avisos[0]?.valor ?? '').length > 0, String(avisos[0]?.valor));
       expect('el resumen coincide con el del evento', avisos[0]?.valor === cambios[0]?.resumen, `${avisos[0]?.valor} vs ${cambios[0]?.resumen}`);
+    },
+  },
+  {
+    nombre: 'W-RF-07 el calendario del rango vive en un popover del kit y el disparador muestra el rango',
+    categoria: 'what',
+    async correr({ expect }) {
+      const { sombra, cambios } = await montar();
+      const popover = sombra.querySelector('iswc-popover');
+      expect('el rango se abre en un popover del kit', !!popover, 'no hay popover');
+      const picker = popover?.querySelector('iswc-date-range-picker');
+      expect('el calendario va dentro del popover', !!picker, 'el calendario no esta en el popover');
+      const barra = sombra.querySelector('.barra');
+      const enLaBarra = [...(barra?.children ?? [])].some((c) => c.localName === 'iswc-date-range-picker');
+      expect('el calendario no esta en la fila de la barra (no la empuja)', !enLaBarra, 'el calendario esta en la barra');
+      const disparador = sombra.querySelector('.rango-disparador');
+      const texto = (disparador?.textContent ?? '').trim();
+      const rango = cambios[0]!.rango;
+      expect('el disparador muestra el rango', texto.includes(rango.desde) && texto.includes(rango.hasta), texto);
+    },
+  },
+  {
+    nombre: 'W-RF-08 «Limpiar» es el último control de la fila de campos',
+    categoria: 'what',
+    async correr({ expect }) {
+      const { sombra } = await montar();
+      const barra = sombra.querySelector('.barra');
+      const hijos = [...(barra?.children ?? [])];
+      const limpiar = sombra.querySelector('[data-action="clear"]');
+      expect('hay botón de limpiar', !!limpiar, 'no hay botón');
+      const indice = hijos.indexOf(limpiar as Element);
+      const resumen = sombra.querySelector('.resumen');
+      expect('el botón va al final de la fila de campos', indice === hijos.length - 2, `${indice} de ${hijos.length}`);
+      expect('después del botón solo queda el resumen', hijos[indice + 1] === resumen, 'el resumen no va detrás');
     },
   },
 ]);
