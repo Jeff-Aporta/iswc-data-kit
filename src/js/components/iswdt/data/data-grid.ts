@@ -4,8 +4,7 @@ import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { AGGREGATION_FNS, LOGIC, filterTest, operatorNeedsInput, toDate } from './utils/grid-types.js';
-import type { CellValue, ColumnDef, FilterRule, Operator, Row } from "./schemas/grid-types.schemas.js";
-import type { FilterModel, SortModelItem } from "./schemas/grid-data.schemas.js";
+import { type CellValue, type ColumnDef, type FilterRule, type Operator, type Row, type GridDataFilterModel as FilterModel, type SortModelItem, type FilterPanelModel, type GridPopoverEl, type ResolvedColumn, type PivotAgg, type DataGridEventos } from './schemas.js';
 
 import {
   aggregateRows,
@@ -34,15 +33,11 @@ import {
   renderMenu,
   showPopover,
 } from './utils/grid-ui.js';
-import type { FilterPanelModel, GridPopoverEl } from "./schemas/grid-ui.schemas.js";
-import type { ResolvedColumn } from "./schemas/grid-data.schemas.js";
 import { renderPivotView } from './utils/datagrid-core/pivot-view.js';
-import type { PivotAgg } from './schemas/pivot-tabla.schemas.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-dropdown-item', 'iswc-input', 'iswc-select', 'iswc-option', 'iswc-checkbox', 'iswc-pagination', 'iswc-button', 'iswc-icon'].map((t) => pedirTag(t)));
 import css from 'iswc:css';
-import type { DataGridEventos } from './schemas/data-grid.schemas.js';
 
 /* (Los tipos que dependen de `IswcDataGrid` viven dentro del IIFE para evitar el
    problema de ordenación de declaraciones: las clases NO son hoisted como

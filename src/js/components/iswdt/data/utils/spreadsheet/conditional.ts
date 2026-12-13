@@ -7,7 +7,7 @@ import type { Sheet } from './engine.js';
 import { shiftFormula } from './rewrite.js';
 import { CellError, compare, toBool } from './values.js';
 import type { Scalar } from './values.schemas.js';
-import type { CfRule } from '../../schemas/spreadsheet.schemas';
+import { type CfRule } from '../../schemas';
 import type { CfEffect, RangeStats } from './conditional.schemas.js';
 
 

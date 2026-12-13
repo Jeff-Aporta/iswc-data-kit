@@ -1,7 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { parseDate, timeScale, packLanes } from './swimlane-spec.js';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { TimelineOrientation, TimelineEventSpec, TimelineGroupSpec, TimelineResolvedSpec, TimelineLayoutEvent, TimelineTick, TimelineLayout, TimelineLayoutOptions, CompressedScale } from "../../consts/schemas/timeline-spec.schemas.js";
+import { type TimelineOrientation, type TimelineEventSpec, type TimelineGroupSpec, type TimelineResolvedSpec, type TimelineLayoutEvent, type TimelineTick, type TimelineLayout, type TimelineLayoutOptions, type CompressedScale } from '../../consts/schemas.js';
 
 /**
  * Especificación y layout de líneas de tiempo (sin Mermaid).

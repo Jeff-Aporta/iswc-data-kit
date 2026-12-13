@@ -6,8 +6,7 @@
  * registra AQUÍ con una línea. Todo setter de `props` pasa por `revisarProps`.
  */
 import { avisarPropsNoIdentificadas, clavesDe, instalarVigilanciaAtributos } from './zod.js';
-import { IswdtAppPropsSchema, IswdtHolaPropsSchema } from '../consts/schemas/componentes.schemas.js';
-import { PanelPropsSchema } from '../consts/schemas/panel.schemas.js';
+import { IswdtAppPropsSchema, IswdtHolaPropsSchema, PanelPropsSchema } from '../consts/schemas.js';
 
 const MAPA = new Map<string, ReadonlySet<string>>();
 

@@ -7,7 +7,7 @@
  * mientras no se conoce el ultimo indice crece con `desborde` filas de margen.
  */
 import type { BloqueCache, EstadoBloque, OpcionesCache } from './filas.schemas.js';
-import type { RowData } from '../../schemas/datagrid-types.schemas';
+import { type RowData } from '../../schemas';
 
 export class CacheBloques {
   #op: OpcionesCache;

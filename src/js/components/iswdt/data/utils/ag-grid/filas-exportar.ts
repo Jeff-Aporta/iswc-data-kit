@@ -7,7 +7,7 @@
  */
 import type { FilaExport, ParamsExport, TablaExport, ColExport, DuenoExport, FnExport, FilaCruda, EstiloExcel, FilaLibre, HojaExcel } from './filas.schemas.js';
 import { crearEstilos, entradasLibro, hojaAXml, libroABlob, libroABlobComprimido, nombreHoja } from './filas-exportar-excel.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { FilaDisplay, GridHost } from './contrato.schemas.js';
 
 const BOM = '\ufeff';

@@ -7,7 +7,7 @@
 import { CacheBloques } from './filas-cache-bloques.js';
 import { aplicarTransaccion } from './filas-transacciones.js';
 import type { ColServidor, DatasourceInfinito, DatasourceServidor, DatasourceViewport, ExitoServidor, IdFila, PeticionBloque, RefrescoServidor, ResultadoServidor, RutaServidor, TransaccionServidor } from './filas.schemas.js';
-import type { ColumnState, RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowData, type RowNode } from '../../schemas';
 import type { FilaDisplay, GridHost, ModeloFilas } from './contrato.schemas.js';
 
 const TAM_BLOQUE = 100;

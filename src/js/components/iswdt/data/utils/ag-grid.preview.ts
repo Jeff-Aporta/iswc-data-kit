@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts';
-import type { IswcAgGridEl } from "../schemas/ag-grid.preview.schemas";
+import { type IswcAgGridEl } from '../schemas';
 
 const TICKERS = [['AAPL', 'Apple Inc.'], ['MSFT', 'Microsoft Corp.'], ['NVDA', 'NVIDIA Corp.'], ['TSLA', 'Tesla Inc.'], ['AMZN', 'Amazon.com'], ['GOOG', 'Alphabet'], ['META', 'Meta Platforms'], ['NFLX', 'Netflix']];
 

@@ -7,7 +7,7 @@
  * transacciones que traiga. Sin `getRowId` la identidad es la referencia.
  */
 import type { IdFila, ResultadoTransaccion, Transaccion } from './filas.schemas.js';
-import type { RowData } from '../../schemas/datagrid-types.schemas';
+import { type RowData } from '../../schemas';
 
 function clavesDe(filas: readonly RowData[], idDe: IdFila): Map<unknown, number> {
   const mapa = new Map<unknown, number>();

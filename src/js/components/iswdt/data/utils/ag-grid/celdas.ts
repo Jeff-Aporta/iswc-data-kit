@@ -9,7 +9,7 @@
  * de cada modulo y no exige un grid montado.
  */
 import type { ColDefAg, ContextoCelda, Desinstalar, EventoCelda, GridHost, RendererCelda } from './contrato.schemas.js';
-import type { RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowNode } from '../../schemas';
 import { AlturasFilas } from './celdas-alturas.js';
 import { contextoCelda, pintarCelda, resolverRenderer } from './celdas-contexto.js';
 import { Destello } from './celdas-flash.js';

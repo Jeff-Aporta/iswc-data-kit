@@ -8,7 +8,7 @@ import { crear } from './filtros-ui-controles.js';
 import type { DefPanelEstado, EstadoOverlay, FuncionAgregado, PanelEstadoVivo, RangoCeldas } from './filtros.schemas.js';
 import type { MotorFiltros } from './filtros-motor.js';
 import type { GridHost, PanelEstado } from './contrato.schemas.js';
-import type { RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowNode } from '../../schemas';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-empty-state'].map((t) => pedirTag(t)));

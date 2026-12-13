@@ -37,7 +37,7 @@ iswc-data-kit/
 │   │   ├── kit-tags.ts         ← REGISTRO ÚNICO de tags (kit, app, vistas) + RUTAS
 │   │   ├── boot.ts             ← tema antes del primer pintado (script plano)
 │   │   ├── base/               ← componente.ts, zod.ts, props-registro.ts
-│   │   ├── consts/schemas/     ← *.schemas.ts (Zod; los tipos salen de aquí)
+│   │   ├── schemas.ts          ← Zod; los tipos salen de aquí (un solo fichero)
 │   │   └── components/iswdt/   ← componentes del plugin (por dominio)
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build (construirApp con `plugin`)
@@ -57,7 +57,7 @@ iswc-data-kit/
 3. Colores solo por tokens `--iswc-*`; estilos en `.scss` hermano del componente.
 4. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado UNA vez en `src/js/kit-tags.ts` (`APP_TAGS` +
    `RUTAS`) y en `demo/manifest.json`.
-5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
+5. Tipos con Zod en `src/js/consts/schemas.ts` (un solo fichero por carpeta); datos externos se parsean, nunca `as`.
 6. Pines fijos: un SHA de 40 hex del kit en toda la LIB; tools vendorizadas al mismo SHA. Nunca `@main`.
 7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
 8. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.

@@ -5,7 +5,7 @@
  */
 import type { RegistroRenderers, Seleccion, Funcion } from './celdas-contexto.schemas.js';
 import type { ColDefAg, ContextoCelda, GridHost, RendererCelda, RendererMontable } from './contrato.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import { paramsCelda } from './celdas-valores.js';
 
 export function contextoCelda(grid: GridHost, col: ColumnState, node: RowNode, rowIndex: number): ContextoCelda {

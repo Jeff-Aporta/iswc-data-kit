@@ -4,8 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { BulkCloneProgressEventos, Clonacion, EstadoClonacion, TipoClonacion } from './schemas/bulk-clone-progress.schemas.js';
-import { ClonacionesSchema } from './schemas/bulk-clone-progress.schemas.js';
+import { ClonacionesSchema, type BulkCloneProgressEventos, type Clonacion, type EstadoClonacion, type TipoClonacion } from './schemas.js';
 import css from 'iswc:css';
 
 // Los controles y la barra de progreso viven en el kit y en la LIB iswc-ui (protocolo 17): se piden por tag.

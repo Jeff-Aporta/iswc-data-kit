@@ -6,9 +6,7 @@ import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { dialogoAvance, dialogoCancelacion, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
 import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
 void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
-import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './schemas/kanban.schemas.js';
-import { ItemsComandaSchema } from './schemas/kanban.schemas.js';
-import type { ItemComanda } from './schemas/kanban.schemas.js';
+import { ItemsComandaSchema, type KanbanColumnEventos, type KanbanCardEventos, type KanbanEventos, type ItemComanda } from './schemas.js';
 
 /**
  * <iswc-kanban> + <iswc-kanban-column> + <iswc-kanban-card> — Tablero (vanilla, zero dependencies).

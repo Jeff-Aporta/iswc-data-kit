@@ -8,7 +8,7 @@ import type { OpcionesAsa, OpcionesCelda, Gesto } from './edicion-seleccion-rang
 import { colsVisibles, esEditable, nodoDeFila, paramsCelda, posDeRef, refDePos, valorBorrado } from './edicion-apoyo.js';
 import * as R from './edicion-rangos.js';
 import { planRelleno, valoresRelleno } from './edicion-relleno.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { Desinstalar, EventoCelda, GridHost } from './contrato.schemas.js';
 import type { Escritor } from './edicion-escritor.js';
 import type { EjeRelleno, PlanRelleno, Posicion, Rango } from './edicion.schemas.js';

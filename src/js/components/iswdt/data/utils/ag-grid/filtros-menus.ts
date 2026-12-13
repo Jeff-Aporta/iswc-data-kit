@@ -6,7 +6,7 @@ import { resolverMenu } from './filtros-resumen.js';
 import { TEXTOS } from './filtros-textos.js';
 import type { MotorFiltros } from './filtros-motor.js';
 import type { ItemOrden } from './filtros.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { ContextoMenu, ItemMenu } from './contrato.schemas.js';
 
 const COLUMNA_DEFECTO = ['sortAscending', 'sortDescending', 'sortAbsoluteAscending', 'sortAbsoluteDescending', 'sortUnSort', 'separator', 'columnFilter', 'separator', 'pinSubMenu', 'valueAggSubMenu', 'autoSizeThis', 'autoSizeAll', 'separator', 'rowGroup', 'rowUnGroup', 'separator', 'resetColumns', 'separator', 'columnChooser', 'expandAll', 'contractAll'];

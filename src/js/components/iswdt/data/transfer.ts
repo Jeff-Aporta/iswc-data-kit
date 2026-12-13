@@ -3,7 +3,7 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { observarIdioma, registrarTerminos, resolverLocale, termino } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import css from 'iswc:css';
-import type { TransferEventos, TransferFilters } from './schemas/transfer.schemas.js';
+import { type TransferEventos, type TransferFilters } from './schemas.js';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-input', 'iswc-select', 'iswc-option'].map((t) => pedirTag(t)));

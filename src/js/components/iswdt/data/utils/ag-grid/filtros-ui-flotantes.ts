@@ -8,7 +8,7 @@ import { botonIcono, crear, inputDe, retardo } from './filtros-ui-controles.js';
 import { PanelFiltro } from './filtros-ui-panel-filtro.js';
 import type { CeldaFlotante, Condicion, ConValor, ModeloColumna, ModeloMulti, ModeloSet, TipoCondicion } from './filtros.schemas.js';
 import type { MotorFiltros } from './filtros-motor.js';
-import type { ColumnState } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState } from '../../schemas';
 import type { Desinstalar, Flotante, GridHost } from './contrato.schemas.js';
 
 /** Popup unico: abrir el de otra columna cierra el anterior. */

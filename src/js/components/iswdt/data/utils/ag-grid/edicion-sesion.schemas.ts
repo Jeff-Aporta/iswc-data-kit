@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/data/README.md
 /** Tipos de sesion.ts. */
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { Flotante } from './contrato.schemas.js';
 import type { Editor } from './edicion-editores.schemas.js';
 

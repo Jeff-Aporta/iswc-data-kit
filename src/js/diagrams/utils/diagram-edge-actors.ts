@@ -10,7 +10,7 @@
 
 import { spreadOrthogonalPaths, pathPoints as parsePathPoints } from './diagram-edges.js';
 import { rectsOverlap } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
-import type { XYPoint, RectLike, LabeledEdge, PlaceEdgeActorsOpts, PlaceEdgeActorsResult, EdgeActorLayout } from "../../consts/schemas/diagram-edge-actors.schemas.js";
+import { type XYPoint, type RectLike, type LabeledEdge, type PlaceEdgeActorsOpts, type PlaceEdgeActorsResult, type EdgeActorLayout } from '../../consts/schemas.js';
 
 const EDGE_ACTOR_H = 16;
 

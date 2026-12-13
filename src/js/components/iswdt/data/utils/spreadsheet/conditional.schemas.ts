@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/data/README.md
 // conditional.schemas.ts: contratos de tipos de conditional.ts.
-import type { CfStyle } from '../../schemas/spreadsheet.schemas';
+import { type CfStyle } from '../../schemas';
 
 /** Efecto visual de las reglas sobre una celda. */
 export interface CfEffect extends CfStyle { bar?: { pct: number; color: string }; icon?: string; iconColor?: string }

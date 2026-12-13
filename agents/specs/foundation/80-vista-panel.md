@@ -36,7 +36,7 @@ Es la vista de QA del plugin: si los tres se ven bien a la vez, la LIB está bie
 - [HW-PANEL-02] Los schemas de los datos se importan de los componentes que se pintan; no se
   re-declaran.
 - [HW-PANEL-03] El dominio sin DOM de la vista vive en `view/<vista>/utils/` (los datos de ejemplo); los
-  schemas, en `src/js/consts/schemas/` (regla del repo).
+  schemas, en `src/js/consts/schemas.ts` (regla del repo).
 
 ## 4. Contratos HOW STRONG
 

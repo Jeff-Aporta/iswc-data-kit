@@ -12,7 +12,7 @@ const raiz = new URL('../../../', import.meta.url);
 
 const COLOR_FIJO = /(?<![\w.$&])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b(?!\s*[(:=])|\b(?:rgba?|hsla?)\(\s*\d/i;
 
-/** Los ficheros de los gráficos: sus hojas (.scss) y sus módulos (.ts), sin los de schemas/ y utils/. */
+/** Los ficheros de los gráficos: sus hojas (.scss) y sus módulos (.ts), sin los de schemas.ts y utils/. */
 async function ficherosDeGraficos(): Promise<string[]> {
   const salida: string[] = [];
   for (const dominio of ['charts', 'data-viz']) {

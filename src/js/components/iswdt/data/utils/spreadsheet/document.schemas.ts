@@ -1,15 +1,10 @@
 // @contexto INDICE.md · src/components/data/README.md
 // document.schemas.ts: contratos de tipos de document.ts.
 import type { Rect } from './address.schemas.js';
-import type { CfRule } from '../../schemas/spreadsheet.schemas';
-import type { ValidationRule } from '../../schemas/spreadsheet.schemas';
-import type { AutoFilter } from '../../schemas/spreadsheet.schemas';
-import type { ChartDef } from '../../schemas/spreadsheet.schemas';
+import { type CfRule, type ValidationRule, type AutoFilter, type ChartDef, type CellStyle, type MacroDef } from '../../schemas';
 import type { CellData } from './engine.schemas.js';
 import type { Scalar } from './values.schemas.js';
-import type { CellStyle } from '../../schemas/spreadsheet.schemas';
 import type { Sheet } from './engine.js';
-import type { MacroDef } from '../../schemas/spreadsheet.schemas';
 
 /** Datos de una hoja que no son celdas. */
 export interface SheetExtras {

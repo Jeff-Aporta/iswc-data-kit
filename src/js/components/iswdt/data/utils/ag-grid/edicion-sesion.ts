@@ -8,7 +8,7 @@ import { apiPublica, enfocarGrilla, colsVisibles, esEditable, mapaNavegacion, no
 import { EDITORES, adaptarPropio, editorTexto } from './edicion-editores.js';
 import { moverFlecha, tabular } from './edicion-navegacion.js';
 import { editorPorTipo } from './edicion-valores.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { GridHost, RefCelda } from './contrato.schemas.js';
 import type { Parametros } from './edicion-apoyo.schemas.js';
 import type { Editor, EntornoEditor } from './edicion-editores.schemas.js';

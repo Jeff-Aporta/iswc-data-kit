@@ -10,7 +10,7 @@
  *   - `grafoDirigido`: hijos hacia adelante (sin retornos, en el orden que pida el llamador),
  *     alcanzables desde cada nodo y la reunión de varias ramas (el primer nodo común).
  */
-import type { AristaDirigida, GrafoDirigido, OpcionesGrafo, TOpcionesFlujo, GraphNode, GraphEdge, NodeRect, EdgeAnchorXY, LayoutOpts, LayoutResult } from '../../consts/schemas/diagram-layout.schemas.js';
+import { type AristaDirigida, type GrafoDirigido, type OpcionesGrafo, type TOpcionesFlujo, type GraphNode, type GraphEdge, type NodeRect, type EdgeAnchorXY, type LayoutOpts, type LayoutResult } from '../../consts/schemas.js';
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 
 /** Clave estable de una arista (para marcar retornos sin depender de ids opcionales). */

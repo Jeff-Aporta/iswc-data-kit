@@ -5,7 +5,7 @@
  */
 import type { AccionHistorial, Pendiente, CambioCelda } from './edicion.schemas.js';
 import { paramsCelda } from './edicion-apoyo.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { Desinstalar, GridHost } from './contrato.schemas.js';
 
 export class Historial {

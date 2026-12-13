@@ -110,10 +110,8 @@ import type { ExportadorGrid } from './utils/ag-grid/grid-modales.schemas';
 import type { Nucleo } from './utils/ag-grid/nucleo-ag-host.schemas.js';
 import { ATRIBUTOS, aplanarDefs, autogenerarDefs, ordenInicial, valorAtributo } from './utils/ag-grid/nucleo-opciones.js';
 import type { ColDefAg, Capa, Desinstalar, OpcionesGrid, Zona } from './utils/ag-grid/contrato.schemas.js';
-import type { ColumnDef, RowData, SortDirName, PinSideName, DensityName, GridState, GridApi, ColumnFilter, SelectionModeName, TextFilterOp } from './schemas/datagrid-types.schemas.js';
-import type { StateSavedDetail, PageChangeDetail } from "./schemas/ag-grid.schemas.js";
+import { type DatagridColumnDef as ColumnDef, type RowData, type SortDirName, type PinSideName, type DensityName, type GridState, type GridApi, type ColumnFilter, type SelectionModeName, type TextFilterOp, type StateSavedDetail, type PageChangeDetail, type AgGridEventos } from './schemas.js';
 import css from 'iswc:css';
-import type { AgGridEventos } from './schemas/ag-grid.schemas.js';
 
 const TEMPLATE = document.createElement('template');
 TEMPLATE.innerHTML = /* html */ `

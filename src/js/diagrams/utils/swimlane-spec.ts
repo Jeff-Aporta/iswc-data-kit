@@ -1,6 +1,6 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
-import type { TimeScale, TickUnit, TimeTick, LaneItem, PackedLaneItem, PackLanesOpts, LayoutLanesOpts, PositionedLaneItem, LayoutLane, LayoutLanesResult, SwimlaneStepKind, SwimlaneLaneSpec, SwimlaneStepSpec, SwimlaneLinkSpec, SwimlaneResolvedSpec, SwimlaneLayoutLane, SwimlaneLayoutStep, SwimlaneLayoutLink, SwimlaneLayout } from '../../consts/schemas/swimlane-spec.schemas.js';
+import { type TimeScale, type TickUnit, type TimeTick, type LaneItem, type PackedLaneItem, type PackLanesOpts, type LayoutLanesOpts, type PositionedLaneItem, type LayoutLane, type LayoutLanesResult, type SwimlaneStepKind, type SwimlaneLaneSpec, type SwimlaneStepSpec, type SwimlaneLinkSpec, type SwimlaneResolvedSpec, type SwimlaneLayoutLane, type SwimlaneLayoutStep, type SwimlaneLayoutLink, type SwimlaneLayout } from '../../consts/schemas.js';
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { aristasDeRetorno, claveArista } from './diagram-layout.js';
 import { diagramHeaderWidth } from './diagram-model.js';

@@ -1,7 +1,6 @@
 // @contexto INDICE.md · src/components/data/spreadsheet.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { parseWorkbookDoc } from './schemas/spreadsheet.schemas.js';
-import type { CellStyle, ChartDef, MacroDef, SpreadsheetChangeDetail, SpreadsheetSelectDetail, WorkbookDoc } from './schemas/spreadsheet.schemas.js';
+import { parseWorkbookDoc, type CellStyle, type ChartDef, type MacroDef, type SpreadsheetChangeDetail, type SpreadsheetSelectDetail, type WorkbookDoc, type SpreadsheetEventos } from './schemas.js';
 import { cellName, colName, inRect, normalize, parseCell, parseRange, quoteSheet, rangeName } from './utils/spreadsheet/address.js';
 import type { Rect } from './utils/spreadsheet/address.schemas.js';
 import type { Axis } from './utils/spreadsheet/ui-render.js';
@@ -33,7 +32,6 @@ import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 void Promise.all(['iswc-context-menu', 'iswc-checkbox', 'iswc-color-picker', 'iswc-input', 'iswc-option', 'iswc-select', 'iswc-textarea', 'iswc-dialog', 'iswc-tab-group'].map((t) => pedirTag(t)));
 import type { Selection, Edit, Pointing, Drag, Clip, ValueEl } from './spreadsheet.schemas.js';
 import css from 'iswc:css';
-import type { SpreadsheetEventos } from './schemas/spreadsheet.schemas.js';
 
 /**
  * <iswc-spreadsheet> — Hoja de cálculo completa en un web component: varias hojas, más de 380

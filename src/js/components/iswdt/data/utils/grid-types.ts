@@ -28,7 +28,7 @@
 
 /** Comparador de ordenacion: mismo contrato que `Array.prototype.sort`. */
 
-import type { CellValue, FilterValue, Operator, ColumnDef, ColumnType, ColumnTypeName, FilterRule, AggregationFn } from "../schemas/grid-types.schemas";
+import { type CellValue, type FilterValue, type Operator, type ColumnDef, type ColumnType, type ColumnTypeName, type FilterRule, type AggregationFn } from '../schemas';
 export const LOGIC = { AND: 'and', OR: 'or' } as const;
 
 /* ── Comparadores ─────────────────────────────────────────────────────── */

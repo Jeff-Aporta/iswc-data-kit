@@ -9,7 +9,7 @@ import { CellError } from './values.js';
 import type { Scalar } from './values.schemas.js';
 import { macroText, MacroDict, MacroInterpreter } from './macro-interp.js';
 import type { Builtin, MacroLimits, MacroValue } from './macro-interp.schemas.js';
-import type { BorderSide, CellStyle } from '../../schemas/spreadsheet.schemas';
+import { type BorderSide, type CellStyle } from '../../schemas';
 import type { MacroView, MacroResult } from './macro-host.schemas.js';
 
 /** Claves de `formato` → estilo. */

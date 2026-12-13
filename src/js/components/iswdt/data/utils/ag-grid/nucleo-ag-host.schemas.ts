@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/data/README.md
 /** Tipos de host.ts. */
 import type { Capa, Zona } from './contrato.schemas.js';
-import type { GridApi } from '../../schemas/datagrid-types.schemas';
+import { type GridApi } from '../../schemas';
 import type { SelectionModeLocal } from './nucleo-tipos.schemas.js';
 import type { crearNucleo } from './nucleo-ag-host.js';
 

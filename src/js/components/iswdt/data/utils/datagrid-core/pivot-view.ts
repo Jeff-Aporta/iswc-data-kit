@@ -6,7 +6,7 @@
  * dan. El calculo vive en `pivot-table.ts`; aqui solo se pinta y se avisa del clic en una celda.
  */
 import { computePivotTable, pivotCellKey } from './pivot-table.js';
-import type { PivotAgg } from '../../schemas/pivot-tabla.schemas.js';
+import { type PivotAgg } from '../../schemas.js';
 
 type Row = Record<string, unknown>;
 

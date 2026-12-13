@@ -8,7 +8,7 @@ import type { Sheet } from './engine.js';
 import { canonicalName } from './fn-registry.js';
 import { mapTokens } from './rewrite.js';
 import { CellError } from './values.js';
-import type { CellStyle, CfRule, ValidationRule } from '../../schemas/spreadsheet.schemas';
+import { type CellStyle, type CfRule, type ValidationRule } from '../../schemas';
 import { escapeXml } from './xml.js';
 import { writeZip } from './zip.js';
 

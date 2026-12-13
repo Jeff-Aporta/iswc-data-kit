@@ -8,7 +8,7 @@
 import type { Colref, Tx } from './nucleo-api-ag.schemas.js';
 import { cellText } from '../datagrid-core/value-formatter';
 import type { Motor } from './nucleo-motor.schemas.js';
-import type { ColumnState, RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowData, type RowNode } from '../../schemas';
 import type { GridHost, OpcionesGrid } from './contrato.schemas.js';
 
 const idDe = (c: Colref): string => (typeof c === 'string' ? c : c.colId);

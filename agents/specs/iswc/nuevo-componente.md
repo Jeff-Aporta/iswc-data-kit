@@ -35,7 +35,7 @@ sueltos con `@prop`) o `IswcElement` (estático).
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 import { Componente, html } from '../../../src/js/base/componente.js';
-import type { IswdtXProps } from '../../../src/js/consts/schemas/componentes.schemas.js';
+import type { IswdtXProps } from '../../../src/js/consts/schemas.ts';
 
 class IswdtX extends Componente<IswdtXProps> {
   static override tag = 'iswdt-x';

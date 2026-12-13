@@ -20,7 +20,7 @@
  */
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { Componente } from '../../../base/componente.js';
-import { PanelDatosSchema, type PanelDatos, type PanelProps } from '../../../consts/schemas/panel.schemas.js';
+import { PanelDatosSchema, type PanelDatos, type PanelProps } from '../../../consts/schemas.js';
 import css from 'iswc:css';
 
 /** Los componentes de la LIB que compone el panel: se piden al loader al conectar. */

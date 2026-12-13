@@ -1,7 +1,4 @@
-import type { RouterBox } from "../../consts/schemas/component-router.schemas.js";
-import type { Lado, Componente } from "../../consts/schemas/diagram-uml.schemas.js";
-import type { SpecEdge } from "../../consts/schemas/component-spec.schemas.js";
-import type { FlowLayoutNode } from "../../consts/schemas/flowchart-spec.schemas.js";
+import { type RouterBox, type Lado, type Componente, type SpecEdge, type FlowLayoutNode } from '../../consts/schemas.js';
 
 /** Bloque medido: tamaño natural y colocación con tamaño impuesto (≥ natural). */
 export interface Bloque { w: number; h: number; place: (x: number, y: number, w: number, h: number) => void }

@@ -7,7 +7,7 @@ import { aModeloAg, coincideModelo, condicionActiva, condicionesDe, esCondiciona
 import { coincideSet } from './filtros-set.js';
 import { ModeloFiltrosSchema } from './filtros.schemas.js';
 import type { ActivoFiltro, Condicion, ContextoValor, ModeloAvanzado, ModeloColumna, ModeloFiltros, ModeloMulti, ModeloSet, ParamsFiltro, TipoCondicion, TipoFiltro } from './filtros.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { GridHost } from './contrato.schemas.js';
 
 /** Separa en palabras en mayusculas; quickFilterParser reemplaza el reparto. */

@@ -1,8 +1,7 @@
 // @contexto INDICE.md · src/components/data/stat.md
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
-import { StatPropsSchema } from './schemas/stat.schemas.js';
-import type { StatProps } from './schemas/stat.schemas.js';
+import { StatPropsSchema, type StatProps } from './schemas.js';
 import css from 'iswc:css';
 
 /**

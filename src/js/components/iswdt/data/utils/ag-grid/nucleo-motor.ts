@@ -2,7 +2,7 @@
 import type { VentanaFilas, ColPos, Diseno, PiezasMotor, InternosMotor, RecCelda, RecFila, GrupoFila } from './nucleo-motor.schemas.js';
 import { applyFlex, colWindow, columnLayout } from '../datagrid-core/viewport';
 import { orderedForLayout } from '../datagrid-core/column-state';
-import type { RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowNode } from '../../schemas';
 import type { ContextoCelda, FilaDisplay, FilaExtra, GridHost, Rect, RefCelda, RendererMontable } from './contrato.schemas.js';
 
 /**

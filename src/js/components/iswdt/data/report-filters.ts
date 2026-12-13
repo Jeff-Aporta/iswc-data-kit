@@ -4,8 +4,7 @@ import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
-import { ReportFiltersPropsSchema } from './schemas/report-filters.schemas.js';
-import type { ReportAplicado, ReportFiltersEventos, ReportFiltersProps, ReportOpcion, ReportPeriodo } from './schemas/report-filters.schemas.js';
+import { ReportFiltersPropsSchema, type ReportAplicado, type ReportFiltersEventos, type ReportFiltersProps, type ReportOpcion, type ReportPeriodo } from './schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.

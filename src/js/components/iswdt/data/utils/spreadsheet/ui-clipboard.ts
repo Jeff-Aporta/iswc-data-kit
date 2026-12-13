@@ -5,7 +5,7 @@ import type { SpreadsheetDoc } from './document.js';
 import type { Sheet } from './engine.js';
 import { CellError } from './values.js';
 import { esc, safeColor } from './ui-render.js';
-import type { CellStyle } from '../../schemas/spreadsheet.schemas';
+import { type CellStyle } from '../../schemas';
 
 /** TSV de un rango con el texto visible. */
 export function toTsv(doc: SpreadsheetDoc, sheet: Sheet, x: Rect): string {

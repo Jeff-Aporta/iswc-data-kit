@@ -7,7 +7,7 @@
 import { apiPublica } from './edicion-apoyo.js';
 import { ladoPermitido, partirFijadas } from './edicion-filas-movidas.js';
 import type { ContextoMenu, Desinstalar, FilaDisplay, GridHost, ItemMenu } from './contrato.schemas.js';
-import type { RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowData, type RowNode } from '../../schemas';
 import type { LadoFijado, PermisoFijado } from './edicion.schemas.js';
 
 const DEPENDENCIA = 'filasFijadas';

@@ -7,7 +7,7 @@ import { apiPublica, nodoDeFila } from './edicion-apoyo.js';
 import * as S from './edicion-seleccion-filas.js';
 import type { UniversoFilas } from './edicion-seleccion-filas.schemas.js';
 import type { Desinstalar, EventoCelda, GridHost } from './contrato.schemas.js';
-import type { RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowData, type RowNode } from '../../schemas';
 import type { AlcanceTodo, GestoFila, OpcionesFilas } from './edicion.schemas.js';
 
 const COLUMNA_CHECK = '__seleccion';

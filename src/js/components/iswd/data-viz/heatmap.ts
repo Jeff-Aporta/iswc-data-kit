@@ -4,9 +4,8 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 import { niceTicks, svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import type { HeatmapCfg } from "./schemas/heatmap.schemas.js";
+import { type HeatmapCfg, type HeatmapEventos } from './schemas.js';
 import css from 'iswc:css';
-import type { HeatmapEventos } from './schemas/heatmap.schemas.js';
 
 /** Config leída del slot JSON. */
 

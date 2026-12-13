@@ -4,7 +4,7 @@
  */
 import type { Parametros } from './edicion-apoyo.schemas.js';
 import type { ColDefAg, FilaDisplay, GridHost, RefCelda } from './contrato.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { MapaNavegacion, Posicion, TextosValidacion } from './edicion.schemas.js';
 
 export function nodoDeFila(fila: FilaDisplay | null): RowNode | null {

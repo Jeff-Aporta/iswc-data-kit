@@ -4,7 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Assignment, CellState, Permission, PermissionMatrixEventos, Role } from './schemas/permission-matrix.schemas.js';
+import { type Assignment, type CellState, type Permission, type PermissionMatrixEventos, type Role } from './schemas.js';
 import { cellKey, grantedCount, parseAssignments, parsePermissions, parseRoles, stateFor } from './utils/permission-matrix.js';
 import css from 'iswc:css';
 

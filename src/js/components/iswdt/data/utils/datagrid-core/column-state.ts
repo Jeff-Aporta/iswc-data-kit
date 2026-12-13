@@ -14,7 +14,7 @@
  */
 
 import { cellText } from './value-formatter.js';
-import type { AlignName, ColumnDef, ColumnState, RowNode } from "../../schemas/datagrid-types.schemas";
+import { type AlignName, type DatagridColumnDef as ColumnDef, type ColumnState, type RowNode } from '../../schemas';
 import {
   ColumnType,
   PinSide,

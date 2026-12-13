@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/data/README.md
 /** Tipos de contrato.ts. */
 
-import type { ColumnFilter, ColumnState, DisplayRow, GridApi, GridState, RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnFilter, type ColumnState, type DisplayRow, type GridApi, type GridState, type RowData, type RowNode } from '../../schemas';
 
 export type Desinstalar = () => void;
 

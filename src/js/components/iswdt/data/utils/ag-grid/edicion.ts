@@ -16,7 +16,7 @@ import { SeleccionFilas } from './edicion-seleccion-filas-ctl.js';
 import { SeleccionRangos } from './edicion-seleccion-rangos.js';
 import { SesionEdicion } from './edicion-sesion.js';
 import { Teclado } from './edicion-teclado.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 
 const SELECTOR_GRILLA = '[role="grid"], [role="treegrid"]';
 

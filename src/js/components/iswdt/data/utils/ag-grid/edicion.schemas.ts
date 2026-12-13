@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/data/README.md
 /** Tipos de index.ts. */
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import { z } from 'zod';
 
 export type InicioEdicion = { rowIndex: number; colKey: string | ColumnState; key?: string; };

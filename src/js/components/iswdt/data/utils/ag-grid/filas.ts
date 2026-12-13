@@ -10,7 +10,7 @@ import { ControladorFilas } from './filas-controlador.js';
 import { datosCsv } from './filas-exportar.js';
 import { moverEn, crearPanelAgrupacion } from './filas-panel-agrupacion.js';
 import type { EstadoGrilla, ExitoServidor, FuncionAgg, ParamsExport, RefrescoServidor, RutaServidor, Transaccion, TransaccionServidor, ResultadoNodos } from './filas.schemas.js';
-import type { ColumnDef, ColumnState } from '../../schemas/datagrid-types.schemas';
+import { type DatagridColumnDef as ColumnDef, type ColumnState } from '../../schemas';
 import type { ContextoMenu, Desinstalar, GridHost, ItemMenu } from './contrato.schemas.js';
 
 export const nombre = 'filas';

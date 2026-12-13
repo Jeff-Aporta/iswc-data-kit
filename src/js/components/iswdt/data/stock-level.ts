@@ -2,8 +2,7 @@
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
-import { StockLevelPropsSchema } from './schemas/stock-level.schemas.js';
-import type { StockLevelEstado, StockLevelEventos, StockLevelProps } from './schemas/stock-level.schemas.js';
+import { StockLevelPropsSchema, type StockLevelEstado, type StockLevelEventos, type StockLevelProps } from './schemas.js';
 import css from 'iswc:css';
 
 // Los textos del componente, en su propio diccionario (el del kit los resuelve por idioma).

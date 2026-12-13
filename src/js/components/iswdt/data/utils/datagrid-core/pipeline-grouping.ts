@@ -20,8 +20,7 @@
 
 import { AggFunc } from './types.js';
 import { getCellValue, formatValue } from './value-formatter.js';
-import type { ColumnState, DisplayRow, RowNode } from "../../schemas/datagrid-types.schemas";
-import { type Cubo } from '../../schemas/datagrid-pipeline-grouping.schemas';
+import { type ColumnState, type DisplayRow, type RowNode, type Cubo } from '../../schemas';
 
 /**
  * @param {string} fn

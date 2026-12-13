@@ -4,8 +4,7 @@ import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import css from 'iswc:css';
-import type { OrgChartEventos } from '../../../consts/schemas/org-chart.schemas.js';
-import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from "../../../consts/schemas/diagram-vistas.schemas.js";
+import { type OrgChartEventos, type OrgNode, type OrgPayload, type LayoutPoint, type PlacedPoint, type DiagramVistasNodeEntry as NodeEntry } from '../../../consts/schemas.js';
 
 /**
  * <iswd-org-chart> — Organigrama. Layout jerárquico top-down, a partir de un árbol.

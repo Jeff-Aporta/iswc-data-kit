@@ -12,7 +12,7 @@ import type { Menus } from './nucleo-menus.schemas.js';
 import type { Motor } from './nucleo-motor.schemas.js';
 import type { EventoCelda, ManejadorCelda, RefCelda } from './contrato.schemas.js';
 import type { GridHost } from './nucleo-tipos.schemas.js';
-import type { RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowNode } from '../../schemas';
 
 function emitirDom(h: GridHost, tipo: string, detail: unknown): void {
   h.el.dispatchEvent(new CustomEvent(tipo, { bubbles: true, composed: true, detail }));

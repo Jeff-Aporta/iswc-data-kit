@@ -1,5 +1,5 @@
 // @contexto INDICE.md · src/components/data/README.md
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { ContextoCelda, Decoracion, Desinstalar, FilaDisplay, PresentacionCelda, PresentacionFila, RendererMontable } from './contrato.schemas.js';
 import type { crearMotor } from './nucleo-motor.js';
 

@@ -5,7 +5,7 @@
  * Son datos de MUESTRA, no datos reales: la vista sirve para auditar visual y funcionalmente los
  * componentes de la LIB (KPIs, tabla y metadatos) juntos.
  */
-import type { PanelDatosCrudos } from '../../../consts/schemas/panel.schemas.js';
+import { type PanelDatosCrudos } from '../../../consts/schemas.js';
 
 export const MUESTRA: PanelDatosCrudos = {
   titulo: 'Panel de ventas · Q4',

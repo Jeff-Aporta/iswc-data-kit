@@ -7,7 +7,7 @@
  * opciones propias de filterOptions no son una lista cerrada.
  */
 import { z } from 'zod';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { PanelFiltro } from './filtros-ui-panel-filtro.js';
 
 const OperadorUnionSchema = z.enum(['AND', 'OR']);

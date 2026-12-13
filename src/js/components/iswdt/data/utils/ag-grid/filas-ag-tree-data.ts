@@ -8,7 +8,7 @@
  */
 import { colgar, crearNodo, ID_RAIZ } from './filas-grupos.js';
 import type { NodoArbol, OpcionesTree, ResultadoTree } from './filas.schemas.js';
-import type { RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowData, type RowNode } from '../../schemas';
 
 function hijoDe(padre: NodoArbol, clave: string): NodoArbol {
   const previo = padre.mapa.get(clave);

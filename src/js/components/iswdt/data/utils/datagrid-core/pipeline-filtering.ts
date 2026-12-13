@@ -15,7 +15,7 @@
  */
 
 import { cellText, getCellValue } from './value-formatter.js';
-import type { ColumnFilter, ColumnState, DateFilter, EvaluadoresFiltro, FiltroExterno, FilterModel, NumberFilter, RowNode, SetFilter, TextFilter } from "../../schemas/datagrid-types.schemas";
+import { type ColumnFilter, type ColumnState, type DateFilter, type EvaluadoresFiltro, type FiltroExterno, type FilterModel, type NumberFilter, type RowNode, type SetFilter, type TextFilter } from '../../schemas';
 
 function toNum(v: unknown): number | null {
   if (v == null || v === '') return null;

@@ -1,1 +1,0 @@
-import{z as e}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs";var o=e.enum(["ok","alerta","bajo"]),a=e.object({etiqueta:e.string(),cantidad:e.number(),minimo:e.number(),alerta:e.number(),unidad:e.string(),decimales:e.number()});export{o as StockLevelEstadoSchema,a as StockLevelPropsSchema};

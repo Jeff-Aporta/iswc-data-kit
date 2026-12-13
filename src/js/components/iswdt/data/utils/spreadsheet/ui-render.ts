@@ -9,7 +9,7 @@ import type { SpreadsheetDoc } from './document.js';
 import { cellKey } from './engine.js';
 import type { Sheet } from './engine.js';
 import { CellError } from './values.js';
-import type { BorderSide, CellStyle } from '../../schemas/spreadsheet.schemas';
+import { type BorderSide, type CellStyle } from '../../schemas';
 import type { GridWindow, RenderOptions } from './ui-render.schemas.js';
 
 /** Eje de filas o columnas. */

@@ -14,7 +14,7 @@ import { isFormulaText } from './parser.js';
 import { shiftFormula } from './rewrite.js';
 import { CellError, compare, displayValue } from './values.js';
 import type { Scalar } from './values.schemas.js';
-import type { BorderSide, CellDoc, CellStyle, CfRule, ChartDef, FilterColumn, MacroDef, SheetDoc, ValidationRule, WorkbookDoc } from '../../schemas/spreadsheet.schemas';
+import { type BorderSide, type CellDoc, type CellStyle, type CfRule, type ChartDef, type FilterColumn, type MacroDef, type SheetDoc, type ValidationRule, type WorkbookDoc } from '../../schemas';
 import type { SheetExtras, SortKey, PasteOptions, ClipCell, ClipBlock, CellPatch, Snapshot, HistoryEntry } from './document.schemas.js';
 
 

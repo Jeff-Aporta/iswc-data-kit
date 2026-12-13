@@ -23,7 +23,7 @@ import { pivotar, resolverIdPivote } from './filas-pivote.js';
 import { aplicarLote } from './filas-transacciones.js';
 import { construirTree, filtrarTree } from './filas-ag-tree-data.js';
 import type { ArbolVigente, ColPivote, CriterioGrupo, DefPivote, DatasourceInfinito, DatasourceServidor, DatasourceViewport, DuenoExport, EstadoGrilla, FuncionAgg, IdFila, InfoSintetica, LecturaPipeline, NivelGrupo, NodoArbol, OpcionesAplanar, OpcionesPivote, ParamsExport, PosicionTotal, ResultadoNodos, ResultadoPivote, TicketAsincrono, Transaccion, ValorAgg } from './filas.schemas.js';
-import type { ColumnDef, ColumnState, GridApi, GridState, RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type DatagridColumnDef as ColumnDef, type ColumnState, type GridApi, type GridState, type RowData, type RowNode } from '../../schemas';
 import type { ContextoCelda, Decoracion, Desinstalar, FilaDisplay, GridHost, ModeloFilas } from './contrato.schemas.js';
 
 const ID_AUTO = 'ag-Grid-AutoColumn';

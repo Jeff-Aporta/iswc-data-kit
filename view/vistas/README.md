@@ -27,7 +27,7 @@ demo/vistas/index.html           ← el playground de la vista (cada diagrama, c
 - **Registro**: los tags de esta vista están en `VIEW_TAGS.vistas` de `src/js/kit-tags.ts`; el build
   los publica en `dist/cdn/js/components/iswd/vistas/`.
 - **Contrato**: cada componente recibe el diagrama como `payload` (prop o JSON en el light DOM) y lo
-  valida contra su esquema Zod (`src/js/consts/schemas/`). Un diagrama que no valida avisa por consola y
+  valida contra su esquema Zod (`src/js/consts/schemas.ts`). Un diagrama que no valida avisa por consola y
   no se pinta.
 - **Galería**: cada componente tiene su ficha y su línea en `demo/manifest.json`.
 - **Pruebas**: el contrato de la estructura (vistas y playground), en `agents/tests/vistas/vistas-y-demo.test.ts`; el

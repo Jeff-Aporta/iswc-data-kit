@@ -1,6 +1,5 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
-import type { EmbedBox, EmbedCapture, EmbedCaptureOpts, EmbedSize, EmbeddedDiagram, NodeEmbedSpec } from '../../consts/schemas/diagram-view.schemas.js';
-import { DiagramHostLikeSchema, EmbeddedDiagramFileSchema, EmbeddedDiagramSchema, NodeEmbedSpecSchema } from '../../consts/schemas/diagram-view.schemas.js';
+import { DiagramHostLikeSchema, EmbeddedDiagramFileSchema, EmbeddedDiagramSchema, NodeEmbedSpecSchema, type EmbedBox, type EmbedCapture, type EmbedCaptureOpts, type EmbedSize, type EmbeddedDiagram, type NodeEmbedSpec } from '../../consts/schemas.js';
 
 // El viewport 2D (pan/zoom) vive en el kit y se consume por el alias publicado: asi el diagrama y
 // el lightbox comparten exactamente el mismo gesto. El diagrama anidado tambien lo usa.

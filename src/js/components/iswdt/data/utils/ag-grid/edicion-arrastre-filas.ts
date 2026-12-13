@@ -7,7 +7,7 @@ import type { Gesto } from './edicion-arrastre-filas.schemas.js';
 import { colsVisibles, nodoDeFila, paramsCelda, pxAEm, resolver } from './edicion-apoyo.js';
 import { filasAMover, gestionadoDisponible, reordenar } from './edicion-filas-movidas.js';
 import type { ContextoCelda, Desinstalar, EventoCelda, GridHost } from './contrato.schemas.js';
-import type { RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowData, type RowNode } from '../../schemas';
 import type { SeleccionFilas } from './edicion-seleccion-filas-ctl.js';
 
 const UMBRAL_EM = 0.25;

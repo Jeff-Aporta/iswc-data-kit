@@ -9,7 +9,7 @@
  */
 import { EstadoGrillaSchema } from './filas.schemas.js';
 import type { EstadoGrilla } from './filas.schemas.js';
-import type { ColumnState, GridState } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type GridState } from '../../schemas';
 
 export function leerEstado(s: GridState, extra: Partial<EstadoGrilla> = {}): EstadoGrilla {
   const columnas = s.columns;

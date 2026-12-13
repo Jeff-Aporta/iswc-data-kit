@@ -8,7 +8,7 @@ import { colsVisibles, esEditable, nodoDeFila, paramsCelda, posDeRef, resolver }
 import { aTexto, ajustarAlRango, desdeTexto } from './edicion-portapapeles.js';
 import { celda as rangoCelda, cuantasCeldas } from './edicion-rangos.js';
 import { textoAValor } from './edicion-valores.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { Desinstalar, GridHost } from './contrato.schemas.js';
 import type { Escritor } from './edicion-escritor.js';
 import type { Rango } from './edicion.schemas.js';

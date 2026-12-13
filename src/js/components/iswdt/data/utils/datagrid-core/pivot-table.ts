@@ -6,7 +6,7 @@
  * Los totales agregan los VALORES DE ORIGEN de cada fila, de cada columna y de toda la tabla (no los
  * valores ya agregados): asi el total de un `avg` es la media de lo que hay debajo, no la media de medias.
  */
-import type { PivotAgg, PivotTable, PivotTableOptions } from '../../schemas/pivot-tabla.schemas.js';
+import { type PivotAgg, type PivotTable, type PivotTableOptions } from '../../schemas.js';
 
 type Row = Record<string, unknown>;
 

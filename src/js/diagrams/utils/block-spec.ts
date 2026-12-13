@@ -6,7 +6,7 @@ import { assignEdgeHues } from './diagram-edges.js';
 import { routeOrthogonal, pixelToGrid, gridPathToSvg, buildOrthogonalPath } from './diagram-routing.js';
 import { countIconTokens, extractLeadingIconToken, richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { BlockSpecGroup, BlockSpecBlock, BlockSpecEdge, BlockSpec, LeadingIcon, BlockPlacement, BlockLayoutBlock, BlockLayoutEdge, BlockLayout, Side } from "../../consts/schemas/block-spec.schemas.js";
+import { type BlockSpecGroup, type BlockSpecBlock, type BlockSpecEdge, type BlockSpec, type LeadingIcon, type BlockPlacement, type BlockLayoutBlock, type BlockLayoutEdge, type BlockLayout, type Side } from '../../consts/schemas.js';
 
 /**
  * Especificación y layout de diagramas de bloques (sin Mermaid).

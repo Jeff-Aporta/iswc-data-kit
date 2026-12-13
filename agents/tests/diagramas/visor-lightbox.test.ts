@@ -31,12 +31,14 @@ test('W-VIS-01 el visor de diagramas hereda del visor genérico del núcleo', ()
 test('W-VIS-02 el repo no guarda copias del skin ni de los contratos del visor genérico', () => {
   const copias = [
     'src/js/lightbox.scss',
-    'src/js/consts/schemas/lightbox.schemas.ts',
-    'src/js/consts/schemas/pan-zoom.schemas.ts',
-    'src/js/consts/schemas/lightbox.preview.schemas.ts',
     'src/js/diagrams/utils/lightbox.preview.ts',
   ];
   for (const c of copias) assert.equal(existsSync(join(RAIZ, c)), false, `copia redundante: ${c}`);
+  // los contratos del visor generico se piden al kit, no se redeclaran en el schemas.ts consolidado
+  const schemas = readFileSync(join(RAIZ, 'src/js/consts/schemas.ts'), 'utf8');
+  for (const contrato of ['LightboxSchema', 'PanZoomSchema']) {
+    assert.doesNotMatch(schemas, new RegExp(`\\b${contrato}\\b`), `contrato local duplicado: ${contrato}`);
+  }
 });
 
 test('W-VIS-03 el zoom y el desplazamiento son los del genérico', () => {

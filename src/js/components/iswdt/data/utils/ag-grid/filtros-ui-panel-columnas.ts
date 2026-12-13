@@ -7,7 +7,7 @@ import { arbolColumnas, filtrarArbolColumnas, hojasColumna } from './filtros-res
 import { TEXTOS } from './filtros-textos.js';
 import { boton, botonIcono, casilla, crear, fijarCasilla, icono, inputDe, selectDe } from './filtros-ui-controles.js';
 import type { NodoColumna, SeccionColumnas } from './filtros.schemas.js';
-import type { ColumnState } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState } from '../../schemas';
 import type { GridHost } from './contrato.schemas.js';
 
 const TIPO_ARRASTRE = 'application/x-is-col-id';

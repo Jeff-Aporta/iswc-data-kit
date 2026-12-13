@@ -1,1 +1,0 @@
-import{z as e}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs";var a=e.object({page:e.number(),pageSize:e.number()}),i=e.object({key:e.string(),state:e.unknown()});

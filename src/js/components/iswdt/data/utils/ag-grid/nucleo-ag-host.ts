@@ -16,7 +16,7 @@ import { crearExtras } from './nucleo-extras.js';
 import { crearMenus } from './nucleo-menus.js';
 import { crearMotor } from './nucleo-motor.js';
 import { aKebab } from './nucleo-opciones.js';
-import type { ColumnState, GridState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type GridState, type RowNode } from '../../schemas';
 import type { Manejadores } from './nucleo-interaccion.schemas.js';
 
 const numeros = new Map<string, Intl.NumberFormat>();

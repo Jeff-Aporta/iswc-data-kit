@@ -13,7 +13,7 @@ La vista `panel` es un **shell** (`<iswdt-panel>`) que compone los componentes q
 | Tabla | `iswc-data-grid` | Las columnas y las filas. |
 | Metadatos | `iswc-meta-list` | Los grupos de clave → valor. |
 
-No inventa nada: los schemas son los de la LIB (`src/js/components/iswdt/data/schemas/`).
+No inventa nada: los schemas son los de la LIB (`src/js/components/iswdt/data/schemas.ts`).
 
 ## Alcance
 

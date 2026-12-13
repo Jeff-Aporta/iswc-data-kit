@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/data/README.md
 /** Tipos de api-ag.ts. */
-import type { ColumnState, RowData } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowData } from '../../schemas';
 
 export type Colref = string | ColumnState;
 

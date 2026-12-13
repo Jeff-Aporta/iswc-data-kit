@@ -4,8 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { LineaOrden, OrdenCompra, Proveedor, PurchaseOrderEventos } from './schemas/purchase-order.schemas.js';
-import { ESTADOS_ORDEN, LineaOrdenSchema, OrdenesCompraSchema, ProveedoresSchema } from './schemas/purchase-order.schemas.js';
+import { ESTADOS_ORDEN, LineaOrdenSchema, OrdenesCompraSchema, ProveedoresSchema, type LineaOrden, type OrdenCompra, type Proveedor, type PurchaseOrderEventos } from './schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.

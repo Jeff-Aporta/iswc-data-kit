@@ -12,8 +12,7 @@
  */
 
 import { SelectionMode, HeaderCheckboxState } from './types.js';
-import type { RowNode } from "../../schemas/datagrid-types.schemas";
-import type { SelectionModeName } from "../../schemas/datagrid-types.schemas";
+import { type RowNode, type SelectionModeName } from '../../schemas';
 
 /**
  * Alterna la seleccion de una fila segun el modo.

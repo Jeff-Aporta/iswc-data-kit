@@ -16,7 +16,7 @@ import { FilaFlotante, PopupFiltro } from './filtros-ui-flotantes.js';
 import { BarraEstado, Overlays } from './filtros-ui-pie-y-capas.js';
 import { PanelColumnas } from './filtros-ui-panel-columnas.js';
 import type { ColumnaOrden, ItemOrden, ModeloAvanzado, ModeloColumna, ModeloFiltros } from './filtros.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { Desinstalar, Flotante, GridHost } from './contrato.schemas.js';
 
 function necesitaOrden(grid: GridHost, modelo: ItemOrden[]): boolean {

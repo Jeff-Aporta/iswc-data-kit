@@ -1,6 +1,5 @@
 // @contexto INDICE.md · src/components/data/README.md
-import type { ColumnState } from '../../schemas/datagrid-types.schemas';
-import type { ColLayout } from "../../schemas/datagrid-viewport.schemas";
+import { type ColumnState, type ColLayout } from '../../schemas';
 /**
  * datagrid-core/viewport — Matemática de virtualización (filas y columnas).
  *

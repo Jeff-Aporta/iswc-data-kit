@@ -7,7 +7,7 @@
  * tipo plano porque Zod no aporta nada ahi. Modulos de runtime: `import type`.
  */
 import { z } from 'zod';
-import type { FilterModel, RowData, RowNode, SortModel } from '../../schemas/datagrid-types.schemas';
+import { type FilterModel, type RowData, type RowNode, type SortModel } from '../../schemas';
 import type { FilaDisplay } from './contrato.schemas.js';
 
 /* ── Arbol de grupos ──────────────────────────────────────────────────── */

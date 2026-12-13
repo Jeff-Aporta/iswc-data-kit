@@ -9,7 +9,7 @@
  */
 import type { InfoDetalle, ParamsDetalle } from './filas.schemas.js';
 import type { Desinstalar, FilaDisplay, FilaExtra, GridHost } from './contrato.schemas.js';
-import type { RowData, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowData, type RowNode } from '../../schemas';
 
 const ALTO_DEFECTO = 300;
 const CLASE_TOGGLE = 'iswc-ag-detalle-toggle';

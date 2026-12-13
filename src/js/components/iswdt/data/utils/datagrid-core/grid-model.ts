@@ -30,8 +30,7 @@ import { filterRows } from './pipeline-filtering.js';
 import { sortRows, cycleSort } from './pipeline-sorting.js';
 import { aggregateGroup, buildDisplayRows, collectGroupIds } from './pipeline-grouping.js';
 import { Density, DEFAULT_PAGE_SIZE } from './types.js';
-import type { ColumnDef, ColumnFilter, ColumnState, DensityName, DisplayRow, FilterModel, GridApi, GridListener, GridOptions, GridState, PinSideName, RowData, RowNode, RowTransaction, SortModel, TransactionResult, TransformadorModelo } from "../../schemas/datagrid-types.schemas";
-import type { EvaluadoresFiltro, FiltroExterno } from '../../schemas/datagrid-types.schemas';
+import { type DatagridColumnDef as ColumnDef, type ColumnFilter, type ColumnState, type DensityName, type DisplayRow, type FilterModel, type GridApi, type GridListener, type GridOptions, type GridState, type PinSideName, type RowData, type RowNode, type RowTransaction, type SortModel, type TransactionResult, type TransformadorModelo, type EvaluadoresFiltro, type FiltroExterno } from '../../schemas';
 
 
 /**

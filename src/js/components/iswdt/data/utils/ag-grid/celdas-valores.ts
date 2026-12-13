@@ -6,7 +6,7 @@
  */
 import type { Funcion, Definiciones } from './celdas-valores.schemas.js';
 import type { ColDefAg, ContextoCelda, GridHost } from './contrato.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import { evaluarExpresion } from './celdas-expresion.js';
 import { aFecha, fmtFecha } from './celdas-formatos.js';
 import type { DefinicionTipo, ParamsCelda, TipoDato } from './celdas.schemas.js';

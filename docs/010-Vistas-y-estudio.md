@@ -37,7 +37,7 @@ sus estados y variantes, con los datos sembrados por el motor de navegador de DE
 ## El contrato que comparten
 
 1. Un diagrama es un **JSON** (`payload`) validado contra un esquema Zod de
-   `src/js/consts/schemas/`. Un diagrama que no valida avisa por consola y no se pinta.
+   `src/js/consts/schemas.ts`. Un diagrama que no valida avisa por consola y no se pinta.
 2. Cada componente tiene sus **cuatro archivos** (`.ts`, `.scss`, `.md`, `.json`) y su línea en la
    galería (`demo/manifest.json`).
 3. Los tags se declaran **una sola vez**, en `src/js/kit-tags.ts` (`VIEW_TAGS.vistas` y
@@ -49,7 +49,7 @@ sus estados y variantes, con los datos sembrados por el motor de navegador de DE
 
 - **Contrato y estado de cada vista**: su `README.md` (`view/<vista>/README.md`).
 - **Doc de cada componente**: `view/<vista>/components/<tag>.md` (con su ficha `.json` al lado).
-- **Esquemas del JSON**: `src/js/consts/schemas/`.
+- **Esquemas del JSON**: `src/js/consts/schemas.ts`.
 - **Lógica compartida** (specs, layout, routing, temas): `src/js/diagrams/`.
 - **Cómo se construye y se publica**: [`docs/010-General/010-Que-es.md`](../010-General/010-Que-es.md)
   y el `README.md` de la raíz.

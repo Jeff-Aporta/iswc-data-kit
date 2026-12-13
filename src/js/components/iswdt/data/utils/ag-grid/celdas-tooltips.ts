@@ -7,7 +7,7 @@
  * flotante del host y un listener delegado, con los tokens del kit para verse igual.
  */
 import type { Funcion, Reloj, Fase } from './celdas-tooltips.schemas.js';
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState, type RowNode } from '../../schemas';
 import type { ColDefAg, Flotante, GridHost, Rect, RefCelda } from './contrato.schemas.js';
 import { escaparHtml } from './celdas-html.js';
 import type { ParamsCelda } from './celdas.schemas.js';

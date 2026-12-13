@@ -6,7 +6,7 @@
  */
 import type { Colref } from './nucleo-extras.schemas.js';
 import { getCellValue } from '../datagrid-core/value-formatter';
-import type { ColumnState } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState } from '../../schemas';
 import type { Desinstalar, GridHost, RendererCelda } from './contrato.schemas.js';
 import type { DefAplanada, GrupoCabecera } from './nucleo-opciones.schemas.js';
 import type { Menus } from './nucleo-menus.schemas.js';

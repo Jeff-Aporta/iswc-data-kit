@@ -3,8 +3,7 @@
  * permission-matrix.ts — los helpers de la matriz de permisos: como se leen sus datos y como se calcula
  * el estado de una celda.
  */
-import type { Assignment, CellState, Permission, Role } from "../schemas/permission-matrix.schemas.js";
-import { AssignmentsSchema, PermissionsSchema, RolesSchema } from "../schemas/permission-matrix.schemas.js";
+import { AssignmentsSchema, PermissionsSchema, RolesSchema, type Assignment, type CellState, type Permission, type Role } from '../schemas.js';
 
 /** La clave de una celda: el rol y el permiso que se cruzan. */
 export const cellKey = (roleId: string, permissionId: string): string => `${roleId}|${permissionId}`;

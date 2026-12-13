@@ -7,7 +7,7 @@
  * clave la hace `agregarArbol` con `clavesPivote`.
  */
 import type { ClaveArbol, ColPivote, DefPivote, GrupoPivote, OpcionesPivote, ResultadoPivote, ValorAgg } from './filas.schemas.js';
-import type { RowNode } from '../../schemas/datagrid-types.schemas';
+import { type RowNode } from '../../schemas';
 
 const SEP = '\u0002';
 const TOTAL = 'PivotRowTotal';

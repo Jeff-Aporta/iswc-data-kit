@@ -3,7 +3,7 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import css from 'iswc:css';
 // La tabla dinamica vive en el data-grid: el puente solo la usa.
 import './data-grid.js';
-import type { PivotTableEventos } from './schemas/pivot-table.schemas.js';
+import { type PivotTableEventos } from './schemas.js';
 
 type Row = Record<string, unknown>;
 

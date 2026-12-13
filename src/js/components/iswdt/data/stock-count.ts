@@ -4,8 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Existencia, LineaToma, StockCountEventos, TipoLinea } from './schemas/stock-count.schemas.js';
-import { ConteosSchema, ExistenciasSchema } from './schemas/stock-count.schemas.js';
+import { ConteosSchema, ExistenciasSchema, type Existencia, type LineaToma, type StockCountEventos, type TipoLinea } from './schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.

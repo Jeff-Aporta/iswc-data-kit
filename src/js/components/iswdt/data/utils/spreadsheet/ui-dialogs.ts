@@ -11,7 +11,7 @@ import { allFunctions, aliasOf } from './fn-registry.js';
 import { formatValue, NUMBER_FORMATS } from './numfmt.js';
 import { signatureParts } from './ui-formula-assist.js';
 import { esc } from './ui-render.js';
-import type { BorderSide, CellStyle, CfRule, ValidationRule } from '../../schemas/spreadsheet.schemas';
+import { type BorderSide, type CellStyle, type CfRule, type ValidationRule } from '../../schemas';
 
 /** Regex de la consulta; null si no es válida. */
 function queryRegex(q: string, o: FindOptions, global: boolean): RegExp | null {

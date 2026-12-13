@@ -4,8 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { formato, registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Escandallo, InsumoCatalogo, Linea, RecipeEditorEventos } from './schemas/recipe-editor.schemas.js';
-import { CatalogoInsumosSchema, LineasEscandalloSchema } from './schemas/recipe-editor.schemas.js';
+import { CatalogoInsumosSchema, LineasEscandalloSchema, type Escandallo, type InsumoCatalogo, type Linea, type RecipeEditorEventos } from './schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.

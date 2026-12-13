@@ -8,7 +8,7 @@ import { botonIcono, crear, icono, inputDe } from './filtros-ui-controles.js';
 import { PanelFiltro } from './filtros-ui-panel-filtro.js';
 import type { EntradaPanelFiltros, NodoColumna } from './filtros.schemas.js';
 import type { MotorFiltros } from './filtros-motor.js';
-import type { ColumnState } from '../../schemas/datagrid-types.schemas';
+import { type ColumnState } from '../../schemas';
 
 export class PanelFiltros {
   el = crear('div', 'iswc-ag-panel iswc-ag-filtros');

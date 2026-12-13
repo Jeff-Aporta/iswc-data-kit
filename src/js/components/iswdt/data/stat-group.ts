@@ -1,10 +1,9 @@
 // @contexto INDICE.md · src/components/data/stat-group.md
 import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
-import { StatGroupItemSchema, StatGroupPropsSchema } from './schemas/stat-group.schemas.js';
+import { StatGroupItemSchema, StatGroupPropsSchema, type StatGroupFiltro, type StatGroupItem, type StatGroupPeriodo, type StatGroupProps } from './schemas.js';
 import { comparacionDe } from './utils/comparacion.js';
 import type { Comparacion } from './utils/comparacion.js';
-import type { StatGroupFiltro, StatGroupItem, StatGroupPeriodo, StatGroupProps } from './schemas/stat-group.schemas.js';
 import './stat.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.

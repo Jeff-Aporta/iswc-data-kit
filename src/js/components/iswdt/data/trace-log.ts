@@ -2,10 +2,8 @@
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { copyText, crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
-import { TraceLogPropsSchema } from './schemas/trace-log.schemas.js';
-import type { TraceEvento, TraceFiltro, TraceLogProps, TraceNivel, TraceTextos } from './schemas/trace-log.schemas.js';
+import { TraceLogPropsSchema, type TraceEvento, type TraceFiltro, type TraceLogProps, type TraceNivel, type TraceTextos, type TraceLogEventos } from './schemas.js';
 import css from 'iswc:css';
-import type { TraceLogEventos } from './schemas/trace-log.schemas.js';
 
 /**
  * <iswc-trace-log> — log de un proceso: cabecera plegable con el resumen y, desplegada, cada paso con su tiempo, nivel,
