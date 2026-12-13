@@ -106,7 +106,9 @@ export async function enrutarCdn(pagina: { route: (patron: string, manejador: (r
     }
     const repo = encaja[2]!;
     const sha = encaja[3]!;
-    const resto = encaja[4]!;
+    // La query (`?v=...`) no es parte del fichero: sin quitarla, `git show` la toma como comodín y devuelve
+    // un cuerpo VACÍO (el módulo se carga vacío y el componente no se registra).
+    const resto = encaja[4]!.split('?')[0] ?? '';
     // En el CDN del kit, `dist/cdn/` es la raíz publicada: el clon la tiene en `dist/cdn/`.
     const rutaLocal = repo === 'DER' ? resto : (resto.startsWith('dist/cdn/') ? resto : `dist/cdn/${resto}`);
     const cuerpo = await servirDe(clonDe(repo), sha, rutaLocal);
