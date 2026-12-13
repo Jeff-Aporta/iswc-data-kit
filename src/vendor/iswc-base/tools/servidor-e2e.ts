@@ -1,6 +1,9 @@
-// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+// @vendor is-webcomponents@278a02dad912622126c7ba827e729719af52ca13 dist/cdn/vendor-distributions/shared/tools/servidor-e2e.ts
+// No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
+// @vendor 2026-12-13T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/servidor-e2e.ts
+// @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
 /**
- * servidor.ts — autoservidor estático de la app para los e2e (convención de puertos del kit).
+ * servidor-e2e.ts — autoservidor estático de una app para los e2e (convención de puertos del kit).
  *
  *   - `E2E_BASE_URL` fijada → no se levanta nada (servidor externo).
  *   - Si no, puerto `E2E_PORT` (default 8851; 8850+ = front e2e, 8800-8849 = APIs).
@@ -13,7 +16,14 @@
  * El sello se lee por SOCKET CRUDO (no con `fetch`): el proxy de la máquina responde 502 a los
  * puertos que no tienen nada, y `fetch` no distingue ese 502 de una respuesta de verdad.
  *
- * Implementación canónica: `is-webcomponents@agents/skills/iswc-foundation/templates/agents/scripts/gate/e2e/servidor.ts`.
+ * Esta es la implementación CANÓNICA (una sola, en el kit): las apps y los plugins la reciben
+ * vendorizada en `src/vendor/iswc-base/tools/servidor-e2e.ts` al SHA de su pin. Si se cambia, se
+ * cambia aquí y se vuelve a vendorizar (nunca en la app).
+ *
+ * Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/tools/servidor-e2e.ts` → `tools/` del
+ * consumidor (`tools/vendor.ts`; en las apps del estándar, `scripts/vendor/vendor-iswc-tools.mjs`).
+ * Skill: agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
+ * Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
  */
 import { serveDir } from '@std/http/file-server';
 
