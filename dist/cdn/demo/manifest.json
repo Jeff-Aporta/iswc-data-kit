@@ -202,5 +202,9 @@
   {
     "tag": "iswc-maps",
     "file": "../js/components/iswd/data-viz/maps.json?v=f1780932"
+  },
+  {
+    "tag": "iswc-unit-converter",
+    "file": "../js/components/iswdt/data/unit-converter.json?v=4437af04"
   }
 ]

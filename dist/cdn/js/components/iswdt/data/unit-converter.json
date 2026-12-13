@@ -1,0 +1,216 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-unit-converter",
+  "category": "data",
+  "title": "&lt;iswc-unit-converter&gt;",
+  "titleHtml": false,
+  "description": "Convierte una cantidad entre las unidades de un mismo insumo y aplica el rendimiento de la receta (cuántas unidades rinde).",
+  "storageKey": "docs-iswc-unit-converter",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-unit-convert",
+      "detail": "{ value: number; from: string; to: string; result: number; factor: number; rendimiento: number; porRendimiento: number | null }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Las unidades del insumo van en JSON (cada una con su factor respecto a la unidad base).",
+        "El componente convierte la cantidad y, si la receta rinde, dice cuánto lleva cada porción."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-unit-converter id=\"uc1\"",
+            "  units='[{\"id\":\"g\",\"nombre\":\"Gramo\",\"abreviatura\":\"g\",\"factor\":1},{\"id\":\"kg\",\"nombre\":\"Kilogramo\",\"abreviatura\":\"kg\",\"factor\":1000},{\"id\":\"lb\",\"nombre\":\"Libra\",\"abreviatura\":\"lb\",\"factor\":453.592}]'",
+            "  value=\"500\" from=\"g\" to=\"kg\" rendimiento=\"12\" rendimiento-label=\"porciones\">",
+            "</iswc-unit-converter>",
+            "<p id=\"uc1Log\">Convertido: <code class=\"code\">—</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:value",
+              "label": "value"
+            },
+            {
+              "control": "select",
+              "prop": "attr:from",
+              "label": "from",
+              "options": [
+                "g",
+                "kg",
+                "lb"
+              ]
+            },
+            {
+              "control": "select",
+              "prop": "attr:to",
+              "label": "to",
+              "options": [
+                "g",
+                "kg",
+                "lb"
+              ]
+            },
+            {
+              "control": "text",
+              "prop": "attr:rendimiento",
+              "label": "rendimiento"
+            },
+            {
+              "control": "text",
+              "prop": "attr:rendimiento-label",
+              "label": "rendimiento-label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rendimiento",
+      "title": "Rendimiento de la receta",
+      "lede": "Con <code class=\"code\">rendimiento</code> el componente dice cuanto lleva cada porcion.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-unit-converter id=\"uc2\"",
+            "  units='[{\"id\":\"ml\",\"nombre\":\"Mililitro\",\"abreviatura\":\"ml\",\"factor\":1},{\"id\":\"l\",\"nombre\":\"Litro\",\"abreviatura\":\"L\",\"factor\":1000}]'",
+            "  value=\"2500\" from=\"ml\" to=\"l\" rendimiento=\"20\" rendimiento-label=\"vasos\">",
+            "</iswc-unit-converter>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sin-rendimiento",
+      "title": "Sin receta",
+      "lede": "Sin <code class=\"code\">rendimiento</code> solo convierte.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-unit-converter id=\"uc3\"",
+            "  units='[{\"id\":\"u\",\"nombre\":\"Unidad\",\"abreviatura\":\"u\",\"factor\":1},{\"id\":\"caja\",\"nombre\":\"Caja\",\"abreviatura\":\"cj\",\"factor\":24}]'",
+            "  value=\"36\" from=\"u\" to=\"caja\">",
+            "</iswc-unit-converter>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-unit-converter&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripción"
+          ],
+          "rows": [
+            [
+              "<code>units</code>",
+              "Las unidades del insumo (JSON con id, nombre, abreviatura y factor)."
+            ],
+            [
+              "<code>value</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "La cantidad, en la unidad de origen."
+            ],
+            [
+              "<code>from</code>",
+              "El id de la unidad de origen."
+            ],
+            [
+              "<code>to</code>",
+              "El id de la unidad de destino."
+            ],
+            [
+              "<code>rendimiento</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "Cuantas unidades rinde la receta."
+            ],
+            [
+              "<code>rendimiento-label</code>",
+              "Que rinde la receta (porciones, vasos…)."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "Convierte una cantidad entre las unidades de un mismo insumo y aplica el",
+          "rendimiento de la receta."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>units</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las unidades del insumo (JSON)."
+          },
+          {
+            "name": "<code>value</code>",
+            "type": "number",
+            "default": "0",
+            "desc": "La cantidad, en la unidad de origen."
+          },
+          {
+            "name": "<code>from</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id de la unidad de origen."
+          },
+          {
+            "name": "<code>to</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id de la unidad de destino."
+          },
+          {
+            "name": "<code>rendimiento</code>",
+            "type": "number",
+            "default": "0",
+            "desc": "Cuantas unidades rinde la receta."
+          },
+          {
+            "name": "<code>rendimiento-label</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Que rinde la receta."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-unit-converter units='[{\"id\":\"g\",\"abreviatura\":\"g\",\"factor\":1},{\"id\":\"kg\",\"abreviatura\":\"kg\",\"factor\":1000}]' value=\"500\" from=\"g\" to=\"kg\"></iswc-unit-converter>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}
