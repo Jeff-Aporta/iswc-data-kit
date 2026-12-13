@@ -84,7 +84,8 @@
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/client/tools/hosts.js": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/client/tools/hosts.ts",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/client/tools/sanitize-svg.js": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/client/tools/sanitize-svg.ts",
     "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/client/tools/static-server.js": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/client/tools/static-server.ts",
-    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/shared/schemas.js": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/shared/schemas.ts"
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/shared/schemas.js": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/vendor-distributions/shared/schemas.ts",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@278a02dad912622126c7ba827e729719af52ca13/dist/cdn/build/construir-app.ts": "/tmp/kitlocal/build/construir-app.ts"
   },
   "tasks": {
     "vendor:scss": "deno run -A agents/scripts/vendor/vendor-scss.mjs",

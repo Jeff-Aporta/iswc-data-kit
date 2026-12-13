@@ -39,8 +39,9 @@
 <!-- iswc:precarga:fin -->
 <style>
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
-  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
-  section { display: grid; gap: 0.5rem; }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; min-width: 0; }
+  section { display: grid; gap: 0.5rem; min-width: 0; }
+  section > div { min-width: 0; }
   h1 { font-size: 1.25rem; margin: 0; }
   h2 { font-size: 1em; margin: 0; }
   .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }

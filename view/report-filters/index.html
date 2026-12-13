@@ -159,17 +159,37 @@
   // 3) Sin ninguna dimensión: solo el periodo y el rango.
   const vacia = barra('rf-vacia', { periodo: '7d', dimensiones: [] });
 
+  // 4) El rango sin valor (periodo «personalizado» sin fechas): el disparador se ve como un placeholder.
+  const sinRango = barra('rf-sin-rango', { periodo: 'personal', dimensiones: [] });
+
   document.getElementById('c-completa').appendChild(principal);
   document.getElementById('c-reducida').appendChild(reducida);
   document.getElementById('c-vacia').appendChild(vacia);
+  document.getElementById('c-sin-rango').appendChild(sinRango);
 
-  // El registro de lo que avisa el componente (la prueba mira aquí): el JSON, un evento por linea.
+  // El registro de lo que avisa el componente (la prueba mira aquí): el JSON, un evento por bloque y
+  // con una clave por linea. El bloque del kit va con `wrap` (las lineas largas se ajustan y no hay
+  // scroll horizontal: el `readonly` del kit no ajusta las lineas).
   const log = document.getElementById('log');
   const pintarLog = () => {
-    const eventos = globalThis.pruebaReportFilters.cambios.map((c) => `  ${JSON.stringify(c.detalle)}`);
+    const eventos = globalThis.pruebaReportFilters.cambios.map((c) => {
+      const d = c.detalle;
+      const registro = {
+        id: c.id,
+        periodo: d.periodo,
+        rango: `${d.rango.desde}/${d.rango.hasta}`,
+        local: d.local,
+        canal: d.canal,
+        usuario: d.usuario,
+        turno: d.turno,
+        aplicados: d.aplicados.map((a) => ({ clave: a.clave, valor: a.valor })),
+      };
+      const lineas = JSON.stringify(registro, null, 2).split('\n');
+      return lineas.map((linea, i) => (i === 0 ? linea : `  ${linea}`)).join('\n');
+    });
     log.setAttribute('value', `[\n${eventos.join(',\n')}\n]`);
   };
-  for (const el of [principal, reducida, vacia]) {
+  for (const el of [principal, reducida, vacia, sinRango]) {
     el.addEventListener('iswc-report-filters-change', (ev) => {
       globalThis.pruebaReportFilters.cambios.push({ id: el.id, detalle: ev.detail });
       pintarLog();
@@ -202,8 +222,13 @@
       </div>
     </section>
     <section>
+      <h2>Solo el rango y sin valor</h2>
+      <p class="nota">Con el periodo «Personalizado» y sin fechas, el disparador del rango se ve como un placeholder (gris); en cuanto hay rango, el valor va con el color de texto normal.</p>
+      <div id="c-sin-rango"></div>
+    </section>
+    <section>
       <h2>Registro</h2>
-      <iswc-code id="log" lang="json" readonly wrap></iswc-code>
+      <iswc-code id="log" lang="json" wrap></iswc-code>
     </section>
   </main>
 </body>
