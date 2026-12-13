@@ -1,5 +1,1 @@
-<<<<<<< HEAD
-{"build":"2026-12-13T17:14:40Z","lastbuild":1797182080930,"gitCommit":"7f47870b0cf9f4c98b9d15924a7f1dc72af67dd7","gitBranch":"fix/receiving-sheet-em","kit":"4c5653218b2d2eb12fb317723bd92c47f788fc1d"}
-=======
-{"build":"2026-12-13T16:34:15Z","lastbuild":1797179655772,"gitCommit":"9f0d9043c813decf92d45ebe27d155b5673e8feb","gitBranch":"wt-estetica-report-filters","kit":"4c5653218b2d2eb12fb317723bd92c47f788fc1d"}
->>>>>>> b52f6dcd (build(dist): el dist al dia con el rango de los reportes en el popover)
+{"build":"2026-12-13T18:09:28Z","lastbuild":1797185368268,"gitCommit":"ee905b741853081c27e1924ee4e3228791ce5ed2","gitBranch":"wt-estetica-report-filters","kit":"4c5653218b2d2eb12fb317723bd92c47f788fc1d"}
