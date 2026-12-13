@@ -36,6 +36,10 @@
     "file": "../js/components/iswdt/data/recipe-editor.json?v=fad4a312"
   },
   {
+    "tag": "iswc-receiving-sheet",
+    "file": "../js/components/iswdt/data/receiving-sheet.json?v=5a5fad6c"
+  },
+  {
     "tag": "iswc-report-filters",
     "file": "../js/components/iswdt/data/report-filters.json?v=4c533a8d"
   },
