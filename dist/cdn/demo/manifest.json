@@ -20,6 +20,10 @@
     "file": "../js/components/iswdt/data/meta-list.json?v=03f8e4bb"
   },
   {
+    "tag": "iswc-recipe-editor",
+    "file": "../js/components/iswdt/data/recipe-editor.json?v=fad4a312"
+  },
+  {
     "tag": "iswc-report-filters",
     "file": "../js/components/iswdt/data/report-filters.json?v=4c533a8d"
   },
