@@ -1,0 +1,202 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-receiving-sheet",
+  "category": "data",
+  "title": "&lt;iswc-receiving-sheet&gt;",
+  "titleHtml": false,
+  "description": "El ingreso de una factura o de la mercadería: reparte las líneas entre bodegas y calcula el stock que queda en cada una.",
+  "storageKey": "docs-iswc-receiving-sheet",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-receiving-sheet-receive",
+      "detail": "{ proveedor: string; numero: string; fecha: string; total: number; lineas: LineaFactura[]; reparto: Reparto[]; stock: StockIngresado[] }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-receiving-sheet-error",
+      "detail": "{ motivo: string }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Las líneas de la factura van en JSON: el insumo, la cantidad, la unidad y el precio.",
+        "Las bodegas y las existencias van en JSON (las mismas del árbol de bodegas)."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-receiving-sheet id=\"rs1\"",
+            "  lineas='[{\"id\":\"l1\",\"insumo_id\":\"h\",\"insumo\":\"Harina\",\"cantidad\":20,\"unidad\":\"kg\",\"precio\":3500},{\"id\":\"l2\",\"insumo_id\":\"a\",\"insumo\":\"Azúcar\",\"cantidad\":10,\"unidad\":\"kg\",\"precio\":4000}]'",
+            "  bodegas='[{\"id\":\"b1\",\"nombre\":\"Bodega central\"},{\"id\":\"b2\",\"nombre\":\"Nevera\"}]'",
+            "  stock='[{\"id\":\"s1\",\"bodega_id\":\"b1\",\"insumo_id\":\"h\",\"insumo\":\"Harina\",\"cantidad\":10,\"unidad\":\"kg\",\"minimo\":5}]'",
+            "  proveedor=\"Distribuidora del Norte\"",
+            "  numero=\"F-001\"",
+            "  fecha=\"2026-12-11\">",
+            "</iswc-receiving-sheet>",
+            "<p id=\"rs1Log\">Ingreso: <code class=\"code\">—</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:proveedor",
+              "label": "proveedor",
+              "default": "Distribuidora del Norte"
+            },
+            {
+              "control": "text",
+              "prop": "attr:numero",
+              "label": "numero",
+              "default": "F-001"
+            },
+            {
+              "control": "text",
+              "prop": "attr:fecha",
+              "label": "fecha",
+              "default": "2026-12-11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacio",
+      "title": "Sin líneas",
+      "lede": "Una factura sin líneas lo dice (y no inventa cifras).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-receiving-sheet id=\"rs2\"",
+            "  lineas='[]'",
+            "  bodegas='[{\"id\":\"b1\",\"nombre\":\"Bodega central\"}]'",
+            "  stock='[]'>",
+            "</iswc-receiving-sheet>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-receiving-sheet&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripcion"
+          ],
+          "rows": [
+            [
+              "<code>lineas</code>",
+              "Las líneas de la factura (JSON con id, insumo_id, insumo, cantidad, unidad y precio)."
+            ],
+            [
+              "<code>bodegas</code>",
+              "Las bodegas (JSON con id, nombre, padre, orden, tipo y activo)."
+            ],
+            [
+              "<code>stock</code>",
+              "Las existencias (JSON con id, bodega_id, insumo_id, insumo, cantidad, unidad y minimo)."
+            ],
+            [
+              "<code>proveedor</code>",
+              "El proveedor del ingreso."
+            ],
+            [
+              "<code>numero</code>",
+              "El número de la factura."
+            ],
+            [
+              "<code>fecha</code>",
+              "La fecha del ingreso (AAAA-MM-DD)."
+            ],
+            [
+              "<code>moneda</code>",
+              "El símbolo de la moneda del total."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "El ingreso de una factura o de la mercadería: reparte las líneas entre bodegas y calcula el stock que queda en cada una."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>lineas</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las líneas de la factura (JSON)."
+          },
+          {
+            "name": "<code>bodegas</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las bodegas (JSON)."
+          },
+          {
+            "name": "<code>stock</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las existencias (JSON)."
+          },
+          {
+            "name": "<code>proveedor</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El proveedor del ingreso."
+          },
+          {
+            "name": "<code>numero</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El número de la factura."
+          },
+          {
+            "name": "<code>fecha</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "La fecha del ingreso (AAAA-MM-DD)."
+          },
+          {
+            "name": "<code>moneda</code>",
+            "type": "string",
+            "default": "$",
+            "desc": "El símbolo de la moneda del total."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-receiving-sheet lineas='[{\"id\":\"l1\",\"insumo_id\":\"h\",\"insumo\":\"Harina\",\"cantidad\":20,\"unidad\":\"kg\",\"precio\":3500}]' bodegas='[{\"id\":\"b1\",\"nombre\":\"Bodega central\"}]' stock='[]'></iswc-receiving-sheet>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}

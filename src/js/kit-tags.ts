@@ -38,7 +38,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-audit-trail', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-bulk-clone-progress', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-export-bar', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-permission-matrix', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-count', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-audit-trail', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-bulk-clone-progress', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-export-bar', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-permission-matrix', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-receiving-sheet', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-count', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
 /**
  * Componentes por vista del plugin.
  *
@@ -128,6 +128,7 @@ export const RUTAS: Record<string, string> = {
   'iswc-permission-matrix': 'js/components/iswdt/data/permission-matrix',
   'iswc-pivot-table': 'js/components/iswdt/data/pivot-table',
   'iswc-purchase-order': 'js/components/iswdt/data/purchase-order',
+  'iswc-receiving-sheet': 'js/components/iswdt/data/receiving-sheet',
   'iswc-recipe-editor': 'js/components/iswdt/data/recipe-editor',
   'iswc-report-filters': 'js/components/iswdt/data/report-filters',
   'iswc-spreadsheet': 'js/components/iswdt/data/spreadsheet',
