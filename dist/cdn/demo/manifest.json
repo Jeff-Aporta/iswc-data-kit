@@ -48,6 +48,10 @@
     "file": "../js/components/iswdt/data/stock-level.json?v=53170b00"
   },
   {
+    "tag": "iswc-permission-matrix",
+    "file": "../js/components/iswdt/data/permission-matrix.json?v=7b20864c"
+  },
+  {
     "tag": "iswc-pivot-table",
     "file": "../js/components/iswdt/data/pivot-table.json?v=956853ae"
   },
