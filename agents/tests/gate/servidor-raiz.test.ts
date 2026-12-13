@@ -7,7 +7,7 @@
  *   W-GATE-RAIZ-03  el servidor ajeno sigue vivo después (nunca se mata lo que no se encendió)
  */
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { RUTA_SELLO, asegurarServidor, conSello, leerSello, selloDe } from '../../scripts/gate/e2e/servidor.ts';
+import { RUTA_SELLO, asegurarServidor, conSello, leerSello, selloDe } from '../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
 
 const RAIZ = Deno.cwd();
 const TIMEOUT = 60_000;
