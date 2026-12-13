@@ -100,9 +100,9 @@
 /* El texto solo para el lector de pantalla (el aviso de cada cambio). */
 .sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: 0.0625em;
+  block-size: 0.0625em;
+  margin: -0.0625em;
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);

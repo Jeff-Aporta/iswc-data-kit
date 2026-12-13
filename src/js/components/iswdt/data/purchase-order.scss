@@ -103,7 +103,7 @@
   }
 
   &:focus-visible {
-    @include foco-visible(var(--iswc-brand-text), 2px, 1px);
+    @include foco-visible(var(--iswc-brand-text), 0.125em, 0.0625em);
   }
 }
 
@@ -156,9 +156,9 @@
 /* El anuncio para los lectores de pantalla (no se ve, pero se lee). */
 .sr {
   position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
+  inline-size: 0.0625em;
+  block-size: 0.0625em;
+  margin: -0.0625em;
   padding: 0;
   overflow: hidden;
   clip-path: inset(50%);

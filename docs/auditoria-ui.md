@@ -406,3 +406,31 @@ preview: ./iswd-<nombre>.json
 ---
 
 *Fin del informe — Auditoría UI/UX Fase F2b*
+
+---
+
+## 14. Fase 4 (2026-12-13): los componentes de datos (`iswdt-*`) con `em` y tokens
+
+**Alcance:** los componentes de la lista de la fase 3 que existen en este kit:
+`audit-trail`, `bulk-clone-progress`, `permission-matrix`, `purchase-order`, `recipe-editor`,
+`stock-count`, `unit-converter`, `warehouse-tree` (los ya venidos con `em`: `stock-level`,
+`export-bar`, `kpi-dashboard`, `report-filters`).
+
+**Qué se hizo**
+
+- Todo tamaño en `em` (base 16): `1px` → `0.0625em`, `2px` → `0.125em`, `999px` → `62.4375em`.
+- Los argumentos del mixin `foco-visible` (grosor y separación) en `em`.
+- Sin colores literales: solo tokens `--iswc-*`.
+
+**Verificación**
+
+- `grep -nE "[0-9.]+(px|rem)\b|#[0-9a-fA-F]{3,8}\b|rgba?\("` sobre esos `.scss`: sin resultados.
+- `deno task build` en verde; capturas headless (Chromium) de 5 vistas en claro y en oscuro.
+
+**Pendiente (otro encargo)**
+
+- El mixin `foco-visible` del kit (`is-webcomponents`) sigue con `2px`/`-2px` por defecto: el valor
+  vendorizado es un pin, no se edita aquí; los componentes audited pasan ya `em` explícito.
+- Los componentes del kit que NO están en la lista de la fase 3 (`ag-grid`, `data-grid`, `kanban`,
+  `meta-list`, `pivot-table`, `spreadsheet`, `stat`, `stat-group`, `trace-log`, `transfer`,
+  `transfer-item`, `iswdt-panel` y los `iswd-*` de diagramas) conservan medidas en `px`.
