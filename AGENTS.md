@@ -123,6 +123,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [report-filters](src/js/components/iswdt/data/report-filters.md) — tag: iswc-report-filters
 - [stock-count](src/js/components/iswdt/data/stock-count.md) — tag: iswc-stock-count
 - [export-bar](src/js/components/iswdt/data/export-bar.md) — tag: iswc-export-bar
+- [audit-trail](src/js/components/iswdt/data/audit-trail.md) — tag: iswc-audit-trail
 - [stock-level](src/js/components/iswdt/data/stock-level.md) — tag: iswc-stock-level
 - [transfer-item](src/js/components/iswdt/data/transfer-item.md) — tag: iswc-transfer-item
 - [transfer](src/js/components/iswdt/data/transfer.md) — tag: iswc-transfer
@@ -147,6 +148,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/unit-converter/README.md) — Vista `unit-converter` — el convertidor de unidades: las unidades del insumo y el rendimiento de la receta
 - [README](view/stock-count/README.md) — Vista `stock-count` — la toma de inventario: el conteo por insumo, la diferencia y el ajuste
 - [README](view/export-bar/README.md) — Vista `export-bar` — la barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga
+- [README](view/audit-trail/README.md) — Vista `audit-trail` — la trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local
 - [README](view/stock-level/README.md) — Vista `stock-level` — el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida
 - [README](view/bulk-clone-progress/README.md) — Vista `bulk-clone-progress` — el progreso de la clonación masiva entre locales con su historial
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas

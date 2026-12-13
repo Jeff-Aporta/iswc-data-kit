@@ -34,6 +34,7 @@ del componente.
 | `iswc-stock-count` | [`stock-count/index.html`](stock-count/index.html) | La toma de inventario: el conteo por insumo, la diferencia con la existencia y el ajuste que la corrige. |
 | `iswc-export-bar` | [`export-bar/index.html`](export-bar/index.html) | La barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga. |
 | `iswc-permission-matrix` | [`permission-matrix/index.html`](permission-matrix/index.html) | La matriz de roles por permiso: la celda editable, el cambio guardado en la base de datos del navegador y la fila de auditoria. |
+| `iswc-audit-trail` | [`audit-trail/index.html`](audit-trail/index.html) | La trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local, con los filtros por local, por usuario y por acción. |
 | `iswc-stock-level` | [`stock-level/index.html`](stock-level/index.html) | El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado (bajo, en alerta o correcto). |
 Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
 el DER del navegador por CDN con su SHA (`@der/navegador`).

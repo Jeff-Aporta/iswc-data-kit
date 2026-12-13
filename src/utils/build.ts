@@ -67,6 +67,8 @@ const opts = {
     { archivo: 'view/report-filters/index.html', kit: [...SHELL_CRITICO], app: ['iswc-report-filters', MODULO_ARRANQUE] },
     // La pagina de prueba de la barra de exportacion (las ventas del reporte, por DER).
     { archivo: 'view/export-bar/index.html', kit: [...SHELL_CRITICO], app: ['iswc-export-bar', MODULO_ARRANQUE] },
+    // La pagina de prueba de la trazabilidad (los movimientos auditados, por DER).
+    { archivo: 'view/audit-trail/index.html', kit: [...SHELL_CRITICO], app: ['iswc-audit-trail', MODULO_ARRANQUE] },
     // La pagina de prueba del nivel de stock (los niveles de los insumos, por DER).
     { archivo: 'view/stock-level/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stock-level', MODULO_ARRANQUE] },
     // La pagina de prueba del tablero de indicadores (los KPIs y sus series, por DER).

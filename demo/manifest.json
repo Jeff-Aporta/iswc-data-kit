@@ -8,6 +8,10 @@
     "file": "../src/js/components/iswdt/data/ag-grid.json?v=cb4866e4"
   },
   {
+    "tag": "iswc-audit-trail",
+    "file": "../src/js/components/iswdt/data/audit-trail.json?v=069699ea"
+  },
+  {
     "tag": "iswc-data-grid",
     "file": "../src/js/components/iswdt/data/data-grid.json?v=51d07a3e"
   },

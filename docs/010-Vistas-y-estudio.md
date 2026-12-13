@@ -32,6 +32,7 @@ sus estados y variantes, con los datos sembrados por el motor de navegador de DE
 | [`view/bulk-clone-progress/index.html`](../../view/bulk-clone-progress/index.html) | `iswc-bulk-clone-progress` | el progreso de la clonación masiva entre locales: la clonación en curso con su avance y el historial con su estado |
 | [`view/stock-count/index.html`](../../view/stock-count/index.html) | `iswc-stock-count` | la toma de inventario: el conteo por insumo, la diferencia con la existencia y el ajuste que la corrige |
 | [`view/export-bar/index.html`](../../view/export-bar/index.html) | `iswc-export-bar` | la barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga |
+| [`view/audit-trail/index.html`](../../view/audit-trail/index.html) | `iswc-audit-trail` | la trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local, con los filtros por local, por usuario y por acción |
 | [`view/stock-level/index.html`](../../view/stock-level/index.html) | `iswc-stock-level` | el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado |
 
 ## El contrato que comparten
