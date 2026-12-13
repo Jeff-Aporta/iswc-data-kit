@@ -20,6 +20,10 @@
     "file": "../js/components/iswdt/data/meta-list.json?v=03f8e4bb"
   },
   {
+    "tag": "iswc-report-filters",
+    "file": "../js/components/iswdt/data/report-filters.json?v=4c533a8d"
+  },
+  {
     "tag": "iswc-pivot-table",
     "file": "../js/components/iswdt/data/pivot-table.json?v=956853ae"
   },
