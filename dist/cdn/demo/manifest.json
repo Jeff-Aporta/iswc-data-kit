@@ -212,6 +212,10 @@
     "file": "../js/components/iswdt/data/unit-converter.json?v=4437af04"
   },
   {
+    "tag": "iswc-purchase-order",
+    "file": "../js/components/iswdt/data/purchase-order.json?v=9f499398"
+  },
+  {
     "tag": "iswc-warehouse-tree",
     "file": "../js/components/iswdt/data/warehouse-tree.json?v=9a4ce15b"
   }
