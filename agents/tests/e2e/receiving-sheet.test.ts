@@ -46,16 +46,18 @@ async function gitShow(repo: string, sha: string, ruta: string): Promise<string 
 const pagina = await Deno.readTextFile(raizRepo + RUTA).catch(() => '');
 const SHA_KIT = pagina.match(/is-webcomponents@([0-9a-f]{40})\//)?.[1] ?? '';
 const SHA_DER = pagina.match(/DER@([0-9a-f]{40})\//)?.[1] ?? '';
-/** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
-const SHA_UI = await gitShow(CLON_KIT ?? '', SHA_KIT, 'dist/cdn/plugins.json').then((texto) => {
-  try {
-    const lista = JSON.parse(texto ?? '') as { plugins: { app: string; sha: string }[] };
-    return lista.plugins.find((p) => p.app === 'iswc-ui-kit')?.sha ?? '';
-  } catch {
-    return '';
-  }
-}).catch(() => '');
 const hayClones = !!CLON_KIT && !!CLON_DER && SHA_KIT !== '' && SHA_DER !== '';
+
+/**
+ * El contenido de un fichero de un repo del ecosistema, servido desde su clon local: en el SHA que pide la
+ * URL y, si ese SHA no esta en el clon, el HEAD del clon (lo que hay en la maquina).
+ */
+async function servirDe(repo: string | null, sha: string, ruta: string): Promise<string | null> {
+  if (!repo) return null;
+  const enElSha = await gitShow(repo, sha, ruta.split('?')[0] ?? ruta);
+  if (enElSha !== null) return enElSha;
+  return gitShow(repo, 'HEAD', ruta.split('?')[0] ?? ruta);
+}
 
 const hayNavegador = await hayNavegadorDePruebas();
 
@@ -105,18 +107,26 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
     await page.route('https://**/*', async (ruta) => {
       const url = ruta.request().url();
       if (!/cdn\.jsdelivr\.net|raw\.githack\.com/.test(url)) { await ruta.continue(); return; }
-      const casa = (patron: RegExp, repo: string, sha: string, prefijo: string): { repo: string; sha: string; ruta: string } | null => {
-        const hallada = url.match(patron);
-        return hallada && hallada[1] ? { repo, sha, ruta: prefijo + hallada[1] } : null;
-      };
-      const hallada =
-        casa(new RegExp(`/is-webcomponents@${SHA_KIT}/dist/cdn/(.*)$`), CLON_KIT ?? '', SHA_KIT, 'dist/cdn/') ??
-        casa(new RegExp(`/iswc-ui-kit/${SHA_UI}/dist/cdn/(.*)$`), CLON_UI ?? '', SHA_UI, 'dist/cdn/') ??
-        casa(new RegExp(`/DER@${SHA_DER}/(.*)$`), CLON_DER ?? '', SHA_DER, '');
-      if (!hallada) { await ruta.abort(); return; }
-      const cuerpo = await gitShow(hallada.repo, hallada.sha, hallada.ruta.split('?')[0] ?? hallada.ruta);
+      // El CDN se sirve desde los clones locales, en el SHA que pide la URL y, si ese SHA no esta en el
+      // clon, el HEAD del clon (el plugin de UI pide el nucleo del kit con otro SHA: si ese no se sirve,
+      // el cargador se queda esperando y la pagina no pinta nada).
+      const kit = url.match(/is-webcomponents@([0-9a-f]{40})\/dist\/cdn\/(.*)$/);
+      const ui = url.match(/iswc-ui-kit@([0-9a-f]{40})\/dist\/cdn\/(.*)$/);
+      const der = url.match(/DER@([0-9a-f]{40})\/(.*)$/);
+      let cuerpo: string | null = null;
+      let rutaLocal = '';
+      if (kit) {
+        cuerpo = await servirDe(CLON_KIT, kit[1]!, `dist/cdn/${kit[2]}`);
+        rutaLocal = kit[2]!;
+      } else if (ui) {
+        cuerpo = await servirDe(CLON_UI, ui[1]!, `dist/cdn/${ui[2]}`);
+        rutaLocal = ui[2]!;
+      } else if (der) {
+        cuerpo = await servirDe(CLON_DER, der[1]!, der[2]!);
+        rutaLocal = der[2]!;
+      }
       if (cuerpo === null) { await ruta.abort(); return; }
-      const tipo = hallada.ruta.endsWith('.css') ? 'text/css' : hallada.ruta.endsWith('.json') ? 'application/json' : 'text/javascript';
+      const tipo = rutaLocal.endsWith('.css') ? 'text/css' : rutaLocal.endsWith('.json') ? 'application/json' : 'text/javascript';
       await ruta.fulfill({ body: cuerpo, contentType: tipo });
     });
   }
