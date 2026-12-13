@@ -31,6 +31,7 @@ del componente.
 | `iswc-report-filters` | [`report-filters/index.html`](report-filters/index.html) | La barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, con el conjunto de filtros aplicados. |
 | `iswc-kpi-dashboard` | [`kpi-dashboard/index.html`](kpi-dashboard/index.html) | El tablero de indicadores: la variación contra el periodo anterior y el gráfico de cada indicador, con el filtro activo, la variante sin comparación y los esqueletos. |
 | `iswc-stock-count` | [`stock-count/index.html`](stock-count/index.html) | La toma de inventario: el conteo por insumo, la diferencia con la existencia y el ajuste que la corrige. |
+| `iswc-export-bar` | [`export-bar/index.html`](export-bar/index.html) | La barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga. |
 | `iswc-stock-level` | [`stock-level/index.html`](stock-level/index.html) | El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado (bajo, en alerta o correcto). |
 Las páginas de prueba usan el mismo `import map` que el resto (el kit por CDN con su SHA) y, si siembran datos,
 el DER del navegador por CDN con su SHA (`@der/navegador`).

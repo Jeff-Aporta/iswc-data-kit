@@ -37,7 +37,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-count', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-export-bar', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-count', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
 /**
  * Componentes por vista del plugin.
  *
@@ -117,6 +117,7 @@ export const RUTAS_PUBLICAS: Record<string, string> = {
 export const RUTAS: Record<string, string> = {
   'iswc-ag-grid': 'js/components/iswdt/data/ag-grid',
   'iswc-data-grid': 'js/components/iswdt/data/data-grid',
+  'iswc-export-bar': 'js/components/iswdt/data/export-bar',
   'iswc-gauge': 'js/components/iswdt/data/gauge',
   'iswc-kanban-card': 'js/components/iswdt/data/kanban',
   'iswc-kanban-column': 'js/components/iswdt/data/kanban',

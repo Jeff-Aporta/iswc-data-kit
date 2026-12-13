@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-export-bar · la barra que exporta a CSV y a Excel</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2GHB5Y6L.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/dom.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/props-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-C2P62POH.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/export-bar.min.mjs?v=8cjbrb">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=kyearv">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=bisaht"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 14em; overflow: auto; white-space: pre-wrap; }
+</style>
+<script type="module">
+  // El watchdog: si el kit o el DER no cargan (esta maquina sin red hacia el CDN), la pagina se marca igual.
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 8000);
+
+  // El componente de la vista (la barra de exportacion): el loader del kit lo trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=kyearv');
+  await L.load(...KIT_TAGS, ...APP_TAGS);
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pinado (las ventas del reporte). El import es dinamico: si el CDN no responde,
+  // la pagina se marca igual (no es un fallo del componente).
+  let crearMotorNavegador = null;
+  try {
+    ({ crearMotorNavegador } = await import('@der/navegador'));
+  } catch (error) {
+    console.warn('export-bar: el motor de DER no se pudo cargar', error);
+  }
+
+  const VENTAS = {
+    plural: 'ventas',
+    singular: 'venta',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        cliente: { type: 'string', length: 80 },
+        canal: { type: 'string', length: 20 },
+        total: { type: 'float' },
+        fecha: { type: 'string', length: 20 },
+      },
+    },
+  };
+
+  // Las ventas del reporte: el conjunto sembrado (despues se filtra por canal).
+  const SEMILLA = [
+    { id: 'v1', cliente: 'Ana Torres', canal: 'pos', total: 120.5, fecha: '2026-12-01' },
+    { id: 'v2', cliente: 'Luis Bongarí', canal: 'web', total: 80, fecha: '2026-12-02' },
+    { id: 'v3', cliente: 'Sara Ríos', canal: 'pos', total: 45.25, fecha: '2026-12-03' },
+    { id: 'v4', cliente: 'Tito Vega', canal: 'web', total: 210, fecha: '2026-12-04' },
+    { id: 'v5', cliente: 'Nina Paz', canal: 'pos', total: 99.9, fecha: '2026-12-05' },
+  ];
+
+  const motor = crearMotorNavegador ? crearMotorNavegador({ base: 'iswc-prueba-export-bar', entidades: [VENTAS] }) : null;
+  if (motor) await motor.abrir();
+  const todas = [];
+  if (motor) {
+    const guardadas = await motor.listar('ventas');
+    if (!guardadas.length) for (const fila of SEMILLA) await motor.insertar('ventas', fila);
+    todas.push(...(await motor.listar('ventas')));
+  }
+  // El conjunto filtrado: las ventas del punto de venta (la consulta la hace el motor de DER).
+  const filtradas = motor ? await motor.consultar('ventas', { where: { canal: 'pos' } }) : [];
+  globalThis.pruebaExportBar = { motor, todas, filtradas, eventos: [] };
+
+  /** Una barra de exportacion con su conjunto filtrado. */
+  const barra = (id, filas, props) => {
+    const el = document.createElement('iswc-export-bar');
+    el.id = id;
+    el.setAttribute('filas', JSON.stringify(filas));
+    for (const [nombre, valor] of Object.entries(props)) el.setAttribute(nombre, valor);
+    el.addEventListener('iswc-export-bar-estado', (ev) => {
+      globalThis.pruebaExportBar.eventos.push({ id: el.id, tipo: 'estado', detalle: ev.detail });
+      const registro = document.getElementById('log');
+      if (registro) registro.textContent = `${el.id} estado ${JSON.stringify(ev.detail)}\n${registro.textContent}`.slice(0, 4000);
+    });
+    el.addEventListener('iswc-export-bar-export', (ev) => {
+      globalThis.pruebaExportBar.eventos.push({ id: el.id, tipo: 'export', detalle: { formato: ev.detail.formato, filas: ev.detail.filas, columnas: ev.detail.columnas, nombre: ev.detail.nombre, tamano: ev.detail.tamano } });
+      const registro = document.getElementById('log');
+      if (registro) registro.textContent = `${el.id} export ${ev.detail.nombre} (${ev.detail.filas} filas)\n${registro.textContent}`.slice(0, 4000);
+    });
+    return el;
+  };
+
+  // 1) El conjunto filtrado (las ventas del punto de venta) con el filtro a la vista.
+  document.getElementById('c-filtrado').appendChild(
+    barra('eb-filtrado', filtradas, { titulo: 'Ventas', nombre: 'ventas-pos', columnas: 'id,cliente,total', filtros: 'canal: punto de venta · últimos 30 días' }),
+  );
+
+  // 2) El conjunto completo (sin filtro): exporta las cinco ventas y todas sus columnas.
+  document.getElementById('c-completo').appendChild(
+    barra('eb-completo', todas, { titulo: 'Ventas (todas)', nombre: 'ventas' }),
+  );
+
+  // 3) Sin filas: la barra avisa que no hay nada que exportar.
+  document.getElementById('c-vacio').appendChild(
+    barra('eb-vacio', [], { titulo: 'Ventas (sin datos)', nombre: 'ventas-vacias' }),
+  );
+
+  clearTimeout(watchdog);
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <section>
+      <h2>El conjunto filtrado</h2>
+      <p class="nota">Las ventas del punto de venta (la consulta la hace el motor de DER): la barra las exporta a CSV y a Excel, con el filtro a la vista.</p>
+      <div id="c-filtrado"></div>
+    </section>
+    <section>
+      <h2>El conjunto completo</h2>
+      <p class="nota">Las cinco ventas y todas sus columnas (sin filtro): el nombre del archivo es el de la barra.</p>
+      <div id="c-completo"></div>
+    </section>
+    <section>
+      <h2>Sin filas</h2>
+      <p class="nota">La barra sin conjunto filtrado: avisa que no hay nada que exportar y no baja ningún archivo.</p>
+      <div id="c-vacio"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

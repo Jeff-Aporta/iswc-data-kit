@@ -1,0 +1,56 @@
+@use 'kit' as *;
+/* <iswc-export-bar> — la barra que exporta el conjunto filtrado a CSV y a Excel y avisa del estado. */
+:host {
+  --_radio: var(--iswc-export-bar-radius, 0.75em);
+  --_borde: var(--iswc-export-bar-border, var(--iswc-border));
+  --_gap: var(--iswc-export-bar-gap, 0.5em);
+  display: block;
+  min-width: 0;
+  font-family: var(--iswc-sans, inherit);
+  color: var(--iswc-text);
+}
+
+:host([hidden]) { @include oculto; }
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--_gap);
+  padding: 0.5em 0.75em;
+  border: 0.0625em solid var(--_borde);
+  border-radius: var(--_radio);
+  background: var(--iswc-bg-elev);
+}
+
+.titulo {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.filtros {
+  font-size: 0.8em;
+  color: var(--iswc-text-soft);
+}
+
+.filtros[hidden] { @include oculto; }
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--_gap);
+  margin-inline-start: auto;
+}
+
+.estado {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8em;
+  color: var(--iswc-text-soft);
+}
+
+:host(:state(preparando)) .estado { color: var(--iswc-warning); }
+
+:host(:state(listo)) .estado { color: var(--iswc-success); }
+
+:host(:state(error)) .estado { color: var(--iswc-danger); }
