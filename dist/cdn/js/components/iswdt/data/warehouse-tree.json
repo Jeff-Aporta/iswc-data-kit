@@ -1,0 +1,209 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-warehouse-tree",
+  "category": "data",
+  "title": "&lt;iswc-warehouse-tree&gt;",
+  "titleHtml": false,
+  "description": "Bodegas con jerarquia, existencias por bodega y traspaso entre bodegas.",
+  "storageKey": "docs-iswc-warehouse-tree",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-warehouse-select",
+      "detail": "{ id: string; nombre: string; bodega: Bodega }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-warehouse-transfer",
+      "detail": "{ origen: string; destino: string; insumo_id: string; insumo: string; cantidad: number; unidad: string }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-warehouse-error",
+      "detail": "{ motivo: string }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Las bodegas van en JSON: cada una dice quien es su <code class=\"code\">padre</code>.",
+        "Las existencias van en JSON: el insumo, la cantidad, la unidad y el minimo."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-warehouse-tree id=\"wt1\"",
+            "  warehouses='[{\"id\":\"b1\",\"nombre\":\"Central\",\"padre\":\"\",\"orden\":1},{\"id\":\"b2\",\"nombre\":\"Sucursal norte\",\"padre\":\"b1\",\"orden\":1},{\"id\":\"b3\",\"nombre\":\"Fria\",\"padre\":\"b1\",\"orden\":2},{\"id\":\"b4\",\"nombre\":\"Traslado\",\"padre\":\"\",\"orden\":2}]'",
+            "  stock='[{\"id\":\"s1\",\"bodega_id\":\"b1\",\"insumo_id\":\"h\",\"insumo\":\"Harina\",\"cantidad\":20,\"unidad\":\"kg\",\"minimo\":5},{\"id\":\"s2\",\"bodega_id\":\"b1\",\"insumo_id\":\"m\",\"insumo\":\"Masa\",\"cantidad\":2,\"unidad\":\"kg\",\"minimo\":8},{\"id\":\"s3\",\"bodega_id\":\"b2\",\"insumo_id\":\"h\",\"insumo\":\"Harina\",\"cantidad\":6,\"unidad\":\"kg\",\"minimo\":5}]'",
+            "  origen=\"b1\"",
+            "  destino=\"b2\">",
+            "</iswc-warehouse-tree>",
+            "<p id=\"wt1Log\">Elegida: <code class=\"code\">—</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "select",
+              "prop": "attr:seleccion",
+              "label": "seleccion",
+              "options": [
+                "b1",
+                "b2",
+                "b3",
+                "b4"
+              ]
+            },
+            {
+              "control": "select",
+              "prop": "attr:origen",
+              "label": "origen",
+              "options": [
+                "b1",
+                "b2",
+                "b3",
+                "b4"
+              ]
+            },
+            {
+              "control": "select",
+              "prop": "attr:destino",
+              "label": "destino",
+              "options": [
+                "b1",
+                "b2",
+                "b3",
+                "b4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacias",
+      "title": "Sin existencias",
+      "lede": "Una bodega sin existencias lo dice (y no inventa cifras).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-warehouse-tree id=\"wt2\"",
+            "  warehouses='[{\"id\":\"b1\",\"nombre\":\"Central\",\"padre\":\"\",\"orden\":1}]'",
+            "  stock='[]'>",
+            "</iswc-warehouse-tree>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-warehouse-tree&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripcion"
+          ],
+          "rows": [
+            [
+              "<code>warehouses</code>",
+              "Las bodegas (JSON con id, nombre, padre, orden, tipo y activo)."
+            ],
+            [
+              "<code>stock</code>",
+              "Las existencias (JSON con id, bodega_id, insumo_id, insumo, cantidad, unidad y minimo)."
+            ],
+            [
+              "<code>seleccion</code>",
+              "El id de la bodega elegida."
+            ],
+            [
+              "<code>origen</code>",
+              "El id de la bodega de origen del traspaso."
+            ],
+            [
+              "<code>destino</code>",
+              "El id de la bodega de destino del traspaso."
+            ],
+            [
+              "<code>expanded</code>",
+              "Los ids de las bodegas desplegadas (JSON)."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "Bodegas con jerarquia, existencias por bodega y traspaso entre bodegas."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>warehouses</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las bodegas (JSON)."
+          },
+          {
+            "name": "<code>stock</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las existencias (JSON)."
+          },
+          {
+            "name": "<code>seleccion</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id de la bodega elegida."
+          },
+          {
+            "name": "<code>origen</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id de la bodega de origen."
+          },
+          {
+            "name": "<code>destino</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id de la bodega de destino."
+          },
+          {
+            "name": "<code>expanded</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Los ids de las bodegas desplegadas (JSON)."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-warehouse-tree warehouses='[{\"id\":\"b1\",\"nombre\":\"Central\",\"padre\":\"\"}]' stock='[]'></iswc-warehouse-tree>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}
