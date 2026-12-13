@@ -55,7 +55,7 @@ const SHA_UI = await gitShow(CLON_KIT ?? '', SHA_KIT, 'dist/cdn/plugins.json').t
     return '';
   }
 }).catch(() => '');
-const hayClones = !!CLON_KIT && !!CLON_DER && SHA_KIT !== '' && SHA_DER !== '';
+const hayClones = !!CLON_KIT && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
 const hayNavegador = await hayNavegadorDePruebas();
 
@@ -105,14 +105,16 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
     await page.route('https://**/*', async (ruta) => {
       const url = ruta.request().url();
       if (!/cdn\.jsdelivr\.net|raw\.githack\.com/.test(url)) { await ruta.continue(); return; }
-      const casa = (patron: RegExp, repo: string, sha: string, prefijo: string): { repo: string; sha: string; ruta: string } | null => {
+      // El SHA se toma de la propia URL: el plugin de UI pide el nucleo del kit en SU pin (no en el de la vista).
+      const casa = (patron: RegExp, repo: string, prefijo: string): { repo: string; sha: string; ruta: string } | null => {
         const hallada = url.match(patron);
-        return hallada && hallada[1] ? { repo, sha, ruta: prefijo + hallada[1] } : null;
+        return hallada && hallada[1] ? { repo, sha: hallada[1], ruta: prefijo + hallada[2] } : null;
       };
       const hallada =
-        casa(new RegExp(`/is-webcomponents@${SHA_KIT}/dist/cdn/(.*)$`), CLON_KIT ?? '', SHA_KIT, 'dist/cdn/') ??
-        casa(new RegExp(`/iswc-ui-kit/${SHA_UI}/dist/cdn/(.*)$`), CLON_UI ?? '', SHA_UI, 'dist/cdn/') ??
-        casa(new RegExp(`/DER@${SHA_DER}/(.*)$`), CLON_DER ?? '', SHA_DER, '');
+        casa(new RegExp(`/is-webcomponents@([0-9a-f]{40})/dist/cdn/(.*)$`), CLON_KIT ?? '', 'dist/cdn/') ??
+        casa(new RegExp(`/iswc-ui-kit@([0-9a-f]{40})/dist/cdn/(.*)$`), CLON_UI ?? '', 'dist/cdn/') ??
+        casa(new RegExp(`/iswc-ui-kit/([0-9a-f]{40})/dist/cdn/(.*)$`), CLON_UI ?? '', 'dist/cdn/') ??
+        casa(new RegExp(`/DER@([0-9a-f]{40})/(.*)$`), CLON_DER ?? '', '');
       if (!hallada) { await ruta.abort(); return; }
       const cuerpo = await gitShow(hallada.repo, hallada.sha, hallada.ruta.split('?')[0] ?? hallada.ruta);
       if (cuerpo === null) { await ruta.abort(); return; }

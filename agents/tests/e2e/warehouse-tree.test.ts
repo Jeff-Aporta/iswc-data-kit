@@ -217,8 +217,13 @@ export default definirPruebas([
           });
           const enviado = await traspasar(page, 'b1', 'b2', 'h', 5);
           expect('se pudo pedir el traspaso', enviado, 'el boton de transferir no estaba');
+          // El traspaso se guarda en dos pasos (el origen y luego el destino): se espera al estado final,
+          // no solo a que cambie algo (si no, se lee el origen ya movido con el destino todavia viejo).
           let despues = antes;
-          for (let i = 0; i < 40 && JSON.stringify(despues) === JSON.stringify(antes); i++) {
+          for (let i = 0; i < 40; i++) {
+            const central = despues.find((f) => f.bodega === 'b1')?.cantidad ?? 0;
+            const sucursal = despues.find((f) => f.bodega === 'b2')?.cantidad ?? 0;
+            if (central === 15 && sucursal === 11) break;
             await page.waitForTimeout(100);
             despues = await page.evaluate(async () => {
               const prueba = (globalThis as { pruebaWarehouseTree?: { motor?: { listar(t: string): Promise<{ bodega_id: string; insumo_id: string; cantidad: number }[]> } } }).pruebaWarehouseTree;
