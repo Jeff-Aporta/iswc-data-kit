@@ -229,16 +229,15 @@ function inyectarPieTema(): void {
   };
   recorrer(join(raiz, 'view'));
   recorrer(join(raiz, 'demo'));
+  // El bloque del pie (de su marca de inicio a la de fin): se quitan TODOS y se pone uno solo.
+  const bloque = new RegExp(`${inicio.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${fin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n?`, 'g');
   let n = 0;
   for (const pagina of paginas) {
     const texto = readFileSync(pagina, 'utf8');
-    const desde = texto.indexOf(inicio);
-    const hasta = texto.indexOf(fin);
-    const conPie = desde >= 0 && hasta >= desde;
-    const cuerpo = conPie ? texto.slice(0, desde) + plantilla + texto.slice(hasta + fin.length) : texto;
-    const conCierre = cuerpo.includes('</body>') ? cuerpo.replace('</body>', `${plantilla}\n</body>`) : cuerpo;
-    if (conCierre === texto) continue;
-    writeFileSync(pagina, conCierre);
+    const sinPie = texto.replace(bloque, '');
+    const salida = sinPie.includes('</body>') ? sinPie.replace('</body>', `${plantilla}\n</body>`) : `${sinPie}\n${plantilla}\n`;
+    if (salida === texto) continue;
+    writeFileSync(pagina, salida);
     n++;
   }
   if (n) console.log(`[build] pie de tema inyectado en ${n} paginas`);
