@@ -1,0 +1,91 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-kpi-dashboard",
+  "category": "data",
+  "title": "&lt;iswc-kpi-dashboard&gt;",
+  "titleHtml": false,
+  "description": "Tablero de indicadores: la variación contra el periodo anterior y un gráfico por indicador.",
+  "storageKey": "docs-iswc-kpi-dashboard",
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": "Una fila de KPIs con su variación contra el periodo anterior y un gráfico por indicador. Con <code class=\"code\">items: null</code> pinta esqueletos mientras cargan los datos.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-kpi-dashboard id=\"k\"></iswc-kpi-dashboard>"
+          ],
+          "target": "#k",
+          "controls": [
+            {
+              "control": "json",
+              "prop": "props:items",
+              "label": "items",
+              "default": "[\n  {\n    \"id\": \"ing\",\n    \"label\": \"Ventas brutas\",\n    \"value\": \"$ 31.780.000\",\n    \"actual\": 31780000,\n    \"previous\": 28000000,\n    \"previousValue\": \"$ 28.000.000\",\n    \"helper\": \"vs. mes anterior\",\n    \"icon\": \"mdi:trending-up\",\n    \"color\": \"success\",\n    \"serie\": [22, 24, 23, 27, 31]\n  },\n  {\n    \"id\": \"gas\",\n    \"label\": \"Gastos\",\n    \"value\": \"$ 17.347.000\",\n    \"actual\": 17347000,\n    \"previous\": 19000000,\n    \"previousValue\": \"$ 19.000.000\",\n    \"helper\": \"vs. mes anterior\",\n    \"icon\": \"mdi:trending-down\",\n    \"color\": \"warning\",\n    \"serie\": [20, 19, 18, 19, 17]\n  },\n  {\n    \"id\": \"ben\",\n    \"label\": \"Beneficio neto\",\n    \"value\": \"$ 14.433.000\",\n    \"actual\": 14433000,\n    \"previous\": 9000000,\n    \"previousValue\": \"$ 9.000.000\",\n    \"helper\": \"vs. mes anterior\",\n    \"icon\": \"mdi:cash-check\",\n    \"color\": \"brand\",\n    \"serie\": [8, 9, 11, 12, 14]\n  }\n]"
+            },
+            {
+              "control": "json",
+              "prop": "props:periodo",
+              "label": "periodo",
+              "default": "{\n  \"actual\": \"diciembre 2026\",\n  \"anterior\": \"noviembre 2026\"\n}"
+            },
+            {
+              "control": "select",
+              "prop": "props:grafico",
+              "label": "grafico",
+              "options": [
+                "sparkline",
+                "bar",
+                "ninguno"
+              ]
+            },
+            {
+              "control": "select",
+              "prop": "props:comparacion",
+              "label": "comparacion",
+              "options": [
+                "auto",
+                "periodo",
+                "ninguna"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>Encima de una vista de reportes, bajo la barra de filtros.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>Una fila de indicadores sin gráfico: <code class=\"code\">iswc-stat-group</code>.</iswc-callout>"
+        }
+      ]
+    },
+    {
+      "id": "filtro",
+      "title": "Filtro activo",
+      "lede": "El tablero respeta el filtro activo: solo se pintan los indicadores cuyo <code class=\"code\">filtroId</code> es el del filtro (los que no tienen filtro se pintan siempre).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-kpi-dashboard id=\"kf\"></iswc-kpi-dashboard>"
+          ],
+          "target": "#kf",
+          "controls": [
+            {
+              "control": "json",
+              "prop": "props:items",
+              "label": "items",
+              "default": "[\n  {\n    \"id\": \"ing-centro\",\n    \"label\": \"Ventas brutas\",\n    \"value\": \"$ 31.780.000\",\n    \"actual\": 31780000,\n    \"previous\": 28000000,\n    \"previousValue\": \"$ 28.000.000\",\n    \"filtroId\": \"centro\",\n    \"serie\": [22, 24, 23, 27, 31]\n  },\n  {\n    \"id\": \"ing-norte\",\n    \"label\": \"Ventas brutas\",\n    \"value\": \"$ 12.100.000\",\n    \"actual\": 12100000,\n    \"previous\": 11000000,\n    \"previousValue\": \"$ 11.000.000\",\n    \"filtroId\": \"norte\",\n    \"serie\": [9, 10, 11, 11, 12]\n  }\n]"
+            },
+            {
+              "control": "json",
+              "prop": "props:filtro",
+              "label": "filtro",
+              "default": "{\n  \"id\": \"centro\",\n  \"etiqueta\": \"Local\",\n  \"valor\": \"Centro\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
