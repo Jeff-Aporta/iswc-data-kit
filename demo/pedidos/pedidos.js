@@ -14,7 +14,7 @@ import { ENTIDADES } from './entidades.js';
 // para los kits AJENOS (base, ui y el motor de DER).
 // Los pines: el del kit es el canónico del repo (`src/js/iswc.ts`) y el del plugin de UI es el que
 // declara el registro del kit (`plugins.json`) para ese SHA del kit. `deno task pin` los audita.
-const SHA = { base: '4c5653218b2d2eb12fb317723bd92c47f788fc1d', ui: '639c61b246dce13bf2d6973ce2e7b9845da13ec0' };
+const SHA = { base: '98749424976db2982553b4ffde37e7f9519c5d9b', ui: '5b0ea1dfdde9b81fbf4ea58bd3c04c956581f0da' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 /** ¿Existe esa URL? (para elegir entre el monorepo local y el CDN con SHA fijo). */
 const existe = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };

@@ -22,6 +22,7 @@
  * crea; credenciales fuera del repo (falta = salto con motivo).
  */
 import { localBrowser, Stagehand } from '@browserbasehq/stagehand';
+import { chromium } from 'playwright';
 import { type CredencialesMiniMax, crearGeneradorMiniMax } from './minimax.ts';
 
 /** Edge del sistema: Stagehand buscaría el Chrome del usuario si no se le da ruta (regla: siempre Edge). */
@@ -63,14 +64,29 @@ const esEspejoLocal = async (): Promise<boolean> => {
 export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesMiniMax } = {}) {
   const base = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
   const args = (await esEspejoLocal()) ? ['--ignore-certificate-errors'] : [];
-  const browser = await localBrowser.launch({ headless: Deno.env.get('E2E_HEADLESS') !== 'false', executablePath: rutaEdge(), args });
-  // Stagehand 4.1 exige adjuntar el navegador antes de usar su contexto. Sin modelo por defecto: el gate
-  // no usa act()/extract(); con `llm`, el modelo es MiniMax con la clave de dev-token.json.
-  const stagehand = await Stagehand.create({
-    browser,
-    ...(opciones.llm ? { model: { generate: crearGeneradorMiniMax(opciones.llm) }, domSettleTimeoutMs: 600 } : {}),
-  } as Parameters<typeof Stagehand.create>[0]);
-  const [page] = (await browser.context.pages()) as unknown as Pagina[];
+  const headless = Deno.env.get('E2E_HEADLESS') !== 'false';
+  // El gate NO usa act()/extract(): opera la pagina con sus utilidades (que atraviesan shadow roots).
+  // Por eso el navegador es el de Playwright (como el resto de las cajas negras) y Stagehand solo se
+  // adjunta cuando hay LLM. Stagehand 4.1 inicializa un cliente de modelo al arrancar: en una maquina
+  // sin salida a Internet se queda 60 s esperando y la caja negra queda ROJA por el entorno, no por el
+  // codigo. Con `llm`, el modelo es MiniMax con la clave de dev-token.json.
+  const navegador = opciones.llm
+    ? await localBrowser.launch({ headless, executablePath: rutaEdge(), args })
+    : await chromium.launch({ headless, executablePath: rutaEdge(), args });
+  const stagehand = opciones.llm
+    ? await Stagehand.create({
+      browser: navegador,
+      model: { generate: crearGeneradorMiniMax(opciones.llm) },
+      domSettleTimeoutMs: 600,
+    } as Parameters<typeof Stagehand.create>[0])
+    : undefined;
+  // Playwright abre el navegador SIN contexto ni pagina: se crean si no hay.
+  const contexto = 'contexts' in navegador
+    ? (navegador.contexts()[0] ?? await navegador.newContext())
+    : navegador.context;
+  const paginas = contexto.pages();
+  if (!paginas.length) paginas.push(await contexto.newPage());
+  const [page] = paginas as unknown as Pagina[];
   if (!page) throw new Error('harness: el navegador no abrió página');
   const errores: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()); });
@@ -82,8 +98,8 @@ export async function abrir(ruta = 'index.html', opciones: { llm?: CredencialesM
     stagehand,
     errores: () => [...errores],
     cerrar: async () => {
-      await stagehand.close?.().catch(() => {});
-      await browser.close().catch(() => {});
+      await stagehand?.close?.().catch(() => {});
+      await navegador.close().catch(() => {});
     },
   };
 }

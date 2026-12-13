@@ -83,9 +83,6 @@ registrarTerminos('es', {
   const TRANSFER_TEMPLATE = document.createElement('template');
   TRANSFER_TEMPLATE.innerHTML = /* html */ `
     <div class="transfer" part="base">
-      <!-- Los items de origen (los <iswc-transfer-item> del consumidor): el componente los copia a las
-           listas, aquí solo quedan ocultos (1 px y recortados) para que no ocupen sitio. -->
-      <slot class="origen" aria-hidden="true"></slot>
       <div class="filters" part="filters" hidden></div>
       <div class="pane source" part="pane">
         <div class="pane-head" part="pane-head">
