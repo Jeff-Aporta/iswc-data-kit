@@ -23,11 +23,17 @@ type Sesion = Awaited<ReturnType<typeof abrir>>;
 let s: Sesion;
 let servidor: Deno.HttpServer | null = null;
 
-/** El servidor propio: la raíz del monorepo (la demo usa los `dist` de los repos hermanos). */
+/**
+ * El servidor propio: la raíz del monorepo (la demo usa los `dist` de los repos hermanos).
+ * El puerto lo pide el sistema (0 = libre): uno fijo choca con el servidor de otro agente en la misma
+ * máquina y la prueba se cae por el entorno (no por el código).
+ */
 async function levantarServidor(): Promise<string> {
-  const puerto = Number(Deno.env.get('E2E_PEDIDOS_PORT') ?? 8899);
+  const fijado = Deno.env.get('E2E_PEDIDOS_PORT');
+  const puerto = fijado ? Number(fijado) : 0;
   servidor = Deno.serve({ hostname: '127.0.0.1', port: puerto, onListen: () => {} }, (req) => serveDir(req, { fsRoot: MONOREPO, quiet: true }));
-  return `http://127.0.0.1:${puerto}/`;
+  const elegido = (servidor.addr as Deno.NetAddr).port;
+  return `http://127.0.0.1:${elegido}/`;
 }
 
 /** Espera a que el motor de DER tenga las tarjetas en la etapa dada (el guardado es asíncrono). */
