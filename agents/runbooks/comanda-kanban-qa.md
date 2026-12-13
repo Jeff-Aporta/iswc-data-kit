@@ -81,6 +81,13 @@ prueba **se salta con aviso** (nunca es un rojo de código).
 **La entidad del motor de DER**: el esquema va en `schema.columns` (no en `schema` a pelo). Sin esa pieza el motor
 falla al abrir con `TypeError: Cannot convert undefined or null to object` y la pagina se queda sin sembrar.
 
+**La pagina se marca lista AUNQUE el CDN no responda** (leccion de `iswc-report-filters`): el watchdog va **antes**
+del primer `await` y el motor de DER se importa **en dinamico** (`await import('@der/navegador')` dentro de un
+`try`), nunca con un `import` estatico. Con un `import` estatico, si el CDN no responde el modulo **no se ejecuta
+nada** (y el watchdog tampoco se programa): la pagina se queda sin `data-app-ready` y la e2e se come un timeout de
+60 s en vez de saltarse con el motivo. Con el watchdog primero y el import dinamico, la pagina se marca a los 8 s y
+la e2e ve que el tag no esta definido → se salta con «el kit no se pudo cargar (sin red hacia el CDN)».
+
 **El indice de prueba**: la pagina se enlaza en **dos** sitios: la lista de `view/index.html` (la pagina indice de la
 LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
 
@@ -95,6 +102,20 @@ LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
   (o «saltada» con el motivo si no hay clon local).
 - **Si falla**: si la pagina no define el tag → el CDN no se esta sirviendo (mirar `requestfailed`); si el
   clon no tiene el SHA pineado → el clon esta atrasado (traerlo con `git fetch`).
+
+**Stagehand puede no arrancar** (leccion de `iswc-report-filters`): el harness de `agents/scripts/gate/e2e/harness.ts`
+lanza Stagehand, y su inicializacion expira (60 s) en maquinas sin salida a su servicio: el e2e falla **antes de
+mirar la pagina** («Stagehand initialization timed out») y no dice nada del componente. Cuando eso pasa, el e2e se
+escribe con **Playwright + Edge del sistema** (el patron de `agents/tests/e2e/stat-group.test.ts`:
+`hayNavegadorDePruebas()`, `lanzarChromium()`, `cerrarChromium()` de `agents/tests/_shared/navegador.ts`), que no
+depende de Stagehand. Con ese patron el e2e ademas **se salta con motivo** cuando el kit no carga.
+
+**Los controles del kit llegan tarde**: el loader define `iswc-select`, `iswc-date-range-picker` y `iswc-button` de
+forma asincrona. Antes de leer sus sombras hay que **esperar** a que esten definidas (`page.waitForFunction` sobre
+`shadowRoot`), o la primera asercion ve cero desplegables y falla por tiempo, no por codigo.
+
+**El `page.evaluate` se ejecuta en la pagina**: dentro de el no existe `changes` si la variable se llama `cambios` (y
+viceversa). Un `ReferenceError` ahi es del test, no del componente.
 
 ### Paso 5 - El gate y el push
 
