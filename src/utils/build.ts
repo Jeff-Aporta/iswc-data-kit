@@ -210,6 +210,42 @@ function zodPorUrlAbsoluta(): void {
   if (n) console.log(`[build] zod por URL absoluta en ${n} modulos (${url})`);
 }
 
+/**
+ * El pie de tema y paleta: UNA plantilla (`src/partials/pie-tema.html`) inyectada en TODAS las
+ * páginas de `view/` y `demo/`. Es el generador de las vistas: nadie escribe el pie a mano.
+ *
+ * La inyección es idempotente (el bloque va entre marcas) y no toca el bloque de precarga.
+ */
+function inyectarPieTema(): void {
+  const plantilla = readFileSync(join(raiz, 'src', 'partials', 'pie-tema.html'), 'utf8').trim();
+  const inicio = '<!-- pie-tema: inicio';
+  const fin = '<!-- pie-tema: fin -->';
+  const paginas: string[] = [];
+  const recorrer = (dir: string): void => {
+    if (!existsSync(dir)) return;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) recorrer(p);
+      else if (e.name.endsWith('.html')) paginas.push(p);
+    }
+  };
+  recorrer(join(raiz, 'view'));
+  recorrer(join(raiz, 'demo'));
+  let n = 0;
+  for (const pagina of paginas) {
+    const texto = readFileSync(pagina, 'utf8');
+    const desde = texto.indexOf(inicio);
+    const hasta = texto.indexOf(fin);
+    const conPie = desde >= 0 && hasta >= desde;
+    const cuerpo = conPie ? texto.slice(0, desde) + plantilla + texto.slice(hasta + fin.length) : texto;
+    const conCierre = cuerpo.includes('</body>') ? cuerpo.replace('</body>', `${plantilla}\n</body>`) : cuerpo;
+    if (conCierre === texto) continue;
+    writeFileSync(pagina, conCierre);
+    n++;
+  }
+  if (n) console.log(`[build] pie de tema inyectado en ${n} paginas`);
+}
+
 /** Alias del registrador del plugin absorbido: `iswdLoader.min.mjs` importa el loader único (`iswdtLoader.min.mjs`). */
 function aliasLoaders(): void {
   for (const alias of ALIAS_LOADERS) writeFileSync(join(raiz, `dist/cdn/${alias}.min.mjs`), `import "./${PREFIJO}Loader.min.mjs";
@@ -217,6 +253,7 @@ function aliasLoaders(): void {
 }
 
 sellarManifiesto();
+inyectarPieTema();
 await construirApp(opts);
 recursos();
 aliasLoaders();
