@@ -1,0 +1,194 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-purchase-order",
+  "category": "data",
+  "title": "&lt;iswc-purchase-order&gt;",
+  "titleHtml": false,
+  "description": "Orden de compra con lineas, cantidades, proveedor, total y la lista de las ordenes guardadas.",
+  "storageKey": "docs-iswc-purchase-order",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-purchase-order-save",
+      "detail": "{ id: string; proveedor_id: string; proveedor: string; fecha: string; estado: string; lineas: LineaOrden[]; total: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-purchase-order-error",
+      "detail": "{ motivo: string }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-purchase-order-select",
+      "detail": "{ id: string; orden: OrdenCompra }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Los proveedores van en JSON: cada uno con su id y su nombre.",
+        "Las ordenes guardadas van en JSON: con su proveedor, su fecha, su estado, sus lineas y su total."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-purchase-order id=\"po1\"",
+            "  proveedores='[{\"id\":\"pv1\",\"nombre\":\"Distribuidora del Norte\"},{\"id\":\"pv2\",\"nombre\":\"Insumos del Sur\"}]'",
+            "  ordenes='[{\"id\":\"oc1\",\"proveedor_id\":\"pv1\",\"proveedor\":\"Distribuidora del Norte\",\"fecha\":\"2026-12-10\",\"estado\":\"enviada\",\"lineas\":[{\"id\":\"l1\",\"insumo\":\"Harina\",\"cantidad\":20,\"precio\":3500,\"unidad\":\"kg\"}],\"total\":70000}]'",
+            "  proveedor=\"pv1\">",
+            "</iswc-purchase-order>",
+            "<p id=\"po1Log\">Guardada: <code class=\"code\">—</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "select",
+              "prop": "attr:proveedor",
+              "label": "proveedor",
+              "options": [
+                "pv1",
+                "pv2"
+              ]
+            },
+            {
+              "control": "select",
+              "prop": "attr:estado-orden",
+              "label": "estado-orden",
+              "options": [
+                "borrador",
+                "enviada",
+                "recibida"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacias",
+      "title": "Sin ordenes guardadas",
+      "lede": "Una orden sin lineas y sin ordenes guardadas lo dice (y no inventa cifras).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-purchase-order id=\"po2\"",
+            "  proveedores='[]'",
+            "  ordenes='[]'>",
+            "</iswc-purchase-order>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-purchase-order&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripcion"
+          ],
+          "rows": [
+            [
+              "<code>proveedores</code>",
+              "Los proveedores (JSON con id, nombre, contacto y nit)."
+            ],
+            [
+              "<code>ordenes</code>",
+              "Las ordenes guardadas (JSON con id, proveedor_id, proveedor, fecha, estado, lineas y total)."
+            ],
+            [
+              "<code>proveedor</code>",
+              "El id del proveedor elegido."
+            ],
+            [
+              "<code>fecha</code>",
+              "La fecha de la orden (AAAA-MM-DD)."
+            ],
+            [
+              "<code>estado-orden</code>",
+              "El estado de la orden (borrador, enviada o recibida)."
+            ],
+            [
+              "<code>moneda</code>",
+              "El simbolo de la moneda del total."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "Orden de compra con lineas, cantidades, proveedor, total y la lista de las ordenes guardadas."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>proveedores</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Los proveedores (JSON)."
+          },
+          {
+            "name": "<code>ordenes</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las ordenes guardadas (JSON)."
+          },
+          {
+            "name": "<code>proveedor</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El id del proveedor elegido."
+          },
+          {
+            "name": "<code>fecha</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "La fecha de la orden (AAAA-MM-DD)."
+          },
+          {
+            "name": "<code>estado-orden</code>",
+            "type": "string",
+            "default": "borrador",
+            "desc": "El estado de la orden."
+          },
+          {
+            "name": "<code>moneda</code>",
+            "type": "string",
+            "default": "$",
+            "desc": "El simbolo de la moneda del total."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-purchase-order proveedores='[{\"id\":\"pv1\",\"nombre\":\"Distribuidora del Norte\"}]' ordenes='[]'></iswc-purchase-order>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}

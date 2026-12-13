@@ -20,6 +20,7 @@ Datos: tablas, rejillas, tableros y hojas de calculo.
 | `iswc-pivot-table` | Pivot Table (puente: `iswc-data-grid mode="pivot"`) | [pivot-table.md](pivot-table.md) |
 | `iswc-spreadsheet` | Spreadsheet | [spreadsheet.md](spreadsheet.md) |
 | `iswc-ag-grid` | AG Grid | [ag-grid.md](ag-grid.md) |
+| `iswc-purchase-order` | Purchase Order | [purchase-order.md](purchase-order.md) |
 <!-- /generado:componentes -->
 
 ## Reglas del dominio

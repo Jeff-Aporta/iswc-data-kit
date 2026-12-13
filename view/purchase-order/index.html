@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-purchase-order · la orden de compra y su lista</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-reactive.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-RNUEOH7Z.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/purchase-order.min.mjs?v=3snqrw">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=ofslil">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=hpq1tl"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+</style>
+<script type="module">
+  // Los componentes de la vista (la orden de compra): el loader del kit los trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=ofslil');
+  await L.load(...KIT_TAGS, 'iswc-purchase-order');
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pineado (los proveedores, las ordenes y sus lineas).
+  import { crearMotorNavegador } from '@der/navegador';
+
+  const PROVEEDORES = {
+    plural: 'proveedores',
+    singular: 'proveedor',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        contacto: { type: 'string', length: 80 },
+        nit: { type: 'string', length: 40 },
+      },
+    },
+  };
+
+  const ORDENES_COMPRA = {
+    plural: 'ordenes_compra',
+    singular: 'orden_compra',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        proveedor_id: { type: 'string', length: 40 },
+        proveedor: { type: 'string', length: 80 },
+        fecha: { type: 'string', length: 20 },
+        estado: { type: 'string', length: 20 },
+        total: { type: 'float' },
+      },
+    },
+  };
+
+  const ITENS_ORDEN_COMPRA = {
+    plural: 'items_orden_compra',
+    singular: 'orden_compra_item',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        orden_id: { type: 'string', length: 40 },
+        insumo: { type: 'string', length: 80 },
+        cantidad: { type: 'float' },
+        precio: { type: 'float' },
+        unidad: { type: 'string', length: 20 },
+        subtotal: { type: 'float' },
+      },
+    },
+  };
+
+  const SEMILLA_PROVEEDORES = [
+    { id: 'pv1', nombre: 'Distribuidora del Norte', contacto: 'Ventas: 310 555 0101', nit: '900-1' },
+    { id: 'pv2', nombre: 'Insumos del Sur', contacto: 'Ventas: 310 555 0202', nit: '900-2' },
+    { id: 'pv3', nombre: 'Distribuidora Central', contacto: 'Ventas: 310 555 0303', nit: '900-3' },
+  ];
+
+  const motor = crearMotorNavegador({ base: 'iswc-prueba-purchase-order', entidades: [PROVEEDORES, ORDENES_COMPRA, ITENS_ORDEN_COMPRA] });
+  await motor.abrir();
+  const sembrar = async (tabla, filas) => {
+    const guardadas = await motor.listar(tabla);
+    if (guardadas.length) return;
+    for (const fila of filas) await motor.insertar(tabla, fila);
+  };
+  await sembrar('proveedores', SEMILLA_PROVEEDORES);
+
+  const registro = { motor, proveedores: [], ordenes: [], guardadas: [], errores: [] };
+
+  /** Las ordenes con sus lineas (lo que ve el componente). */
+  const ordenesConLineas = async () => {
+    const ordenes = await motor.listar('ordenes_compra');
+    const items = await motor.listar('items_orden_compra');
+    return ordenes.map((orden) => ({
+      ...orden,
+      lineas: items.filter((item) => item.orden_id === orden.id).map((item) => ({
+        id: item.id,
+        insumo: item.insumo,
+        cantidad: Number(item.cantidad) || 0,
+        precio: Number(item.precio) || 0,
+        unidad: item.unidad,
+      })),
+    }));
+  };
+
+  /** Vuelve a pintar el componente con lo que hay en la base de datos. */
+  const pintar = async () => {
+    const proveedores = await motor.listar('proveedores');
+    const ordenes = await ordenesConLineas();
+    registro.proveedores = proveedores;
+    registro.ordenes = ordenes;
+    orden.setAttribute('proveedores', JSON.stringify(proveedores));
+    orden.setAttribute('ordenes', JSON.stringify(ordenes));
+  };
+
+  const orden = document.createElement('iswc-purchase-order');
+  orden.id = 'orden';
+
+  const log = document.getElementById('log');
+  const anotar = (texto) => {
+    log.textContent = `${texto}\n${log.textContent}`.slice(0, 4000);
+  };
+
+  // El componente avisa de la orden guardada: se guarda en la base de datos del navegador.
+  orden.addEventListener('iswc-purchase-order-save', async (evento) => {
+    const { lineas, ...datos } = evento.detail;
+    registro.guardadas.push(evento.detail);
+    await motor.insertar('ordenes_compra', {
+      id: datos.id,
+      proveedor_id: datos.proveedor_id,
+      proveedor: datos.proveedor,
+      fecha: datos.fecha,
+      estado: datos.estado,
+      total: Number(datos.total) || 0,
+    });
+    for (const linea of lineas) {
+      await motor.insertar('items_orden_compra', {
+        id: `${datos.id}-${linea.id}`,
+        orden_id: datos.id,
+        insumo: linea.insumo,
+        cantidad: Number(linea.cantidad) || 0,
+        precio: Number(linea.precio) || 0,
+        unidad: linea.unidad,
+        subtotal: (Number(linea.cantidad) || 0) * (Number(linea.precio) || 0),
+      });
+    }
+    anotar(`iswc-purchase-order-save ${JSON.stringify(evento.detail)}`);
+    await pintar();
+  });
+
+  // El componente avisa de una orden que no se puede guardar: se anota el motivo.
+  orden.addEventListener('iswc-purchase-order-error', (evento) => {
+    registro.errores.push(evento.detail.motivo);
+    anotar(`iswc-purchase-order-error ${evento.detail.motivo}`);
+  });
+
+  // El componente avisa de la orden abierta en la lista: se anota.
+  orden.addEventListener('iswc-purchase-order-select', (evento) => {
+    anotar(`iswc-purchase-order-select ${evento.detail.id}`);
+  });
+
+  await pintar();
+  orden.setAttribute('proveedor', 'pv1');
+
+  globalThis.pruebaPurchaseOrder = registro;
+  document.getElementById('c-orden').appendChild(orden);
+
+  // El watchdog: si algo falla al sembrar, la pagina se marca igual (el watchdog del kit son 6 s).
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  setTimeout(listo, 6000);
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <h1>Prueba de iswc-purchase-order</h1>
+    <section>
+      <h2>La orden de compra y la lista de las ordenes guardadas</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): los proveedores, las ordenes y sus lineas. Se arma la orden (el proveedor, las lineas con sus cantidades y el total) y al guardar se escribe en la base de datos y vuelve a pintar la lista.</p>
+      <div id="c-orden"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

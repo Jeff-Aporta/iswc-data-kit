@@ -25,6 +25,7 @@ del componente.
 | `iswc-kanban` (+ `iswc-kanban-card`) | [`kanban/index.html`](kanban/index.html) | La comanda del tablero: los ítems con su nota de cocción y el bloqueo por grupo. |
 | `iswc-recipe-editor` | [`recipe-editor/index.html`](recipe-editor/index.html) | El escandallo de la receta: los insumos con su costo, el rendimiento, el costo por porcion, el margen, la receta sin precio de venta, la que se vende por debajo del costo y la vacia. |
 | `iswc-unit-converter` | [`unit-converter/index.html`](unit-converter/index.html) | El convertidor de unidades: el escandallo de la receta con su rendimiento, un insumo liquido, la conversión sin receta y el insumo sin unidades. |
+| `iswc-purchase-order` | [`purchase-order/index.html`](purchase-order/index.html) | La orden de compra: el proveedor, las lineas con sus cantidades, el total y la lista de las ordenes guardadas. |
 | `iswc-warehouse-tree` | [`warehouse-tree/index.html`](warehouse-tree/index.html) | El arbol de bodegas: la jerarquia, las existencias de cada bodega y el traspaso entre bodegas. |
 | `iswc-trace-log` | [`trace-log/index.html`](trace-log/index.html) | La bitácora de webhooks: el estado HTTP de cada llamada, su carga útil y su resultado. |
 | `iswc-report-filters` | [`report-filters/index.html`](report-filters/index.html) | La barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, con el conjunto de filtros aplicados. |

@@ -70,6 +70,8 @@ const opts = {
     { archivo: 'view/unit-converter/index.html', kit: [...SHELL_CRITICO], app: ['iswc-unit-converter', MODULO_ARRANQUE] },
     // La pagina de prueba del arbol de bodegas (las bodegas, las existencias y el traspaso entre bodegas).
     { archivo: 'view/warehouse-tree/index.html', kit: [...SHELL_CRITICO], app: ['iswc-warehouse-tree', MODULO_ARRANQUE] },
+    // La pagina de prueba de la orden de compra (los proveedores y las ordenes, por DER).
+    { archivo: 'view/purchase-order/index.html', kit: [...SHELL_CRITICO], app: ['iswc-purchase-order', MODULO_ARRANQUE] },
     // La pagina de prueba del editor de recetas (el escandallo: los insumos, el rendimiento, el costo y el margen).
     { archivo: 'view/recipe-editor/index.html', kit: [...SHELL_CRITICO], app: ['iswc-recipe-editor', MODULO_ARRANQUE] },
   ],

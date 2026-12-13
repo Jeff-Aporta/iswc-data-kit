@@ -1,0 +1,173 @@
+@use 'kit' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+/* Las dos zonas: la orden que se arma y la lista de las ordenes guardadas. */
+.base {
+  display: grid;
+  grid-template-columns: minmax(16em, 1.2fr) minmax(16em, 1fr);
+  gap: 1.5em;
+  align-items: start;
+}
+
+.titulo {
+  margin: 0 0 0.5em;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+}
+
+.titulo-detalle {
+  margin: 0 0 0.25em;
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+/* Los datos de la orden: el proveedor, la fecha y el estado. */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+  gap: 0.5em;
+}
+
+/* La linea nueva: el insumo, la cantidad, el precio y la unidad. */
+.linea-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+  gap: 0.5em;
+  margin-block-start: 0.75em;
+  align-items: end;
+}
+
+.campo {
+  min-inline-size: 0;
+}
+
+.agregar {
+  align-self: end;
+}
+
+/* Las tablas: las lineas de la orden y las ordenes guardadas. */
+.tabla {
+  inline-size: 100%;
+  margin-block-start: 0.5em;
+  border-collapse: collapse;
+  font-size: 0.875em;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.25em 0.375em;
+  text-align: start;
+  border-block-end: 0.0625em solid var(--iswc-border);
+}
+
+.tabla th {
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+}
+
+.celda-cantidad,
+.celda-precio,
+.celda-subtotal,
+.celda-total,
+.detalle-cantidad,
+.detalle-subtotal {
+  font-variant-numeric: tabular-nums;
+}
+
+.celda-accion {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+/* Los botones de fila: quitar una linea y abrir una orden. */
+.quitar,
+.abrir {
+  @include reset-boton(0, 0);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  border-radius: var(--iswc-radius-sm, 0.375em);
+  color: var(--iswc-text-soft);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--iswc-text);
+    background: var(--iswc-control-bg-hover, transparent);
+  }
+
+  &:focus-visible {
+    @include foco-visible(var(--iswc-brand-text), 2px, 1px);
+  }
+}
+
+.total {
+  margin: 0.5em 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.guardar {
+  margin-block-start: 0.25em;
+}
+
+.error {
+  margin: 0.5em 0 0;
+  font-size: 0.875em;
+  color: var(--iswc-danger);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.vacio {
+  margin: 0.25em 0 0;
+  font-size: 0.875em;
+  color: var(--iswc-text-soft);
+}
+
+/* El detalle de la orden abierta: sus lineas. */
+.detalle {
+  margin-block-start: 0.75em;
+}
+
+.detalle-lineas {
+  display: grid;
+  gap: 0.25em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle-linea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.5em;
+  font-size: 0.875em;
+}
+
+/* El anuncio para los lectores de pantalla (no se ve, pero se lee). */
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@container (max-width: 48em) {
+  .base {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
