@@ -78,6 +78,12 @@ prueba **se salta con aviso** (nunca es un rojo de código).
 - **Si falla**: si el build dice «trae un import map fuera del bloque», el import map **no** se escribe a mano:
   va en `opts.importMap` del build.
 
+**La entidad del motor de DER**: el esquema va en `schema.columns` (no en `schema` a pelo). Sin esa pieza el motor
+falla al abrir con `TypeError: Cannot convert undefined or null to object` y la pagina se queda sin sembrar.
+
+**El indice de prueba**: la pagina se enlaza en **dos** sitios: la lista de `view/index.html` (la pagina indice de la
+LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
+
 ### Paso 4 - El e2e (Chromium/Edge headless)
 
 - **Que**: `agents/tests/e2e/<tema>.test.ts` con el patron de `agents/tests/_shared/navegador.ts` (Edge
