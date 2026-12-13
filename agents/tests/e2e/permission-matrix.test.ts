@@ -6,6 +6,8 @@
  *                (las filas de los roles, las celdas de los permisos y el estado de cada celda);
  *   W-E2E-PM-02  cambiar una celda guarda la asignacion en la base de datos del navegador (el evento
  *                `iswc-permission-matrix-change`) y escribe la fila de auditoria (quien, cuando y que).
+ *   W-E2E-PM-03  a 390 px la pagina no se ensancha: la tabla ancha se desplaza dentro del scroll del
+ *                propio componente.
  *
  * La pagina es la del propio componente (`view/permission-matrix/index.html`): sus datos salen del motor de
  * navegador de DER (IndexedDB, con `localStorage` como respaldo).
@@ -237,6 +239,42 @@ export default definirPruebas([
           expect('la auditoria lleva el estado nuevo', fila?.state === 'granted', JSON.stringify(fila));
           expect('la auditoria lleva quien cambio', (fila?.actor ?? '').length > 0, JSON.stringify(fila));
           expect('la auditoria lleva la fecha', (fila?.date ?? '').length > 0, JSON.stringify(fila));
+        } finally {
+          await ctx.close();
+          await servidor.apagar();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-PM-03 a 390 px la pagina no se ensancha: el scroll es del componente',
+    categoria: 'what',
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin navegador en esta maquina'); return; }
+      if (!hayClones) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        try {
+          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          await page.setViewportSize({ width: 390, height: 900 });
+          await page.waitForTimeout(500);
+          const medidas = await page.evaluate(() => {
+            const scroll = document.scrollingElement;
+            const matrices = [...document.querySelectorAll('iswc-permission-matrix')].map((el) => {
+              const s = el.shadowRoot?.querySelector('.scroll');
+              return s ? { sw: s.scrollWidth, cw: s.clientWidth } : null;
+            });
+            return { scrollWidth: scroll?.scrollWidth ?? 0, clientWidth: scroll?.clientWidth ?? 0, matrices };
+          });
+          expect('la pagina no se ensancha a 390', medidas.scrollWidth === medidas.clientWidth, `${medidas.scrollWidth} vs ${medidas.clientWidth}`);
+          const conScroll = medidas.matrices.filter((m): m is { sw: number; cw: number } => m !== null);
+          expect('la tabla ancha se desplaza dentro de su propio scroll', conScroll.some((m) => m.sw > m.cw), JSON.stringify(medidas.matrices));
+          expect('el scroll del componente no se sale de la pagina', conScroll.every((m) => m.cw <= medidas.clientWidth), JSON.stringify(conScroll));
         } finally {
           await ctx.close();
           await servidor.apagar();

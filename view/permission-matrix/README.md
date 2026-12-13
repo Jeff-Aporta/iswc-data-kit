@@ -12,6 +12,9 @@ Página de prueba de `<iswc-permission-matrix>`: la matriz de roles por permiso,
 | `auditoria` | La bitacora de los cambios: quien, cuando, que permiso y de que estado a que estado. |
 | `log` | El registro de los avisos del componente. |
 
+La tabla es ancha: el desborde lo lleva el scroll del propio componente (`part="scroll"`), no la pagina. A 390 px
+la pagina no se ensancha (el e2e lo comprueba: `W-E2E-PM-03`).
+
 ## De dónde salen los datos
 
 Del motor de navegador de DER (IndexedDB, con `localStorage` de respaldo), importado por CDN con el SHA pinado (`@der/navegador`): las tablas `roles`, `permissions` y `role_permission` (el estado de cada celda). El cambio de una celda se guarda en `role_permission` y se escribe en `permission_audit` (la auditoria).

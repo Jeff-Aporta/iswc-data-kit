@@ -280,7 +280,12 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
     else this.#controles.rango?.removeAttribute('value');
     const textoRango = rango.desde && rango.hasta ? `${rango.desde} - ${rango.hasta}` : this.t('reportFiltersSinRango');
     this.#controles.rangoDisparador?.setAttribute('aria-label', `${this.t('reportFiltersRango')}: ${textoRango}`);
-    if (this.#controles.rangoDisparador) this.#controles.rangoDisparador.textContent = textoRango;
+    if (this.#controles.rangoDisparador) {
+      this.#controles.rangoDisparador.textContent = textoRango;
+      // Sin rango el disparador es un placeholder (gris); con rango, el valor va en el color normal.
+      if (rango.desde && rango.hasta) this.#controles.rangoDisparador.removeAttribute('data-vacio');
+      else this.#controles.rangoDisparador.setAttribute('data-vacio', '');
+    }
     for (const dim of DIMENSIONES) {
       const control = this.#controles.dimensiones.get(dim.clave);
       if (!control) continue;

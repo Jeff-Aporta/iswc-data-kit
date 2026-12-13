@@ -10,6 +10,7 @@
 //   W-RF-07  el calendario del rango vive en un popover del kit (no empuja la barra) y el disparador
 //             muestra el rango;
 //   W-RF-08  «Limpiar» es el último control de la fila de campos.
+//   W-RF-09  el disparador del rango marca el estado sin rango (placeholder) y con rango.
 //
 // El DOM se monta con jsdom (no hace falta navegador ni red): lo que se mira es lo QUE se ve.
 import { JSDOM } from 'jsdom';
@@ -182,6 +183,20 @@ export default definirPruebas([
       const resumen = sombra.querySelector('.resumen');
       expect('el botón va al final de la fila de campos', indice === hijos.length - 2, `${indice} de ${hijos.length}`);
       expect('después del botón solo queda el resumen', hijos[indice + 1] === resumen, 'el resumen no va detrás');
+    },
+  },
+  {
+    nombre: 'W-RF-09 el disparador del rango marca el estado sin rango (placeholder) y con rango',
+    categoria: 'what',
+    async correr({ expect }) {
+      const conRango = await montar();
+      const disparador = conRango.sombra.querySelector('.rango-disparador');
+      expect('con rango el disparador no es un placeholder', disparador?.hasAttribute('data-vacio') === false, 'esta marcado como vacio');
+      expect('con rango el disparador muestra las dos fechas', (disparador?.textContent ?? '').includes(' - '), String(disparador?.textContent));
+      const sinRango = await montar({ periodo: 'personal' });
+      const vacio = sinRango.sombra.querySelector('.rango-disparador');
+      expect('sin rango el disparador se marca como placeholder', vacio?.hasAttribute('data-vacio') === true, 'no esta marcado como vacio');
+      expect('sin rango el disparador avisa que no hay rango', (vacio?.textContent ?? '').trim().length > 0, String(vacio?.textContent));
     },
   },
 ]);

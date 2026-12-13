@@ -126,6 +126,7 @@ No participa en formularios.
   <div part="campo">
     <span class="etiqueta">Rango de fechas</span>
     <iswc-button class="rango-disparador" id="rango-disparador">2026-11-14 - 2026-12-13</iswc-button>
+    <!-- sin rango: el mismo botón con `data-vacio` (el texto va en el color del placeholder) -->
     <iswc-popover for="rango-disparador" placement="bottom-start">
       <iswc-date-range-picker name="rango"></iswc-date-range-picker>
     </iswc-popover>
@@ -147,6 +148,8 @@ página. El disparador (el botón) es el ancla del popover y muestra el rango el
 - El conjunto se emite al pintarse (para que la app recargue con los valores iniciales) y en cada cambio.
 - «Limpiar» vuelve al periodo por defecto y quita el valor de las dimensiones; es el último control de la fila de campos.
 - Los controles se actualizan en vez de rehacerse: el foco no se pierde al cambiar un filtro.
+- El valor del rango se ve con el color de texto normal (`--iswc-text`); sin rango, el disparador queda como
+  placeholder (gris, `--iswc-text-soft`) y lo marca con `data-vacio`.
 
 ## Dependencias y componentes relacionados
 

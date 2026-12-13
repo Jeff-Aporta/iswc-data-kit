@@ -6,7 +6,9 @@
 //   W-E2E-RF-02  elegir un local en su desplegable emite el conjunto de filtros aplicados (con ese local);
 //   W-E2E-RF-03  el resumen dice los filtros que hay y el boton de limpiar los quita.
 //   W-E2E-RF-04  el calendario abierto (en el popover del kit) no ensancha la pagina ni se sale de la ventana;
-//   W-E2E-RF-05  el registro de la vista es el bloque de codigo del kit, con un evento por linea.
+//   W-E2E-RF-05  el registro de la vista es el bloque de codigo del kit, con un evento por linea;
+//   W-E2E-RF-06  el valor del rango se ve con el color de texto normal (y sin rango, como placeholder);
+//   W-E2E-RF-07  a 390 px el registro se lee entero: una clave por linea y sin scroll horizontal.
 //
 // La página es la de prueba propia del componente (`view/report-filters/index.html`): sus datos los siembra el
 // DER del navegador (IndexedDB). Si el kit no se puede cargar (esta maquina sin red hacia el CDN), la prueba
@@ -73,7 +75,7 @@ const ABRIR_CALENDARIO = (id: string) => {
 /** Las medidas de la pagina con el calendario abierto: el ancho que se usa y el ancho que hay. */
 const MEDIDAS = () => {
   const scroll = document.scrollingElement;
-  const barras = ['rf-completa', 'rf-reducida', 'rf-vacia'].map((id) => {
+  const barras = ['rf-completa', 'rf-reducida', 'rf-vacia', 'rf-sin-rango'].map((id) => {
     const el = document.getElementById(id);
     const sombra = el?.shadowRoot ?? null;
     const barra = sombra?.querySelector('.barra') as HTMLElement | null;
@@ -97,11 +99,43 @@ const MEDIDAS = () => {
   };
 };
 
+/** El color del valor del rango (el disparador) y los tokens de texto de la pagina. */
+const COLOR_RANGO = (id: string) => {
+  const barra = document.getElementById(id);
+  const sombra = barra?.shadowRoot ?? null;
+  const disparador = sombra?.querySelector('.rango-disparador');
+  const label = disparador?.shadowRoot?.querySelector('[part="label"]');
+  const token = (nombre: string): string => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${nombre})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  };
+  return {
+    texto: (disparador?.textContent ?? '').trim(),
+    color: label ? getComputedStyle(label).color : '',
+    textoToken: token('--iswc-text'),
+    softToken: token('--iswc-text-soft'),
+    vacio: disparador?.hasAttribute('data-vacio') ?? false,
+  };
+};
+
 /** El registro de la vista: el bloque de codigo del kit y sus lineas. */
 const REGISTRO = () => {
   const log = document.getElementById('log');
   const valor = (log as (HTMLElement & { value?: string }) | null)?.value ?? log?.getAttribute('value') ?? '';
-  return { tag: log?.localName ?? '', lineas: valor.split('\n').filter((l) => l.trim() !== '').length, valor };
+  const scroll = log?.shadowRoot?.querySelector('.ic-scroll') as HTMLElement | null;
+  const lineas = valor.split('\n');
+  return {
+    tag: log?.localName ?? '',
+    lineas: lineas.filter((l) => l.trim() !== '').length,
+    clavesLinea: lineas.filter((l) => /^\s*"[a-z]+":/.test(l)).length,
+    scrollWidth: scroll?.scrollWidth ?? 0,
+    clientWidth: scroll?.clientWidth ?? 0,
+    valor,
+  };
 };
 
 export default definirPruebas([
@@ -264,7 +298,7 @@ export default definirPruebas([
           for (const ancho of [1280, 900, 390]) {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.waitForTimeout(300);
-            for (const id of ['rf-completa', 'rf-reducida', 'rf-vacia']) {
+            for (const id of ['rf-completa', 'rf-reducida', 'rf-vacia', 'rf-sin-rango']) {
               const abierto = await page.evaluate(ABRIR_CALENDARIO, id);
               expect(`el disparador del rango abre (${ancho}px, ${id})`, abierto === 'ok', abierto);
               await page.waitForTimeout(400);
@@ -307,6 +341,81 @@ export default definirPruebas([
           expect('el registro es el bloque de codigo del kit', registro.tag === 'iswc-code', registro.tag);
           expect('el registro trae el JSON de los eventos', registro.valor.trim().startsWith('['), registro.valor.slice(0, 40));
           expect('cada evento va en su linea', registro.lineas >= 4, String(registro.lineas));
+        } finally {
+          await servidor.apagar();
+          await ctx.close();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-RF-06 el valor del rango se ve con el color de texto normal (y sin rango, como placeholder)',
+    categoria: 'what',
+    timeoutMs: 240_000,
+    async correr({ expect, saltar, diag }) {
+      if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const ctx = await browser.newContext();
+        const page = await ctx.newPage();
+        const errores: string[] = [];
+        page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
+        const servidor = await servir();
+        try {
+          await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
+          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
+          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          const conRango = await page.evaluate(COLOR_RANGO, 'rf-completa');
+          expect('el disparador del rango tiene valor', conRango.texto.includes(' - '), conRango.texto);
+          expect('el valor del rango va en el color de texto normal', conRango.color === conRango.textoToken, `${conRango.color} vs ${conRango.textoToken}`);
+          expect('el disparador no es un placeholder', !conRango.vacio, 'esta marcado como vacio');
+          // La barra sin rango (periodo «personalizado» sin fechas): el disparador es un placeholder.
+          const sinRango = await page.evaluate(COLOR_RANGO, 'rf-sin-rango');
+          expect('sin rango el disparador avisa que no hay rango', sinRango.texto.length > 0, sinRango.texto);
+          expect('sin rango el disparador es un placeholder', sinRango.vacio, 'no esta marcado como vacio');
+          expect('sin rango el texto va en el color del placeholder', sinRango.color === sinRango.softToken, `${sinRango.color} vs ${sinRango.softToken}`);
+        } finally {
+          await servidor.apagar();
+          await ctx.close();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-RF-07 a 390 px el registro se lee entero: una clave por linea y sin scroll horizontal',
+    categoria: 'what',
+    timeoutMs: 240_000,
+    async correr({ expect, saltar, diag }) {
+      if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const ctx = await browser.newContext();
+        const page = await ctx.newPage();
+        const errores: string[] = [];
+        page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
+        const servidor = await servir();
+        try {
+          await page.setViewportSize({ width: 390, height: 900 });
+          await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
+          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
+          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          const registro = await page.evaluate(REGISTRO);
+          expect('el registro trae el JSON de los eventos', registro.valor.trim().startsWith('['), registro.valor.slice(0, 40));
+          expect('cada clave va en su linea', registro.clavesLinea >= 4, String(registro.clavesLinea));
+          expect('el registro no tiene scroll horizontal', registro.scrollWidth === registro.clientWidth, `${registro.scrollWidth} vs ${registro.clientWidth}`);
+          const scroll = await page.evaluate(() => {
+            const s = document.scrollingElement;
+            return { sw: s?.scrollWidth ?? 0, cw: s?.clientWidth ?? 0 };
+          });
+          expect('la pagina no se ensancha a 390', scroll.sw === scroll.cw, `${scroll.sw} vs ${scroll.cw}`);
         } finally {
           await servidor.apagar();
           await ctx.close();

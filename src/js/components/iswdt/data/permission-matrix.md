@@ -186,6 +186,7 @@ No participa en formularios.
 - Los permisos con `group` se agrupan en una cabecera de familia.
 - Sin roles o sin permisos el componente lo dice (y no inventa celdas).
 - Cuando la app devuelve las asignaciones ya guardadas, el cambio local que coincide con el dato se descarta (la matriz queda coherente con la base de datos).
+- La tabla puede ser más ancha que la pantalla: el desborde lo lleva el scroll del propio componente (`part="scroll"`), nunca la página. El anfitrión no crece con el contenido (`max-inline-size: 100%` y `contain: inline-size`).
 
 ### Teclado
 

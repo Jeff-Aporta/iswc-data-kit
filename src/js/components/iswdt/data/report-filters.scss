@@ -49,6 +49,15 @@
   max-inline-size: 100%;
 }
 
+/* El valor del rango se lee con el color de texto normal; sin valor, es un placeholder (gris). */
+.rango-disparador::part(label) {
+  color: var(--iswc-text);
+}
+
+.rango-disparador[data-vacio]::part(label) {
+  color: var(--iswc-text-soft);
+}
+
 /* «Limpiar»: al final de la fila de campos y alineado a su linea base. */
 .limpiar {
   align-self: end;
