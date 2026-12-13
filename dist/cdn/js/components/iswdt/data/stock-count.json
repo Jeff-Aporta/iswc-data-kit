@@ -1,0 +1,169 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-stock-count",
+  "category": "data",
+  "title": "&lt;iswc-stock-count&gt;",
+  "titleHtml": false,
+  "description": "Toma de inventario: se cuenta por insumo, se ve la diferencia y se genera el ajuste.",
+  "storageKey": "docs-iswc-stock-count",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-stock-count-count",
+      "detail": "{ insumo_id: string; insumo: string; conteo: number; diferencia: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-stock-count-adjust",
+      "detail": "{ id: string; fecha: string; bodega: string; lineas: LineaToma[]; total_lineas: number; faltantes: number; sobrantes: number; diferencia_neta: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-stock-count-error",
+      "detail": "{ motivo: string }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Las existencias van en JSON: cada insumo con su id, su nombre, su unidad y su cantidad.",
+        "El conteo se escribe insumo por insumo: la diferencia es el conteo menos la existencia."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-stock-count id=\"sc1\"",
+            "  existencias='[{\"id\":\"in1\",\"nombre\":\"Harina\",\"unidad\":\"kg\",\"cantidad\":20},{\"id\":\"in2\",\"nombre\":\"Azucar\",\"unidad\":\"kg\",\"cantidad\":8},{\"id\":\"in3\",\"nombre\":\"Aceite\",\"unidad\":\"L\",\"cantidad\":12}]'",
+            "  bodega=\"Bodega central\"",
+            "  fecha=\"2026-12-11\">",
+            "</iswc-stock-count>",
+            "<p id=\"sc1Log\">Ajuste: <code class=\"code\">—</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "select",
+              "prop": "attr:bodega",
+              "label": "bodega",
+              "options": [
+                "Bodega central",
+                "Bodega de produccion"
+              ]
+            },
+            {
+              "control": "text",
+              "prop": "attr:fecha",
+              "label": "fecha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacias",
+      "title": "Sin insumos",
+      "lede": "Una bodega sin existencias lo dice (y no inventa cifras).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-stock-count id=\"sc2\"",
+            "  existencias='[]'",
+            "  bodega=\"Bodega central\">",
+            "</iswc-stock-count>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-stock-count&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripcion"
+          ],
+          "rows": [
+            [
+              "<code>existencias</code>",
+              "Las existencias de la bodega (JSON con id, nombre, unidad y cantidad)."
+            ],
+            [
+              "<code>conteos</code>",
+              "Los conteos ya tomados (JSON con el id del insumo y el conteo)."
+            ],
+            [
+              "<code>bodega</code>",
+              "La bodega que se esta contando."
+            ],
+            [
+              "<code>fecha</code>",
+              "La fecha de la toma (AAAA-MM-DD)."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "Toma de inventario por insumo: el conteo, la diferencia y el ajuste."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>existencias</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las existencias de la bodega (JSON)."
+          },
+          {
+            "name": "<code>conteos</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Los conteos ya tomados (JSON)."
+          },
+          {
+            "name": "<code>bodega</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "La bodega que se esta contando."
+          },
+          {
+            "name": "<code>fecha</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "La fecha de la toma."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-stock-count existencias='[{\"id\":\"in1\",\"nombre\":\"Harina\",\"unidad\":\"kg\",\"cantidad\":20}]' bodega=\"Bodega central\"></iswc-stock-count>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}

@@ -30,21 +30,21 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/props-element.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/svg-chart-engine.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-3Y2HZYL6.mjs">
 <link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-4BNYPURT.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-AGZ2YVRD.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-4DO32PGV.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-BFTEQ6KF.mjs">
 <link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-JE564AZ6.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-LIMO2II4.mjs">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/charts/sparkline.min.mjs?v=9c29mx">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/kpi-dashboard.min.mjs?v=gkobx6">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stat.min.mjs?v=uw3ch3">
-<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=cvlggv">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswd/charts/sparkline.min.mjs?v=mqfck0">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/kpi-dashboard.min.mjs?v=2tc1ih">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stat.min.mjs?v=crncz6">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=uejszt">
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=q0ryt1"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=1frv7a"></script>
 <!-- iswc:precarga:fin -->
 <style>
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
@@ -62,7 +62,7 @@
 
   // El componente de la vista (el tablero de indicadores): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
-  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=cvlggv');
+  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=uejszt');
   await L.load(...KIT_TAGS, ...APP_TAGS);
 
   // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
