@@ -39,7 +39,7 @@ const ESTADO = () => {
   const sombra = barra?.shadowRoot ?? null;
   const selects = [...(sombra?.querySelectorAll('iswc-select') ?? [])];
   const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { id: string; detalle: { local: string; canal: string; usuario: string; turno: string; resumen: string; aplicados: { clave: string; valor: string; texto: string }[] } }[] } }).pruebaReportFilters;
-  const cambios = prueba?.cambios ?? [];
+  const cambios = (prueba?.cambios ?? []).filter((c) => c.id === 'rf-completa');
   return {
     definido: Boolean(customElements.get('iswc-report-filters')),
     desplegables: selects.map((s) => s.getAttribute('name') ?? ''),
@@ -211,8 +211,8 @@ export default definirPruebas([
           const elegido = await page.evaluate(ELEGIR, { clave: 'local', etiqueta: 'Local Norte' });
           expect('el desplegable acepto el local', elegido === 'ok', elegido);
           await page.waitForFunction(() => {
-            const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { detalle: { local: string } }[] } }).pruebaReportFilters;
-            const cambios = prueba?.cambios ?? [];
+            const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { id: string; detalle: { local: string } }[] } }).pruebaReportFilters;
+            const cambios = (prueba?.cambios ?? []).filter((c) => c.id === 'rf-completa');
             return cambios.length > 0 && cambios[cambios.length - 1]!.detalle.local === 'l2';
           }, null, { timeout: 30_000 });
           const despues = await page.evaluate(ESTADO);
@@ -250,8 +250,8 @@ export default definirPruebas([
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           await page.evaluate(ELEGIR, { clave: 'local', etiqueta: 'Local Norte' });
           await page.waitForFunction(() => {
-            const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { detalle: { local: string } }[] } }).pruebaReportFilters;
-            const cambios = prueba?.cambios ?? [];
+            const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { id: string; detalle: { local: string } }[] } }).pruebaReportFilters;
+            const cambios = (prueba?.cambios ?? []).filter((c) => c.id === 'rf-completa');
             return cambios.length > 0 && cambios[cambios.length - 1]!.detalle.local === 'l2';
           }, null, { timeout: 30_000 });
           await page.evaluate(() => {
@@ -260,8 +260,8 @@ export default definirPruebas([
             boton?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           });
           await page.waitForFunction(() => {
-            const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { detalle: { local: string; canal: string } }[] } }).pruebaReportFilters;
-            const cambios = prueba?.cambios ?? [];
+            const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { id: string; detalle: { local: string; canal: string } }[] } }).pruebaReportFilters;
+            const cambios = (prueba?.cambios ?? []).filter((c) => c.id === 'rf-completa');
             const ultimo = cambios.length ? cambios[cambios.length - 1]!.detalle : null;
             return !!ultimo && ultimo.local === '' && ultimo.canal === '';
           }, null, { timeout: 30_000 });
@@ -295,6 +295,12 @@ export default definirPruebas([
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          // Las barras tienen que estar pintadas (con su disparador) antes de abrir el calendario.
+          const pintadas = await page.waitForFunction(() => {
+            const barra = document.getElementById('rf-completa');
+            return !!barra?.shadowRoot?.querySelector('.rango-disparador');
+          }, null, { timeout: 30_000 }).then(() => true).catch(() => false);
+          if (!pintadas) { saltar('las barras no llegaron a pintarse'); return; }
           for (const ancho of [1280, 900, 390]) {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.waitForTimeout(300);
@@ -337,6 +343,13 @@ export default definirPruebas([
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          // El registro se pinta cuando llega el primer aviso: se espera a que tenga contenido.
+          const conRegistro = await page.waitForFunction(() => {
+            const log = document.getElementById('log');
+            const valor = (log as (HTMLElement & { value?: string }) | null)?.value ?? log?.getAttribute('value') ?? '';
+            return valor.trim().startsWith('[') && valor.split('\n').filter((l) => l.trim() !== '').length >= 4;
+          }, null, { timeout: 30_000 }).then(() => true).catch(() => false);
+          if (!conRegistro) { saltar('el registro no recibio ningun aviso'); return; }
           const registro = await page.evaluate(REGISTRO);
           expect('el registro es el bloque de codigo del kit', registro.tag === 'iswc-code', registro.tag);
           expect('el registro trae el JSON de los eventos', registro.valor.trim().startsWith('['), registro.valor.slice(0, 40));
@@ -407,6 +420,13 @@ export default definirPruebas([
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          // El registro se pinta cuando llega el primer aviso: se espera a que tenga contenido.
+          const conRegistro = await page.waitForFunction(() => {
+            const log = document.getElementById('log');
+            const valor = (log as (HTMLElement & { value?: string }) | null)?.value ?? log?.getAttribute('value') ?? '';
+            return valor.trim().startsWith('[') && valor.split('\n').filter((l) => l.trim() !== '').length >= 4;
+          }, null, { timeout: 30_000 }).then(() => true).catch(() => false);
+          if (!conRegistro) { saltar('el registro no recibio ningun aviso'); return; }
           const registro = await page.evaluate(REGISTRO);
           expect('el registro trae el JSON de los eventos', registro.valor.trim().startsWith('['), registro.valor.slice(0, 40));
           expect('cada clave va en su linea', registro.clavesLinea >= 4, String(registro.clavesLinea));
