@@ -110,6 +110,8 @@ LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
   headless, nunca el Chrome del usuario). El test **intercepta** `https://**` y sirve el CDN desde los clones
   locales **en su SHA pineado** (`git show <sha>:<ruta>`), leyendo los SHA del **import map de la propia
   pagina** (el del kit y el de DER) y de `dist/cdn/plugins.json` del kit (el del plugin de UI).
+  **Si el componente no usa ningun control del plugin de UI** (ni `iswc-button` ni `iswc-select`), no hace
+  falta el clon de `iswc-ui-kit`: con el kit y el motor de DER basta.
 - **Por que**: sin esto el e2e solo puede «saltarse» en una maquina sin red; con esto **prueba de verdad**.
 - **Verificacion**: `E2E_FILES=<tema> deno run -A agents/scripts/gate/e2e/run.ts --sin-cooldown` → verde
   (o «saltada» con el motivo si no hay clon local).
@@ -129,6 +131,10 @@ forma asincrona. Antes de leer sus sombras hay que **esperar** a que esten defin
 
 **El `page.evaluate` se ejecuta en la pagina**: dentro de el no existe `changes` si la variable se llama `cambios` (y
 viceversa). Un `ReferenceError` ahi es del test, no del componente.
+
+**El aviso se engancha al CREAR el componente**: si la pagina pone el listener despues de pintar (con
+`querySelectorAll`), se pierde la primera emision (el componente avisa al pintarse) y la prueba ve «0 avisos».
+Se engancha dentro de la fabrica de instancias, antes de insertarlas en el DOM.
 
 ### Paso 5 - El gate y el push
 
