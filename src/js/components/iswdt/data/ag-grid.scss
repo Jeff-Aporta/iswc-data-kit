@@ -368,6 +368,11 @@
   color: var(--iswc-text);
   box-shadow: var(--iswc-popover-shadow, 0 1em 2.5em rgb(0 0 0 / 30%));
   font-size: var(--iswc-grid-font-size);
+  /* El motor de posicion del kit recorta el panel a la altura disponible y publica el limite:
+     el panel queda COMPLETO dentro de la ventana y su contenido hace scroll interno. */
+  max-block-size: var(--iswc-floating-max-block-size, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mim-dg-link { color: var(--iswc-grid-accent); text-decoration: none; &:hover { text-decoration: underline; } }

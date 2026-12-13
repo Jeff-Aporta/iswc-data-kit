@@ -7,6 +7,7 @@ import type { RendererCelda, ContextoCelda, Decoracion, Desinstalar, EvaluadorFi
 import type { GridHost } from './nucleo-tipos.schemas.js';
 import type { PiezasNucleo, PuertosNucleo } from './nucleo-ag-host.schemas.js';
 import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { computePosition } from '@jeff-aporta/iswc-base/core/position.min.mjs';
 import { cellText, getCellValue } from '../datagrid-core/value-formatter';
 import { headerCheckboxState, selectAll, clearSelection } from '../datagrid-core/selection';
 import { crearApiAg } from './nucleo-api-ag.js';
@@ -372,15 +373,28 @@ export function crearNucleo(el: HTMLElement, shadow: ShadowRoot, piezas: PiezasN
         el: f,
         abrir: (ancla) => {
           f.showPopover();
-          const fs = parseFloat(getComputedStyle(f).fontSize) || 16;
           const base = piezas.cuerpo.getBoundingClientRect();
           const u = motor.pxU();
-          const r = ancla instanceof Element ? ancla.getBoundingClientRect() : { left: base.left + ancla.izquierda * u, bottom: base.top + (ancla.arriba + ancla.alto) * u };
-          const caja = f.getBoundingClientRect();
-          const x = Math.max(8, Math.min(r.left, innerWidth - caja.width - 8));
-          const y = r.bottom + caja.height > innerHeight ? Math.max(8, innerHeight - caja.height - 8) : r.bottom;
-          f.style.insetInlineStart = `${x / fs}em`;
-          f.style.insetBlockStart = `${y / fs}em`;
+          const rect = ancla instanceof Element
+            ? ancla.getBoundingClientRect()
+            : new DOMRect(base.left + ancla.izquierda * u, base.top + ancla.arriba * u, ancla.ancho * u, ancla.alto * u);
+          // El motor de posicion del kit: voltea (flip) y desplaza (shift) para que el panel
+          // quede COMPLETO dentro de la ventana (filosofia 13-dic-2026 del kit).
+          const res = computePosition({
+            anchor: { getBoundingClientRect: () => rect },
+            popupEl: f,
+            placement: 'bottom-start',
+            distance: 0,
+            flip: true,
+            shift: true,
+            strategy: 'fixed',
+            boundary: 'viewport',
+          });
+          if (!res) return;
+          f.style.insetInlineStart = '';
+          f.style.insetBlockStart = '';
+          f.style.top = `${res.top}px`;
+          f.style.left = `${res.left}px`;
         },
         cerrar: () => { if (f.matches(':popover-open')) f.hidePopover(); },
       };
