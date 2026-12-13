@@ -2,13 +2,14 @@
 import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { StatGroupItemSchema, StatGroupPropsSchema } from './schemas/stat-group.schemas.js';
+import { comparacionDe } from './utils/comparacion.js';
+import type { Comparacion } from './utils/comparacion.js';
 import type { StatGroupFiltro, StatGroupItem, StatGroupPeriodo, StatGroupProps } from './schemas/stat-group.schemas.js';
 import './stat.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-grid-layout'].map((t) => pedirTag(t)));
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { formato } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import css from 'iswc:css';
 
 /**
@@ -54,16 +55,6 @@ function aplicar(el: Element, k: StatGroupItem, comparacion: Comparacion): void 
     else if (el.getAttribute(nombre) !== valor) el.setAttribute(nombre, valor);
   }
 }
-
-/** Lo que se le dice a un `iswc-stat`: la variación, su dirección y el valor del periodo anterior. */
-type Comparacion = {
-  trend: string;
-  direccion: string;
-  previousValue: string;
-  previousLabel: string;
-};
-
-const SIN_COMPARACION: Comparacion = { trend: '', direccion: '', previousValue: '', previousLabel: '' };
 
 /** El filtro activo manda: un indicador de otro filtro no se pinta. */
 function delFiltro(k: StatGroupItem, filtro: StatGroupFiltro | null): boolean {
@@ -178,34 +169,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
 
   /** La variación contra el periodo anterior: la cifra, su dirección y el valor previo. */
   #comparacionDe(k: StatGroupItem, modo: StatGroupProps['comparacion'], periodo: StatGroupPeriodo | null): Comparacion {
-    const trendPropio = k.trend ? k.trend : '';
-    const direccionPropia = k.trendDirection ? k.trendDirection : '';
-    if (modo === 'ninguna') return { ...SIN_COMPARACION, trend: trendPropio, direccion: direccionPropia };
-    const anterior = periodo?.anterior ?? '';
-    const hayNumero = k.actual !== null && k.previous !== null && k.previous !== 0;
-    const previousValue = k.previousValue || (k.previous !== null ? this.#numero(k.previous) : '');
-    let trend = trendPropio;
-    let direccion = direccionPropia;
-    if (!trend && hayNumero) {
-      const variacion = (k.actual! - k.previous!) / Math.abs(k.previous!);
-      trend = this.#porcentaje(variacion);
-      direccion = variacion > 0 ? 'up' : variacion < 0 ? 'down' : 'flat';
-    }
-    const muestraAnterior = modo === 'periodo' || !!previousValue;
-    return {
-      trend,
-      direccion,
-      previousValue: muestraAnterior ? previousValue : '',
-      previousLabel: muestraAnterior ? anterior : '',
-    };
-  }
-
-  #numero(valor: number): string {
-    return formato('number', this.locale, { maximumFractionDigits: 2 }).format(valor);
-  }
-
-  #porcentaje(valor: number): string {
-    return formato('number', this.locale, { style: 'percent', maximumFractionDigits: 1 }).format(valor);
+    return comparacionDe(k, modo, periodo, this.locale);
   }
 
   /** ¿Cambió el contexto (el filtro o el periodo)? Entonces la app tiene que recargar los datos. */

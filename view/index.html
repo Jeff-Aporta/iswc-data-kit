@@ -21,8 +21,10 @@
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+
 <script type="module" src="../dist/cdn/iswdtLoader.min.mjs?v=e2ibcg"></script>
-<!-- iswc:precarga:fin -->
+
+<script type="module" src="../dist/cdn/iswdtLoader.min.mjs?v=v0nt72"></script><!-- iswc:precarga:fin -->
 <style>
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
   main { max-width: 48rem; margin: 0 auto; }
@@ -70,9 +72,12 @@
       <p>La barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, y el conjunto de filtros aplicados.</p>
     </li>
     <li>
+
       <a href="stock-level/index.html"><code>iswc-stock-level</code></a>
       <p>El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado (bajo, en alerta o correcto).</p>
-    </li>
+
+      <a href="kpi-dashboard/index.html"><code>iswc-kpi-dashboard</code></a>
+      <p>El tablero de indicadores: la variación contra el periodo anterior y el gráfico de cada indicador, con el filtro activo y los esqueletos.</p>    </li>
   </ul>
 </main>
 <script type="module">

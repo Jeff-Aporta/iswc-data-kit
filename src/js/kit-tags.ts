@@ -37,8 +37,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-purchase-order', 'iswc-report-filters', 'iswc-spreadsheet', 'iswc-stock-level', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-heatmap', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-pie-chart', 'iswc-polar-area-chart', 'iswc-radar-chart', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-treemap', 'iswc-waterfall-chart', 'iswc-recipe-editor'];
-
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-data-grid', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-gauge', 'iswc-heatmap', 'iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-kpi-dashboard', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-meta-list', 'iswc-pie-chart', 'iswc-pivot-table', 'iswc-polar-area-chart', 'iswc-purchase-order', 'iswc-radar-chart', 'iswc-recipe-editor', 'iswc-report-filters', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-spreadsheet', 'iswc-stat', 'iswc-stat-group', 'iswc-stock-level', 'iswc-trace-log', 'iswc-transfer', 'iswc-transfer-item', 'iswc-treemap', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-waterfall-chart'];
 /**
  * Componentes por vista del plugin.
  *
@@ -129,6 +128,7 @@ export const RUTAS: Record<string, string> = {
   'iswc-report-filters': 'js/components/iswdt/data/report-filters',
   'iswc-spreadsheet': 'js/components/iswdt/data/spreadsheet',
   'iswc-stock-level': 'js/components/iswdt/data/stock-level',
+  'iswc-kpi-dashboard': 'js/components/iswdt/data/kpi-dashboard',
   'iswc-stat-group': 'js/components/iswdt/data/stat-group',
   'iswc-stat': 'js/components/iswdt/data/stat',
   'iswc-trace-log': 'js/components/iswdt/data/trace-log',

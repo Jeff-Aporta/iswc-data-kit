@@ -16,6 +16,10 @@
     "file": "../src/js/components/iswdt/data/kanban.json?v=3af7bd95"
   },
   {
+    "tag": "iswc-kpi-dashboard",
+    "file": "../src/js/components/iswdt/data/kpi-dashboard.json?v=a8c5ba56"
+  },
+  {
     "tag": "iswc-meta-list",
     "file": "../src/js/components/iswdt/data/meta-list.json?v=03f8e4bb"
   },

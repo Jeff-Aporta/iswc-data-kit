@@ -110,6 +110,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [kanban-card](src/js/components/iswdt/data/kanban-card.md) — tag: iswc-kanban-card
 - [kanban-column](src/js/components/iswdt/data/kanban-column.md) — tag: iswc-kanban-column
 - [kanban](src/js/components/iswdt/data/kanban.md) — tag: iswc-kanban
+- [kpi-dashboard](src/js/components/iswdt/data/kpi-dashboard.md) — tag: iswc-kpi-dashboard
 - [meta-list](src/js/components/iswdt/data/meta-list.md) — tag: iswc-meta-list
 - [pivot-table](src/js/components/iswdt/data/pivot-table.md) — tag: iswc-pivot-table
 - [spreadsheet](src/js/components/iswdt/data/spreadsheet.md) — tag: iswc-spreadsheet
