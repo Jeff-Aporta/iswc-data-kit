@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-unit-converter · unidades y rendimiento</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-reactive.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-NBWBRZTM.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/unit-converter.min.mjs?v=aqxxhp">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=ksmwr1">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=5doovc"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+  .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
+</style>
+<script type="module">
+  // El componente de la vista (el convertidor de unidades): el loader del kit lo trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=ksmwr1');
+  await L.load(...KIT_TAGS, 'iswc-unit-converter');
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pineado (las unidades de medida, los insumos y las recetas).
+  import { crearMotorNavegador } from '@der/navegador';
+
+  const UNIDADES = {
+    plural: 'unidades',
+    singular: 'unidad',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        abreviatura: { type: 'string', length: 20 },
+        factor: { type: 'float' },
+        insumo_id: { type: 'string', length: 40 },
+      },
+    },
+  };
+
+  const INSUMOS = {
+    plural: 'insumos',
+    singular: 'insumo',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+      },
+    },
+  };
+
+  const RECETAS = {
+    plural: 'recetas',
+    singular: 'receta',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        rendimiento: { type: 'int' },
+      },
+    },
+  };
+
+  const RECETA_ITEMS = {
+    plural: 'receta_items',
+    singular: 'receta_item',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        receta_id: { type: 'string', length: 40 },
+        insumo_id: { type: 'string', length: 40 },
+        unidad: { type: 'string', length: 20 },
+        cantidad: { type: 'float' },
+      },
+    },
+  };
+
+  const SEMILLA_UNIDADES = [
+    { id: 'g', nombre: 'Gramo', abreviatura: 'g', factor: 1, insumo_id: 'harina' },
+    { id: 'kg', nombre: 'Kilogramo', abreviatura: 'kg', factor: 1000, insumo_id: 'harina' },
+    { id: 'lb', nombre: 'Libra', abreviatura: 'lb', factor: 453.592, insumo_id: 'harina' },
+    { id: 'ml', nombre: 'Mililitro', abreviatura: 'ml', factor: 1, insumo_id: 'leche' },
+    { id: 'l', nombre: 'Litro', abreviatura: 'L', factor: 1000, insumo_id: 'leche' },
+    { id: 'u', nombre: 'Unidad', abreviatura: 'u', factor: 1, insumo_id: 'huevos' },
+    { id: 'caja', nombre: 'Caja', abreviatura: 'cj', factor: 24, insumo_id: 'huevos' },
+  ];
+
+  const SEMILLA_INSUMOS = [
+    { id: 'harina', nombre: 'Harina' },
+    { id: 'leche', nombre: 'Leche' },
+    { id: 'huevos', nombre: 'Huevos' },
+    { id: 'sal', nombre: 'Sal (sin unidad)' },
+  ];
+
+  const SEMILLA_RECETAS = [
+    { id: 'pan', nombre: 'Pan', rendimiento: 12 },
+    { id: 'batido', nombre: 'Batido', rendimiento: 8 },
+  ];
+
+  const SEMILLA_ITEMS = [
+    { id: 'ri1', receta_id: 'pan', insumo_id: 'harina', unidad: 'g', cantidad: 500 },
+    { id: 'ri2', receta_id: 'pan', insumo_id: 'sal', unidad: 'g', cantidad: 20 },
+    { id: 'ri3', receta_id: 'batido', insumo_id: 'leche', unidad: 'ml', cantidad: 2500 },
+    { id: 'ri4', receta_id: 'batido', insumo_id: 'huevos', unidad: 'u', cantidad: 6 },
+  ];
+
+  const motor = crearMotorNavegador({
+    base: 'iswc-prueba-unit-converter',
+    entidades: [UNIDADES, INSUMOS, RECETAS, RECETA_ITEMS],
+  });
+  await motor.abrir();
+  const sembrar = async (tabla, filas) => {
+    const guardadas = await motor.listar(tabla);
+    if (guardadas.length) return;
+    for (const fila of filas) await motor.insertar(tabla, fila);
+  };
+  await sembrar('unidades', SEMILLA_UNIDADES);
+  await sembrar('insumos', SEMILLA_INSUMOS);
+  await sembrar('recetas', SEMILLA_RECETAS);
+  await sembrar('receta_items', SEMILLA_ITEMS);
+
+  const unidades = await motor.listar('unidades');
+  const insumos = await motor.listar('insumos');
+  const recetas = await motor.listar('recetas');
+  const items = await motor.listar('receta_items');
+  globalThis.pruebaUnitConverter = { motor, unidades, insumos, recetas, items, conversiones: [] };
+
+  /** Las unidades de un insumo, en el JSON que espera el componente. */
+  const unidadesDe = (insumoId) => JSON.stringify(
+    unidades
+      .filter((u) => u.insumo_id === insumoId)
+      .map((u) => ({ id: u.id, nombre: u.nombre, abreviatura: u.abreviatura, factor: u.factor })),
+  );
+
+  /** El item de una receta (la cantidad de un insumo). */
+  const itemDe = (recetaId, insumoId) => items.find((i) => i.receta_id === recetaId && i.insumo_id === insumoId) ?? null;
+
+  /** La receta (su rendimiento). */
+  const recetaDe = (recetaId) => recetas.find((r) => r.id === recetaId) ?? null;
+
+  /** Un convertidor con sus datos. */
+  const conversor = (id, atributos) => {
+    const el = document.createElement('iswc-unit-converter');
+    el.id = id;
+    for (const [nombre, valor] of Object.entries(atributos)) el.setAttribute(nombre, valor);
+    return el;
+  };
+
+  // 1) El caso del encargo: la harina de la receta del pan (500 g) convertida a kilos, con el rendimiento (12).
+  const itemHarina = itemDe('pan', 'harina');
+  const recetaPan = recetaDe('pan');
+  const principal = conversor('uc-principal', {
+    units: unidadesDe('harina'),
+    value: String(itemHarina?.cantidad ?? 500),
+    from: itemHarina?.unidad ?? 'g',
+    to: 'kg',
+    rendimiento: String(recetaPan?.rendimiento ?? 12),
+    'rendimiento-label': 'porciones',
+  });
+
+  // 2) Un insumo líquido: los mililitros de leche del batido convertidos a litros, con su rendimiento.
+  const itemLeche = itemDe('batido', 'leche');
+  const recetaBatido = recetaDe('batido');
+  const liquido = conversor('uc-liquido', {
+    units: unidadesDe('leche'),
+    value: String(itemLeche?.cantidad ?? 2500),
+    from: itemLeche?.unidad ?? 'ml',
+    to: 'l',
+    rendimiento: String(recetaBatido?.rendimiento ?? 8),
+    'rendimiento-label': 'servicios',
+  });
+
+  // 3) Sin receta: los huevos del batido convertidos a cajas (el componente no muestra rendimiento).
+  const itemHuevos = itemDe('batido', 'huevos');
+  const cajas = conversor('uc-cajas', {
+    units: unidadesDe('huevos'),
+    value: String(itemHuevos?.cantidad ?? 6),
+    from: itemHuevos?.unidad ?? 'u',
+    to: 'caja',
+  });
+
+  // 4) El estado invalido: un insumo sin unidades de medida.
+  const sinUnidades = conversor('uc-sin-unidades', {
+    units: unidadesDe('sal'),
+    value: '20',
+    from: 'g',
+    to: 'kg',
+  });
+
+  // El registro de lo que avisa el componente (la prueba mira aquí): los escuchas se ponen ANTES de
+  // conectarlo, para no perderse el aviso de la conversion inicial.
+  const log = document.getElementById('log');
+  for (const el of [principal, liquido, cajas, sinUnidades]) {
+    el.addEventListener('iswc-unit-convert', (ev) => {
+      globalThis.pruebaUnitConverter.conversiones.push({ id: el.id, ...ev.detail });
+      log.textContent = `iswc-unit-convert ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
+    });
+  }
+
+  document.getElementById('c-principal').appendChild(principal);
+  document.getElementById('c-liquido').appendChild(liquido);
+  document.getElementById('c-cajas').appendChild(cajas);
+  document.getElementById('c-sin-unidades').appendChild(sinUnidades);
+
+  // El watchdog: si algo falla al sembrar, la pagina se marca igual (el watchdog del kit son 6 s).
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  setTimeout(listo, 6000);
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <h1>Prueba de iswc-unit-converter</h1>
+    <section>
+      <h2>El escandallo: la harina de la receta del pan</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): las unidades de medida de cada insumo (con su factor), los insumos, las recetas (con su rendimiento) y los items de cada receta. El componente convierte los 500 g de harina a kilos y dice cuanto lleva cada porcion (12).</p>
+      <div id="c-principal"></div>
+    </section>
+    <section class="dos">
+      <div>
+        <h2>Un insumo liquido</h2>
+        <p class="nota">Los 2500 ml de leche del batido, convertidos a litros, con el rendimiento de la receta (8 servicios).</p>
+        <div id="c-liquido"></div>
+      </div>
+      <div>
+        <h2>Sin receta (sin rendimiento)</h2>
+        <p class="nota">Los 6 huevos del batido, convertidos a cajas: el componente solo convierte.</p>
+        <div id="c-cajas"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Un insumo sin unidades</h2>
+      <p class="nota">La sal no tiene unidad de medida: el componente avisa (estado <code>invalid</code>) y no convierte.</p>
+      <div id="c-sin-unidades"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

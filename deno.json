@@ -18,6 +18,8 @@
     "sloppy-imports"
   ],
   "imports": {
+    "@jeff-aporta/iswc-base/core/iswc-reactive.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-reactive.ts",
+    "@jeff-aporta/iswc-base/core/plantilla.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.ts",
     "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/",
     "iswc:css": "./src/utils/iswc-css-vacio.ts",
     "@der/navegador": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js",

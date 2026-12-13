@@ -23,6 +23,7 @@ del componente.
 | `iswc-stat-group` (+ `iswc-stat`) | [`stat-group/index.html`](stat-group/index.html) | El grupo con filtro activo y comparación contra el periodo anterior, los esqueletos mientras carga, la variante sin comparación y las variantes del `iswc-stat`. |
 | `iswc-transfer` (+ `iswc-transfer-item`) | [`transfer/index.html`](transfer/index.html) | El traspaso con los filtros por turno y por tipo de movimiento, y el traspaso entre locales (origen y destino en locales distintos). |
 | `iswc-kanban` (+ `iswc-kanban-card`) | [`kanban/index.html`](kanban/index.html) | La comanda del tablero: los ítems con su nota de cocción y el bloqueo por grupo. |
+| `iswc-unit-converter` | [`unit-converter/index.html`](unit-converter/index.html) | El convertidor de unidades: el escandallo de la receta con su rendimiento, un insumo liquido, la conversión sin receta y el insumo sin unidades. |
 | `iswc-trace-log` | [`trace-log/index.html`](trace-log/index.html) | La bitácora de webhooks: el estado HTTP de cada llamada, su carga útil y su resultado. |
 | `iswc-report-filters` | [`report-filters/index.html`](report-filters/index.html) | La barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno, con el conjunto de filtros aplicados. |
 
