@@ -113,6 +113,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [kanban](src/js/components/iswdt/data/kanban.md) — tag: iswc-kanban
 - [kpi-dashboard](src/js/components/iswdt/data/kpi-dashboard.md) — tag: iswc-kpi-dashboard
 - [meta-list](src/js/components/iswdt/data/meta-list.md) — tag: iswc-meta-list
+- [permission-matrix](src/js/components/iswdt/data/permission-matrix.md) — tag: iswc-permission-matrix
 - [pivot-table](src/js/components/iswdt/data/pivot-table.md) — tag: iswc-pivot-table
 - [spreadsheet](src/js/components/iswdt/data/spreadsheet.md) — tag: iswc-spreadsheet
 - [stat-group](src/js/components/iswdt/data/stat-group.md) — tag: iswc-stat-group

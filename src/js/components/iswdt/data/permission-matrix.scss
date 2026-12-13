@@ -1,0 +1,115 @@
+@use 'kit' as *;
+/* <iswc-permission-matrix> — la matriz de roles por permiso: las filas son los roles y las columnas los permisos. */
+:host {
+  --_radio: var(--iswc-permission-matrix-radius, 0.75em);
+  --_borde: var(--iswc-permission-matrix-border, var(--iswc-border));
+  --_gap: var(--iswc-permission-matrix-gap, 0.5em);
+  display: block;
+  min-width: 0;
+  font-family: var(--iswc-sans, inherit);
+  color: var(--iswc-text);
+}
+
+:host([hidden]) { @include oculto; }
+
+.title {
+  margin: 0 0 0.5em;
+  font-size: 1em;
+  font-weight: 650;
+}
+
+.readonly {
+  margin: 0 0 0.5em;
+  font-size: 0.8em;
+  color: var(--iswc-text-soft);
+}
+
+.empty {
+  margin: 0;
+  font-size: 0.9em;
+  color: var(--iswc-text-soft);
+}
+
+/* La tabla puede ser ancha: el scroll va en su envoltorio, no en la matriz. */
+.scroll {
+  overflow-x: auto;
+  border: 0.0625em solid var(--_borde);
+  border-radius: var(--_radio);
+}
+
+.matrix {
+  border-collapse: separate;
+  border-spacing: 0;
+  inline-size: 100%;
+  font-size: 0.9em;
+}
+
+.matrix th,
+.matrix td {
+  padding: 0.375em 0.5em;
+  border-block-end: 0.0625em solid var(--_borde);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.matrix tbody tr:last-child .role-head,
+.matrix tbody tr:last-child .cell {
+  border-block-end: 0;
+}
+
+/* La cabecera de los grupos (la columna de cada familia de permisos). */
+.group-head {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-block-end: 0.0625em solid var(--_borde);
+}
+
+.group-corner { border: 0; }
+
+.permission-head {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+  white-space: nowrap;
+}
+
+.role-head {
+  min-inline-size: 9em;
+  font-weight: 600;
+}
+
+.role-name { display: block; }
+
+.role-count {
+  display: block;
+  font-size: 0.78em;
+  font-weight: 400;
+  color: var(--iswc-text-soft);
+}
+
+.cell {
+  text-align: center;
+}
+
+.toggle { font-size: 0.85em; }
+
+/* El texto solo para el lector de pantalla (el aviso de cada cambio). */
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 36em) {
+  .role-head { min-inline-size: 7em; }
+}

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-permission-matrix · la matriz de roles por permiso</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-reactive.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-RB4KV5KT.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/permission-matrix.min.mjs?v=n8qchl">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=mi4y3w">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=2sykft"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+  #auditoria { font-size: 0.85em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 14em; overflow: auto; }
+  #auditoria p { margin: 0 0 0.35em; }
+</style>
+<script type="module">
+  // El watchdog va ANTES del primer `await`: la pagina se marca lista aunque el CDN no responda.
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  setTimeout(listo, 8000);
+  listo();
+
+  // Los componentes de la vista (la matriz de permisos): el loader del kit los trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=mi4y3w');
+  await L.load(...KIT_TAGS, 'iswc-permission-matrix');
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pineado (los roles, los permisos, las asignaciones y la auditoria).
+  // El import es DINAMICO: si el CDN no responde, la pagina sigue viva (y el e2e se salta con el motivo).
+  const { crearMotorNavegador } = await import('@der/navegador').catch(() => ({ crearMotorNavegador: null }));
+
+  const ROLES = {
+    plural: 'roles',
+    singular: 'role',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        name: { type: 'string', length: 80 },
+        description: { type: 'string', length: 120 },
+      },
+    },
+  };
+
+  const PERMISOS = {
+    plural: 'permissions',
+    singular: 'permission',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        name: { type: 'string', length: 80 },
+        family: { type: 'string', length: 60 },
+        locked: { type: 'bool' },
+      },
+    },
+  };
+
+  const ROL_PERMISO = {
+    plural: 'role_permission',
+    singular: 'role_permission',
+    schema: {
+      columns: {
+        role_id: { type: 'string', pk: true, length: 40 },
+        permission_id: { type: 'string', pk: true, length: 40 },
+        state: { type: 'string', length: 20 },
+      },
+    },
+  };
+
+  const AUDITORIA = {
+    plural: 'permission_audit',
+    singular: 'permission_audit',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        date: { type: 'string', length: 30 },
+        actor: { type: 'string', length: 80 },
+        role_id: { type: 'string', length: 40 },
+        permission_id: { type: 'string', length: 40 },
+        previous: { type: 'string', length: 20 },
+        state: { type: 'string', length: 20 },
+      },
+    },
+  };
+
+  const SEMILLA_ROLES = [
+    { id: 'admin', name: 'Administrador', description: 'Todo lo puede hacer' },
+    { id: 'caja', name: 'Cajero', description: 'Cobra y cierra la caja' },
+    { id: 'cocina', name: 'Cocina', description: 'Prepara lo que se pide' },
+  ];
+
+  const SEMILLA_PERMISOS = [
+    { id: 'ventas', name: 'Ver ventas', family: 'Ventas', locked: false },
+    { id: 'anular', name: 'Anular ventas', family: 'Ventas', locked: false },
+    { id: 'descuento', name: 'Aplicar descuentos', family: 'Ventas', locked: false },
+    { id: 'inventario', name: 'Ver inventario', family: 'Inventario', locked: false },
+    { id: 'costo', name: 'Ver costos', family: 'Inventario', locked: true },
+    { id: 'config', name: 'Configurar el sistema', family: 'Sistema', locked: false },
+  ];
+
+  const SEMILLA_ASIGNACIONES = [
+    { role_id: 'admin', permission_id: 'ventas', state: 'granted' },
+    { role_id: 'admin', permission_id: 'anular', state: 'granted' },
+    { role_id: 'admin', permission_id: 'descuento', state: 'granted' },
+    { role_id: 'admin', permission_id: 'inventario', state: 'granted' },
+    { role_id: 'admin', permission_id: 'costo', state: 'granted' },
+    { role_id: 'admin', permission_id: 'config', state: 'granted' },
+    { role_id: 'caja', permission_id: 'ventas', state: 'granted' },
+    { role_id: 'caja', permission_id: 'descuento', state: 'granted' },
+    { role_id: 'caja', permission_id: 'anular', state: 'denied' },
+    { role_id: 'cocina', permission_id: 'inventario', state: 'granted' },
+    { role_id: 'cocina', permission_id: 'ventas', state: 'denied' },
+  ];
+
+  const matriz = document.createElement('iswc-permission-matrix');
+  matriz.id = 'matriz';
+  matriz.setAttribute('editable', '');
+  matriz.setAttribute('actor', 'Jeff Aporta');
+  matriz.setAttribute('heading', 'Matriz de roles por permiso');
+
+  const soloLectura = document.createElement('iswc-permission-matrix');
+  soloLectura.id = 'solo-lectura';
+  soloLectura.setAttribute('heading', 'Matriz de solo lectura (sin `editable`)');
+
+  const vacia = document.createElement('iswc-permission-matrix');
+  vacia.id = 'vacia';
+  vacia.setAttribute('heading', 'Matriz sin datos');
+
+  const log = document.getElementById('log');
+  const anotar = (texto) => {
+    log.textContent = `${texto}\n${log.textContent}`.slice(0, 4000);
+  };
+
+  const auditoriaEl = document.getElementById('auditoria');
+  const registro = { motor: null, cambios: [], auditoria: [] };
+
+  if (!crearMotorNavegador) {
+    anotar('el motor de DER no se pudo cargar (sin red hacia el CDN)');
+    document.getElementById('c-matriz').appendChild(matriz);
+    document.getElementById('c-solo-lectura').appendChild(soloLectura);
+    document.getElementById('c-vacia').appendChild(vacia);
+  } else {
+    const motor = crearMotorNavegador({ base: 'iswc-prueba-permission-matrix', entidades: [ROLES, PERMISOS, ROL_PERMISO, AUDITORIA] });
+    await motor.abrir();
+    registro.motor = motor;
+    const sembrar = async (tabla, filas) => {
+      const guardadas = await motor.listar(tabla);
+      if (guardadas.length) return;
+      for (const fila of filas) await motor.insertar(tabla, fila);
+    };
+    await sembrar('roles', SEMILLA_ROLES);
+    await sembrar('permissions', SEMILLA_PERMISOS);
+    await sembrar('role_permission', SEMILLA_ASIGNACIONES);
+
+    /** Los roles (tal como los ve el componente). */
+    const rolesDe = async () => (await motor.listar('roles')).map((r) => ({ id: r.id, name: r.name, description: r.description ?? '' }));
+
+    /** Los permisos (tal como los ve el componente). */
+    const permisosDe = async () => (await motor.listar('permissions')).map((p) => ({ id: p.id, name: p.name, group: p.family ?? '', locked: !!p.locked }));
+
+    /** Las asignaciones (el estado de cada celda). */
+    const asignacionesDe = async () => (await motor.listar('role_permission')).map((a) => ({ role_id: a.role_id, permission_id: a.permission_id, state: a.state }));
+
+    /** Vuelve a pintar la matriz con lo que hay en la base de datos. */
+    const pintar = async () => {
+      matriz.setAttribute('roles', JSON.stringify(await rolesDe()));
+      matriz.setAttribute('permissions', JSON.stringify(await permisosDe()));
+      matriz.setAttribute('assignments', JSON.stringify(await asignacionesDe()));
+    };
+
+    /** Pinta la auditoria: quien cambio que y cuando. */
+    const pintarAuditoria = async () => {
+      const filas = await motor.listar('permission_audit');
+      filas.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      registro.auditoria = filas;
+      auditoriaEl.replaceChildren(...filas.map((fila) => {
+        const p = document.createElement('p');
+        p.textContent = `${fila.date} · ${fila.actor} · ${fila.role_id} / ${fila.permission_id}: ${fila.previous} → ${fila.state}`;
+        return p;
+      }));
+    };
+
+    // El componente avisa del cambio de una celda: se guarda la asignacion y se escribe la auditoria.
+    matriz.addEventListener('iswc-permission-matrix-change', async (evento) => {
+      const { role_id, permission_id, state, previous, actor, date } = evento.detail;
+      registro.cambios.push(evento.detail);
+      const actualizada = await motor.actualizar('role_permission', [role_id, permission_id], { state });
+      if (!actualizada) await motor.insertar('role_permission', { role_id, permission_id, state });
+      await motor.insertar('permission_audit', {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        date,
+        actor,
+        role_id,
+        permission_id,
+        previous,
+        state,
+      });
+      anotar(`iswc-permission-matrix-change ${role_id} / ${permission_id}: ${previous} → ${state}`);
+      await pintarAuditoria();
+      await pintar();
+    });
+
+    await pintar();
+    soloLectura.setAttribute('roles', JSON.stringify(await rolesDe()));
+    soloLectura.setAttribute('permissions', JSON.stringify(await permisosDe()));
+    soloLectura.setAttribute('assignments', JSON.stringify(await asignacionesDe()));
+    await pintarAuditoria();
+
+    globalThis.pruebaPermissionMatrix = registro;
+    document.getElementById('c-matriz').appendChild(matriz);
+    document.getElementById('c-solo-lectura').appendChild(soloLectura);
+    document.getElementById('c-vacia').appendChild(vacia);
+  }
+</script>
+</head>
+<body>
+  <main>
+    <h1>Prueba de iswc-permission-matrix</h1>
+    <section>
+      <h2>La matriz editable</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): los roles, los permisos y las asignaciones. Al cambiar una celda se guarda la asignacion y se escribe la fila de auditoria (quien, cuando y que cambio).</p>
+      <div id="c-matriz"></div>
+    </section>
+    <section>
+      <h2>La misma matriz en solo lectura</h2>
+      <p class="nota">Sin <code>editable</code> las celdas no se pueden cambiar.</p>
+      <div id="c-solo-lectura"></div>
+    </section>
+    <section>
+      <h2>La matriz sin datos</h2>
+      <p class="nota">Sin roles ni permisos el componente lo dice (y no inventa celdas).</p>
+      <div id="c-vacia"></div>
+    </section>
+    <section>
+      <h2>Auditoria de los cambios</h2>
+      <div id="auditoria"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

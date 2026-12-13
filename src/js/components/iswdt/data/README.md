@@ -22,6 +22,7 @@ Datos: tablas, rejillas, tableros y hojas de calculo.
 | `iswc-ag-grid` | AG Grid | [ag-grid.md](ag-grid.md) |
 | `iswc-kpi-dashboard` | KPI Dashboard | [kpi-dashboard.md](kpi-dashboard.md) |
 | `iswc-purchase-order` | Purchase Order | [purchase-order.md](purchase-order.md) |
+| `iswc-permission-matrix` | Permission Matrix | [permission-matrix.md](permission-matrix.md) |
 <!-- /generado:componentes -->
 
 ## Reglas del dominio

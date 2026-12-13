@@ -1,0 +1,100 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-permission-matrix",
+  "category": "data",
+  "title": "&lt;iswc-permission-matrix&gt;",
+  "titleHtml": false,
+  "description": "Matriz de roles por permiso: cada fila es un rol y cada columna un permiso; la celda se cambia y queda avisada.",
+  "storageKey": "docs-iswc-permission-matrix",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-permission-matrix-change",
+      "detail": "{ role_id: string; role: string; permission_id: string; permission: string; previous: 'granted' | 'denied'; state: 'granted' | 'denied'; actor: string; date: string }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "uso",
+      "title": "Uso",
+      "lede": [
+        "Los roles van en JSON (uno por fila) y los permisos en JSON (uno por columna).",
+        "Las asignaciones van en JSON: el estado de cada celda (`granted` concedido o `denied` denegado).",
+        "Con `editable` la celda se puede cambiar y el componente avisa con `iswc-permission-matrix-change`: quien lo escucha lo guarda en su base de datos y escribe la auditoria."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-permission-matrix id=\"pm1\"",
+            "  roles='[{\"id\":\"admin\",\"name\":\"Administrador\"},{\"id\":\"caja\",\"name\":\"Cajero\"},{\"id\":\"cocina\",\"name\":\"Cocina\"}]'",
+            "  permissions='[{\"id\":\"ventas\",\"name\":\"Ver ventas\",\"group\":\"Ventas\"},{\"id\":\"anular\",\"name\":\"Anular ventas\",\"group\":\"Ventas\"},{\"id\":\"inventario\",\"name\":\"Ver inventario\",\"group\":\"Inventario\"},{\"id\":\"costo\",\"name\":\"Ver costos\",\"group\":\"Inventario\"}]'",
+            "  assignments='[{\"role_id\":\"admin\",\"permission_id\":\"ventas\",\"state\":\"granted\"},{\"role_id\":\"admin\",\"permission_id\":\"anular\",\"state\":\"granted\"},{\"role_id\":\"admin\",\"permission_id\":\"inventario\",\"state\":\"granted\"},{\"role_id\":\"admin\",\"permission_id\":\"costo\",\"state\":\"granted\"},{\"role_id\":\"caja\",\"permission_id\":\"ventas\",\"state\":\"granted\"},{\"role_id\":\"cocina\",\"permission_id\":\"inventario\",\"state\":\"granted\"}]'",
+            "  editable",
+            "  actor=\"Jeff Aporta\">",
+            "</iswc-permission-matrix>",
+            "<p id=\"pm1Log\">Cambio: <code class=\"code\">—</code></p>"
+          ],
+          "target": "#pm1",
+          "controls": [
+            {
+              "control": "boolean",
+              "prop": "attr:editable",
+              "label": "editable",
+              "default": true
+            },
+            {
+              "control": "text",
+              "prop": "attr:actor",
+              "label": "actor",
+              "default": "Jeff Aporta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solo-lectura",
+      "title": "Solo lectura",
+      "lede": "Sin `editable` la matriz no se puede cambiar: las celdas salen apagadas y el componente lo dice.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-permission-matrix id=\"pm2\"",
+            "  roles='[{\"id\":\"caja\",\"name\":\"Cajero\"}]'",
+            "  permissions='[{\"id\":\"ventas\",\"name\":\"Ver ventas\",\"group\":\"Ventas\"},{\"id\":\"anular\",\"name\":\"Anular ventas\",\"group\":\"Ventas\"}]'",
+            "  assignments='[{\"role_id\":\"caja\",\"permission_id\":\"ventas\",\"state\":\"granted\"}]'>",
+            "</iswc-permission-matrix>"
+          ],
+          "target": "#pm2"
+        }
+      ]
+    },
+    {
+      "id": "vacia",
+      "title": "Sin datos",
+      "lede": "Sin roles o sin permisos la matriz lo dice (y no inventa celdas).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-permission-matrix id=\"pm3\" roles='[]' permissions='[]'></iswc-permission-matrix>"
+          ],
+          "target": "#pm3"
+        }
+      ]
+    },
+    {
+      "id": "referencia",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Quién guarda el cambio</strong>El componente avisa; la app guarda la asignacion en su base de datos (el motor de navegador de DER) y escribe la fila de auditoria (quien, cuando y que cambio).</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Permiso bloqueado</strong>Un permiso con <code class=\"code\">locked: true</code> no se puede cambiar: la celda sale apagada.</iswc-callout>"
+        }
+      ]
+    }
+  ]
+}

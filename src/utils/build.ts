@@ -71,6 +71,8 @@ const opts = {
     { archivo: 'view/stock-level/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stock-level', MODULO_ARRANQUE] },
     // La pagina de prueba del tablero de indicadores (los KPIs y sus series, por DER).
     { archivo: 'view/kpi-dashboard/index.html', kit: [...SHELL_CRITICO], app: ['iswc-kpi-dashboard', 'iswc-stat', 'iswc-sparkline', MODULO_ARRANQUE] },
+    // La pagina de prueba de la matriz de permisos (los roles, los permisos y las asignaciones, por DER).
+    { archivo: 'view/permission-matrix/index.html', kit: [...SHELL_CRITICO], app: ['iswc-permission-matrix', MODULO_ARRANQUE] },
     { archivo: 'demo/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
     // La pagina de prueba del convertidor de unidades (las unidades del insumo y el rendimiento de la receta).
     { archivo: 'view/unit-converter/index.html', kit: [...SHELL_CRITICO], app: ['iswc-unit-converter', MODULO_ARRANQUE] },
