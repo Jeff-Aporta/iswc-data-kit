@@ -121,6 +121,14 @@ la e2e ve que el tag no esta definido → se salta con «el kit no se pudo carga
 **El indice de prueba**: la pagina se enlaza en **dos** sitios: la lista de `view/index.html` (la pagina indice de la
 LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
 
+**La pagina nueva necesita las marcas de precarga**: en el `<head>` van `<!-- iswc:precarga:inicio -->` y
+`<!-- iswc:precarga:fin -->` (el build rellena entre ellas el import map, los `modulepreload` y el registrador).
+Sin las dos marcas, el build para con «no tiene las marcas …» y no se genera nada.
+
+**Un componente que usa un tag del kit** (por ejemplo `iswc-progress-bar`): lo pide con `pedirTag` desde el
+modulo y el tag se anade a `KIT_TAGS` (en `src/js/kit-tags.ts`), que es lo que la pagina carga con
+`L.load(...KIT_TAGS, '<tag>')`. Sin esa linea, el control llega tarde o no llega.
+
 ### Paso 4 - El e2e (Chromium/Edge headless)
 
 - **Que**: `agents/tests/e2e/<tema>.test.ts` con el patron de `agents/tests/_shared/navegador.ts` (Edge
@@ -135,7 +143,9 @@ LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
   `/is-webcomponents@<sha>/dist/cdn/…`, `/iswc-ui-kit[@/]<sha>/dist/cdn/…` y `/DER@<sha>/…`.
   Si no, los controles del plugin de UI (`iswc-input`, `iswc-button`) **no se definen** y la pagina los
   deja como etiquetas desconocidas: el componente aun pinta, pero los controles no funcionan.
-- **Correr solo un e2e**: `E2E_FILES=<tema> deno run -A agents/scripts/gate/e2e/run.ts --sin-cooldown`.
+- **Correr solo un e2e**: `deno run -A agents/scripts/gate/e2e/run.ts --solo=W-E2E-XX --sin-cooldown`.
+  La variable `E2E_FILES` filtra por **fichero**, pero a traves del envoltorio `turno-pesado` no llega al proceso:
+  el filtro que funciona es `--solo` (por **nombre** de prueba).
   Con `turno-pesado` la variable de entorno no se propaga: hay que pasarla dentro
   (`turno-pesado bash -c 'E2E_FILES=<tema> deno run …'`). Sin el filtro se corre **toda** la suite (y son
   mas de veinte minutos).
@@ -159,6 +169,10 @@ depende de Stagehand. Con ese patron el e2e ademas **se salta con motivo** cuand
 **Los controles del kit llegan tarde**: el loader define `iswc-select`, `iswc-date-range-picker` y `iswc-button` de
 forma asincrona. Antes de leer sus sombras hay que **esperar** a que esten definidas (`page.waitForFunction` sobre
 `shadowRoot`), o la primera asercion ve cero desplegables y falla por tiempo, no por codigo.
+
+**Los errores de consola son del propio test**: el array local `errores` (el que recoge `pageerror` y los
+`console.error`). El estado que devuelve la pagina (`ESTADO`) no lo trae: si se busca `estado.errores.length`
+sale «Cannot read properties of undefined».
 
 **El `page.evaluate` se ejecuta en la pagina**: dentro de el no existe `changes` si la variable se llama `cambios` (y
 viceversa). Un `ReferenceError` ahi es del test, no del componente.
