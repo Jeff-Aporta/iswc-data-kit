@@ -144,6 +144,10 @@ LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
   (o «saltada» con el motivo si no hay clon local).
 - **Si falla**: si la pagina no define el tag → el CDN no se esta sirviendo (mirar `requestfailed`); si el
   clon no tiene el SHA pineado → el clon esta atrasado (traerlo con `git fetch`).
+- **El clon sirve el HEAD cuando no tiene el SHA que pide la URL**: el plugin de UI se pide con el SHA del
+  **catalogo** y el registro del kit puede apuntar a otro (por eso el SHA del URL no esta en el clon). Si el
+  `git show <sha>:<ruta>` falla, se sirve `git show HEAD:<ruta>` del clon: el e2e prueba contra lo que hay en
+  la maquina en vez de abortar la peticion (que es lo que deja los controles sin definir).
 
 **Stagehand puede no arrancar** (leccion de `iswc-report-filters`): el harness de `agents/scripts/gate/e2e/harness.ts`
 lanza Stagehand, y su inicializacion expira (60 s) en maquinas sin salida a su servicio: el e2e falla **antes de
