@@ -88,7 +88,13 @@ class IswcPermissionMatrix extends IswcReactive {
 
   override render() {
     const roles = parseRoles(this.roles);
-    const permissions = parsePermissions(this.permissions);
+    // LAS COLUMNAS VAN JUNTAS POR GRUPO (auditoría de Claude, 13-dic-2026): la cabecera de cada familia de permisos
+    // sale UNA sola vez con su colspan. Los grupos conservan el orden en que aparecen por primera vez y, dentro de cada
+    // uno, los permisos su orden original (el sort de JS es estable).
+    const crudos = parsePermissions(this.permissions);
+    const ordenGrupo = new Map<string, number>();
+    for (const p of crudos) if (!ordenGrupo.has(p.group ?? '')) ordenGrupo.set(p.group ?? '', ordenGrupo.size);
+    const permissions = [...crudos].sort((a, b) => ordenGrupo.get(a.group ?? '')! - ordenGrupo.get(b.group ?? '')!);
     const assignments = parseAssignments(this.assignments);
     const title = this.heading || this.t('permissionMatrixTitle');
     if (!roles.length || !permissions.length) {

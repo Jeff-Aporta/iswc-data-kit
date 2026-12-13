@@ -31,14 +31,24 @@
   padding: 0.125em 0.5em;
 }
 
-.rejilla { gap: var(--_gap); }
+/* La rejilla: tarjetas del mismo ancho que se reparten la fila y bajan a una columna en angosto. La pista va aquí
+   además de en `cells`: si el armazón del kit tarda (o no llega), la fila sigue siendo fila. */
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+  gap: var(--_gap);
+  align-items: stretch;
+}
 
-/* La celda: la cifra con su variación y, debajo, el gráfico de la serie. */
+/* La celda ES la tarjeta: la cifra con su variación arriba y el gráfico de la serie al pie, dentro del mismo borde. */
 .celda {
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
   min-width: 0;
+  overflow: hidden;
+  border: 0.0625em solid var(--_borde);
+  border-radius: var(--_radio);
+  background: var(--iswc-bg-elev);
 }
 
 .esqueleto { block-size: 6.5em; border-radius: var(--_radio); }
@@ -47,12 +57,14 @@
   position: relative;
   border-radius: var(--_radio);
 
+  flex: 1 1 auto;
+
   &::part(base) {
     box-sizing: border-box;
     block-size: 100%;
-    border: 0.0625em solid var(--_borde);
-    border-radius: var(--_radio);
-    background: var(--iswc-bg-elev);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
   }
 
   &::part(label) {
@@ -71,8 +83,13 @@
   &::part(icon) { color: var(--iswc-brand-text); }
 }
 
-/* El gráfico de la celda: la serie del indicador, con el color de su variación. */
-.grafico { inline-size: 100%; }
+/* El gráfico de la celda: la serie del indicador, con el color de su variación, pegado al pie de la tarjeta. */
+.grafico {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--iswc-kpi-dashboard-chart-height, 3em);
+  margin-block-start: auto;
+}
 
 @media (max-width: 36em) {
   .rejilla { gap: 0.5em; }
