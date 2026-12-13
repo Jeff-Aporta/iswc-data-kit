@@ -96,7 +96,7 @@ No tiene slots.
 | `titulo` | El título del encabezado. |
 | `periodo` | El periodo actual. |
 | `filtro` | El filtro activo. |
-| `rejilla` | El `iswc-grid-layout`. |
+| `rejilla` | La rejilla (`div` con CSS grid). |
 | `kpi` | Cada `iswc-stat`. |
 
 ### Custom states
@@ -129,9 +129,9 @@ No participa en formularios.
       <span part="periodo">diciembre 2026</span>
       <span part="filtro">Local: Centro</span>
     </div>
-    <iswc-grid-layout part="rejilla">
+    <div part="rejilla">
       <iswc-stat part="kpi" data-id="ing" trend="+13,5 %" trend-direction="up" previous-value="$ 28.000.000" previous-label="noviembre 2026"></iswc-stat>…
-    </iswc-grid-layout>
+    </div>
   </div>
 </iswc-stat-group>
 ```
@@ -145,7 +145,7 @@ No participa en formularios.
 
 ## Dependencias y componentes relacionados
 
-Usa `iswc-stat`, `iswc-grid-layout` e `iswc-skeleton`.
+Usa `iswc-stat` e `iswc-skeleton` (la rejilla es CSS grid del propio componente).
 
 ## Accesibilidad
 

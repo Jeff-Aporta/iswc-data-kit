@@ -6,9 +6,6 @@ import { comparacionDe } from './utils/comparacion.js';
 import type { Comparacion } from './utils/comparacion.js';
 import type { StatGroupFiltro, StatGroupItem, StatGroupPeriodo, StatGroupProps } from './schemas/stat-group.schemas.js';
 import './stat.js';
-import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-// Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
-void Promise.all(['iswc-grid-layout'].map((t) => pedirTag(t)));
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
 
@@ -33,7 +30,6 @@ const INICIAL: StatGroupProps = {
   filtro: { id: '', etiqueta: '', valor: '' },
   titulo: '',
 };
-const CELDAS = 'repeat(auto-fit, minmax(min(100%, 9.5em), 1fr))';
 
 /** El evento con el que la barra de filtros avisa del filtro activo (en el documento). */
 export const EVENTO_FILTRO = 'iswc-filtro-cambio';
@@ -127,7 +123,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
     const rejilla = this.#root.querySelector<HTMLElement>('.rejilla');
     if (!visibles) {
       const celdas = Array.from({ length: esqueletos }, () => crearNodo('iswc-skeleton', { class: 'esqueleto' }));
-      const nueva = crearNodo('iswc-grid-layout', { class: 'rejilla', part: 'rejilla', cells: CELDAS, 'aria-busy': 'true' }, ...celdas);
+      const nueva = crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'true' }, ...celdas);
       return nueva;
     }
     const stats = [...(rejilla?.querySelectorAll<HTMLElement>('.kpi') ?? [])];
@@ -141,7 +137,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
       aplicar(stat, k, comparaciones[i]!);
       return stat;
     });
-    return crearNodo('iswc-grid-layout', { class: 'rejilla', part: 'rejilla', cells: CELDAS, 'aria-busy': 'false' }, ...celdas);
+    return crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'false' }, ...celdas);
   }
 
   /** El encabezado: título, periodo actual y el filtro activo (lo que se está mirando). */

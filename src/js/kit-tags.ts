@@ -46,7 +46,7 @@ export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-audit-trail', 
  * los componentes de datos (indicadores, tabla y metadatos) para poder auditarlos juntos.
  */
 export const VIEW_TAGS: Record<string, readonly string[]> = {
-  panel: ['iswdt-panel'],
+  panel: ['iswdt-panel', 'iswc-stat-group', 'iswc-data-grid', 'iswc-meta-list'],
   transfer: ['iswc-transfer'],
   vistas: ['iswd-flowchart', 'iswd-sequence-diagram', 'iswd-diagram-lightbox', 'iswd-class-diagram', 'iswd-state-diagram', 'iswd-er-diagram', 'iswd-block-diagram', 'iswd-component-diagram', 'iswd-mindmap', 'iswd-gantt', 'iswd-timeline', 'iswd-org-chart', 'iswd-sankey-diagram', 'iswd-quadrant-chart', 'iswd-venn-diagram', 'iswd-use-case-diagram', 'iswd-swimlane-diagram', 'iswd-journey-map'],
   editores: ['iswd-er-editor'],
@@ -68,7 +68,7 @@ export const VISTAS: Record<string, { titulo: string; ruta: string; tags: readon
   panel: {
     titulo: 'Panel de datos (indicadores, tabla y metadatos)',
     ruta: 'view/panel/index.html',
-    tags: [...tagsDeVista('panel'), 'iswc-stat-group', 'iswc-data-grid', 'iswc-meta-list'],
+    tags: [...tagsDeVista('panel')],
     layout: 'panel',
   },
   estudio: {

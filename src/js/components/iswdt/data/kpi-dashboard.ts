@@ -1,6 +1,5 @@
 // @contexto INDICE.md · src/components/data/kpi-dashboard.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
@@ -13,7 +12,6 @@ import '../../iswd/charts/sparkline.js';
 import css from 'iswc:css';
 
 // La rejilla (el armazón del kit) se pide por tag al loader, no se importa por ruta.
-void Promise.all(['iswc-grid-layout'].map((t) => pedirTag(t)));
 
 // Los textos del componente, en su propio diccionario (el del kit los resuelve por idioma).
 registrarTerminos('es', {
@@ -49,7 +47,6 @@ const INICIAL: KpiDashboardProps = {
   grafico: 'sparkline',
   titulo: '',
 };
-const CELDAS = 'repeat(auto-fit, minmax(min(100%, 11em), 1fr))';
 
 /** El filtro activo manda: un indicador de otro filtro no se pinta. */
 const delFiltro = (k: KpiDashboardItem, filtro: KpiDashboardFiltro | null): boolean => {
@@ -134,7 +131,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
     const rejilla = this.#root.querySelector<HTMLElement>('.rejilla');
     if (!visibles) {
       const celdas = Array.from({ length: esqueletos }, () => crearNodo('iswc-skeleton', { class: 'esqueleto' }));
-      const nueva = crearNodo('iswc-grid-layout', { class: 'rejilla', part: 'rejilla', cells: CELDAS, 'aria-busy': 'true' }, ...celdas);
+      const nueva = crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'true' }, ...celdas);
       return nueva;
     }
     const celdas = [...(rejilla?.querySelectorAll<HTMLElement>('.celda') ?? [])];
@@ -144,7 +141,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
       return rejilla;
     }
     const nuevas = visibles.map((k, i) => this.#celda(k, comparaciones[i]!, grafico));
-    return crearNodo('iswc-grid-layout', { class: 'rejilla', part: 'rejilla', cells: CELDAS, 'aria-busy': 'false' }, ...nuevas);
+    return crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'false' }, ...nuevas);
   }
 
   /** La celda de un indicador: la cifra con su variación y el gráfico de la serie. */

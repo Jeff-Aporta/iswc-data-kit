@@ -2,7 +2,8 @@
 /* <iswc-stat-group> — rejilla de iswc-stat. Cada app le da su aire con las custom properties. */
 :host { --_radius: var(--iswc-stat-group-radius, 0.75em); display: block; min-width: 0; font-family: var(--iswc-sans); }
 :host([hidden]) { @include oculto; }
-.rejilla { gap: 0.75em; }
+/* La rejilla de indicadores: CSS grid del propio componente (el kit no publica `iswc-grid-layout`). */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 0.75em; }
 .esqueleto { height: 6.5em; border-radius: var(--_radius); }
 
 /* El encabezado dice qué se está mirando: el título, el periodo y el filtro activo. */

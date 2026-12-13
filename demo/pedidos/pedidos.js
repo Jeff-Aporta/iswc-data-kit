@@ -12,7 +12,9 @@ import { ENTIDADES } from './entidades.js';
 // Los componentes de ESTE repo (iswdt-*, iswd-*) salen SIEMPRE de su propio `dist/cdn` (el que acaba
 // de compilar): un SHA del propio repo en el CDN se queda viejo y rompe la demo. El CDN con SHA es
 // para los kits AJENOS (base, ui y el motor de DER).
-const SHA = { base: '71727885caceb0839ba1fd0cdaf91347874e0fff', ui: '22a4026bc963012fa9afc2e07290a677e94f4643' };
+// Los pines: el del kit es el canónico del repo (`src/js/iswc.ts`) y el del plugin de UI es el que
+// declara el registro del kit (`plugins.json`) para ese SHA del kit. `deno task pin` los audita.
+const SHA = { base: '4c5653218b2d2eb12fb317723bd92c47f788fc1d', ui: '639c61b246dce13bf2d6973ce2e7b9845da13ec0' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 /** ¿Existe esa URL? (para elegir entre el monorepo local y el CDN con SHA fijo). */
 const existe = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };
@@ -39,7 +41,7 @@ const iconosLocales = new URL('../../assets/iconify/', location.href).href;
 if (await existe(iconosLocales + 'mdi/plus.svg')) document.documentElement.dataset.icons = iconosLocales;
 await import(RAIZ.base + 'media/icon.min.mjs' + v);
 const { notificar, pedirPermisoNotificaciones, permisoNotificaciones } = await import(RAIZ.base + 'core/notificar.min.mjs' + v);
-const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'forms/switch', 'forms/input', 'forms/select', 'forms/option', 'forms/textarea', 'forms/file-input', 'forms/pin-input', 'layout/dialog', 'navigation/tab-group', 'feedback/progress-bar', 'feedback/toast', 'feedback/tooltip'];
+const ui = ['actions/button', 'actions/dropdown', 'actions/dropdown-item', 'forms/switch', 'forms/input', 'forms/select', 'forms/option', 'forms/textarea', 'forms/file-input', 'forms/pin-input', 'layout/dialog', 'navigation/tab-group', 'feedback/progress-bar', 'feedback/toast', 'feedback/tooltip', 'feedback/palette-selector', 'feedback/theme-toggle'];
 await Promise.all(ui.map((c) => import(RAIZ.ui + c + '.min.mjs' + v)));
 await Promise.all(['iswdt/data/kanban', 'iswd/data-viz/maps'].map((c) => import(RAIZ_DATOS + c + '.min.mjs' + vDatos)));
 
