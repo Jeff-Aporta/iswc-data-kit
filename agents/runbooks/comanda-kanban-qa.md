@@ -57,6 +57,19 @@ prueba **se salta con aviso** (nunca es un rojo de código).
   `.md` (tabla de atributos, eventos y parts) y en el `.json` (preview `iswc-preview/v1`).
 - **Si falla**: si el typecheck falla, el problema es el codigo: se arregla. No se adaptan las pruebas.
 
+**Un componente que pinta con `render()` (molde reactivo)**: el typecheck ve el kit por el **import map**, y el
+`imports` de `deno.json` solo mapeaba a `.ts` los modulos que ya se usaban. Si el componente nuevo importa
+`core/iswc-reactive.min.mjs` o `core/plantilla.min.mjs` (los del molde reactivo), hay que **añadir sus entradas
+al import map** apuntando al `.ts` del kit en el mismo SHA pineado:
+
+```json
+"@jeff-aporta/iswc-base/core/iswc-reactive.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/iswc-reactive.ts",
+"@jeff-aporta/iswc-base/core/plantilla.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/core/plantilla.ts",
+```
+
+Sin esas entradas el typecheck ve el `.min.mjs` (sin tipos) y falla con `TS4113` (el `override` de los estaticos)
+y con `TS7006` (los parametros de `repetir()` sin tipo). Con ellas, el codigo se escribe en TypeScript fuerte.
+
 ### Paso 2 - Los cuatro archivos y el registro
 
 - **Que**: `.ts` (el codigo), `.scss` (los estilos con tokens `--iswc-*` y medidas en `em`), `.md` (la ficha)
