@@ -10,12 +10,13 @@ disparadores:
   - iswc-kanban
 ---
 
-# Runbook: mejorar un componente del kit con su página de QA y su e2e (también sin red)
+# Runbook: componente del kit con su página de QA y su e2e (también sin red)
 
-**Que resuelve**: que una mejora de componente del kit de datos (`iswc-*`) llegue con las cuatro pruebas que
-exige el estándar (`.ts`, `.scss`, `.md`, `.json`), **su página de QA propia** (`view/<tag>/index.html`, con
-los datos sembrados por el motor de navegador de DER) y **su e2e en Chromium/Edge headless**, y que el e2e
-**funcione en una máquina sin red hacia el CDN** (que es el caso normal del VPS).
+**Que resuelve**: que un componente del kit de datos (`iswc-*`) —nuevo o mejorado— llegue con las cuatro
+pruebas que exige el estándar (`.ts`, `.scss`, `.md`, `.json`), **su página de QA propia**
+(`view/<tag>/index.html`, con los datos sembrados por el motor de navegador de DER) y **su e2e en
+Chromium/Edge headless**, y que el e2e **funcione en una máquina sin red hacia el CDN** (que es el caso
+normal del VPS).
 
 **La clave**: el e2e no necesita internet si el test **intercepta las peticiones al CDN** y las sirve desde
 el **clon local** del repo, **en su SHA pineado** (`git show <sha>:<ruta>`): el kit (`is-webcomponents`), el
@@ -52,6 +53,9 @@ prueba **se salta con aviso** (nunca es un rojo de código).
 
 - **Que**: la mejora va en el modulo que ya existe (`src/js/components/iswdt/data/<componente>.ts`); los
   datos que entren de fuera se validan con Zod en `src/js/components/iswdt/data/schemas/<comp>.schemas.ts`.
+- **Un componente NUEVO**: los cuatro archivos van en `src/js/components/iswdt/data/` (`<comp>.ts`,
+  `<comp>.scss`, `<comp>.md`, `<comp>.json`), sus tipos en `schemas/<comp>.schemas.ts`, y se registra
+  **una sola vez** en `src/js/kit-tags.ts` (`APP_TAGS` + `RUTAS`) y en `demo/manifest.json`.
 - **Por que**: una sola implementacion (nada de copias ni de alias legacy).
 - **Verificacion**: `deno check src/js/components/iswdt/data/<comp>.ts` en verde; la API nueva queda en el
   `.md` (tabla de atributos, eventos y parts) y en el `.json` (preview `iswc-preview/v1`).
@@ -69,6 +73,15 @@ al import map** apuntando al `.ts` del kit en el mismo SHA pineado:
 
 Sin esas entradas el typecheck ve el `.min.mjs` (sin tipos) y falla con `TS4113` (el `override` de los estaticos)
 y con `TS7006` (los parametros de `repetir()` sin tipo). Con ellas, el codigo se escribe en TypeScript fuerte.
+
+**Los atributos de la plantilla (`html`) NO admiten valores parciales**: un atributo es **todo dinamico**
+(`name=${id}`) o **todo fijo** (`name="conteo"`). Uno mixto (`name="conteo-${id}"`) deja la plantilla a
+media palabra y **el componente no pinta nada** (el error sale por consola como «html: atributo parcial»).
+Para componer un valor, se compone **en la expresion**: `name=${`conteo-${id}`}`.
+
+**El `typecheck` no mira los tests**: `deno task check` solo comprueba `src/js/` y `view/`. Los fallos de
+tipos en `agents/tests/` salen al correr la prueba (el runner la corre con `--no-check`): el error aparece
+como un rojo raro, no como un error de tipos.
 
 ### Paso 2 - Los cuatro archivos y el registro
 
@@ -94,6 +107,10 @@ y con `TS7006` (los parametros de `repetir()` sin tipo). Con ellas, el codigo se
 **La entidad del motor de DER**: el esquema va en `schema.columns` (no en `schema` a pelo). Sin esa pieza el motor
 falla al abrir con `TypeError: Cannot convert undefined or null to object` y la pagina se queda sin sembrar.
 
+**Las constantes de la pagina van FUERA del `try`**: si el bloque que importa el motor de DER falla, las
+constantes que quedan dentro **no existen** y los listeners (que se registran despues) tiran
+`ReferenceError` al usarlas: la pagina se queda sin pintar aunque el `data-app-ready` este puesto.
+
 **La pagina se marca lista AUNQUE el CDN no responda** (leccion de `iswc-report-filters`): el watchdog va **antes**
 del primer `await` y el motor de DER se importa **en dinamico** (`await import('@der/navegador')` dentro de un
 `try`), nunca con un `import` estatico. Con un `import` estatico, si el CDN no responde el modulo **no se ejecuta
@@ -112,6 +129,16 @@ LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
   pagina** (el del kit y el de DER) y de `dist/cdn/plugins.json` del kit (el del plugin de UI).
   **Si el componente no usa ningun control del plugin de UI** (ni `iswc-button` ni `iswc-select`), no hace
   falta el clon de `iswc-ui-kit`: con el kit y el motor de DER basta.
+- **El CDN se sirve por el SHA que pide la URL, no por el pineado**: el loader del kit pide sus modulos
+  por **su** SHA (no por el de la pagina) y el plugin de UI se pide en **dos** formas (jsDelivr con `@` y
+  el espejo `raw.githack.com` con `/`). La ruta del test tiene que reconocer las tres:
+  `/is-webcomponents@<sha>/dist/cdn/…`, `/iswc-ui-kit[@/]<sha>/dist/cdn/…` y `/DER@<sha>/…`.
+  Si no, los controles del plugin de UI (`iswc-input`, `iswc-button`) **no se definen** y la pagina los
+  deja como etiquetas desconocidas: el componente aun pinta, pero los controles no funcionan.
+- **Correr solo un e2e**: `E2E_FILES=<tema> deno run -A agents/scripts/gate/e2e/run.ts --sin-cooldown`.
+  Con `turno-pesado` la variable de entorno no se propaga: hay que pasarla dentro
+  (`turno-pesado bash -c 'E2E_FILES=<tema> deno run …'`). Sin el filtro se corre **toda** la suite (y son
+  mas de veinte minutos).
 - **Por que**: sin esto el e2e solo puede «saltarse» en una maquina sin red; con esto **prueba de verdad**.
 - **Verificacion**: `E2E_FILES=<tema> deno run -A agents/scripts/gate/e2e/run.ts --sin-cooldown` → verde
   (o «saltada» con el motivo si no hay clon local).
@@ -174,3 +201,11 @@ COMANDA KANBAN QA: <componente>
 - push: <hecho | NO (motivo)>
 - pendientes: <lista>
 ```
+
+## Que se deja escrito (para que la proxima vez no se repita el rodeo)
+
+1. Los **atributos de la plantilla** (`html`) son todo dinamicos o todo fijos: nunca mezclados.
+2. Las **constantes de la pagina** se declaran fuera del `try` que importa el motor de DER.
+3. El **e2e sirve el CDN por el SHA de cada URL** (kit, plugin de UI y DER), en sus dos formas.
+4. Los **tests de componente** (jsdom) van en `agents/tests/componentes/` y los **e2e** (navegador) en
+   `agents/tests/e2e/`, con los mismos ids `W-…`.

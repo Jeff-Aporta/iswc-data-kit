@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-stock-count · la toma de inventario y su ajuste</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-reactive.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-4URLSVDR.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stock-count.min.mjs?v=mryorx">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=vzigus">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=013dim"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+</style>
+<script type="module">
+  // El watchdog va PRIMERO: si el CDN no responde, la pagina se marca igual (el e2e se salta con el motivo).
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  const watchdog = setTimeout(listo, 8000);
+
+  // Los componentes de la vista (la toma de inventario): el loader del kit los trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=vzigus');
+  await L.load(...KIT_TAGS, 'iswc-stock-count');
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pineado (el alias `@der/navegador` lo pone el import map del build).
+  const registro = { conteos: [], ajustes: [], errores: [], existencias: [] };
+  globalThis.pruebaStockCount = registro;
+
+  let motor = null;
+  // La toma en curso (la que se esta contando): sus lineas son los conteos ya tomados.
+  const TOMA_ACTUAL = 'ti-actual';
+  try {
+    const { crearMotorNavegador } = await import('@der/navegador');
+
+    const STOCK = {
+      plural: 'stock',
+      singular: 'stock',
+      schema: {
+        columns: {
+          id: { type: 'string', pk: true, length: 40 },
+          nombre: { type: 'string', length: 80 },
+          unidad: { type: 'string', length: 20 },
+          cantidad: { type: 'float' },
+          bodega: { type: 'string', length: 60 },
+        },
+      },
+    };
+
+    const TOMAS_INVENTARIO = {
+      plural: 'tomas_inventario',
+      singular: 'toma_inventario',
+      schema: {
+        columns: {
+          id: { type: 'string', pk: true, length: 40 },
+          fecha: { type: 'string', length: 20 },
+          bodega: { type: 'string', length: 60 },
+          total_lineas: { type: 'int' },
+        },
+      },
+    };
+
+    const TOMAS_INVENTARIO_LINEA = {
+      plural: 'tomas_inventario_linea',
+      singular: 'toma_inventario_linea',
+      schema: {
+        columns: {
+          id: { type: 'string', pk: true, length: 40 },
+          toma_id: { type: 'string', length: 40 },
+          insumo_id: { type: 'string', length: 40 },
+          insumo: { type: 'string', length: 80 },
+          unidad: { type: 'string', length: 20 },
+          existencia: { type: 'float' },
+          conteo: { type: 'float' },
+          diferencia: { type: 'float' },
+        },
+      },
+    };
+
+    const SEMILLA_STOCK = [
+      { id: 'in1', nombre: 'Harina', unidad: 'kg', cantidad: 20, bodega: 'Bodega central' },
+      { id: 'in2', nombre: 'Azucar', unidad: 'kg', cantidad: 8, bodega: 'Bodega central' },
+      { id: 'in3', nombre: 'Aceite', unidad: 'L', cantidad: 12, bodega: 'Bodega central' },
+      { id: 'in4', nombre: 'Sal', unidad: 'kg', cantidad: 3, bodega: 'Bodega central' },
+      { id: 'in5', nombre: 'Arroz', unidad: 'kg', cantidad: 25, bodega: 'Bodega central' },
+    ];
+
+    const SEMILLA_LINEAS = [
+      { id: `${TOMA_ACTUAL}-in2`, toma_id: TOMA_ACTUAL, insumo_id: 'in2', insumo: 'Azucar', unidad: 'kg', existencia: 8, conteo: 8, diferencia: 0 },
+      { id: `${TOMA_ACTUAL}-in4`, toma_id: TOMA_ACTUAL, insumo_id: 'in4', insumo: 'Sal', unidad: 'kg', existencia: 3, conteo: 1, diferencia: -2 },
+      { id: `${TOMA_ACTUAL}-in5`, toma_id: TOMA_ACTUAL, insumo_id: 'in5', insumo: 'Arroz', unidad: 'kg', existencia: 25, conteo: 30, diferencia: 5 },
+    ];
+
+    motor = crearMotorNavegador({ base: 'iswc-prueba-stock-count', entidades: [STOCK, TOMAS_INVENTARIO, TOMAS_INVENTARIO_LINEA] });
+    await motor.abrir();
+    const sembrar = async (tabla, filas) => {
+      const guardadas = await motor.listar(tabla);
+      if (guardadas.length) return;
+      for (const fila of filas) await motor.insertar(tabla, fila);
+    };
+    await sembrar('stock', SEMILLA_STOCK);
+    await sembrar('tomas_inventario_linea', SEMILLA_LINEAS);
+  } catch (error) {
+    registro.errores.push(`la base de datos no se pudo abrir: ${String(error)}`);
+  }
+
+  const log = document.getElementById('log');
+  const anotar = (texto) => {
+    log.textContent = `${texto}\n${log.textContent}`.slice(0, 4000);
+  };
+
+  const toma = document.createElement('iswc-stock-count');
+  toma.id = 'toma';
+
+  /** Vuelve a pintar el componente con lo que hay en la base de datos. */
+  const pintar = async () => {
+    if (!motor) return;
+    const existencias = await motor.listar('stock');
+    const lineas = await motor.listar('tomas_inventario_linea');
+    registro.existencias = existencias;
+    toma.setAttribute('existencias', JSON.stringify(existencias.map((e) => ({ id: e.id, nombre: e.nombre, unidad: e.unidad, cantidad: Number(e.cantidad) || 0 }))));
+    toma.setAttribute('conteos', JSON.stringify(lineas.filter((l) => l.toma_id === TOMA_ACTUAL).map((l) => ({ id: l.insumo_id, conteo: Number(l.conteo) || 0 }))));
+    toma.setAttribute('bodega', 'Bodega central');
+    toma.setAttribute('fecha', '2026-12-11');
+  };
+
+  // El componente avisa de cada conteo: se guarda en la base de datos del navegador.
+  toma.addEventListener('iswc-stock-count-count', async (evento) => {
+    const detalle = evento.detail;
+    registro.conteos.push(detalle);
+    anotar(`iswc-stock-count-count ${JSON.stringify(detalle)}`);
+    if (motor) {
+      const existentes = await motor.listar('stock');
+      const existencia = existentes.find((e) => e.id === detalle.insumo_id);
+      await motor.insertar('tomas_inventario_linea', {
+        id: `${TOMA_ACTUAL}-${detalle.insumo_id}`,
+        toma_id: TOMA_ACTUAL,
+        insumo_id: detalle.insumo_id,
+        insumo: detalle.insumo,
+        unidad: existencia?.unidad ?? '',
+        existencia: Number(existencia?.cantidad) || 0,
+        conteo: Number(detalle.conteo) || 0,
+        diferencia: Number(detalle.diferencia) || 0,
+      });
+      await pintar();
+    }
+  });
+
+  // El componente avisa del ajuste generado: se guarda la toma y sus lineas.
+  toma.addEventListener('iswc-stock-count-adjust', async (evento) => {
+    const detalle = evento.detail;
+    registro.ajustes.push(detalle);
+    anotar(`iswc-stock-count-adjust ${detalle.id} · ${detalle.total_lineas} lineas`);
+    if (motor) {
+      await motor.insertar('tomas_inventario', {
+        id: detalle.id,
+        fecha: detalle.fecha,
+        bodega: detalle.bodega,
+        total_lineas: detalle.total_lineas,
+      });
+      for (const linea of detalle.lineas) {
+        await motor.insertar('tomas_inventario_linea', {
+          id: `${detalle.id}-${linea.id}`,
+          toma_id: detalle.id,
+          insumo_id: linea.id,
+          insumo: linea.nombre,
+          unidad: linea.unidad,
+          existencia: linea.existencia,
+          conteo: linea.conteo,
+          diferencia: linea.diferencia,
+        });
+      }
+    }
+  });
+
+  // El componente avisa de un ajuste que no se puede generar: se anota el motivo.
+  toma.addEventListener('iswc-stock-count-error', (evento) => {
+    registro.errores.push(evento.detail.motivo);
+    anotar(`iswc-stock-count-error ${evento.detail.motivo}`);
+  });
+
+  await pintar();
+  document.getElementById('c-toma').appendChild(toma);
+
+  clearTimeout(watchdog);
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <h1>Prueba de iswc-stock-count</h1>
+    <section>
+      <h2>La toma de inventario y el ajuste</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): las existencias de la bodega y los conteos ya tomados. Se cuenta insumo por insumo (la diferencia es el conteo menos la existencia) y al generar el ajuste se escribe la toma y sus lineas en la base de datos.</p>
+      <div id="c-toma"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>

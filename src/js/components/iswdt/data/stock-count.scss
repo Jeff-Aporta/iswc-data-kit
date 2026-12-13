@@ -1,0 +1,131 @@
+@use 'kit' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.base {
+  display: grid;
+  gap: 0.75em;
+}
+
+.titulo {
+  margin: 0 0 0.5em;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+}
+
+/* La bodega y la fecha de la toma. */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9em, 1fr));
+  gap: 0.5em;
+}
+
+.campo {
+  min-inline-size: 0;
+}
+
+/* La tabla de los insumos: la existencia, el conteo, la diferencia y el estado. */
+.tabla {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875em;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.25em 0.375em;
+  text-align: start;
+  border-block-end: 0.0625em solid var(--iswc-border);
+  vertical-align: middle;
+}
+
+.tabla th {
+  font-weight: 600;
+  color: var(--iswc-text-soft);
+}
+
+.celda-existencia,
+.celda-diferencia {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.celda-conteo {
+  inline-size: 8em;
+}
+
+.conteo {
+  inline-size: 100%;
+}
+
+/* El estado de la linea: lo que falta, lo que sobra, lo contado y lo que no se ha contado. */
+.linea[data-tipo='faltante'] .celda-diferencia,
+.linea[data-tipo='faltante'] .celda-estado {
+  color: var(--iswc-color-danger);
+}
+
+.linea[data-tipo='sobrante'] .celda-diferencia,
+.linea[data-tipo='sobrante'] .celda-estado {
+  color: var(--iswc-color-warning);
+}
+
+.linea[data-tipo='contado'] .celda-diferencia,
+.linea[data-tipo='contado'] .celda-estado {
+  color: var(--iswc-color-success);
+}
+
+.linea[data-tipo='sin-contar'] .celda-estado {
+  color: var(--iswc-text-soft);
+}
+
+/* El resumen: los faltantes, los sobrantes y la diferencia neta. */
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75em;
+  margin: 0.5em 0 0;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-item {
+  color: var(--iswc-text-soft);
+}
+
+.vacio {
+  margin: 0.25em 0 0;
+  font-size: 0.875em;
+  color: var(--iswc-text-soft);
+}
+
+.ajustar {
+  margin-block-start: 0.25em;
+  justify-self: start;
+}
+
+.error {
+  margin: 0.5em 0 0;
+  font-size: 0.875em;
+  color: var(--iswc-color-danger);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* El anuncio para los lectores de pantalla (no se ve, pero se lee). */
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

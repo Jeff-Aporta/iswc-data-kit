@@ -78,6 +78,8 @@ const opts = {
     { archivo: 'view/purchase-order/index.html', kit: [...SHELL_CRITICO], app: ['iswc-purchase-order', MODULO_ARRANQUE] },
     // La pagina de prueba del editor de recetas (el escandallo: los insumos, el rendimiento, el costo y el margen).
     { archivo: 'view/recipe-editor/index.html', kit: [...SHELL_CRITICO], app: ['iswc-recipe-editor', MODULO_ARRANQUE] },
+    // La pagina de prueba de la toma de inventario (las existencias, los conteos y el ajuste, por DER).
+    { archivo: 'view/stock-count/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stock-count', MODULO_ARRANQUE] },
   ],
   // El DER del navegador (IndexedDB/localStorage) entra por CDN con su SHA: las paginas que siembran datos
   // lo usan por el alias `@der/navegador`.
