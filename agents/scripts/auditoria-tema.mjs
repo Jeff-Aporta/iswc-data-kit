@@ -19,7 +19,8 @@ import { chromium } from 'npm:playwright@^1.62.1';
 
 const RAIZ = process.argv[2] ?? new URL('../../', import.meta.url).pathname;
 const SALIDA = process.argv[3] ?? join(RAIZ, '.tmp', 'auditoria-tema.json');
-const PUERTO = 4399;
+// El puerto: 0 = uno libre (el 4399 es el de la cola de agentes: nunca se ocupa).
+const PUERTO = Number(Deno.env.get('AUDITORIA_TEMA_PUERTO') ?? 0);
 const CLONES = [
   '/root/work/transversales/iswc-full/base/',
   '/root/work/transversales/',
@@ -97,7 +98,7 @@ function paginas() {
 
 /** Servidor estático del repo (para abrir las páginas en `127.0.0.1`). */
 function servir() {
-  return Deno.serve({ port: PUERTO, hostname: '127.0.0.1', onListen: () => {} }, (req) => {
+  const servidor = Deno.serve({ port: PUERTO, hostname: '127.0.0.1', onListen: () => {} }, (req) => {
     const url = new URL(req.url);
     const ruta = decodeURIComponent(url.pathname);
     let fichero = join(RAIZ, ruta);
@@ -107,6 +108,7 @@ function servir() {
     const tipo = MIME[fichero.slice(fichero.lastIndexOf('.'))] ?? 'application/octet-stream';
     return new Response(cuerpo, { headers: { 'content-type': tipo } });
   });
+  return servidor;
 }
 
 /** La sonda: la firma de color de cada componente `iswc-*` (host + sombra). */
@@ -132,6 +134,8 @@ const SONDA = () => {
 };
 
 const servidor = servir();
+// El puerto real (con 0 el sistema da uno libre): la URL se arma con el.
+const BASE = `http://127.0.0.1:${servidor.addr.port}/`;
 
 /** El CDN se sirve desde los clones locales, en el SHA pineado (sin red). */
 const enrutar = async (pg) => {
@@ -177,7 +181,7 @@ for (const p of paginas()) {
     await enrutar(pg);
     pg.on('pageerror', (e) => r.errores.push(String(e.message).slice(0, 160)));
     pg.on('console', (m) => { if (m.type() === 'error') r.errores.push(m.text().slice(0, 160)); });
-    await pg.goto(`http://127.0.0.1:${PUERTO}/${p}`, { waitUntil: 'commit', timeout: 25000 });
+    await pg.goto(`${BASE}${p}`, { waitUntil: 'commit', timeout: 25000 });
     await pg.waitForTimeout(4000);
     r.footer = await pg.evaluate(() => ({
       palette: !!document.querySelector('iswc-palette-selector'),
