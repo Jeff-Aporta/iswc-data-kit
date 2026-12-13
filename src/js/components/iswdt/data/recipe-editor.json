@@ -1,0 +1,199 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-recipe-editor",
+  "category": "data",
+  "title": "&lt;iswc-recipe-editor&gt;",
+  "titleHtml": false,
+  "description": "El escandallo de una receta: los insumos, el rendimiento, el costo y el margen del plato.",
+  "storageKey": "docs-iswc-recipe-editor",
+  "hasBehavior": true,
+  "events": [
+    {
+      "name": "iswc-recipe-change",
+      "detail": "{ lineas: Linea[]; rendimiento: number; precioVenta: number; costoTotal: number; costoPorcion: number; margen: number; margenPorcentaje: number }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-recipe-save",
+      "detail": "{ lineas: Linea[]; rendimiento: number; precioVenta: number; costoTotal: number; costoPorcion: number; margen: number; margenPorcentaje: number }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": [
+        "Las líneas del escandallo van en JSON (cada una con su cantidad y su costo unitario).",
+        "El componente calcula el costo total, el costo por porción y el margen."
+      ],
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-recipe-editor id=\"re1\"",
+            "  items='[{\"id\":\"r1\",\"insumo_id\":\"harina\",\"nombre\":\"Harina\",\"unidad\":\"g\",\"cantidad\":500,\"costo_unitario\":0.004},{\"id\":\"r2\",\"insumo_id\":\"huevos\",\"nombre\":\"Huevos\",\"unidad\":\"u\",\"cantidad\":6,\"costo_unitario\":0.12}]'",
+            "  insumos='[{\"id\":\"harina\",\"nombre\":\"Harina\",\"unidad\":\"g\",\"costo_unitario\":0.004},{\"id\":\"huevos\",\"nombre\":\"Huevos\",\"unidad\":\"u\",\"costo_unitario\":0.12},{\"id\":\"leche\",\"nombre\":\"Leche\",\"unidad\":\"ml\",\"costo_unitario\":0.0035}]'",
+            "  rendimiento=\"12\" rendimiento-label=\"porciones\" precio-venta=\"3.50\" moneda=\"$\">",
+            "</iswc-recipe-editor>",
+            "<p id=\"re1Log\">Margen: <code class=\"code\">—</code></p>"
+          ],
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:rendimiento",
+              "label": "rendimiento"
+            },
+            {
+              "control": "text",
+              "prop": "attr:precio-venta",
+              "label": "precio-venta"
+            },
+            {
+              "control": "text",
+              "prop": "attr:moneda",
+              "label": "moneda"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sin-rendimiento",
+      "title": "Sin precio de venta",
+      "lede": "Sin <code class=\"code\">precio-venta</code> no hay margen: el componente lo avisa.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-recipe-editor id=\"re2\"",
+            "  items='[{\"id\":\"r1\",\"insumo_id\":\"harina\",\"nombre\":\"Harina\",\"unidad\":\"g\",\"cantidad\":500,\"costo_unitario\":0.004}]'",
+            "  rendimiento=\"10\">",
+            "</iswc-recipe-editor>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vacio",
+      "title": "Receta sin insumos",
+      "lede": "El escandallo vacío avisa y esconde la tabla de costos.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-recipe-editor id=\"re3\" items=\"[]\" insumos=\"[]\" rendimiento=\"8\" precio-venta=\"2.00\">",
+            "</iswc-recipe-editor>"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": "Referencia",
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<h3><code class=\"code\">&lt;iswc-recipe-editor&gt;</code></h3>"
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Atributo",
+            "Descripción"
+          ],
+          "rows": [
+            [
+              "<code>items</code>",
+              "Las líneas del escandallo (JSON con id, insumo_id, nombre, unidad, cantidad y costo_unitario)."
+            ],
+            [
+              "<code>insumos</code>",
+              "El catálogo de insumos que se puede agregar (JSON con id, nombre, unidad y costo_unitario)."
+            ],
+            [
+              "<code>rendimiento</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "Las porciones que rinde la receta."
+            ],
+            [
+              "<code>rendimiento-label</code>",
+              "Qué rinde la receta (porciones, servicios…)."
+            ],
+            [
+              "<code>precio-venta</code> <span class=\"iswc-default-marker\" aria-hidden=\"true\">★</span>",
+              "El precio de venta del plato (sin precio no hay margen)."
+            ],
+            [
+              "<code>moneda</code>",
+              "El símbolo de la moneda."
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "ficha": {
+    "sections": {
+      "anatomia": {
+        "content": [
+          "El escandallo de una receta: los insumos, el rendimiento, el costo y el margen."
+        ]
+      },
+      "atributos": {
+        "table": [
+          {
+            "name": "<code>items</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Las líneas del escandallo (JSON)."
+          },
+          {
+            "name": "<code>insumos</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El catálogo de insumos (JSON)."
+          },
+          {
+            "name": "<code>rendimiento</code>",
+            "type": "number",
+            "default": "0",
+            "desc": "Las porciones que rinde la receta."
+          },
+          {
+            "name": "<code>rendimiento-label</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "Qué rinde la receta."
+          },
+          {
+            "name": "<code>precio-venta</code>",
+            "type": "number",
+            "default": "0",
+            "desc": "El precio de venta del plato."
+          },
+          {
+            "name": "<code>moneda</code>",
+            "type": "string",
+            "default": "—",
+            "desc": "El símbolo de la moneda."
+          }
+        ]
+      },
+      "ejemplos": {
+        "content": [
+          "```html",
+          "<iswc-recipe-editor items='[{\"id\":\"r1\",\"nombre\":\"Harina\",\"unidad\":\"g\",\"cantidad\":500,\"costo_unitario\":0.004}]' rendimiento=\"12\" precio-venta=\"3.50\"></iswc-recipe-editor>",
+          "```"
+        ]
+      }
+    },
+    "exclude": [
+      "apiJs",
+      "eventos",
+      "parts",
+      "props",
+      "slots",
+      "states"
+    ]
+  }
+}

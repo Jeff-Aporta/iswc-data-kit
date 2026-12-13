@@ -116,6 +116,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [stat-group](src/js/components/iswdt/data/stat-group.md) — tag: iswc-stat-group
 - [stat](src/js/components/iswdt/data/stat.md) — tag: iswc-stat
 - [trace-log](src/js/components/iswdt/data/trace-log.md) — tag: iswc-trace-log
+- [recipe-editor](src/js/components/iswdt/data/recipe-editor.md) — tag: iswc-recipe-editor
 - [report-filters](src/js/components/iswdt/data/report-filters.md) — tag: iswc-report-filters
 - [transfer-item](src/js/components/iswdt/data/transfer-item.md) — tag: iswc-transfer-item
 - [transfer](src/js/components/iswdt/data/transfer.md) — tag: iswc-transfer
@@ -135,6 +136,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/kanban/README.md) — Vista propia de la LIB `iswc-datos`: la comanda (los ítems con su nota y el bloqueo por grupo)
 - [README](view/trace-log/README.md) — Vista `trace-log` — la bitácora de webhooks: la carga útil que se envió y su resultado
 - [README](view/report-filters/README.md) — Vista `report-filters` — la barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno
+- [README](view/recipe-editor/README.md) — Vista `recipe-editor` — el escandallo de la receta: los insumos, el rendimiento, el costo y el margen
 - [README](view/unit-converter/README.md) — Vista `unit-converter` — el convertidor de unidades: las unidades del insumo y el rendimiento de la receta
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 

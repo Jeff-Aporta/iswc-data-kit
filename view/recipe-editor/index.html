@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-palette="delfin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de iswc-recipe-editor · escandallo, costo y margen</title>
+<meta name="robots" content="noindex">
+<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
+<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<!-- iswc:precarga:inicio -->
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="4c5653218b2d2eb12fb317723bd92c47f788fc1d">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-2ARKZMFU.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-7IBSWVMF.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-BA4QHCA4.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-O7E2BD63.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-STLOV22W.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/_chunks/chunk-ZVCVBQWN.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-element.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/iswc-reactive.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/localize.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/pedir-tag.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/plantilla.min.mjs">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/lib/zod.min.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-MSPVUQN6.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/recipe-editor.min.mjs?v=ld8jja">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=cgcw8r">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/is-base.min.css"></noscript>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/palettes.min.css"></noscript>
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@4c5653218b2d2eb12fb317723bd92c47f788fc1d/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=hbj0nz"></script>
+<!-- iswc:precarga:fin -->
+<style>
+  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
+  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  section { display: grid; gap: 0.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
+  h2 { font-size: 1em; margin: 0; }
+  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+  .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
+</style>
+<script type="module">
+  // El watchdog va ANTES del primer await: si el CDN no responde, la pagina se marca igual (la e2e ve que el kit no cargo).
+  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
+  setTimeout(listo, 8000);
+
+  // El componente de la vista (el escandallo): el loader del kit lo trae por tag.
+  const L = globalThis.iswcLoader;
+  const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=cgcw8r');
+  await L.load(...KIT_TAGS, 'iswc-recipe-editor');
+
+  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
+  // importado por CDN con el SHA pineado (los insumos, las recetas y los items de cada receta).
+  const INSUMOS = {
+    plural: 'insumos',
+    singular: 'insumo',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        unidad: { type: 'string', length: 20 },
+        costo_unitario: { type: 'float' },
+      },
+    },
+  };
+
+  const RECETAS = {
+    plural: 'recetas',
+    singular: 'receta',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        nombre: { type: 'string', length: 80 },
+        rendimiento: { type: 'int' },
+        precio_venta: { type: 'float' },
+      },
+    },
+  };
+
+  const RECETA_ITEMS = {
+    plural: 'receta_items',
+    singular: 'receta_item',
+    schema: {
+      columns: {
+        id: { type: 'string', pk: true, length: 40 },
+        receta_id: { type: 'string', length: 40 },
+        insumo_id: { type: 'string', length: 40 },
+        unidad: { type: 'string', length: 20 },
+        cantidad: { type: 'float' },
+        costo_unitario: { type: 'float' },
+      },
+    },
+  };
+
+  const SEMILLA_INSUMOS = [
+    { id: 'harina', nombre: 'Harina', unidad: 'g', costo_unitario: 0.004 },
+    { id: 'sal', nombre: 'Sal', unidad: 'g', costo_unitario: 0.002 },
+    { id: 'leche', nombre: 'Leche', unidad: 'ml', costo_unitario: 0.0035 },
+    { id: 'huevos', nombre: 'Huevos', unidad: 'u', costo_unitario: 0.12 },
+    { id: 'filete', nombre: 'Filete de pollo', unidad: 'u', costo_unitario: 12 },
+  ];
+
+  const SEMILLA_RECETAS = [
+    { id: 'pan', nombre: 'Pan', rendimiento: 12, precio_venta: 3.5 },
+    { id: 'batido', nombre: 'Batido', rendimiento: 8, precio_venta: 2.5 },
+    { id: 'menu', nombre: 'Menu del dia', rendimiento: 1, precio_venta: 1.2 },
+    { id: 'vacia', nombre: 'Receta sin insumos', rendimiento: 6, precio_venta: 4 },
+  ];
+
+  const SEMILLA_ITEMS = [
+    { id: 'ri1', receta_id: 'pan', insumo_id: 'harina', unidad: 'g', cantidad: 500, costo_unitario: 0.004 },
+    { id: 'ri2', receta_id: 'pan', insumo_id: 'sal', unidad: 'g', cantidad: 20, costo_unitario: 0.002 },
+    { id: 'ri3', receta_id: 'batido', insumo_id: 'leche', unidad: 'ml', cantidad: 2500, costo_unitario: 0.0035 },
+    { id: 'ri4', receta_id: 'batido', insumo_id: 'huevos', unidad: 'u', cantidad: 6, costo_unitario: 0.12 },
+    { id: 'ri5', receta_id: 'menu', insumo_id: 'filete', unidad: 'u', cantidad: 1, costo_unitario: 12 },
+  ];
+
+  // El motor se importa EN DINAMICO: si el CDN no responde, la pagina sigue viva (sin datos sembrados).
+  let motor = null;
+  try {
+    const { crearMotorNavegador } = await import('@der/navegador');
+    motor = crearMotorNavegador({
+      base: 'iswc-prueba-recipe-editor',
+      entidades: [INSUMOS, RECETAS, RECETA_ITEMS],
+    });
+    await motor.abrir();
+    const sembrar = async (tabla, filas) => {
+      const guardadas = await motor.listar(tabla);
+      if (guardadas.length) return;
+      for (const fila of filas) await motor.insertar(tabla, fila);
+    };
+    await sembrar('insumos', SEMILLA_INSUMOS);
+    await sembrar('recetas', SEMILLA_RECETAS);
+    await sembrar('receta_items', SEMILLA_ITEMS);
+  } catch (error) {
+    console.warn('[prueba] el motor de DER no esta disponible:', error);
+  }
+
+  const insumos = motor ? await motor.listar('insumos') : SEMILLA_INSUMOS;
+  const recetas = motor ? await motor.listar('recetas') : SEMILLA_RECETAS;
+  const items = motor ? await motor.listar('receta_items') : SEMILLA_ITEMS;
+
+  const registro = { cambios: [], guardados: [], errores: [] };
+  globalThis.pruebaRecipeEditor = { motor, insumos, recetas, items, ...registro };
+
+  /** Las lineas del escandallo de una receta (con su costo unitario). */
+  const lineasDe = (recetaId) => items
+    .filter((i) => i.receta_id === recetaId)
+    .map((i) => ({
+      id: i.id,
+      insumo_id: i.insumo_id,
+      nombre: insumos.find((ins) => ins.id === i.insumo_id)?.nombre ?? i.insumo_id,
+      unidad: i.unidad,
+      cantidad: i.cantidad,
+      costo_unitario: i.costo_unitario,
+    }));
+
+  /** El catalogo de insumos (lo que se puede agregar al escandallo). */
+  const catalogo = () => insumos.map((ins) => ({
+    id: ins.id,
+    nombre: ins.nombre,
+    unidad: ins.unidad,
+    costo_unitario: ins.costo_unitario,
+  }));
+
+  /** Un editor con su receta. */
+  const editor = (id, recetaId, atributos = {}) => {
+    const receta = recetas.find((r) => r.id === recetaId) ?? null;
+    const el = document.createElement('iswc-recipe-editor');
+    el.id = id;
+    el.setAttribute('items', JSON.stringify(lineasDe(recetaId)));
+    el.setAttribute('insumos', JSON.stringify(catalogo()));
+    el.setAttribute('rendimiento', String(receta?.rendimiento ?? 0));
+    el.setAttribute('rendimiento-label', 'porciones');
+    el.setAttribute('precio-venta', String(receta?.precio_venta ?? 0));
+    for (const [nombre, valor] of Object.entries(atributos)) el.setAttribute(nombre, valor);
+    el.addEventListener('iswc-recipe-change', (ev) => {
+      registro.cambios.push({ id, receta: recetaId, ...ev.detail });
+      log.textContent = `iswc-recipe-change ${id} costo ${ev.detail.costoTotal}\n${log.textContent}`.slice(0, 4000);
+    });
+    el.addEventListener('iswc-recipe-save', async (ev) => {
+      registro.guardados.push({ id, receta: recetaId, ...ev.detail });
+      if (!motor) return;
+      try {
+        // El rendimiento y el precio de venta son de la receta; las lineas son sus items.
+        await motor.actualizar('recetas', recetaId, {
+          rendimiento: ev.detail.rendimiento,
+          precio_venta: ev.detail.precioVenta,
+        });
+        for (const linea of ev.detail.lineas) {
+          const item = items.find((i) => i.id === linea.id);
+          if (item) await motor.actualizar('receta_items', linea.id, { cantidad: linea.cantidad, costo_unitario: linea.costo_unitario });
+          else await motor.insertar('receta_items', {
+            id: linea.id,
+            receta_id: recetaId,
+            insumo_id: linea.insumo_id,
+            unidad: linea.unidad,
+            cantidad: linea.cantidad,
+            costo_unitario: linea.costo_unitario,
+          });
+        }
+      } catch (error) {
+        registro.errores.push(String(error));
+      }
+      log.textContent = `iswc-recipe-save ${id} (${recetaId})\n${log.textContent}`.slice(0, 4000);
+    });
+    return el;
+  };
+
+  const log = document.getElementById('log');
+
+  // 1) El caso del encargo: el escandallo del pan (harina y sal), su rendimiento (12) y su precio de venta.
+  const principal = editor('re-principal', 'pan');
+
+  // 2) Una receta sin precio de venta: el componente avisa de que no hay margen.
+  const sinPrecio = editor('re-sin-precio', 'batido', { 'precio-venta': '0' });
+
+  // 3) Una receta que se vende por debajo del costo: el margen es negativo.
+  const negativo = editor('re-negativo', 'menu');
+
+  // 4) Una receta sin insumos: el escandallo vacio.
+  const vacio = editor('re-vacio', 'vacia');
+
+  document.getElementById('c-principal').appendChild(principal);
+  document.getElementById('c-sin-precio').appendChild(sinPrecio);
+  document.getElementById('c-negativo').appendChild(negativo);
+  document.getElementById('c-vacio').appendChild(vacio);
+
+  listo();
+</script>
+</head>
+<body>
+  <main>
+    <h1>Prueba de iswc-recipe-editor</h1>
+    <section>
+      <h2>El escandallo del pan</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): los insumos (con su costo unitario), las recetas (con su rendimiento y su precio de venta) y los items de cada receta. El componente suma el costo, lo reparte entre las 12 porciones y calcula el margen.</p>
+      <div id="c-principal"></div>
+    </section>
+    <section class="dos">
+      <div>
+        <h2>Una receta sin precio de venta</h2>
+        <p class="nota">El batido no tiene precio: el componente avisa de que no hay margen.</p>
+        <div id="c-sin-precio"></div>
+      </div>
+      <div>
+        <h2>Una receta que se vende por debajo del costo</h2>
+        <p class="nota">El menu del dia cuesta 12 y se vende a 1,20: el margen es negativo (estado <code>negativo</code>).</p>
+        <div id="c-negativo"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Una receta sin insumos</h2>
+      <p class="nota">El escandallo vacio avisa y esconde la tabla de costos (estado <code>empty</code>).</p>
+      <div id="c-vacio"></div>
+    </section>
+    <section>
+      <h2>Registro</h2>
+      <div id="log"></div>
+    </section>
+  </main>
+</body>
+</html>
