@@ -120,6 +120,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [transfer-item](src/js/components/iswdt/data/transfer-item.md) — tag: iswc-transfer-item
 - [transfer](src/js/components/iswdt/data/transfer.md) — tag: iswc-transfer
 - [unit-converter](src/js/components/iswdt/data/unit-converter.md) — tag: iswc-unit-converter
+- [warehouse-tree](src/js/components/iswdt/data/warehouse-tree.md) — tag: iswc-warehouse-tree
 - [iswdt-panel](src/js/components/iswdt/panel/iswdt-panel.md) — Shell de la vista `panel`: indicadores, tabla y metadatos con los componentes de la LIB.
 - [README](src/js/demo/README.md) — demo · lo que la galería añade al shell del kit
 - [README](src/js/diagrams/README.md) — Diagramas: flujo, clases, estados, ER, Gantt y demas, en SVG.

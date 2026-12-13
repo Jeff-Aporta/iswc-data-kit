@@ -37,7 +37,7 @@ export const PREFIJO = 'iswdt';
  * tags publicados por el plugin (tienen ficha y demo propias) aunque su modulo es el del padre. Es lo que
  * hace `iswc-diagrams` con `iswc-maps` e `iswc-map-marker` (los dos salen de `maps.ts`).
  */
-export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-report-filters', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item', 'iswc-unit-converter', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-heatmap', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-pie-chart', 'iswc-polar-area-chart', 'iswc-radar-chart', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-treemap', 'iswc-waterfall-chart'];
+export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-gauge', 'iswc-kanban', 'iswc-meta-list', 'iswc-pivot-table', 'iswc-report-filters', 'iswc-spreadsheet', 'iswc-stat-group', 'iswc-stat', 'iswc-trace-log', 'iswc-transfer', 'iswc-kanban-card', 'iswc-kanban-column', 'iswc-transfer-item', 'iswc-unit-converter', 'iswc-warehouse-tree', 'iswc-bar-chart', 'iswc-bubble-chart', 'iswc-chart', 'iswc-doughnut-chart', 'iswc-funnel-chart', 'iswc-heatmap', 'iswc-line-chart', 'iswc-map-marker', 'iswc-maps', 'iswc-pie-chart', 'iswc-polar-area-chart', 'iswc-radar-chart', 'iswc-scatter-chart', 'iswc-sparkline', 'iswc-treemap', 'iswc-waterfall-chart'];
 
 /**
  * Componentes por vista del plugin.
@@ -132,6 +132,7 @@ export const RUTAS: Record<string, string> = {
   'iswc-transfer-item': 'js/components/iswdt/data/transfer',
   'iswc-transfer': 'js/components/iswdt/data/transfer',
   'iswc-unit-converter': 'js/components/iswdt/data/unit-converter',
+  'iswc-warehouse-tree': 'js/components/iswdt/data/warehouse-tree',
   'iswc-bar-chart': 'js/components/iswd/charts/bar-chart',
   'iswc-bubble-chart': 'js/components/iswd/charts/bubble-chart',
   'iswc-chart': 'js/components/iswd/charts/chart',

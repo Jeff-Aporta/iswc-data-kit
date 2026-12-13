@@ -206,5 +206,9 @@
   {
     "tag": "iswc-unit-converter",
     "file": "../src/js/components/iswdt/data/unit-converter.json?v=4437af04"
+  },
+  {
+    "tag": "iswc-warehouse-tree",
+    "file": "../src/js/components/iswdt/data/warehouse-tree.json?v=9a4ce15b"
   }
 ]

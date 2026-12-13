@@ -68,6 +68,8 @@ const opts = {
     { archivo: 'demo/transfer/index.html', kit: [...SHELL_CRITICO], app: [...VIEW_TAGS.transfer, MODULO_ARRANQUE] },
     // La pagina de prueba del convertidor de unidades (las unidades del insumo y el rendimiento de la receta).
     { archivo: 'view/unit-converter/index.html', kit: [...SHELL_CRITICO], app: ['iswc-unit-converter', MODULO_ARRANQUE] },
+    // La pagina de prueba del arbol de bodegas (las bodegas, las existencias y el traspaso entre bodegas).
+    { archivo: 'view/warehouse-tree/index.html', kit: [...SHELL_CRITICO], app: ['iswc-warehouse-tree', MODULO_ARRANQUE] },
   ],
   // El DER del navegador (IndexedDB/localStorage) entra por CDN con su SHA: las paginas que siembran datos
   // lo usan por el alias `@der/navegador`.
