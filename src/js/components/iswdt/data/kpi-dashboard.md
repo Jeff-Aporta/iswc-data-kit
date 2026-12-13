@@ -164,7 +164,7 @@ No participa en formularios.
 
 ## Dependencias y componentes relacionados
 
-Usa `iswc-stat` (la cifra), `iswc-sparkline` (el gráfico), `iswc-grid-layout` (la rejilla) e `iswc-skeleton` (los esqueletos). Relacionado: `iswc-report-filters` (el filtro), `iswc-stat-group` (la fila de indicadores sin gráfico), `iswc-chart`.
+Usa `iswc-stat` (la cifra), `iswc-sparkline` (el gráfico) e `iswc-skeleton` (los esqueletos); la rejilla es CSS grid del propio componente. Relacionado: `iswc-report-filters` (el filtro), `iswc-stat-group` (la fila de indicadores sin gráfico), `iswc-chart`.
 
 ## Accesibilidad
 

@@ -31,7 +31,8 @@
   padding: 0.125em 0.5em;
 }
 
-.rejilla { gap: var(--_gap); }
+/* La rejilla de indicadores: CSS grid del propio componente (el kit no publica `iswc-grid-layout`). */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr)); gap: var(--_gap); }
 
 /* La celda: la cifra con su variación y, debajo, el gráfico de la serie. */
 .celda {
