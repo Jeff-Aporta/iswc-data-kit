@@ -1,0 +1,89 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-stock-level",
+  "category": "data",
+  "title": "&lt;iswc-stock-level&gt;",
+  "titleHtml": false,
+  "description": "El nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida. Calcula el estado y avisa del cambio.",
+  "storageKey": "docs-iswc-stock-level",
+  "events": [
+    {
+      "name": "iswc-stock-level-change",
+      "detail": "{ etiqueta, cantidad, minimo, alerta, unidad, estado, estadoTexto }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": "El nivel de un insumo con su mínimo y su aviso: el estado sale de los números (por debajo del mínimo es stock bajo, por debajo del aviso es en alerta).",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-stock-level id=\"n\" etiqueta=\"Harina\" cantidad=\"3\" minimo=\"5\" alerta=\"10\" unidad=\"kg\"></iswc-stock-level>"
+          ],
+          "target": "#n",
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:etiqueta",
+              "label": "etiqueta",
+              "default": "Harina"
+            },
+            {
+              "control": "text",
+              "prop": "attr:cantidad",
+              "label": "cantidad",
+              "default": "3"
+            },
+            {
+              "control": "text",
+              "prop": "attr:minimo",
+              "label": "minimo",
+              "default": "5"
+            },
+            {
+              "control": "text",
+              "prop": "attr:alerta",
+              "label": "alerta",
+              "default": "10"
+            },
+            {
+              "control": "text",
+              "prop": "attr:unidad",
+              "label": "unidad",
+              "default": "kg"
+            }
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<iswc-callout tone=\"info\"><strong slot=\"title\">Cuándo usarlo</strong>La ficha de un insumo en el inventario: cuánto hay, cuánto debería haber y cuándo hay que reponer.</iswc-callout><iswc-callout tone=\"warning\"><strong slot=\"title\">Cuándo no</strong>El conteo de una toma de inventario: <code class=\"code\">iswc-stock-count</code>.</iswc-callout>"
+        },
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-stock-level id=\"m\" etiqueta=\"Azúcar\" cantidad=\"12.5\" minimo=\"5\" alerta=\"20\" unidad=\"kg\" decimales=\"1\"></iswc-stock-level>"
+          ],
+          "target": "#m",
+          "controls": [
+            {
+              "control": "text",
+              "prop": "attr:cantidad",
+              "label": "cantidad",
+              "default": "12.5"
+            },
+            {
+              "control": "text",
+              "prop": "attr:decimales",
+              "label": "decimales",
+              "default": "1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
