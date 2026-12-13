@@ -27,16 +27,16 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/core/pedir-tag.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/core/props-element.min.mjs">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/lib/zod.min.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-735IESEZ.mjs">
 <link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/report-filters.min.mjs?v=ncdvfp">
-<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=3vab67">
+<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-ZNC4J3XA.mjs">
+<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/report-filters.min.mjs?v=i27nkj">
+<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=330kgq">
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/is-base.min.css"></noscript>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/palettes.min.css"></noscript>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@98749424976db2982553b4ffde37e7f9519c5d9b/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=vwknjl"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=lv2bw9"></script>
 <!-- iswc:precarga:fin -->
 <style>
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
@@ -55,7 +55,7 @@
 
   // El componente de la vista (la barra de filtros): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
-  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
+  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=330kgq');
   await L.load(...KIT_TAGS, ...APP_TAGS);
 
   // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
@@ -159,37 +159,17 @@
   // 3) Sin ninguna dimensión: solo el periodo y el rango.
   const vacia = barra('rf-vacia', { periodo: '7d', dimensiones: [] });
 
-  // 4) El rango sin valor (periodo «personalizado» sin fechas): el disparador se ve como un placeholder.
-  const sinRango = barra('rf-sin-rango', { periodo: 'personal', dimensiones: [] });
-
   document.getElementById('c-completa').appendChild(principal);
   document.getElementById('c-reducida').appendChild(reducida);
   document.getElementById('c-vacia').appendChild(vacia);
-  document.getElementById('c-sin-rango').appendChild(sinRango);
 
-  // El registro de lo que avisa el componente (la prueba mira aquí): el JSON, un evento por bloque y
-  // con una clave por linea. El bloque del kit va con `wrap` (las lineas largas se ajustan y no hay
-  // scroll horizontal: el `readonly` del kit no ajusta las lineas).
+  // El registro de lo que avisa el componente (la prueba mira aquí): el JSON, un evento por linea.
   const log = document.getElementById('log');
   const pintarLog = () => {
-    const eventos = globalThis.pruebaReportFilters.cambios.map((c) => {
-      const d = c.detalle;
-      const registro = {
-        id: c.id,
-        periodo: d.periodo,
-        rango: `${d.rango.desde}/${d.rango.hasta}`,
-        local: d.local,
-        canal: d.canal,
-        usuario: d.usuario,
-        turno: d.turno,
-        aplicados: d.aplicados.map((a) => ({ clave: a.clave, valor: a.valor })),
-      };
-      const lineas = JSON.stringify(registro, null, 2).split('\n');
-      return lineas.map((linea, i) => (i === 0 ? linea : `  ${linea}`)).join('\n');
-    });
+    const eventos = globalThis.pruebaReportFilters.cambios.map((c) => `  ${JSON.stringify(c.detalle)}`);
     log.setAttribute('value', `[\n${eventos.join(',\n')}\n]`);
   };
-  for (const el of [principal, reducida, vacia, sinRango]) {
+  for (const el of [principal, reducida, vacia]) {
     el.addEventListener('iswc-report-filters-change', (ev) => {
       globalThis.pruebaReportFilters.cambios.push({ id: el.id, detalle: ev.detail });
       pintarLog();
@@ -222,50 +202,9 @@
       </div>
     </section>
     <section>
-      <h2>Solo el rango y sin valor</h2>
-      <p class="nota">Con el periodo «Personalizado» y sin fechas, el disparador del rango se ve como un placeholder (gris); en cuanto hay rango, el valor va con el color de texto normal.</p>
-      <div id="c-sin-rango"></div>
-    </section>
-    <section>
       <h2>Registro</h2>
-      <iswc-code id="log" lang="json" wrap></iswc-code>
+      <iswc-code id="log" lang="json" readonly wrap></iswc-code>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/` y `demo/`) -->
-<footer class="pie-tema">
-  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
-  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
-</footer>
-<style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
-  .pie-tema {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    padding: .75rem 1rem;
-    border-top: 1px solid var(--iswc-border);
-    background: var(--iswc-bg-elev);
-    color: var(--iswc-text);
-    font-family: var(--iswc-sans);
-  }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
-  .pie-tema iswc-palette-selector,
-  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
-  @media (max-width: 30rem) {
-    .pie-tema { justify-content: center; }
-  }
-</style>
-<script type="module">
-  // Los dos controles del pie son del kit (el plugin de UI): los pide el loader por tag.
-  const L = globalThis.iswcLoader;
-  if (L && typeof L.ensure === 'function') {
-    await L.ensure('iswc-palette-selector');
-    await L.ensure('iswc-theme-toggle');
-  }
-</script>
-<!-- pie-tema: fin -->
 </body>
 </html>
