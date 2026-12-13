@@ -94,7 +94,7 @@ const clonDe = (repo: string): string | null => {
  * Enruta en el navegador las peticiones del CDN al clon local: el loader del kit construye las URLs de
  * los plugins en tiempo de ejecución, así que reescribir el HTML no basta.
  */
-export async function enrutarCdn(pagina: { route: (patron: string, manejador: (ruta: any) => Promise<void>) => Promise<void> }): Promise<void> {
+export async function enrutarCdn(pagina: { route: (patron: string, manejador: (ruta: any) => Promise<void>) => Promise<unknown> }): Promise<void> {
   await pagina.route('https://**/*', async (ruta: any) => {
     const url = ruta.request().url();
     const jsdelivr = url.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@/]+)@([0-9a-f]{40})\/(.*)$/);

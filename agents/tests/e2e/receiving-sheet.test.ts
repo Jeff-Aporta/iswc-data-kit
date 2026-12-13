@@ -10,52 +10,20 @@
 // CDN: sin red, la prueba los sirve desde el clon local del repo, en su SHA pineado (`git show <sha>:<ruta>`).
 // Si no hay clon local ni red, la prueba se salta con aviso: no es un fallo del codigo.
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/receiving-sheet/index.html';
 
-/** Los clones locales (kit y motor de DER): con ellos la prueba funciona sin red. */
-const CANDIDATOS = [fileURLToPath(new URL('../../../../', import.meta.url)), '/root/work/transversales/iswc-full/base/', '/root/work/transversales/'];
-const primerClone = (sufijo: string): string | null => {
-  for (const raiz of CANDIDATOS) {
-    const dir = raiz + sufijo;
-    if (existsSync(dir)) return dir;
-  }
-  return null;
-};
-const CLON_KIT = primerClone('is-webcomponents/');
-const CLON_DER = primerClone('der/');
-const CLON_UI = primerClone('iswc-ui-kit/');
-
-/** El contenido de un fichero en el SHA pineado, servido desde el clon local (sin red). */
-async function gitShow(repo: string, sha: string, ruta: string): Promise<string | null> {
-  try {
-    const salida = await new Deno.Command('git', { args: ['-C', repo, 'show', `${sha}:${ruta}`], stdout: 'piped', stderr: 'null' }).output();
-    if (!salida.success) return null;
-    return new TextDecoder().decode(salida.stdout);
-  } catch {
-    return null;
-  }
-}
-
 /** Los SHA pineados: los saca del import map de la propia pagina. */
 const pagina = await Deno.readTextFile(raizRepo + RUTA).catch(() => '');
-const SHA_KIT = pagina.match(/is-webcomponents@([0-9a-f]{40})\//)?.[1] ?? '';
-const SHA_DER = pagina.match(/DER@([0-9a-f]{40})\//)?.[1] ?? '';
+const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
 /** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
-const SHA_UI = await gitShow(CLON_KIT ?? '', SHA_KIT, 'dist/cdn/plugins.json').then((texto) => {
-  try {
-    const lista = JSON.parse(texto ?? '') as { plugins: { app: string; sha: string }[] };
-    return lista.plugins.find((p) => p.app === 'iswc-ui-kit')?.sha ?? '';
-  } catch {
-    return '';
-  }
-}).catch(() => '');
-const hayClones = !!CLON_KIT && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
+const SHA_UI = await shaDelPluginUi(SHA_KIT);
+const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
 const hayNavegador = await hayNavegadorDePruebas();
 
@@ -101,26 +69,9 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
-  if (hayClones) {
-    await page.route('https://**/*', async (ruta) => {
-      const url = ruta.request().url();
-      if (!/cdn\.jsdelivr\.net|raw\.githack\.com/.test(url)) { await ruta.continue(); return; }
-      // El SHA se toma de la propia URL: el plugin de UI pide el nucleo del kit en SU pin (no en el de la vista).
-      const casa = (patron: RegExp, repo: string, prefijo: string): { repo: string; sha: string; ruta: string } | null => {
-        const hallada = url.match(patron);
-        return hallada && hallada[1] ? { repo, sha: hallada[1], ruta: prefijo + hallada[2] } : null;
-      };
-      const hallada =
-        casa(new RegExp(`/is-webcomponents@([0-9a-f]{40})/dist/cdn/(.*)$`), CLON_KIT ?? '', 'dist/cdn/') ??
-        casa(new RegExp(`/iswc-ui-kit@([0-9a-f]{40})/dist/cdn/(.*)$`), CLON_UI ?? '', 'dist/cdn/') ??
-        casa(new RegExp(`/iswc-ui-kit/([0-9a-f]{40})/dist/cdn/(.*)$`), CLON_UI ?? '', 'dist/cdn/') ??
-        casa(new RegExp(`/DER@([0-9a-f]{40})/(.*)$`), CLON_DER ?? '', '');
-      if (!hallada) { await ruta.abort(); return; }
-      const cuerpo = await gitShow(hallada.repo, hallada.sha, hallada.ruta.split('?')[0] ?? hallada.ruta);
-      if (cuerpo === null) { await ruta.abort(); return; }
-      const tipo = hallada.ruta.endsWith('.css') ? 'text/css' : hallada.ruta.endsWith('.json') ? 'application/json' : 'text/javascript';
-      await ruta.fulfill({ body: cuerpo, contentType: tipo });
-    });
+  if (hayClonesUtiles) {
+    // El CDN se sirve desde los clones locales (el helper compartido enruta las peticiones al clon).
+    await enrutarCdn(page);
   }
   const servidor = await servir();
   await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });

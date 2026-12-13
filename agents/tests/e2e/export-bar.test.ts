@@ -10,50 +10,17 @@
 // CDN: sin red, la prueba los sirve desde el clon local del repo, en su SHA pineado (`git show <sha>:<ruta>`).
 // Si no hay clon local ni red, la prueba se salta con aviso: no es un fallo del codigo.
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import type { Browser, Page } from 'playwright';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, enrutarCdn, hayClones } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/export-bar/index.html';
 
 /** Los clones locales (kit, motor de DER y controles): con ellos la prueba funciona sin red. */
-const CANDIDATOS = [fileURLToPath(new URL('../../../../', import.meta.url)), '/root/work/transversales/iswc-full/base/', '/root/work/transversales/'];
-const primerClone = (sufijo: string): string | null => {
-  for (const raiz of CANDIDATOS) {
-    const dir = raiz + sufijo;
-    if (existsSync(dir)) return dir;
-  }
-  return null;
-};
-const CLON_KIT = primerClone('is-webcomponents/');
-const CLON_DER = primerClone('der/');
-const CLON_UI = primerClone('iswc-ui-kit/');
-const hayClones = !!CLON_KIT && !!CLON_DER;
-
-/** El contenido de un fichero en un SHA, del clon local (sin red). */
-async function gitShow(repo: string, sha: string, ruta: string): Promise<string | null> {
-  try {
-    const salida = await new Deno.Command('git', { args: ['-C', repo, 'show', `${sha}:${ruta}`], stdout: 'piped', stderr: 'null' }).output();
-    if (!salida.success) return null;
-    return new TextDecoder().decode(salida.stdout);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * El contenido de un fichero de un repo del ecosistema, servido desde su clon local: en el SHA que pide la
- * URL y, si ese SHA no esta en el clon, el HEAD del clon (lo que hay en la maquina).
- */
-async function servirDe(repo: string | null, sha: string, ruta: string): Promise<string | null> {
-  if (!repo) return null;
-  const enElSha = await gitShow(repo, sha, ruta);
-  if (enElSha !== null) return enElSha;
-  return gitShow(repo, 'HEAD', ruta);
-}
+const hayClonesUtiles = hayClones && !!CLON_DER;
 
 const hayNavegador = await hayNavegadorDePruebas();
 
@@ -104,9 +71,6 @@ const ESTADO = () => {
   };
 };
 
-/** El tipo de una respuesta segun su ruta (para el CDN sin red). */
-const tipoDe = (ruta: string): string => (ruta.endsWith('.css') ? 'text/css' : ruta.endsWith('.json') ? 'application/json' : 'text/javascript');
-
 /**
  * Abre la pagina de prueba con el CDN servido desde los clones locales: devuelve el navegador y la pagina
  * (o un motivo para saltarse la prueba).
@@ -118,28 +82,9 @@ async function abrirPagina(): Promise<{ browser: Browser; page: Page; errores: s
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
-  if (hayClones) {
-    await page.route('https://**/*', async (ruta) => {
-      const url = ruta.request().url();
-      if (!/cdn\.jsdelivr\.net|raw\.githack\.com/.test(url)) { await ruta.continue(); return; }
-      const kit = url.match(/is-webcomponents@([0-9a-f]{40})\/dist\/cdn\/(.*)$/);
-      const ui = url.match(/iswc-ui-kit@([0-9a-f]{40})\/dist\/cdn\/(.*)$/);
-      const der = url.match(/DER@([0-9a-f]{40})\/(.*)$/);
-      let cuerpo: string | null = null;
-      let rutaLocal = '';
-      if (kit) {
-        cuerpo = await servirDe(CLON_KIT, kit[1]!, `dist/cdn/${kit[2]}`);
-        rutaLocal = kit[2]!;
-      } else if (ui) {
-        cuerpo = await servirDe(CLON_UI, ui[1]!, `dist/cdn/${ui[2]}`);
-        rutaLocal = ui[2]!;
-      } else if (der) {
-        cuerpo = await servirDe(CLON_DER, der[1]!, der[2]!);
-        rutaLocal = der[2]!;
-      }
-      if (cuerpo === null) { await ruta.abort(); return; }
-      await ruta.fulfill({ body: cuerpo, contentType: tipoDe(rutaLocal) });
-    });
+  if (hayClonesUtiles) {
+    // El CDN se sirve desde los clones locales (el helper compartido enruta las peticiones al clon).
+    await enrutarCdn(page);
   }
   const servidor = await servir();
   await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
