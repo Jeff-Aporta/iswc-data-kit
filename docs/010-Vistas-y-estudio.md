@@ -34,6 +34,7 @@ sus estados y variantes, con los datos sembrados por el motor de navegador de DE
 | [`view/export-bar/index.html`](../../view/export-bar/index.html) | `iswc-export-bar` | la barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga |
 | [`view/audit-trail/index.html`](../../view/audit-trail/index.html) | `iswc-audit-trail` | la trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local, con los filtros por local, por usuario y por acción |
 | [`view/stock-level/index.html`](../../view/stock-level/index.html) | `iswc-stock-level` | el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida, con su estado |
+| [`view/receiving-sheet/index.html`](../../view/receiving-sheet/index.html) | `iswc-receiving-sheet` | el ingreso de mercadería: el reparto de las líneas de la factura entre bodegas y el stock que queda en cada una |
 
 ## El contrato que comparten
 

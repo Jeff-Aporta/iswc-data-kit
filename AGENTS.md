@@ -120,6 +120,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [stat](src/js/components/iswdt/data/stat.md) — tag: iswc-stat
 - [trace-log](src/js/components/iswdt/data/trace-log.md) — tag: iswc-trace-log
 - [recipe-editor](src/js/components/iswdt/data/recipe-editor.md) — tag: iswc-recipe-editor
+- [receiving-sheet](src/js/components/iswdt/data/receiving-sheet.md) — tag: iswc-receiving-sheet
 - [report-filters](src/js/components/iswdt/data/report-filters.md) — tag: iswc-report-filters
 - [stock-count](src/js/components/iswdt/data/stock-count.md) — tag: iswc-stock-count
 - [export-bar](src/js/components/iswdt/data/export-bar.md) — tag: iswc-export-bar
@@ -151,6 +152,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](view/audit-trail/README.md) — Vista `audit-trail` — la trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local
 - [README](view/stock-level/README.md) — Vista `stock-level` — el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida
 - [README](view/bulk-clone-progress/README.md) — Vista `bulk-clone-progress` — el progreso de la clonación masiva entre locales con su historial
+- [README](view/receiving-sheet/README.md) — Vista `receiving-sheet` — el ingreso de mercadería: el reparto de las líneas de la factura entre bodegas y el stock que queda en cada una
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación

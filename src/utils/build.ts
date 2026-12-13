@@ -88,6 +88,8 @@ const opts = {
     { archivo: 'view/stock-count/index.html', kit: [...SHELL_CRITICO], app: ['iswc-stock-count', MODULO_ARRANQUE] },
     // La pagina de prueba de la clonacion masiva (las clonaciones entre locales y su historial, por DER).
     { archivo: 'view/bulk-clone-progress/index.html', kit: [...SHELL_CRITICO], app: ['iswc-bulk-clone-progress', MODULO_ARRANQUE] },
+    // La pagina de prueba del ingreso de mercaderia (las lineas de la factura, las bodegas y las existencias, por DER).
+    { archivo: 'view/receiving-sheet/index.html', kit: [...SHELL_CRITICO], app: ['iswc-receiving-sheet', MODULO_ARRANQUE] },
   ],
   // El DER del navegador (IndexedDB/localStorage) entra por CDN con su SHA: las paginas que siembran datos
   // lo usan por el alias `@der/navegador`.
