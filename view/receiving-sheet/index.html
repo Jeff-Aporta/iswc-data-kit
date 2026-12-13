@@ -223,7 +223,6 @@
   // El componente avisa del ingreso: se guarda en la base de datos del navegador y se actualiza el stock.
   ingreso.addEventListener('iswc-receiving-sheet-receive', async (evento) => {
     const { reparto, stock, ...datos } = evento.detail;
-    registro.ingresos.push(evento.detail);
     const id = `r-${Date.now().toString(36)}`;
     if (motor) {
       await motor.insertar('recepciones', {
@@ -264,6 +263,8 @@
         }
       }
     }
+    // El ingreso se anota DESPUES de guardarlo: cuando la pagina avisa, ya esta en la base de datos.
+    registro.ingresos.push(evento.detail);
     anotar(`iswc-receiving-sheet-receive ${JSON.stringify({ total: datos.total, reparto: reparto.length, stock: stock.length })}`);
     await pintar();
   });
