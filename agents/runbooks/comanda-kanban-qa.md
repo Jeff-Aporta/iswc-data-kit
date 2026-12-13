@@ -220,6 +220,48 @@ COMANDA KANBAN QA: <componente>
 - pendientes: <lista>
 ```
 
+## Correr UNA prueba (sin la bateria entera)
+
+La bateria e2e tarda 15-20 minutos: para iterar, se corre **un solo fichero** (o una sola prueba) con el
+runner de pruebas del kit, que es el mismo que usa el gate:
+
+```bash
+# un fichero e2e entero (Chromium headless, con el CDN servido desde los clones locales)
+deno run -A --no-check src/vendor/iswc-base/tools/pruebas.ts --hijo \
+  '{"archivo":"agents/tests/e2e/<tag>.test.ts","raiz":".","sinCooldown":true}'
+
+# solo las pruebas que cuyo nombre empieza por W-E2E-XX
+deno run -A --no-check src/vendor/iswc-base/tools/pruebas.ts --hijo \
+  '{"archivo":"agents/tests/e2e/<tag>.test.ts","raiz":".","solo":["W-E2E-XX"],"sinCooldown":true}'
+
+# una prueba de componente (jsdom) o de salud
+deno task test:health --solo=W-XX-01 --sin-cooldown
+```
+
+- **Verificacion**: sale la linea `@@iswc.pruebas@@{...}` con el resumen (`total`, `ok`, `rojos`).
+- **Si falla**: si el `--hijo` no encuentra el fichero, es que la ruta es relativa a la **raiz del repo**
+  (`agents/tests/...`), no al directorio del test.
+
+## Saber si un rojo es PREEXISTENTE (o lo ha causado mi cambio)
+
+1. Se crea una **base**: un worktree del mismo repo en el commit de partida (sin mis cambios).
+   `git worktree add /tmp/base-<tag> HEAD`.
+2. Se corre **la MISMA prueba** en los dos worktrees (el runner es el mismo en los dos).
+3. Si sale rojo en los dos, el rojo es **preexistente** (o del entorno: sin red hacia el CDN, sin Stagehand):
+   no lo arregla este encargo; se anota en el informe.
+4. Si sale verde en la base y rojo con mis cambios, el fallo es mio: se arregla.
+
+- **Verificacion**: el informe dice que prueba es roja en la base y cual es nueva.
+- **Si falla**: la base se borra al terminar (`git worktree remove /tmp/base-<tag>`); nunca se deja.
+
+## En jsdom no hay `:state()`: el estado es un atributo
+
+El `estado()` del molde reactivo usa `ElementInternals.states` cuando el motor lo admite y, si no, **cae al
+respaldo `data-<nombre>`**. En jsdom no hay `ElementInternals.states`, asi que:
+
+- en la prueba de componente (jsdom) se comprueba `el.hasAttribute('data-vacio')`;
+- en el e2e (Chromium) se comprueba `el.matches(':state(vacio)')`.
+
 ## Que se deja escrito (para que la proxima vez no se repita el rodeo)
 
 1. Los **atributos de la plantilla** (`html`) son todo dinamicos o todo fijos: nunca mezclados.
@@ -227,3 +269,6 @@ COMANDA KANBAN QA: <componente>
 3. El **e2e sirve el CDN por el SHA de cada URL** (kit, plugin de UI y DER), en sus dos formas.
 4. Los **tests de componente** (jsdom) van en `agents/tests/componentes/` y los **e2e** (navegador) en
    `agents/tests/e2e/`, con los mismos ids `W-…`.
+5. Una sola prueba se corre con el **runner del kit** (`--hijo`), no con la bateria entera.
+6. Un rojo se **compara con la base** (worktree en HEAD) antes de arreglarlo: si ya estaba rojo, no es de este cambio.
+7. En **jsdom** el custom state se ve como atributo (`data-<nombre>`); en Chromium, como `:state(<nombre>)`.
