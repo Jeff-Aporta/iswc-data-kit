@@ -45,7 +45,7 @@ test('W-VIS-03 el zoom y el desplazamiento son los del genérico', () => {
   assert.doesNotMatch(src, /zoomIn\(|zoomOut\(|resetView\(|recenter\(/);
   // El contrato de pan/zoom se pide al kit, no a una copia local.
   const vista = readFileSync(join(RAIZ, 'src/js/diagrams/utils/diagram-view.ts'), 'utf8');
-  assert.match(vista, /from '@jeff-aporta\/iswc-base\/core\/schemas\/pan-zoom\.schemas\.js'/);
+  assert.match(vista, /from '@jeff-aporta\/iswc-base\/core\/schemas\.ts'/);
 });
 
 test('W-VIS-04 el visor usa los slots públicos del genérico y no sus internos de la barra', () => {

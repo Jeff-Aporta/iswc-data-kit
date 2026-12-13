@@ -92,7 +92,7 @@
 import {
   getComponentPrefs, removeComponentPrefs, replaceComponentPrefs,
 } from '@jeff-aporta/iswc-base/core/prefs.min.mjs';
-import type { PrefsEntry } from '@jeff-aporta/iswc-base/core/schemas/prefs.schemas.ts';
+import type { PrefsEntry } from '@jeff-aporta/iswc-base/core/schemas.ts';
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.

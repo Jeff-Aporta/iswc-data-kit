@@ -9,7 +9,7 @@ import { z } from 'zod';
 import type {
   CostGrid as CoreCostGrid,
   ForbiddenRegion as CoreForbiddenRegion,
-} from '@jeff-aporta/iswc-base/core/schemas/diagram-grid.schemas.js';
+} from '@jeff-aporta/iswc-base/core/schemas.ts';
 
 const GridPointSchema = z.object({
   col: z.number(),

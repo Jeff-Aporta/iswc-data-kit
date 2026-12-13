@@ -2,7 +2,7 @@
 import { buildTree, squarify } from '@jeff-aporta/iswc-base/core/tree-layout.min.mjs';
 import { richTextPlain } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { resolveTkHue, SERIE_HUES } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import type { TreeNode } from '@jeff-aporta/iswc-base/core/schemas/tree-layout.schemas.js';
+import type { TreeNode } from '@jeff-aporta/iswc-base/core/schemas.ts';
 import type { Rect, SpecNode, TreemapSpec, TreemapLayout, TreemapLayoutNode, TreemapLayoutOpts } from "../schemas/treemap-spec.schemas";
 
 /**

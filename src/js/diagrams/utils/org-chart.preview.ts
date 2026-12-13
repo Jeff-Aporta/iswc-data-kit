@@ -5,7 +5,7 @@
  */
 
 import type { OrgSelectDetail, OrgToggleDetail } from "../../consts/schemas/org-chart.preview.schemas.js";
-export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas/preview.schemas.ts').PreviewMountContext): Promise<void> {
+export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/schemas.ts').PreviewMountContext): Promise<void> {
   void ctx.main;
   const log = document.getElementById('log');
   for (const org of document.querySelectorAll<HTMLElement>('iswd-org-chart')) {

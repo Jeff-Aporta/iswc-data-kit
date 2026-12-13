@@ -6,7 +6,7 @@
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 import { z } from "zod";
-import type { TreeNodeOf } from "@jeff-aporta/iswc-base/core/schemas/tree-layout.schemas.js";
+import type { TreeNodeOf } from "@jeff-aporta/iswc-base/core/schemas.ts";
 
 const MindmapNodeSchema = z.object({
   id: z.string(),
