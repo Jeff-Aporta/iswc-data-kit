@@ -24,7 +24,7 @@ const hayEdge = await hayNavegadorDePruebas();
 /** Sin los clones locales no hay kit ni motor de DER (el CDN no es alcanzable en esta maquina). */
 const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI;
 
-const RUTA_PAGINA = 'demo/pedidos/index.html';
+const RUTA_PAGINA = 'view/demo/pedidos/index.html';
 
 let browser: Browser | null = null;
 let ctx: BrowserContext | null = null;

@@ -40,7 +40,7 @@ async function abrirDemo(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   const servidor = await servir(raizRepo);
-  await page.goto(servidor.base + 'demo/vistas/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto(servidor.base + 'view/demo/vistas/index.html', { waitUntil: 'domcontentloaded' });
   // El kit se pide por CDN: sin red el tag nunca se define.
   const definido = await page
     .waitForFunction(() => !!customElements.get('iswd-diagram-lightbox'), null, { timeout: 60_000 })

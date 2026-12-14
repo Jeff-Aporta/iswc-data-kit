@@ -1,7 +1,7 @@
 // @contexto INDICE.md · agents/specs/foundation/70-pruebas-gate-y-sync.md
 // pedidos-cancelacion.test.ts — QUÉ de la cancelación de platos (demo de pedidos).
 //
-// Las reglas de la casa viven en `demo/pedidos/reglas.js` (sin DOM: por eso se prueban aquí) y el tablero
+// Las reglas de la casa viven en `view/demo/pedidos/reglas.js` (sin DOM: por eso se prueban aquí) y el tablero
 // (`iswc-kanban`) trae el mecanismo: botón de cancelar, motivo en el tooltip cuando no se puede, franja gris
 // de datos muertos al pie de la tarjeta y el evento cancelable `iswc-kanban-cancel`.
 //
@@ -12,7 +12,7 @@
 //   W-PED-05  la ventana de cortesía son 2 minutos y el tiempo se mide en la etapa actual.
 //   W-PED-06  el tablero expone la regla, el evento cancelable y la franja gris de datos muertos.
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { LIMITE_PREPARACION_MS, msEnEtapa, reglaCancelacion } from '../../../demo/pedidos/reglas.js';
+import { LIMITE_PREPARACION_MS, msEnEtapa, reglaCancelacion } from '../../../view/demo/pedidos/reglas.js';
 
 const raiz = new URL('../../../', import.meta.url);
 const leer = (ruta: string): Promise<string> => Deno.readTextFile(new URL(ruta, raiz));

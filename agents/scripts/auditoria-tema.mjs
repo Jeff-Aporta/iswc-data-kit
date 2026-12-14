@@ -2,7 +2,7 @@
 /**
  * auditoria-tema.mjs — auditoría local de tema y paleta de las páginas de una app ISWC.
  *
- * Por cada página de `view/` y `demo/`:
+ * Por cada página de `view/` (las vistas y el playground de `view/demo/`):
  *   - ¿hay pie con selector de paleta y conmutador de modo? (`iswc-palette-selector` / `iswc-theme-toggle`)
  *   - ¿cada componente `iswc-*` cambia de color al cambiar `data-palette` y `data-theme`?
  *   - ¿algún tag `iswc-*` queda sin definir?
@@ -80,7 +80,7 @@ async function pines() {
 
 const PINES = await pines();
 
-/** Las páginas de `view/` y `demo/` (las que audita la app). */
+/** Las páginas de `view/` (las vistas y el playground de `view/demo/`): las que audita la app. */
 function paginas() {
   const lista = [];
   const caminar = (dir) => {
@@ -92,7 +92,6 @@ function paginas() {
     }
   };
   caminar(join(RAIZ, 'view'));
-  caminar(join(RAIZ, 'demo'));
   return lista.sort();
 }
 
@@ -155,7 +154,7 @@ const enrutar = async (pg) => {
       casa(/\/DER@([0-9a-f]{40})\/(.*)$/, CLON_DER);
     const icono = url.match(/api\.iconify\.design\/(.*)$/);
     if (icono) {
-      const local = join(RAIZ, 'assets', 'iconify', icono[1]);
+      const local = join(RAIZ, 'src', 'assets', 'iconify', icono[1]);
       if (existsSync(local)) { await ruta.fulfill({ body: Deno.readFileSync(local), contentType: 'image/svg+xml' }); return; };
       await ruta.abort();
       return;

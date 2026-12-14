@@ -1,9 +1,9 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 // iconos.test.ts — íconos de la LIB (sin navegador), sobre lo que deja `deno task build`. Sin mapa.
 //
-//   W-ICO-01  cada ícono que la LIB pinta está en local: assets/iconify/<set>/<n>.svg (y no queda assets/iconify.json)
+//   W-ICO-01  cada ícono que la LIB pinta está en local: src/assets/iconify/<set>/<n>.svg (y no queda src/assets/iconify.json)
 //   W-ICO-02  deno.json declara el sitio publicado: `iswc.host` absoluto http(s)
-//   W-ICO-03  el registrador publicado declara <html data-icons> = iswc.host + assets/iconify/
+//   W-ICO-03  el registrador publicado declara <html data-icons> = iswc.host + src/assets/iconify/
 // Una LIB (plugin) no tiene UI propia: si todavía no usa ningún ícono, W-ICO-01 no exige nada (se llena solo).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,12 +20,12 @@ const host = (): string | null => {
 
 const COMUNES = ['mdi', 'solar', 'tabler', 'lucide', 'ph', 'fluent', 'material-symbols', 'simple-icons', 'carbon', 'heroicons'];
 
-/** Ids que la LIB pinta, extraídos con el MISMO barrido que usa `deno task icons` (la herramienta de assets/dl.js). */
+/** Ids que la LIB pinta, extraídos con el MISMO barrido que usa `deno task icons` (la herramienta de src/assets/dl.js). */
 async function idsUsados(): Promise<string[]> {
-  const url = leer('assets/dl.js').match(/from '([^']+download-iconify\.(?:ts|mjs))'/)?.[1];
-  if (!url) throw new Error('assets/dl.js no importa download-iconify');
+  const url = leer('src/assets/dl.js').match(/from '([^']+download-iconify\.(?:ts|mjs))'/)?.[1];
+  if (!url) throw new Error('src/assets/dl.js no importa download-iconify');
   const { extraerIconos, sinComentarios } = await import(url);
-  const fuentes = ['index.html', 'demo', 'src/js', 'view'].flatMap(function listar(rel: string): string[] {
+  const fuentes = ['index.html', 'src/js', 'view'].flatMap(function listar(rel: string): string[] {
     const p = join(RAIZ, rel);
     if (!existsSync(p)) return [];
     if (Deno.statSync(p).isFile) return /\.(ts|js|html|json)$/.test(rel) ? [rel] : [];
@@ -35,22 +35,22 @@ async function idsUsados(): Promise<string[]> {
   for (const f of fuentes) for (const id of extraerIconos(sinComentarios(leer(f)))) ids.add(id);
   // Sin red no hay lista de colecciones de Iconify: cuentan los sets comunes y los que ya están en disco
   // (así `node:fs` o `http:x` no pasan por íconos, y un set común que no bajó sí falla).
-  const enDisco = existsSync(join(RAIZ, 'assets', 'iconify')) ? [...Deno.readDirSync(join(RAIZ, 'assets', 'iconify'))].map((e) => e.name) : [];
+  const enDisco = existsSync(join(RAIZ, 'src', 'assets', 'iconify')) ? [...Deno.readDirSync(join(RAIZ, 'src', 'assets', 'iconify'))].map((e) => e.name) : [];
   const sets = new Set([...COMUNES, ...enDisco]);
   return [...ids].filter((id) => sets.has(id.split(':')[0]!)).sort();
 }
 
 export default definirPruebas([
   {
-    nombre: 'iconos W-ICO-01 lo que la LIB pinta está en assets/iconify (sin mapa)',
+    nombre: 'iconos W-ICO-01 lo que la LIB pinta está en src/assets/iconify (sin mapa)',
     categoria: 'what',
     async correr({ expect }) {
       const usados = await idsUsados();
       for (const id of usados) {
         const [set, n] = id.split(':') as [string, string];
-        expect(`${id} archivo`, existsSync(join(RAIZ, 'assets', 'iconify', set, `${n}.svg`)));
+        expect(`${id} archivo`, existsSync(join(RAIZ, 'src', 'assets', 'iconify', set, `${n}.svg`)));
       }
-      expect('sin assets/iconify.json (el mapa ya no existe)', !existsSync(join(RAIZ, 'assets', 'iconify.json')));
+      expect('sin src/assets/iconify.json (el mapa ya no existe)', !existsSync(join(RAIZ, 'src', 'assets', 'iconify.json')));
     },
   },
   {
@@ -68,7 +68,7 @@ export default definirPruebas([
       // Se lee el registrador publicado (no se importa: un import queda en caché del proceso y no se re-ejecuta).
       const loader = leer(join('dist', 'cdn', `${PREFIJO}Loader.min.mjs`));
       const h = host() ?? '';
-      const base = new URL('assets/iconify/', h.endsWith('/') ? h : `${h}/`).href;
+      const base = new URL('src/assets/iconify/', h.endsWith('/') ? h : `${h}/`).href;
       expect('declara dataset.icons', /\.dataset\.icons/.test(loader), loader.slice(-300));
       expect(`con la base ${base}`, loader.includes(JSON.stringify(base)), loader.slice(-300));
     },

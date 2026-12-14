@@ -18,8 +18,8 @@ import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_share
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const raizMonorepo = fileURLToPath(new URL('../', new URL('../../../', import.meta.url)));
 const hayMonorepo = existsSync(raizMonorepo + '/is-webcomponents/dist/cdn/is-base.min.css');
-/** La demo de pedidos vive en `demo/pedidos/`. */
-const RUTA_DEMO = 'demo/pedidos/';
+/** La demo de pedidos vive en `view/demo/pedidos/`. */
+const RUTA_DEMO = 'view/demo/pedidos/';
 
 /** Sirve la carpeta indicada en un puerto libre y devuelve su URL base. */
 async function servir(carpeta: string): Promise<{ base: string; apagar: () => Promise<void> }> {
