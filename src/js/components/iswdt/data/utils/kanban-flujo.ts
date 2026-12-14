@@ -1,9 +1,9 @@
 // @contexto INDICE.md · src/js/components/iswdt/data/kanban.md
 /**
  * Piezas del flujo de <iswc-kanban>: tipos de seguimiento, formato de tiempos y los tres diálogos
- * (avance con nota y adjuntos, rechazo, detalle con pestañas Notas · Rechazos · Métricas). Todo se arma
- * con componentes del kit (iswc-dialog, iswc-tab-group, iswc-textarea, iswc-file-input, iswc-select,
- * iswc-input, iswc-progress-bar, iswc-button, iswc-icon); el tablero solo decide cuándo abrirlos.
+ * (avance —rutinario o con evidencia—, rechazo, detalle con pestañas Notas · Rechazos · Métricas).
+ * Todo se arma con componentes del kit (iswc-dialog, iswc-tab-group, iswc-textarea, iswc-file-input,
+ * iswc-select, iswc-input, iswc-progress-bar, iswc-button, iswc-icon); el tablero solo decide cuándo abrirlos.
  */
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 
@@ -13,6 +13,12 @@ void Promise.all(['iswc-dialog', 'iswc-tab-group', 'iswc-tab', 'iswc-tab-panel',
 export type Adjunto = { name: string; type: string; url: string };
 /** Nota de un paso: quién la dejó, al pasar de qué etapa a cuál, texto y adjuntos. */
 export type NotaPaso = { at: number; from: string; to: string; text: string; files: Adjunto[]; by?: string };
+/**
+ * Criterio del diálogo de un paso, declarado por la columna que lo recibe:
+ * `confirm` (paso rutinario: solo confirmar «Continuar / Cancelar») o
+ * `evidence` (paso con incidencia o evidencia útil: notas y adjuntos, siempre opcionales).
+ */
+export type ModoPaso = 'confirm' | 'evidence';
 /** Tramo de tiempo en una etapa. `leave` vacío = etapa actual. `budget` en segundos. */
 export type Tramo = { stage: string; enter: number; leave?: number; budget: number };
 /** Evento de la bitácora del tablero. */
@@ -22,7 +28,7 @@ export type ResultadoAvance = { note?: string; files?: Adjunto[] } | false;
 /** Motivo de rechazo. */
 export type Rechazo = { by: 'cliente' | 'admin' | string; reason: string; note?: string; at: number };
 /** Cancelación: quién la pide, por qué y cuándo. */
-export type Cancelacion = { by: 'cliente' | 'admin' | string; reason?: string; at: number };
+export type Cancelacion = { by: 'cliente' | 'admin' | string; reason?: string; at: number; note?: string; files?: Adjunto[] };
 /** Dato muerto: lo que quedó cancelado y se muestra al pie de una tarjeta (gris y tachado). */
 export type EntradaCancelada = { texto: string; by: string; reason?: string; at: number };
 
@@ -61,26 +67,35 @@ function dialogo(host: ParentNode, label: string, cuerpo: string, pie: string): 
   return d;
 }
 
-/** Diálogo continuar/cancelar con nota y adjuntos (también pegados con Ctrl+V). */
-export function dialogoAvance(host: ParentNode, titulo: string, resumen: string): Promise<ResultadoAvance> {
-  const d = dialogo(host, titulo,
-    `<p class="kb-resumen">${esc(resumen)}</p>
-     <iswc-textarea class="kb-nota" label="Nota del paso (opcional)" rows="3" resize="auto" max-rows="8" placeholder="Qué pasó, quién lo atendió…"></iswc-textarea>
-     <iswc-file-input class="kb-archivos" label="Adjuntos (opcional)" hint="Elige o pega imágenes (Ctrl+V)" multiple accept="image/*,application/pdf"></iswc-file-input>`,
+/**
+ * Diálogo de un paso.
+ * `confirm`: paso rutinario → solo «Continuar / Cancelar» (sin notas ni archivos).
+ * `evidence`: paso con incidencia o evidencia útil → «Notas» y «Adjuntos», siempre opcionales.
+ */
+export function dialogoAvance(host: ParentNode, titulo: string, resumen: string, modo: ModoPaso = 'confirm'): Promise<ResultadoAvance> {
+  const cuerpo = modo === 'evidence'
+    ? `<p class="kb-resumen">${esc(resumen)}</p>
+       <iswc-textarea class="kb-nota" label="Notas (opcional)" rows="3" resize="auto" max-rows="8" placeholder="Qué pasó, quién lo atendió…"></iswc-textarea>
+       <iswc-file-input class="kb-archivos" label="Adjuntos (opcional)" hint="Elige o pega imágenes (Ctrl+V)" multiple accept="image/*,application/pdf"></iswc-file-input>`
+    : `<p class="kb-resumen">${esc(resumen)}</p>`;
+  const d = dialogo(host, titulo, cuerpo,
     `<iswc-button class="kb-cancelar" variant="text" color="neutral">Cancelar</iswc-button><iswc-button class="kb-ok" color="brand">Continuar</iswc-button>`);
-  const fi = d.querySelector('.kb-archivos') as HTMLElement & { files: File[] };
-  d.addEventListener('paste', (e: ClipboardEvent) => {
-    const pegados = [...(e.clipboardData?.files ?? [])];
-    if (pegados.length) fi.files = [...(fi.files ?? []), ...pegados];
-  });
+  const fi = d.querySelector('.kb-archivos') as HTMLElement & { files: File[] } | null;
+  if (fi) {
+    d.addEventListener('paste', (e: ClipboardEvent) => {
+      const pegados = [...(e.clipboardData?.files ?? [])];
+      if (pegados.length) fi.files = [...(fi.files ?? []), ...pegados];
+    });
+  }
   return new Promise((fin) => {
     let hecho = false;
     const cerrar = (v: ResultadoAvance) => { if (hecho) return; hecho = true; fin(v); d.hide(); };
     d.querySelector('.kb-cancelar')!.addEventListener('click', () => cerrar(false));
     d.addEventListener('iswc-after-hide', () => cerrar(false));
     d.querySelector('.kb-ok')!.addEventListener('click', async () => {
-      const files = await Promise.all((fi.files ?? []).map(leer));
-      cerrar({ note: (d.querySelector('.kb-nota') as HTMLElement & { value: string }).value?.trim() || '', files });
+      const archivos = fi ? await Promise.all((fi.files ?? []).map(leer)) : [];
+      const nota = d.querySelector('.kb-nota') as HTMLElement & { value: string } | null;
+      cerrar({ note: nota?.value?.trim() || '', files: archivos });
     });
   });
 }
@@ -106,21 +121,25 @@ export function dialogoRechazo(host: ParentNode, titulo: string): Promise<Rechaz
   });
 }
 
-/** Diálogo de cancelación: confirmación de quién cancela y por qué (motivo opcional). */
+/** Diálogo de cancelación: confirmación de quién cancela y por qué (motivo, notas y adjuntos opcionales). */
 export function dialogoCancelacion(host: ParentNode, titulo: string): Promise<Cancelacion | null> {
   const d = dialogo(host, 'Cancelar · ' + titulo,
     `<p class="kb-resumen">Sale del flujo y queda como dato muerto al pie de la tarjeta.</p>
      <iswc-select class="kb-por" label="Cancela"><iswc-option value="cliente" selected>Cliente</iswc-option><iswc-option value="admin">Administración</iswc-option></iswc-select>
-     <iswc-input class="kb-motivo" label="Motivo (opcional)" placeholder="Ej.: el cliente cambió de opinión"></iswc-input>`,
+     <iswc-input class="kb-motivo" label="Motivo (opcional)" placeholder="Ej.: el cliente cambió de opinión"></iswc-input>
+     <iswc-textarea class="kb-nota" label="Notas (opcional)" rows="2" resize="auto"></iswc-textarea>
+     <iswc-file-input class="kb-archivos" label="Adjuntos (opcional)" hint="Elige o pega imágenes (Ctrl+V)" multiple accept="image/*,application/pdf"></iswc-file-input>`,
     `<iswc-button class="kb-cancelar" variant="text" color="neutral">Volver</iswc-button><iswc-button class="kb-ok" color="danger">Cancelar</iswc-button>`);
+  const fi = d.querySelector('.kb-archivos') as HTMLElement & { files: File[] };
   return new Promise((fin) => {
     let hecho = false;
     const cerrar = (v: Cancelacion | null) => { if (hecho) return; hecho = true; fin(v); d.hide(); };
     d.querySelector('.kb-cancelar')!.addEventListener('click', () => cerrar(null));
     d.addEventListener('iswc-after-hide', () => cerrar(null));
-    d.querySelector('.kb-ok')!.addEventListener('click', () => {
+    d.querySelector('.kb-ok')!.addEventListener('click', async () => {
       const v = (s: string) => (d.querySelector(s) as HTMLElement & { value: string }).value?.trim() || '';
-      cerrar({ by: v('.kb-por') || 'cliente', reason: v('.kb-motivo'), at: Date.now() });
+      const files = await Promise.all((fi.files ?? []).map(leer));
+      cerrar({ by: v('.kb-por') || 'cliente', reason: v('.kb-motivo'), note: v('.kb-nota'), files, at: Date.now() });
     });
   });
 }

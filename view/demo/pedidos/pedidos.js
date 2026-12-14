@@ -1,7 +1,7 @@
 // Demo «Pedidos de restaurante» sobre el tablero de flujo iswc-kanban.
 // Todo lo del restaurante vive aquí; el tablero solo sabe de etapas, tiempos, notas y rechazos.
 
-import { LIMITE_PREPARACION_MS, msEnEtapa, reglaCancelacion } from './reglas.js';
+import { LIMITE_PREPARACION_MS, MODO_DOMICILIO, MODO_MESA, msEnEtapa, reglaAvance, reglaCancelacion } from './reglas.js';
 
 // La base de datos es el motor de navegador de DER (por CDN, con el SHA pinado): las mismas entidades
 // y los mismos schemas JSON que usaría un API contra el servidor.
@@ -115,7 +115,7 @@ async function nuevoPedido() {
   const [u] = tablero.unite(platos);
   const notas = platos.filter((p) => p.getAttribute('note')).map((p) => p.getAttribute('heading') + ': ' + p.getAttribute('note'));
   if (u && notas.length) u.setAttribute('note', notas.join(' · '));
-  aplicarDomicilio();
+  aplicarModo();
   pintarPedido();
   await encolarGuardado();
   avisar(`Entró el pedido #${id} de ${pedido.cliente}`, 'info');
@@ -148,20 +148,38 @@ function crearPlato(d) {
   return c;
 }
 
-function aplicarDomicilio() {
-  // Sin domicilio el flujo termina en «Listo → Entregado» y las columnas de reparto se ocultan.
-  const etapas = pedido.domicilio ? 'pendiente,preparacion,listo,esperando,entregando,entregado' : 'pendiente,preparacion,listo,entregado';
+function aplicarModo() {
+  // Un solo tablero y una sola tarjeta para los dos oficios: lo que cambia es el MODO del pedido.
+  //  · domicilio (repartidor): el pedido entero avanza junto (política de grupo «together»);
+  //  · mesa (mesero): cada plato avanza solo (política «individual»).
+  const reparto = pedido.domicilio;
+  const etapas = reparto ? 'pendiente,preparacion,listo,esperando,entregando,entregado' : 'pendiente,preparacion,listo,entregado';
   tablero.setAttribute('flow', etapas);
-  for (const s of ['esperando', 'entregando']) tablero.columnOf(s).hidden = !pedido.domicilio;
-  tablero.columnOf('listo').setAttribute('next-label', pedido.domicilio ? 'Al repartidor' : 'Entregado');
-  tablero.columnOf('entregado').toggleAttribute('requires-group', !pedido.domicilio);
+  tablero.setAttribute('group-policy', reparto ? 'together' : 'individual');
+  // Sin reparto no hay columnas de reparto: el mesero lleva los platos a la mesa.
+  for (const s of ['esperando', 'entregando']) tablero.columnOf(s).hidden = !reparto;
+  tablero.columnOf('listo').setAttribute('next-label', reparto ? 'Al repartidor' : 'Servido');
+  tablero.columnOf('entregado').setAttribute('title', reparto ? 'Entregado' : 'Servido en mesa');
+  // El criterio del modal de paso también depende del oficio: entregar al cliente pide evidencia;
+  // servir un plato en la mesa es un paso rutinario.
+  tablero.columnOf('entregado').setAttribute('step-dialog', reparto ? 'evidence' : 'confirm');
+}
+
+/** Los platos del pedido con su etapa (los cancelados salen del flujo: no cuentan). */
+function platos() {
+  return [...tablero.querySelectorAll('iswc-kanban-card[id^="plato-"]')].map((c) => ({
+    id: c.id.replace(/^plato-/, ''),
+    nombre: (c.getAttribute('heading') || '').replace(/^\S+\s/, ''),
+    estado: tablero.stageOf(c.parentElement),
+    cancelado: c.hasAttribute('cancelled'),
+  }));
 }
 
 function pintarPedido() {
   const resta = Math.max(0, VIDA - (Date.now() - pedido.creado));
   document.getElementById('info-pedido').innerHTML = `
     <strong>Pedido #${pedido.id}</strong><span>${pedido.cliente}</span>
-    <span>${pedido.domicilio ? '🛵 A domicilio' : '🏪 Recoge en tienda'}</span>
+    <span>${pedido.domicilio ? '🛵 A domicilio (repartidor)' : '🍽️ En mesa (mesero)'}</span>
     ${pedido.domicilio ? `<span title="Lo tiene el cliente; el repartidor lo pide al entregar">Código del cliente <span class="codigo">${pedido.codigo}</span></span>` : ''}
     <span class="vence">se borra en ${Math.ceil(resta / 60000)} min</span>`;
 }
@@ -193,6 +211,7 @@ async function restaurar() {
   const guardadas = await almacen.leer('tarjetas');
   if (!p || !guardadas.length) return false;
   pedido = p;
+  document.getElementById('sw-domicilio').checked = !!pedido.domicilio;
   for (const t of guardadas) {
     if (t.unit) {
       const miembros = t.members.map((m) => crearPlato({ ...m, stage: '' }));
@@ -210,7 +229,7 @@ async function restaurar() {
       if (t.stage === 'entregando') queueMicrotask(() => iniciarEntrega(u));
     } else crearPlato(t);
   }
-  aplicarDomicilio();
+  aplicarModo();
   pintarPedido();
   reaplicarCancelaciones();
   return true;
@@ -274,7 +293,12 @@ tablero.addEventListener('iswc-kanban-stage-change', async (e) => {
 // Recordatorios y vencimientos: notificación del sistema si hay permiso (el tag evita apilarlos); si no, toast.
 tablero.addEventListener('iswc-kanban-reminder', (e) => notificar('Pedidos sin confirmar', { body: `${e.detail.cards.length} en ${tablero.stageName(e.detail.stage)}`, tag: 'pendientes', tono: 'warning' }));
 tablero.addEventListener('iswc-kanban-overdue', (e) => notificar(e.detail.repeat ? 'Retraso en cocina' : 'Tiempo superado', { body: `${e.detail.card.getAttribute('heading')} en ${tablero.stageName(e.detail.stage)}` + (e.detail.repeat ? ` · ${Math.round(e.detail.late / 60)} min tarde` : ''), tag: 'vencida-' + e.detail.card.id, tono: 'danger' }));
-tablero.addEventListener('iswc-kanban-blocked', (e) => avisar('Aún no: faltan ' + e.detail.missing.map((c) => c.getAttribute('heading')).join(', '), 'warning'));
+tablero.addEventListener('iswc-kanban-blocked', (e) => {
+  // La regla del modo (la casa): en domicilio el pedido espera a que todos los platos estén «Listo».
+  const r = reglaAvance({ modo: pedido.domicilio ? MODO_DOMICILIO : MODO_MESA, platos: platos() });
+  const detalle = r.permitido ? 'faltan ' + e.detail.missing.map((c) => c.getAttribute('heading')).join(', ') : r.motivo;
+  avisar('Aún no: ' + detalle, 'warning');
+});
 tablero.addEventListener('iswc-kanban-group', (e) => e.detail.stage !== 'pendiente' && avisar('Todos los platos listos: el pedido pasa como una sola unidad', 'info'));
 tablero.addEventListener('iswc-kanban-reject', async (e) => { avisar(`${e.detail.card.getAttribute('heading')} rechazada: ${e.detail.reason}`, 'danger'); await encolarGuardado(); });
 // Cancelación: el tablero ya dejó el plato fuera del flujo y lo pintó en la franja gris; aquí se guarda.
@@ -379,7 +403,7 @@ function dialogoEntrega(u) {
     d.innerHTML = `
       <p class="pista">Pide al cliente su código de 4 dígitos. Sin el código correcto no se marca entregado.</p>
       <iswc-pin-input class="codigo" length="4" label="Código del cliente" type="number"></iswc-pin-input>
-      <iswc-textarea class="nota" label="Nota de la entrega (opcional)" rows="2" resize="auto"></iswc-textarea>
+      <iswc-textarea class="nota" label="Notas (opcional)" rows="2" resize="auto"></iswc-textarea>
       <iswc-file-input class="foto" label="Foto de evidencia (opcional)" accept="image/*" capture="environment"></iswc-file-input>
       <div slot="footer" class="pie"><iswc-button class="cancelar" variant="text" color="neutral">Cancelar</iswc-button><iswc-button class="ok" color="success">Entregar</iswc-button></div>`;
     document.body.appendChild(d);
@@ -405,6 +429,25 @@ function dialogoEntrega(u) {
 }
 
 // ── Controles ──
+// El interruptor «A domicilio» cambia el MODO del pedido (repartidor ↔ mesero): mismo tablero, misma tarjeta.
+document.getElementById('sw-domicilio').addEventListener('change', (e) => cambiarModo(e.target.checked ? MODO_DOMICILIO : MODO_MESA));
+
+/** Cambia el modo del pedido: las etapas de reparto devuelven sus tarjetas a «Listo». */
+async function cambiarModo(modo) {
+  if (!pedido) return;
+  pedido.domicilio = modo === MODO_DOMICILIO;
+  const fuera = [...tablero.querySelectorAll('iswc-kanban-column[stage="esperando"] > iswc-kanban-card, iswc-kanban-column[stage="entregando"] > iswc-kanban-card')];
+  if (fuera.length) {
+    const antes = tablero.beforeMove;
+    tablero.beforeMove = async () => true;
+    try { await tablero.move(fuera, 'listo', { via: 'api' }); } finally { tablero.beforeMove = antes; }
+  }
+  aplicarModo();
+  pintarPedido();
+  await encolarGuardado();
+  avisar(pedido.domicilio ? 'Modo a domicilio: el pedido pasa a reparto cuando todos los platos estén «Listo»' : 'Modo en mesa: cada plato se lleva a la mesa por su cuenta', 'info');
+}
+
 document.getElementById('btn-nuevo').addEventListener('click', nuevoPedido);
 const bAvisos = document.getElementById('btn-avisos');
 const pintarAvisos = () => { const p = permisoNotificaciones(); bAvisos.hidden = p !== 'default'; };

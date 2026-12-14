@@ -4,7 +4,7 @@ import { ocultarSlotsVacios } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import css from 'iswc:css';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { dialogoAvance, dialogoCancelacion, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
-import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
+import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, ModoPaso, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
 void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
 import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './schemas/kanban.schemas.js';
 import { ItemsComandaSchema } from './schemas/kanban.schemas.js';
@@ -24,11 +24,29 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
  *   orientation    column | row — layout de los stacks (default column:
  *                  stacks lado a lado; row: stacks apilados en filas).
  *   cancelable     muestra el botón de cancelar en las tarjetas.
+ *   flow           ids de las etapas en orden (la ruta del tablero).
+ *   group-policy   together (default) | individual — si las etapas que exigen el grupo
+ *                  (`requires-group`) lo bloquean y lo agrupan, o cada tarjeta avanza sola.
  *
  * Atributos <iswc-kanban-column>
  *   title          string
  *   accent         string (color, e.g. dodgerblue, #0bb783)
  *   badge          string — opcional en el header.
+ *   stage          string — id de la etapa.
+ *   sla            number — segundos de atención de la etapa.
+ *   next-label     string — rótulo del botón «siguiente» de esta etapa.
+ *   requires-group  la etapa solo entra cuando TODO el grupo está en la etapa previa (y lo agrupa).
+ *   step-dialog    confirm (default) | evidence — el criterio del diálogo del paso:
+ *                  `confirm` (rutinario: solo «Continuar / Cancelar») o
+ *                  `evidence` (incidencia o evidencia útil: notas y adjuntos, siempre opcionales).
+ *
+ * Alertas
+ *   La alerta es de la TARJETA: cuando se vence o se avisa, la tarjeta afectada titila (pulso).
+ *   Ni la columna ni el tablero titilan nunca.
+ *
+ * Ancho de columna
+ *   Todas las columnas miden lo mismo: el token `--iswc-kanban-column-width` (por defecto 17.5em),
+ *   tengan o no tarjetas y sea cual sea su contenido.
  *
  * Atributos <iswc-kanban-card>
  *   heading        string
@@ -128,8 +146,8 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     </div>
   `;
 
-  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog', 'group-block'];
-  const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label'];
+  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog', 'group-block', 'group-policy'];
+  const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label', 'step-dialog'];
   const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected', 'cancelled', 'items', 'ready'];
   /** Tarjeta con su estado de flujo (propiedades de IswcKanbanCard). */
   type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; cancellation: Cancelacion | null; cancelados: EntradaCancelada[]; members: CardFlujo[]; estimates: Record<string, number>; ready: boolean; items: ItemComanda[]; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null, bloqueo?: string | null): void; setBloqueo(motivo: string | null): void; addCancelado(e: EntradaCancelada): void };
@@ -385,6 +403,8 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     #reloj = 0;
     #bitacora: EventoTablero[] = [];
     #recordado = new Map<string, number>();
+    /** Tarjetas con recordatorio: titilan ellas (nunca la columna ni el tablero). */
+    #recordatorio = new Set<HTMLElement>();
     /** Gancho del consumidor antes de cada cambio de etapa: devuelve false para cancelar o { note, files }. */
     beforeMove: ((a: AvanceKanban) => ResultadoAvance | Promise<ResultadoAvance>) | null = null;
     /** Bitácora de eventos (avances, alertas, rechazos, recordatorios). */
@@ -427,20 +447,48 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     /**
      * Por qué la tarjeta no puede avanzar (motivo vacío si puede). El grupo está completo cuando
      * todas sus tarjetas están en la misma etapa y todas están listas (sin ítems por terminar).
+     * Además, si la etapa siguiente exige el grupo entero (columna con `requires-group`), el motivo
+     * sale mientras falten tarjetas por llegar a la etapa previa.
      */
     canAdvance(card: HTMLElement): { ok: boolean; motivo: string } {
-      if (!this.#bloqueoActivo(card)) return { ok: true, motivo: '' };
       const c = card as CardFlujo;
       const motivos: string[] = [];
-      const pendientes = (c.items ?? []).filter((i) => !i.hecho).length;
-      if (!c.ready && pendientes) motivos.push(`Faltan ${pendientes} ítem${pendientes === 1 ? '' : 's'} por terminar`);
-      const etapa = this.stageOf(card.parentElement);
-      const otros = this.groupMembers(card).filter((m) => m !== card);
-      const atrasados = otros.filter((m) => this.stageOf(m.parentElement) !== etapa);
-      const noListos = otros.filter((m) => !(m as CardFlujo).ready);
-      if (atrasados.length) motivos.push(`${atrasados.length} del grupo van en otra etapa`);
-      if (noListos.length) motivos.push(`${noListos.length} del grupo no están listos`);
+      if (this.#bloqueoActivo(card)) {
+        const pendientes = (c.items ?? []).filter((i) => !i.hecho).length;
+        if (!c.ready && pendientes) motivos.push(`Faltan ${pendientes} ítem${pendientes === 1 ? '' : 's'} por terminar`);
+        const etapa = this.stageOf(card.parentElement);
+        const otros = this.groupMembers(card).filter((m) => m !== card);
+        const atrasados = otros.filter((m) => this.stageOf(m.parentElement) !== etapa);
+        const noListos = otros.filter((m) => !(m as CardFlujo).ready);
+        if (atrasados.length) motivos.push(`${atrasados.length} del grupo van en otra etapa`);
+        if (noListos.length) motivos.push(`${noListos.length} del grupo no están listos`);
+      }
+      motivos.push(...this.#motivoGrupoSiguiente(card));
       return { ok: motivos.length === 0, motivo: motivos.join(' · ') };
+    }
+    /**
+     * Política de grupo del tablero: `together` (el grupo avanza junto: la etapa que exige el grupo
+     * entero bloquea y la agrupa) o `individual` (cada tarjeta avanza sola, aunque la etapa lo pida).
+     */
+    get groupPolicy(): 'together' | 'individual' {
+      return this.getAttribute('group-policy') === 'individual' ? 'individual' : 'together';
+    }
+    /** El motivo por el que la tarjeta no puede pasar a la etapa siguiente si esa etapa exige el grupo entero. */
+    #motivoGrupoSiguiente(card: HTMLElement): string[] {
+      if (this.groupPolicy !== 'together') return [];
+      const etapa = this.stageOf(card.parentElement);
+      const sig = this.nextStage(etapa);
+      if (!sig) return [];
+      const destino = this.columnOf(sig);
+      if (!destino?.hasAttribute('requires-group')) return [];
+      const previa = this.stages[this.stages.indexOf(sig) - 1] ?? etapa;
+      const faltan = this.groupMembers(card).filter((m) => this.stageOf(m.parentElement) !== previa);
+      if (!faltan.length) return [];
+      return [`Faltan ${faltan.length} por pasar a «${this.stageName(previa)}»`];
+    }
+    /** El criterio del diálogo de un paso, declarado por la columna que lo recibe. */
+    #modoPaso(etapa: string): ModoPaso {
+      return this.columnOf(etapa)?.getAttribute('step-dialog') === 'evidence' ? 'evidence' : 'confirm';
     }
     /** El grupo de la tarjeta está completo (todas en su etapa y todas listas). */
     groupComplete(card: HTMLElement): boolean {
@@ -454,7 +502,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     /** El diálogo por defecto del avance (nota y adjuntos), para usarlo desde un beforeMove propio. */
     promptMove(a: AvanceKanban): Promise<ResultadoAvance> {
       const nombres = a.cards.map((c) => c.getAttribute('heading')).join(', ');
-      return dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(a.to), nombres + ' · de ' + this.stageName(a.from) + ' a ' + this.stageName(a.to));
+      return dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(a.to), nombres + ' · de ' + this.stageName(a.from) + ' a ' + this.stageName(a.to), this.#modoPaso(a.to));
     }
     /** Avanza una tarjeta (o el lote seleccionado de su columna) a la etapa siguiente. */
     async next(card: HTMLElement): Promise<boolean> {
@@ -477,7 +525,8 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       if (!lote.length) return false;
       const desde = this.stageOf(lote[0]!.parentElement);
       // Regla de grupo: entran todas juntas y solo si todas están listas en la etapa anterior.
-      if (destino.hasAttribute('requires-group')) {
+      // Con la política `individual` cada tarjeta avanza sola (la etapa no agrupa ni exige el grupo).
+      if (destino.hasAttribute('requires-group') && this.groupPolicy === 'together') {
         const previa = this.stages[this.stages.indexOf(etapa) - 1];
         const grupos = [...new Set(lote.map((c) => c.getAttribute('group')).filter(Boolean))] as string[];
         const completo: CardFlujo[] = [];
@@ -516,7 +565,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       if (this.beforeMove) res = await this.beforeMove({ cards: lote, from: desde, to: etapa, via });
       else if (this.hasAttribute('move-dialog')) {
         const nombres = lote.map((c) => c.getAttribute('heading')).join(', ');
-        res = await dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(etapa), nombres + ' · de ' + this.stageName(desde) + ' a ' + this.stageName(etapa));
+        res = await dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(etapa), nombres + ' · de ' + this.stageName(desde) + ' a ' + this.stageName(etapa), this.#modoPaso(etapa));
       }
       if (res === false) {
         // Cancelado: las tarjetas abiertas vuelven a ser solo miembros (su tiempo queda en la unidad).
@@ -537,7 +586,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
         destino.insertBefore(c, opts.before && opts.before.parentNode === destino ? opts.before : null);
       }
       let movidas: HTMLElement[] = lote;
-      if (destino.hasAttribute('requires-group')) movidas = this.#agrupar(lote, destino, etapa, nota);
+      if (destino.hasAttribute('requires-group') && this.groupPolicy === 'together') movidas = this.#agrupar(lote, destino, etapa, nota);
       else if (abiertas.length) this.clearHistory();
       else this.#registrar({ cards: lote, antes, despues: lote.map(posDe) });
       for (const col of this.#columnas) (col as HTMLElement & { refreshBadge?: () => void }).refreshBadge?.();
@@ -725,8 +774,10 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
         const estado = sinAlertas ? 'ok' : usado > t.budget ? 'over' : usado > t.budget * aviso ? 'warn' : 'ok';
         c.setTimer(usado, t.budget, estado);
         // Solo pulso (titila hacia el tono); sin aura de radar.
-        c.classList.toggle('iswc-fx-pulse', estado !== 'ok');
-        c.classList.toggle('iswc-fx-warning', estado === 'warn');
+        // La alerta es de la TARJETA: ni la columna ni el tablero titilan.
+        const enRecordatorio = this.#recordatorio.has(c);
+        c.classList.toggle('iswc-fx-pulse', estado !== 'ok' || enRecordatorio);
+        c.classList.toggle('iswc-fx-warning', estado === 'warn' || enRecordatorio);
         c.classList.toggle('iswc-fx-danger', estado === 'over');
         const marca = t as Tramo & { avisado?: string; repetido?: number };
         // overdue-repeat (s): mientras siga vencida, el aviso de retraso se repite cada tanto.
@@ -757,8 +808,9 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
           this.#recordado.set(etapa, ahora);
           this.#anotar('recordatorio', cards.length + ' en ' + this.stageName(etapa) + ' sin atender');
           emit(this, 'iswc-kanban-reminder', { stage: etapa, column: col, cards });
-          col.classList.add('iswc-fx-pulse', 'iswc-fx-warning');
-          setTimeout(() => col.classList.remove('iswc-fx-pulse', 'iswc-fx-warning'), 3300);
+          // El recordatorio titila las TARJETAS afectadas (nunca la columna ni el tablero).
+          for (const c of cards) this.#recordatorio.add(c);
+          setTimeout(() => { for (const c of cards) this.#recordatorio.delete(c); }, 3300);
         }
       }
       const rech = this.querySelectorAll(':scope > iswc-kanban-card[rejected]').length;
