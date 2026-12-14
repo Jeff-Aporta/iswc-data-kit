@@ -23,21 +23,21 @@ const CDN = {
   ui: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@${SHA.ui}/dist/cdn/js/components/iswu/`,
 };
 const MONOREPO = {
-  base: new URL('../../../is-webcomponents/dist/cdn/', location.href).href,
-  ui: new URL('../../../iswc-ui-kit/dist/cdn/js/components/iswu/', location.href).href,
+  base: new URL('../../../../is-webcomponents/dist/cdn/', location.href).href,
+  ui: new URL('../../../../iswc-ui-kit/dist/cdn/js/components/iswu/', location.href).href,
 };
 // El repo servido suelto no tiene el monorepo al lado: entonces el kit viene del CDN (SHA fijo).
 const hayMonorepo = local && await existe(MONOREPO.base + 'is-base.min.css');
 const RAIZ = { base: hayMonorepo ? MONOREPO.base : CDN.base, ui: hayMonorepo ? MONOREPO.ui : CDN.ui };
 // Los componentes propios, del dist de este repo (relativo: funciona servido suelto o en el monorepo).
-const RAIZ_DATOS = new URL('../../dist/cdn/js/components/', location.href).href;
+const RAIZ_DATOS = new URL('../../../dist/cdn/js/components/', location.href).href;
 const v = hayMonorepo ? '?v=' + Date.now() : '';
 const vDatos = local ? '?v=' + Date.now() : '';
 document.getElementById('hoja-base').href = RAIZ.base + 'is-base.min.css' + v;
 document.getElementById('hoja-paletas').href = RAIZ.base + 'palettes.min.css' + v;
 if (local) document.getElementById('hoja-demo').href = 'pedidos.css' + v;
-// Íconos locales (assets/iconify): sin red, la demo se ve igual.
-const iconosLocales = new URL('../../assets/iconify/', location.href).href;
+// Íconos locales (src/assets/iconify): sin red, la demo se ve igual.
+const iconosLocales = new URL('../../../src/assets/iconify/', location.href).href;
 if (await existe(iconosLocales + 'mdi/plus.svg')) document.documentElement.dataset.icons = iconosLocales;
 await import(RAIZ.base + 'media/icon.min.mjs' + v);
 const { notificar, pedirPermisoNotificaciones, permisoNotificaciones } = await import(RAIZ.base + 'core/notificar.min.mjs' + v);
