@@ -222,7 +222,13 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
     const rango = crearNodo('iswc-date-range-picker', { class: 'rango', name: 'rango' });
     rango.setAttribute('aria-label', this.t('reportFiltersRango'));
     rango.addEventListener('iswc-change', this.#alRango);
-    const popover = crearNodo('iswc-popover', { class: 'rango-popover', for: 'rango-disparador', placement: 'bottom-start', flip: true, shift: true });
+    // El calendario se ve de UN mes en pantallas estrechas (a 390 px el de dos meses no cabe bajo el
+    // campo) y de dos en las anchas: el alto lo toma el propio calendario, aqui solo se le pide el alto.
+    const mesesVisibles = window.innerWidth <= 480 ? 1 : 2;
+    rango.style.setProperty('--iswc-date-range-picker-height', `calc(var(--iswc-month-h, 19.5em) * ${mesesVisibles})`);
+    // El calendario abre DEBAJO del campo: con el volteo del popover se iba a la derecha (el volteo elige
+    // el lado con mas hueco y ahi el alto es toda la ventana) y a 390 px se estrujaba.
+    const popover = crearNodo('iswc-popover', { class: 'rango-popover', for: 'rango-disparador', placement: 'bottom-start', flip: 'false', shift: true });
     popover.appendChild(rango);
     this.#controles.rango = rango;
     this.#controles.rangoDisparador = disparador;
