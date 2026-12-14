@@ -15,7 +15,7 @@ view/editores/
 └── README.md           ← alcance y contrato (este archivo)
 
 src/js/components/iswd/editores/ ← <tag>.ts + .scss + .md + .json del editor
-demo/editores/index.html        ← el playground de la vista (el editor, con su ejemplo)
+view/demo/editores/index.html        ← el playground de la vista (el editor, con su ejemplo)
 ```
 
 | Dentro | Fuera |
@@ -27,7 +27,7 @@ demo/editores/index.html        ← el playground de la vista (el editor, con su
   publica en `dist/cdn/js/components/iswd/editores/`.
 - **Contrato**: el editor monta el diagrama que edita (`iswd-er-diagram`), así que recibe el mismo
   `payload` que él y devuelve los cambios por eventos.
-- **Galería**: el editor tiene su ficha y su línea en `demo/manifest.json`.
+- **Galería**: el editor tiene su ficha y su línea en `view/demo/manifest.json`.
 - **Pruebas**: el contrato de la estructura (vistas y playground), en `agents/tests/vistas/vistas-y-demo.test.ts`; el
   comportamiento del ER, en `agents/tests/diagramas/`.
 

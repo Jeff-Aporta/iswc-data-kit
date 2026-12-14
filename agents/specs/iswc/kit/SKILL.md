@@ -109,7 +109,7 @@ cualquier app, tiene su demo con playground en la galería de esa app (y en la d
 **La demo de las apps la arma el kit.** La demo de referencia es la del kit (`index.html`); toda app
 ISWC forma la suya **exactamente igual**: el shell `<iswc-doc-demo>`, la galería compartida
 (`montarGaleria` / `montarDemoCompartida`, publicadas en `dist/cdn/preview/`) y el playground
-`iswc-preview/v1`. **Solo cambia el catálogo** de la app (`demo/manifest.json`). Nada de nav,
+`iswc-preview/v1`. **Solo cambia el catálogo** de la app (`view/demo/manifest.json`). Nada de nav,
 layout o playground reimplementados: el guardián `W-DEMO-01..04` lo comprueba
 (`src/vendor-distributions/shared/tools/demo-compartida.ts`). Detalle:
 [[17-demo-compartida|17-demo-compartida.md]].
@@ -370,7 +370,7 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 
 Regla previa: toda estructura de UI es un componente (ver **Regla de reuso**). Componente nuevo
 = `.ts` + `.scss` + `.md` + `.json` (`iswc-preview/v1` con playground `controls`) + entrada en
-`src/manifest.ts` (kit) o en `kit-tags.ts` + `demo/manifest.json` (app). Si nace en una app
+`src/manifest.ts` (kit) o en `kit-tags.ts` + `view/demo/manifest.json` (app). Si nace en una app
 y es general, lleva el marcador `reuso` para subirlo al kit.
 
 Esta skill cubre cómo **consumir** el kit desde apps externas. Si lo que

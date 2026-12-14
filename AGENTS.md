@@ -163,7 +163,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 ## Excepciones
 
-- `agents/scripts/` no se mueve: agents/scripts/ es el pipeline del producto (build, gate y vendor): lo invocan las tareas de deno.json y usa rutas relativas a src/, assets/ y view/. No se mueve.
+- `agents/scripts/` no se mueve: agents/scripts/ es el pipeline del producto (build, gate y vendor): lo invocan las tareas de deno.json y usa rutas relativas a src/, src/assets/ y view/. No se mueve.
 
 ## Antes de tocar código
 
@@ -179,7 +179,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 ```bash
 deno install                 # dependencias (npm: por deno.json; sin package.json)
-deno task icons              # íconos usados (+ extra de dl.js) → assets/iconify/<set>/<n>.svg (va dentro de build)
+deno task icons              # íconos usados (+ extra de dl.js) → src/assets/iconify/<set>/<n>.svg (va dentro de build)
 deno task build              # icons + src/ + view/ → dist/cdn/ (SCSS, ?v=<hash>, registrador, plugin.json)
 deno task dev                # build en vigilancia
 deno task serve              # http://127.0.0.1:4300/
@@ -196,13 +196,13 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 2. UI con el kit (`iswc-*`): no reinventar botones, campos, diálogos, tablas, toasts, iconos ni formatos.
 3. Colores solo por tokens `--iswc-*`; estilos en `.scss` hermano del componente.
 4. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado UNA vez en `src/js/kit-tags.ts` y en
-   `demo/manifest.json`.
+   `view/demo/manifest.json`.
 5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
 6. Pines fijos: un SHA de 40 hex del kit en toda la LIB; tools vendorizadas al mismo SHA. Nunca `@main`.
 7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
 8. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
-9. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `assets/` (no se piden a mano a la
-   API). Un id armado en ejecución va en `extra` de `assets/dl.js`. Detalle: `10-iconos.md` del estándar.
+9. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `src/assets/` (no se piden a mano a la
+   API). Un id armado en ejecución va en `extra` de `src/assets/dl.js`. Detalle: `10-iconos.md` del estándar.
 10. Hecho = `deno task test:all` en verde.
 11. Estructura: lo de los agentes vive bajo `agents/` (`specs/`, `runbooks/`, `skills/`, `agents/scripts/`); este
     `AGENTS.md` es el índice maestro y no deja ningún `.md` huérfano. También `agents/scripts/` y `agents/tests/` van en `agents/`.
@@ -212,28 +212,24 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 ```
 iswc-datos/
 ├── index.html                  ← redirección al playground (conserva `?s=` y el ancla)
-├── deno.json · tsconfig.json   ← `iswc.host`: dónde se publica la LIB
-├── assets/                     ← dl.js (rutas) · iconify/<set>/<n>.svg
+├── deno.json · tsconfig.json   ← `iswc.host`: dónde se publica
 ├── src/
 │   ├── js/
 │   │   ├── iswc.ts             ← pin canónico del kit
 │   │   ├── kit-tags.ts         ← REGISTRO ÚNICO de tags (kit, app, vistas) + RUTAS
 │   │   ├── boot.ts             ← tema antes del primer pintado (script plano)
-│   │   ├── base/               ← component.ts, zod.ts, props-registro.ts
+│   │   ├── base/               ← componente.ts, zod.ts, props-registro.ts
 │   │   ├── consts/schemas/     ← *.schemas.ts (Zod; los tipos salen de aquí)
 │   │   └── components/iswdt/   ← componentes del plugin (por dominio)
+│   ├── assets/                 ← dl.js (rutas) · iconify/<set>/<n>.svg
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build (construirApp con `plugin`)
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
-├── demo/                       ← EL PLAYGROUND: index.html (galería + vistas) y manifest.json (catálogo)
 ├── view/                       ← SOLO vistas (cada carpeta, un index.html): panel, vistas, editores, estudio, transfer
-├── agents/scripts/{build,gate,vendor}/ ← pipeline del producto (build, gate, vendor): NO se mueve
+│   └── demo/                   ← EL PLAYGROUND: index.html (galería + vistas) y manifest.json (catálogo)
+├── agents/scripts/{build,gate,vendor}/
 ├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
-├── agents/                     ← material de los agentes
-│   ├── specs/                  ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
-│   ├── runbooks/               ← los encargos repetibles (el CÓMO)
-│   └── agents/scripts/                ← las herramientas
-├── docs/                       ← documentación: README.md (índice) + index.html (visor) + 010-General/
+├── agents/specs/               ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
 └── dist/cdn/                   ← artefactos del build (se versionan: es lo que se sirve)
 ```
 
@@ -277,7 +273,7 @@ iswc-datos/
 | [agents/specs/foundation/_BRIEF.md](agents/specs/foundation/_BRIEF.md) | Objetivo: specs AUTOSUFICIENTES. Si `src/` y `view/` se borran, agentes HOW «ciegos» deben poder reconstruir la app SOLO con estas specs (con patrones nuevos si quieren), cumpliendo todo lo exigido… |
 | [agents/specs/iswc/README.md](agents/specs/iswc/README.md) | Copias sembradas por `create-iswc-app` desde el kit (`iswc-base/skills/iswc-foundation`). Son el estándar común de TODAS las apps ISWC: si una regla cambia, cambia en el kit y se vuelve a sembrar. |
 | [agents/specs/iswc/actualizar-pin.md](agents/specs/iswc/actualizar-pin.md) | Los pines son **fijos**: un único SHA de 40 hex ya publicado, igual en todo HTML/TS. Nunca `@main`, `@latest`, SHA corto, GitHub Pages ni ramas en raw. El kit no escribe en la app: la app se actual… |
-| [agents/specs/iswc/demo-componente.md](agents/specs/iswc/demo-componente.md) | La galería (`demo/index.html`) es la **compartida del kit** (el shell `<iswc-doc-demo>` + la galería del kit): la app no pinta nav, ni layout, ni playground. Solo aporta su catálogo (`view/dem… |
+| [agents/specs/iswc/demo-componente.md](agents/specs/iswc/demo-componente.md) | La galería (`view/demo/index.html`) es la **compartida del kit** (el shell `<iswc-doc-demo>` + la galería del kit): la app no pinta nav, ni layout, ni playground. Solo aporta su catálogo (`view/dem… |
 | [agents/specs/iswc/nueva-vista.md](agents/specs/iswc/nueva-vista.md) | Referencia viva: `view/hola/`. Cada vista es un mini-proyecto autocontenido. |
 | [agents/specs/iswc/nuevo-componente.md](agents/specs/iswc/nuevo-componente.md) | Referencia viva: `<iswdt-hola>` (`view/hola/components/`). Copia su forma. |
 | [agents/specs/iswc/kit/PROMPT.md](agents/specs/iswc/kit/PROMPT.md) | title: ISWC (Instrucciones para LLM) tags: [iswc-base, skills] aliases: [PROMPT, prompt] |

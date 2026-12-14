@@ -55,7 +55,7 @@ prueba **se salta con aviso** (nunca es un rojo de código).
   datos que entren de fuera se validan con Zod en `src/js/components/iswdt/data/schemas/<comp>.schemas.ts`.
 - **Un componente NUEVO**: los cuatro archivos van en `src/js/components/iswdt/data/` (`<comp>.ts`,
   `<comp>.scss`, `<comp>.md`, `<comp>.json`), sus tipos en `schemas/<comp>.schemas.ts`, y se registra
-  **una sola vez** en `src/js/kit-tags.ts` (`APP_TAGS` + `RUTAS`) y en `demo/manifest.json`.
+  **una sola vez** en `src/js/kit-tags.ts` (`APP_TAGS` + `RUTAS`) y en `view/demo/manifest.json`.
 - **Por que**: una sola implementacion (nada de copias ni de alias legacy).
 - **Verificacion**: `deno check src/js/components/iswdt/data/<comp>.ts` en verde; la API nueva queda en el
   `.md` (tabla de atributos, eventos y parts) y en el `.json` (preview `iswc-preview/v1`).
@@ -86,7 +86,7 @@ como un rojo raro, no como un error de tipos.
 ### Paso 2 - Los cuatro archivos y el registro
 
 - **Que**: `.ts` (el codigo), `.scss` (los estilos con tokens `--iswc-*` y medidas en `em`), `.md` (la ficha)
-  y `.json` (el preview). El tag ya esta en `src/js/kit-tags.ts` y en `demo/manifest.json`: **no se vuelve a
+  y `.json` (el preview). El tag ya esta en `src/js/kit-tags.ts` y en `view/demo/manifest.json`: **no se vuelve a
   registrar** (una vez, en un solo sitio).
 - **Verificacion**: `deno task build` (el `.json` se copia al `dist/cdn/` y el `.md` no queda huerfano: lo
   comprueba el indice de `AGENTS.md`).
@@ -188,7 +188,7 @@ Se engancha dentro de la fabrica de instancias, antes de insertarlas en el DOM.
   `git stash` + correr la prueba + `git stash pop` (ver `agents/runbooks/gate-verde-iswc.md`).
 - **Verificacion**: el gate en verde; el commit sin `Co-Authored-By:`; `git push origin HEAD:main` (si el push
   choca: `git fetch` + rebase + repetir).
-- **Si falla**: si el rebase choca en ficheros **generados** (`dist/`, `demo/*.html`), no se resuelven a mano:
+- **Si falla**: si el rebase choca en ficheros **generados** (`dist/`, `view/demo/*.html`), no se resuelven a mano:
   se hace el commit del codigo **sin** los generados, se rebasea, se reconstruye (`deno task build`) y se
   committea el `dist` aparte («build(dist): el dist al dia»).
 

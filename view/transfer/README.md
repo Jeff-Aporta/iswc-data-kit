@@ -26,13 +26,13 @@ con un item bloqueado, la variante sin chrome y el traspaso entre locales) y el 
 componente.
 
 **Fuera de la vista**: el componente (vive en `src/js/components/iswdt/data/transfer.ts`), la galeria
-compartida (`demo/`) y el nucleo del kit.
+compartida (`view/demo/`) y el nucleo del kit.
 
 ## Estructura
 
 ```
 view/transfer/index.html          ← la pagina de prueba (aislada)
-demo/transfer/index.html           ← su playground en la galeria
+view/demo/transfer/index.html           ← su playground en la galeria
 src/js/components/iswdt/data/      ← el componente (`transfer.ts` + `transfer.scss` + `transfer.md` + `transfer.json`)
 ```
 
@@ -62,9 +62,9 @@ deno task test:all       # el gate entero
 ```
 
 Para verla en el navegador: `deno task serve` y abrir
-`http://127.0.0.1:4300/view/transfer/index.html` (y `.../demo/transfer/index.html`).
+`http://127.0.0.1:4300/view/transfer/index.html` (y `.../view/demo/transfer/index.html`).
 
 ## Registro
 
 La vista esta en `src/js/kit-tags.ts` (`VIEW_TAGS.transfer`) y sus paginas en `src/utils/build.ts`
-(`opts.html`). El componente tiene su demo en la galeria compartida (`demo/manifest.json`).
+(`opts.html`). El componente tiene su demo en la galeria compartida (`view/demo/manifest.json`).

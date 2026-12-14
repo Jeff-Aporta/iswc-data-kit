@@ -14,7 +14,7 @@ view/estudio/
 ├── index.html          ← esta página: el índice de la vista (qué hay y cómo se abre)
 └── README.md           ← alcance y contrato (este archivo)
 
-demo/estudio/                 ← el playground del estudio
+view/demo/estudio/                 ← el playground del estudio
 ├── index.html                ← la vista aislada del estudio (los diagramas, con su ejemplo)
 ├── view.html                 ← el VISOR: abre el diagrama y no lo deja editar
 └── edit.html                 ← el EDITOR: abre el diagrama, edita el JSON en vivo y lo comparte
@@ -27,7 +27,7 @@ src/js/components/iswd/estudio/       ← doc y ficha `iswc-preview/v1` de las p
 | --- | --- |
 | Abrir un diagrama por enlace (`?kind=` y `json=` en base64url) | El dibujo de los diagramas: es de la vista `vistas` |
 | El modo visor y el modo editor | La edición del ER: es del editor `iswd-er-editor` (vista `editores`) |
-| Compartir el diagrama por enlace | El catálogo de componentes: es la galería (`demo/`) |
+| Compartir el diagrama por enlace | El catálogo de componentes: es la galería (`view/demo/`) |
 
 - **Shell**: no hay shell propio; las dos páginas montan `bootDiagramStudio('view'|'edit')` de
   `src/js/diagrams/utils/diagram-studio.ts`.

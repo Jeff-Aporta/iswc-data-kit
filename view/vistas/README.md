@@ -15,7 +15,7 @@ view/vistas/
 └── README.md           ← alcance y contrato (este archivo)
 
 src/js/components/iswd/vistas/   ← <tag>.ts + .scss + .md + .json de cada diagrama (18 en total)
-demo/vistas/index.html           ← el playground de la vista (cada diagrama, con su ejemplo)
+view/demo/vistas/index.html           ← el playground de la vista (cada diagrama, con su ejemplo)
 ```
 
 | Dentro | Fuera |
@@ -29,7 +29,7 @@ demo/vistas/index.html           ← el playground de la vista (cada diagrama, c
 - **Contrato**: cada componente recibe el diagrama como `payload` (prop o JSON en el light DOM) y lo
   valida contra su esquema Zod (`src/js/consts/schemas/`). Un diagrama que no valida avisa por consola y
   no se pinta.
-- **Galería**: cada componente tiene su ficha y su línea en `demo/manifest.json`.
+- **Galería**: cada componente tiene su ficha y su línea en `view/demo/manifest.json`.
 - **Pruebas**: el contrato de la estructura (vistas y playground), en `agents/tests/vistas/vistas-y-demo.test.ts`; el
   comportamiento de cada diagrama, en `agents/tests/diagramas/`.
 
