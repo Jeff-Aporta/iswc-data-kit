@@ -143,10 +143,12 @@ export default definirPruebas([
           expect('la tarjeta esta bloqueada', antes.motivo?.ok === false, `motivo: ${JSON.stringify(antes.motivo)}`);
           expect('el aviso dice que faltan items', (antes.entradas.bloqueo ?? '').includes('ítems'), `aviso: ${antes.entradas.bloqueo}`);
           expect('el boton de siguiente esta deshabilitado', antes.entradas.disabled === true, 'el boton deberia estar deshabilitado');
-          // Se pulsa «siguiente»: la tarjeta no puede cambiar de etapa.
+          // Se pide avanzar («siguiente»): la tarjeta no puede cambiar de etapa. El botón está DESHABILITADO
+          // (una tarjeta bloqueada no deja pulsar), y un botón deshabilitado no despacha clic: lo que llega al
+          // tablero es la petición que emite la tarjeta (`iswc-kanban-next-request`).
           await page.evaluate(() => {
             const card = [...document.querySelectorAll<HTMLElement>('iswc-kanban-card')].find((c) => c.getAttribute('heading') === 'Entradas');
-            (card?.shadowRoot?.querySelector('.siguiente') as HTMLElement | null)?.click();
+            card?.dispatchEvent(new CustomEvent('iswc-kanban-next-request', { detail: { card }, bubbles: true, composed: true }));
           });
           await page.waitForTimeout(600);
           const despues = await page.evaluate(ESTADO) as ReturnType<typeof ESTADO>;
