@@ -92,9 +92,26 @@ export function crearCabecera(h: GridHost, motor: Motor, zona: { grupos: HTMLEle
     zona.grupos.innerHTML = grupos;
     const celdas = (l: ColPos[]): string => l.map((c) => celdaCabecera(h, c, a)).join('');
     zona.fila.innerHTML = seccion('izq', d.anchoIzq, celdaTodo() + celdas(d.izq)) + seccion('centro', d.anchoCentro, celdas(d.centro)) + seccion('der', d.anchoDer, celdas(d.der));
-    // Sin role="row": las celdas cuelgan de secciones con role="presentation", asi
-    // que la fila no tendria celdas propias (aria-required-children).
-    zona.fila.removeAttribute('role');
+    // La fila de cabecera solo es `role="row"` si tiene celdas: una fila vacia rompe
+    // aria-required-children. Sin columnas, el grid entero se queda sin rol de grid
+    // (un grid sin filas tambien lo rompe) y sus zonas sin rol de rowgroup.
+    const celdasPintadas = zona.fila.querySelectorAll('[role="columnheader"]').length;
+    const viewport = zona.fila.closest('.mim-dg__viewport');
+    if (celdasPintadas > 0) {
+      zona.fila.setAttribute('role', 'row');
+      zona.fila.setAttribute('aria-rowindex', '1');
+      zona.fila.hidden = false;
+      viewport?.setAttribute('role', 'grid');
+    } else {
+      zona.fila.removeAttribute('role');
+      zona.fila.removeAttribute('aria-rowindex');
+      zona.fila.hidden = true;
+      viewport?.removeAttribute('role');
+    }
+    viewport?.querySelectorAll('[data-rowgroup]').forEach((z) => {
+      if (celdasPintadas > 0) z.setAttribute('role', 'rowgroup');
+      else z.removeAttribute('role');
+    });
   }
 
   function alClic(e: Event): void {

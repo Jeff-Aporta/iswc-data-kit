@@ -144,18 +144,18 @@ TEMPLATE.innerHTML = /* html */ `
 
     <div class="mim-dg__main" part="main">
       <div class="mim-dg__viewport" part="viewport" role="grid" tabindex="0">
-        <div class="mim-dg__head-zone" part="header-zone" role="rowgroup">
+        <div class="mim-dg__head-zone" part="header-zone" role="rowgroup" data-rowgroup>
           <div class="mim-dg__group-header" part="group-header"></div>
-          <div class="mim-dg__header-row" part="header" aria-rowindex="1"></div>
+          <div class="mim-dg__header-row" part="header" role="row" aria-rowindex="1"></div>
           <div class="mim-dg__zona-cabecera"></div>
-          <div class="mim-dg__pinned-top" part="pinned-top" role="rowgroup"></div>
+          <div class="mim-dg__pinned-top" part="pinned-top" role="rowgroup" data-rowgroup></div>
         </div>
-        <div class="mim-dg__body" part="body" role="rowgroup">
+        <div class="mim-dg__body" part="body" role="rowgroup" data-rowgroup>
           <div class="mim-dg__capa" data-capa="rango"></div>
           <div class="mim-dg__capa" data-capa="arrastre"></div>
           <div class="mim-dg__capa" data-capa="edicion"></div>
         </div>
-        <div class="mim-dg__pinned-bottom" part="pinned-bottom" role="rowgroup"></div>
+        <div class="mim-dg__pinned-bottom" part="pinned-bottom" role="rowgroup" data-rowgroup></div>
       </div>
       <aside class="mim-dg__sidebar" part="sidebar" hidden></aside>
       <span class="mim-dg__sonda" aria-hidden="true"></span>
