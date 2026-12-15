@@ -107,7 +107,7 @@ class IswcPermissionMatrix extends IswcReactive {
     return html`<div class="base" part="base">
       <h3 class="title" part="title">${title}</h3>
       ${this.editable ? '' : html`<p class="readonly" part="readonly">${this.t('permissionMatrixReadOnly')}</p>`}
-      <div class="scroll" part="scroll">
+      <div class="scroll" tabindex="0" part="scroll">
         <table class="matrix" part="matrix">
           <caption class="sr">${title}</caption>
           <thead>

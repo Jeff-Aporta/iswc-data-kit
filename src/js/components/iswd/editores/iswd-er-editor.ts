@@ -110,8 +110,8 @@ const EDITOR_TEMPLATE = `
         <p class="hint">Rueda: desplazar · <kbd>Ctrl</kbd>+rueda: zoom · Arrastre: mover</p>
       </div>
     </div>
-    <div slot="end" class="pane-side">
-      <aside class="panel" data-panel aria-label="Panel de propiedades del diagrama ER">
+    <div slot="end" class="pane-side" tabindex="0">
+      <aside class="panel" data-panel tabindex="0" aria-label="Panel de propiedades del diagrama ER">
         <h3 class="panel__head"><iswc-icon icon="mdi:tune-variant" aria-hidden="true"></iswc-icon>Propiedades</h3>
         <div class="selection-info" data-selection-info>Vacía</div>
         <fieldset data-attrs hidden>

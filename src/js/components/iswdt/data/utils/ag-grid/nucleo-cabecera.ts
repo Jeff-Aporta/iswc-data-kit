@@ -92,6 +92,9 @@ export function crearCabecera(h: GridHost, motor: Motor, zona: { grupos: HTMLEle
     zona.grupos.innerHTML = grupos;
     const celdas = (l: ColPos[]): string => l.map((c) => celdaCabecera(h, c, a)).join('');
     zona.fila.innerHTML = seccion('izq', d.anchoIzq, celdaTodo() + celdas(d.izq)) + seccion('centro', d.anchoCentro, celdas(d.centro)) + seccion('der', d.anchoDer, celdas(d.der));
+    // role="row" solo con celdas dentro: vacia viola aria-required-children.
+    if (zona.fila.childElementCount > 0) zona.fila.setAttribute('role', 'row');
+    else zona.fila.removeAttribute('role');
   }
 
   function alClic(e: Event): void {

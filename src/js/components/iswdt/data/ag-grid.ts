@@ -146,7 +146,7 @@ TEMPLATE.innerHTML = /* html */ `
       <div class="mim-dg__viewport" part="viewport" role="grid" tabindex="0">
         <div class="mim-dg__head-zone" part="header-zone" role="rowgroup">
           <div class="mim-dg__group-header" part="group-header"></div>
-          <div class="mim-dg__header-row" part="header" role="row" aria-rowindex="1"></div>
+          <div class="mim-dg__header-row" part="header" aria-rowindex="1"></div>
           <div class="mim-dg__zona-cabecera"></div>
           <div class="mim-dg__pinned-top" part="pinned-top" role="rowgroup"></div>
         </div>
