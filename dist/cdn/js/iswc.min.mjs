@@ -1,1 +1,1 @@
-var e="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@af81a0a05476113a932b1c8c7e222eee450c055e/dist/cdn/core/loader.min.mjs";export{e as ISWC_LOADER_HREF};
+var e="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@d56a76e93a23eb5c467b321a053d2369ea933b1d/dist/cdn/core/loader.min.mjs";export{e as ISWC_LOADER_HREF};
