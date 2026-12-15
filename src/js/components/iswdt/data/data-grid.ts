@@ -184,8 +184,8 @@ function aEm(u: number): string {
       <div class="viewport" part="viewport" role="grid" tabindex="-1">
         <div class="head" part="header" role="rowgroup">
           <div class="group-rows" part="column-groups" hidden role="none"></div>
-          <div class="head-row" part="header-row" role="row"></div>
-          <div class="filter-head" part="header-filters" hidden role="row"></div>
+          <div class="head-row" part="header-row"></div>
+          <div class="filter-head" part="header-filters" hidden></div>
         </div>
         <div class="pinned-top" part="pinned-top" role="rowgroup" hidden></div>
         <div class="pinned-top-flow" part="pinned-top-flow" role="rowgroup" hidden></div>
@@ -194,7 +194,7 @@ function aEm(u: number): string {
         </div>
         <div class="pinned-bottom-flow summary-flow" part="pinned-bottom-flow" role="rowgroup" hidden></div>
         <div class="pinned-bottom" part="pinned-bottom" role="rowgroup" hidden></div>
-        <div class="agg-row" part="aggregation-row" hidden role="row"></div>
+        <div class="agg-row" part="aggregation-row" hidden></div>
         <div class="summary-rows" part="summary-rows" hidden role="rowgroup"></div>
       </div>
 
@@ -1659,6 +1659,9 @@ function aEm(u: number): string {
         frag.appendChild(cell);
       });
       this.#headRow.replaceChildren(frag);
+      // role="row" solo con celdas dentro: vacia viola aria-required-children.
+      if (this.#headRow.childElementCount > 0) this.#headRow.setAttribute('role', 'row');
+      else this.#headRow.removeAttribute('role');
       this.#headRow.style.width = this.#rowWidth;
       this.#head.style.width = this.#rowWidth;
       if (!this.#filterHead.hidden) this.#renderHeaderFilters(cols);
@@ -1683,6 +1686,8 @@ function aEm(u: number): string {
         if (frag) frag.appendChild(cell);
       });
       if (frag) this.#filterHead.replaceChildren(frag);
+      if (this.#filterHead.childElementCount > 0) this.#filterHead.setAttribute('role', 'row');
+      else this.#filterHead.removeAttribute('role');
       this.#filterHead.style.width = this.#rowWidth;
     }
 
@@ -2102,6 +2107,8 @@ function aEm(u: number): string {
         frag.appendChild(cell);
       }
       this.#aggRow.replaceChildren(frag);
+      if (this.#aggRow.childElementCount > 0) this.#aggRow.setAttribute('role', 'row');
+      else this.#aggRow.removeAttribute('role');
       this.#aggRow.style.width = this.#rowWidth;
     }
 

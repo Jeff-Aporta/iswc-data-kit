@@ -113,7 +113,7 @@ formato(seleccion(), {negrita: verdadero})
             <iswc-input data-f="key" label="Atajo" placeholder="ctrl+shift+m" value="${N(n.shortcut??"")}"></iswc-input>
             <iswc-checkbox data-f="button"${n.button?" checked":""}>Bot\xF3n junto a las hojas</iswc-checkbox>
           </div>
-          <iswc-code class="mc-code" lang="python" line-numbers></iswc-code>
+          <iswc-code class="mc-code" data-language="python" line-numbers></iswc-code>
           <div class="dlg-row">
             <iswc-button data-act="run" color="brand"><iswc-icon icon="mdi:play"></iswc-icon>Ejecutar</iswc-button>
             <iswc-button data-act="save" variant="outlined">Guardar</iswc-button>

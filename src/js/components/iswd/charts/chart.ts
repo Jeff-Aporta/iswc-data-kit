@@ -449,6 +449,8 @@ class IswcChart extends withStyleAttrs(IswcElement) {
         if (hit.label) parts.push(String(hit.label));
         if (hit.value != null) parts.push(`valor ${hit.display ?? String(hit.value)}`);
         const aria = parts.join(': ');
+        // En SVG, aria-label solo es valido con un role propio: sin el, es aria-prohibited-attr.
+        hit.el.setAttribute('role', 'img');
         if (aria) hit.el.setAttribute('aria-label', aria);
         hit.el.setAttribute('tabindex', '0');
       }

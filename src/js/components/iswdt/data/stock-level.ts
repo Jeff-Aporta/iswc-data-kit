@@ -89,7 +89,7 @@ class IswcStockLevel extends PropsElement<StockLevelProps> {
     this.estado('bajo', estado === 'bajo');
     const textoEstado = this.#textoEstado(estado, cantidad);
     this.#root.querySelector<HTMLElement>('.estado')!.textContent = textoEstado;
-    this.#pintarBarra(cantidad, minimo, alerta, unidad, decimales);
+    this.#pintarBarra(etiqueta, cantidad, minimo, alerta, unidad, decimales);
     this.#pintarSlots(etiqueta, cantidad, minimo, alerta, unidad, decimales);
     if (etiqueta && !this.hasAttribute('aria-label')) {
       this.setAttribute('aria-label', etiqueta);
@@ -110,7 +110,7 @@ class IswcStockLevel extends PropsElement<StockLevelProps> {
   }
 
   /** La barra: el relleno según el nivel y las marcas del mínimo y del aviso. */
-  #pintarBarra(cantidad: number, minimo: number, alerta: number, unidad: string, decimales: number): void {
+  #pintarBarra(etiqueta: string, cantidad: number, minimo: number, alerta: number, unidad: string, decimales: number): void {
     const escala = Math.max(cantidad, minimo, alerta, 1);
     const barra = this.#root.querySelector<HTMLElement>('.barra')!;
     const relleno = this.#root.querySelector<HTMLElement>('.relleno')!;
@@ -119,6 +119,8 @@ class IswcStockLevel extends PropsElement<StockLevelProps> {
     barra.setAttribute('aria-valuemax', String(escala));
     barra.setAttribute('aria-valuenow', String(cantidad));
     barra.setAttribute('aria-valuetext', this.t('stockLevelValor', numero(cantidad, decimales), unidad, numero(minimo, decimales)));
+    // role=progressbar necesita nombre accesible propio (aria-label o aria-labelledby).
+    barra.setAttribute('aria-label', etiqueta || this.t('stockLevelEstadoOk'));
     const marcaMinimo = this.#root.querySelector<HTMLElement>('.marca-minimo')!;
     marcaMinimo.style.insetInlineStart = `${(minimo / escala) * 100}%`;
     marcaMinimo.hidden = minimo <= 0;

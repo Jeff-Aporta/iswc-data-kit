@@ -67,6 +67,8 @@ import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from ".
     #rawData: OrgNode[] = [];
     #payloadOverride: OrgPayload = null;
     #svg!: SVGSVGElement;
+    /** Los nodos cuelgan de este <g role="tree">: el <svg> solo lleva las aristas. */
+    #arbol!: SVGGElement;
     #rootEl!: HTMLElement;
     #tooltipEl!: HTMLElement;
     #nodeEls: Map<string, NodeEntry> = new Map();
@@ -79,12 +81,15 @@ import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from ".
       super();
       this.shadowRoot!.innerHTML = /* html */ `
         <div part="root" class="root">
-          <svg part="canvas" class="canvas" role="tree"></svg>
+          <svg part="canvas" class="canvas" role="presentation"></svg>
           <div part="tooltip" class="oc-tooltip dg-tooltip iswc-rich" hidden></div>
         </div>
       `;
       this.#rootEl = this.shadowRoot!.querySelector<HTMLElement>('.root')!;
       this.#svg = this.shadowRoot!.querySelector<SVGSVGElement>('.canvas')!;
+      this.#arbol = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      this.#arbol.setAttribute('role', 'tree');
+      this.#svg.appendChild(this.#arbol);
       this.#tooltipEl = this.shadowRoot!.querySelector<HTMLElement>('.oc-tooltip')!;
       this.#rootEl.addEventListener('click', this.#onClick);
       this.#rootEl.addEventListener('mousemove', this.#onMouseMove as EventListener);
@@ -308,7 +313,7 @@ import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from ".
         let entry = this.#nodeEls.get(id);
         if (!entry) {
           entry = this.#createNodeEl(id, nodeW, nodeH);
-          this.#svg.appendChild(entry.g);
+          this.#arbol.appendChild(entry.g);
           this.#nodeEls.set(id, entry);
           const anchor = this.#lastPos.get(this.#nodes.get(id)?.parent ?? '');
           const startTx = anchor ? anchor.x : tx;
@@ -341,7 +346,8 @@ import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from ".
     }
 
     #createNodeEl(id: string, nodeW: number, nodeH: number): NodeEntry {
-      const g = svgEl('g', { class: 'node', 'data-id': id }) as SVGGElement;
+      // role="tree" en el <svg>: cada nodo ha de ser un treeitem o el rol no cuadra.
+      const g = svgEl('g', { class: 'node', 'data-id': id, role: 'treeitem' }) as SVGGElement;
       const card = svgEl('foreignObject', { x: 0, y: 0, width: nodeW, height: nodeH }) as SVGForeignObjectElement;
       const wrap = document.createElement('div');
       wrap.className = 'card';
