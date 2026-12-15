@@ -7,9 +7,7 @@ export type AppTag = (typeof APP_TAGS)[number] | (typeof VIEW_TAGS)[keyof typeof
 export type Vista = keyof typeof VIEW_TAGS;
 
 /** El loader del kit expuesto en `globalThis`. */
-export interface IswcLoaderGlobal {
-  load(...tags: string[]): Promise<unknown>;
-}
+export type IswcLoaderGlobal = { load(...tags: string[]): Promise<unknown>; }
 
 declare global {
   // eslint-disable-next-line no-var

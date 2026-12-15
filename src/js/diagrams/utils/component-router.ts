@@ -324,21 +324,24 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
   const extraX: number[] = [];
   const extraY: number[] = [];
   for (const e of edges) {
-    if (e.fromSide === 'left' || e.fromSide === 'right') extraY.push(e.from.y); else extraX.push(e.from.x);
+    if (e.fromSide === 'left' || e.fromSide === 'right') extraY.push(e.from.y);
+    else extraX.push(e.from.x);
     // El O admite llegada por 3 lados: ambas líneas por su centro.
     extraX.push(e.to.x);
     extraY.push(e.to.y);
     // Cada puerto candidato se proyecta a la grilla: su línea existe, así el
     // riel sale perpendicular y los vértices quedan a 90°.
     for (const c of [...(e.fromCandidates ?? []), ...(e.toCandidates ?? [])]) {
-      if (c.side === 'left' || c.side === 'right') extraY.push(c.y); else extraX.push(c.x);
+      if (c.side === 'left' || c.side === 'right') extraY.push(c.y);
+      else extraX.push(c.x);
     }
   }
   // Rieles fijos: su línea existe en la grilla (así su ocupación cae exacta).
   for (const rail of world.fixedRails ?? []) {
     rail.slice(1).forEach((q, k) => {
       const p = rail[k]!;
-      if (p.y === q.y) extraY.push(p.y); else if (p.x === q.x) extraX.push(p.x);
+      if (p.y === q.y) extraY.push(p.y);
+      else if (p.x === q.x) extraX.push(p.x);
     });
   }
   const xs = gridLines(minX, maxX, step, extraX);
@@ -440,12 +443,14 @@ export function routeEdges(world: RouterWorld, edges: readonly RouterEdge[], opt
         }
         if (x >= p.x && x <= p.x + p.w) {
           for (const by of [p.y, p.y + p.h]) {
-            if (by <= y) dUp = Math.min(dUp, y - by); else dDown = Math.min(dDown, by - y);
+            if (by <= y) dUp = Math.min(dUp, y - by);
+            else dDown = Math.min(dDown, by - y);
           }
         }
         if (y >= p.y && y <= p.y + p.h) {
           for (const bx of [p.x, p.x + p.w]) {
-            if (bx <= x) dLeft = Math.min(dLeft, x - bx); else dRight = Math.min(dRight, bx - x);
+            if (bx <= x) dLeft = Math.min(dLeft, x - bx);
+            else dRight = Math.min(dRight, bx - x);
           }
         }
       }

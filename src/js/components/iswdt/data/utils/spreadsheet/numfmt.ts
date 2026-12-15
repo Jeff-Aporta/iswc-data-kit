@@ -121,8 +121,15 @@ function partsOf(body: string): { parts: Part[]; percent: number; scale: number;
         while (body[j] === ',') { scale++; j++; }
         i = j - 1;
       } else lit(',');
-    } else if (ch === '%') { percent++; lit('%'); } else if ((ch === 'E' || ch === 'e') && /[+-]/.test(body[i + 1] ?? '')) { parts.push({ k: 'exp', v: body[i + 1] ?? '' }); i++; } else if (ch === '/') parts.push({ k: 'slash' });
-    else lit(ch);
+    } else if (ch === '%') {
+      percent++;
+      lit('%');
+    } else if ((ch === 'E' || ch === 'e') && /[+-]/.test(body[i + 1] ?? '')) {
+      parts.push({ k: 'exp', v: body[i + 1] ?? '' });
+      i++;
+    } else if (ch === '/') {
+      parts.push({ k: 'slash' });
+    } else lit(ch);
   }
   return { parts, percent, scale, grouped };
 }
@@ -158,14 +165,20 @@ function fillInteger(digits: string, marks: string[], grouped: boolean): string[
 
 /** Fracción aproximada por continuas. */
 function fraction(x: number, maxDen: number): [number, number] {
-  let h0 = 0; let h1 = 1; let k0 = 1; let k1 = 0;
+  let h0 = 0;
+  let h1 = 1;
+  let k0 = 1;
+  let k1 = 0;
   let b = x;
   for (let i = 0; i < 32; i++) {
     const a = Math.floor(b);
     const k2 = a * k1 + k0;
     if (k2 > maxDen) break;
     const h2 = a * h1 + h0;
-    h0 = h1; h1 = h2; k0 = k1; k1 = k2;
+    h0 = h1;
+    h1 = h2;
+    k0 = k1;
+    k1 = k2;
     if (Math.abs(x - h1 / k1) < 1e-10) break;
     const rest = b - a;
     if (rest === 0) break;
@@ -258,15 +271,28 @@ function renderDate(n: number, body: string, locale: 'es' | 'en'): string {
       const j = body.indexOf('"', i + 1);
       tokens.push({ t: 'lit', v: body.slice(i + 1, j < 0 ? body.length : j) });
       i = (j < 0 ? body.length : j) + 1;
-    } else if (ch === '\\') { tokens.push({ t: 'lit', v: body[i + 1] ?? '' }); i += 2; } else if (ch === '_') { tokens.push({ t: 'lit', v: ' ' }); i += 2; } else if (ch === '*') i += 2;
-    else if (ch === '[') {
+    } else if (ch === '\\') {
+      tokens.push({ t: 'lit', v: body[i + 1] ?? '' });
+      i += 2;
+    } else if (ch === '_') {
+      tokens.push({ t: 'lit', v: ' ' });
+      i += 2;
+    } else if (ch === '*') {
+      i += 2;
+    } else if (ch === '[') {
       const j = body.indexOf(']', i);
       const inner = body.slice(i + 1, j).toLowerCase();
       const total = n * 24;
       const v = inner[0] === 'h' ? Math.floor(total) : inner[0] === 'm' ? Math.floor(total * 60) : Math.floor(total * 3600);
       tokens.push({ t: 'lit', v: String(v).padStart(inner.length, '0') });
       i = j + 1;
-    } else if (/^a\/p/i.test(body.slice(i, i + 3))) { tokens.push({ t: 'lit', v: p.hh < 12 ? 'a' : 'p' }); i += 3; } else if (/^am\/pm/i.test(body.slice(i, i + 5))) { tokens.push({ t: 'lit', v: p.hh < 12 ? 'a. m.' : 'p. m.' }); i += 5; } else if ('ymdhs'.includes(low)) {
+    } else if (/^a\/p/i.test(body.slice(i, i + 3))) {
+      tokens.push({ t: 'lit', v: p.hh < 12 ? 'a' : 'p' });
+      i += 3;
+    } else if (/^am\/pm/i.test(body.slice(i, i + 5))) {
+      tokens.push({ t: 'lit', v: p.hh < 12 ? 'a. m.' : 'p. m.' });
+      i += 5;
+    } else if ('ymdhs'.includes(low)) {
       let j = i;
       while (body[j]?.toLowerCase() === low) j++;
       tokens.push({ t: low, v: body.slice(i, j) });
@@ -275,7 +301,10 @@ function renderDate(n: number, body: string, locale: 'es' | 'en'): string {
       const z = /^\.0+/.exec(body.slice(i))![0];
       tokens.push({ t: 'lit', v: `.${String(p.ms).padStart(3, '0').slice(0, z.length - 1)}` });
       i += z.length;
-    } else { tokens.push({ t: 'lit', v: ch }); i++; }
+    } else {
+      tokens.push({ t: 'lit', v: ch });
+      i++;
+    }
   }
   let out = '';
   tokens.forEach((tok, x) => {

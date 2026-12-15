@@ -227,7 +227,11 @@ class IswcSpreadsheet extends IswcElement {
     const raw = this.getAttribute('value');
     let parsed: unknown = null;
     if (raw) {
-      try { parsed = JSON.parse(raw); } catch { parsed = null; }
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        parsed = null;
+      }
     }
     this.#endEdit(false);
     const doc = !Array.isArray(parsed) && parsed ? parseWorkbookDoc(parsed) : null;
@@ -2049,14 +2053,22 @@ class IswcSpreadsheet extends IswcElement {
         'text/html': new Blob([toHtml(this.#doc, this.#sheet, x)], { type: 'text/html' }),
       })]);
     } catch {
-      try { await navigator.clipboard.writeText(toTsv(this.#doc, this.#sheet, x)); } catch { /* el portapapeles interno sigue vivo */ }
+      try {
+        await navigator.clipboard.writeText(toTsv(this.#doc, this.#sheet, x));
+      } catch {
+        /* el portapapeles interno sigue vivo */
+      }
     }
   }
 
   async #clipboardPaste(): Promise<void> {
     if (this.#readOnly()) return;
     let text = '';
-    try { text = await navigator.clipboard.readText(); } catch { text = this.#clip?.text ?? ''; }
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      text = this.#clip?.text ?? '';
+    }
     this.#pasteText(text, '');
   }
 
@@ -2477,11 +2489,20 @@ class IswcSpreadsheet extends IswcElement {
     if (!['undo', 'redo'].includes(cmd)) this.#lastCmd = [cmd, arg];
     const h = this.#host;
     switch (cmd) {
-      case 'undo': doc.undo(); this.#clampSelection(); this.#renderAll(); break;
-      case 'redo': doc.redo(); this.#clampSelection(); this.#renderAll(); break;
-      case 'copy': void this.#clipboardCopy(false); break;
-      case 'cut': void this.#clipboardCopy(true); break;
-      case 'paste': void this.#clipboardPaste(); break;
+      case 'undo': doc.undo();
+      this.#clampSelection();
+      this.#renderAll();
+      break;
+      case 'redo': doc.redo();
+      this.#clampSelection();
+      this.#renderAll();
+      break;
+      case 'copy': void this.#clipboardCopy(false);
+      break;
+      case 'cut': void this.#clipboardCopy(true);
+      break;
+      case 'paste': void this.#clipboardPaste();
+      break;
       case 'paste-special': {
         const clip = this.#clip;
         if (!clip) { this.#flash('Copia celdas de esta hoja primero'); break; }
@@ -2494,15 +2515,25 @@ class IswcSpreadsheet extends IswcElement {
         this.#syncRibbon();
         break;
       }
-      case 'font': this.#style({ font: arg === 'Calibri' ? undefined : arg }, { fuente: arg ?? '' }); break;
-      case 'size': this.#style({ size: Number(arg) === 11 ? undefined : Number(arg) }, { tamano: Number(arg) }); this.#autofitRow(this.#rowsOf()); break;
-      case 'bold': this.#toggle('bold', 'negrita'); break;
-      case 'italic': this.#toggle('italic', 'cursiva'); break;
-      case 'underline': this.#toggle('underline', 'subrayado'); break;
-      case 'strike': this.#toggle('strike', 'tachado'); break;
-      case 'wrap': this.#toggle('wrap', 'ajustar'); break;
-      case 'bg': this.#style({ bg: arg || undefined }, { relleno: arg ?? '' }); break;
-      case 'color': this.#style({ color: arg || undefined }, { color: arg ?? '' }); break;
+      case 'font': this.#style({ font: arg === 'Calibri' ? undefined : arg }, { fuente: arg ?? '' });
+      break;
+      case 'size': this.#style({ size: Number(arg) === 11 ? undefined : Number(arg) }, { tamano: Number(arg) });
+      this.#autofitRow(this.#rowsOf());
+      break;
+      case 'bold': this.#toggle('bold', 'negrita');
+      break;
+      case 'italic': this.#toggle('italic', 'cursiva');
+      break;
+      case 'underline': this.#toggle('underline', 'subrayado');
+      break;
+      case 'strike': this.#toggle('strike', 'tachado');
+      break;
+      case 'wrap': this.#toggle('wrap', 'ajustar');
+      break;
+      case 'bg': this.#style({ bg: arg || undefined }, { relleno: arg ?? '' });
+      break;
+      case 'color': this.#style({ color: arg || undefined }, { color: arg ?? '' });
+      break;
       case 'align-left': case 'align-center': case 'align-right': {
         const v = cmd.slice(6) as 'left';
         const cur = doc.styleAt(sheet, this.#sel.r, this.#sel.c).align;
@@ -2514,13 +2545,24 @@ class IswcSpreadsheet extends IswcElement {
         this.#style({ valign: v }, { vertical: v });
         break;
       }
-      case 'border': doc.setBorders(sheet, this.#rect, arg ?? 'all'); this.#rec.record('bordes', range, arg ?? 'all'); break;
-      case 'border-outer': doc.setBorders(sheet, this.#rect, 'outer'); break;
-      case 'border-none': doc.setBorders(sheet, this.#rect, 'none'); break;
-      case 'border-thick': doc.setBorders(sheet, this.#rect, 'outer', { style: 'thick' }); this.#rec.record('bordes', range, 'outer', 'thick'); break;
-      case 'border-double': doc.setBorders(sheet, this.#rect, 'bottom', { style: 'double' }); this.#rec.record('bordes', range, 'bottom', 'double'); break;
-      case 'merge': doc.merge(sheet, this.#rect); this.#rec.record('combinar', range); break;
-      case 'merge-across': doc.merge(sheet, this.#rect, true); break;
+      case 'border': doc.setBorders(sheet, this.#rect, arg ?? 'all');
+      this.#rec.record('bordes', range, arg ?? 'all');
+      break;
+      case 'border-outer': doc.setBorders(sheet, this.#rect, 'outer');
+      break;
+      case 'border-none': doc.setBorders(sheet, this.#rect, 'none');
+      break;
+      case 'border-thick': doc.setBorders(sheet, this.#rect, 'outer', { style: 'thick' });
+      this.#rec.record('bordes', range, 'outer', 'thick');
+      break;
+      case 'border-double': doc.setBorders(sheet, this.#rect, 'bottom', { style: 'double' });
+      this.#rec.record('bordes', range, 'bottom', 'double');
+      break;
+      case 'merge': doc.merge(sheet, this.#rect);
+      this.#rec.record('combinar', range);
+      break;
+      case 'merge-across': doc.merge(sheet, this.#rect, true);
+      break;
       case 'merge-center':
         doc.transact('Combinar y centrar', () => {
           doc.merge(sheet, this.#rect);
@@ -2529,49 +2571,79 @@ class IswcSpreadsheet extends IswcElement {
         this.#rec.record('combinar', range);
         this.#rec.record('formato', range, { alineacion: 'centro' });
         break;
-      case 'unmerge': doc.unmerge(sheet, this.#rect); this.#rec.record('separar', range); break;
+      case 'unmerge': doc.unmerge(sheet, this.#rect);
+      this.#rec.record('separar', range);
+      break;
       case 'numfmt': {
         const f = NUMBER_FORMATS.find((x) => x.id === arg);
         if (f) this.#numFmt(f.fmt);
         break;
       }
-      case 'currency': case 'fmt-currency': this.#numFmt('$#,##0.00'); break;
-      case 'percent': case 'fmt-percent': this.#numFmt('0%'); break;
-      case 'comma': case 'fmt-number': this.#numFmt('#,##0.00'); break;
-      case 'fmt-general': this.#numFmt('General'); break;
-      case 'fmt-date': this.#numFmt('dd/mm/yyyy'); break;
-      case 'fmt-time': this.#numFmt('hh:mm'); break;
-      case 'fmt-scientific': this.#numFmt('0.00E+00'); break;
+      case 'currency': case 'fmt-currency': this.#numFmt('$#,##0.00');
+      break;
+      case 'percent': case 'fmt-percent': this.#numFmt('0%');
+      break;
+      case 'comma': case 'fmt-number': this.#numFmt('#,##0.00');
+      break;
+      case 'fmt-general': this.#numFmt('General');
+      break;
+      case 'fmt-date': this.#numFmt('dd/mm/yyyy');
+      break;
+      case 'fmt-time': this.#numFmt('hh:mm');
+      break;
+      case 'fmt-scientific': this.#numFmt('0.00E+00');
+      break;
       case 'dec-more': case 'dec-less': {
         const cur = doc.styleAt(sheet, this.#sel.r, this.#sel.c).numFmt;
         this.#numFmt(adjustDecimals(cur, cmd === 'dec-more' ? 1 : -1));
         break;
       }
-      case 'format-dialog': formatDialog(h); break;
-      case 'cf-dialog': cfDialog(h, arg ?? 'cell'); break;
-      case 'cf-manage': cfManageDialog(h); break;
-      case 'cf-clear': doc.removeCf(sheet); break;
+      case 'format-dialog': formatDialog(h);
+      break;
+      case 'cf-dialog': cfDialog(h, arg ?? 'cell');
+      break;
+      case 'cf-manage': cfManageDialog(h);
+      break;
+      case 'cf-clear': doc.removeCf(sheet);
+      break;
       case 'cf-quick': {
         const type = arg as 'duplicate';
         doc.addCf(sheet, { range, type, style: type === 'duplicate' || type as string === 'aboveAverage' ? { bg: '#ffc7ce', color: '#9c0006' } : undefined });
         break;
       }
-      case 'table-style': this.#tableStyle(); break;
-      case 'insert-row': this.#insertAxis('row', true); break;
-      case 'insert-col': this.#insertAxis('col', true); break;
-      case 'delete-row': this.#insertAxis('row', false); break;
-      case 'delete-col': this.#insertAxis('col', false); break;
-      case 'insert-smart': this.#insertAxis(this.#rect.c2 - this.#rect.c1 === sheet.cols - 1 ? 'row' : this.#rect.r2 - this.#rect.r1 === sheet.rows - 1 ? 'col' : 'row', true); break;
-      case 'delete-smart': this.#insertAxis(this.#rect.c2 - this.#rect.c1 === sheet.cols - 1 ? 'row' : this.#rect.r2 - this.#rect.r1 === sheet.rows - 1 ? 'col' : 'row', false); break;
-      case 'row-height': promptDialog(h, 'Alto de fila', 'Alto en em', String(doc.rowHeight(sheet, this.#sel.r)), (v) => { if (Number(v) > 0) doc.setRowHeight(sheet, this.#rowsOf(), Number(v)); }); break;
-      case 'col-width': promptDialog(h, 'Ancho de columna', 'Ancho en em', String(doc.colWidth(sheet, this.#sel.c)), (v) => { if (Number(v) > 0) doc.setColWidth(sheet, this.#colsOf(), Number(v)); }); break;
-      case 'autofit-col': this.#autofitCols(this.#colsOf()); break;
-      case 'autofit-row': this.#autofitRow(this.#rowsOf(), true); break;
-      case 'hide-row': doc.setHidden(sheet, 'row', this.#rowsOf(), true); break;
-      case 'unhide-row': doc.setHidden(sheet, 'row', [...doc.extras(sheet).hiddenRows].filter((r) => r >= this.#rect.r1 - 1 && r <= this.#rect.r2 + 1), false); break;
-      case 'hide-col': doc.setHidden(sheet, 'col', this.#colsOf(), true); break;
-      case 'unhide-col': doc.setHidden(sheet, 'col', [...doc.extras(sheet).hiddenCols].filter((c) => c >= this.#rect.c1 - 1 && c <= this.#rect.c2 + 1), false); break;
-      case 'autosum': if (this.#edit) this.#insertFormulaText('SUM('); else this.#autosum(); break;
+      case 'table-style': this.#tableStyle();
+      break;
+      case 'insert-row': this.#insertAxis('row', true);
+      break;
+      case 'insert-col': this.#insertAxis('col', true);
+      break;
+      case 'delete-row': this.#insertAxis('row', false);
+      break;
+      case 'delete-col': this.#insertAxis('col', false);
+      break;
+      case 'insert-smart': this.#insertAxis(this.#rect.c2 - this.#rect.c1 === sheet.cols - 1 ? 'row' : this.#rect.r2 - this.#rect.r1 === sheet.rows - 1 ? 'col' : 'row', true);
+      break;
+      case 'delete-smart': this.#insertAxis(this.#rect.c2 - this.#rect.c1 === sheet.cols - 1 ? 'row' : this.#rect.r2 - this.#rect.r1 === sheet.rows - 1 ? 'col' : 'row', false);
+      break;
+      case 'row-height': promptDialog(h, 'Alto de fila', 'Alto en em', String(doc.rowHeight(sheet, this.#sel.r)), (v) => { if (Number(v) > 0) doc.setRowHeight(sheet, this.#rowsOf(), Number(v)); });
+      break;
+      case 'col-width': promptDialog(h, 'Ancho de columna', 'Ancho en em', String(doc.colWidth(sheet, this.#sel.c)), (v) => { if (Number(v) > 0) doc.setColWidth(sheet, this.#colsOf(), Number(v)); });
+      break;
+      case 'autofit-col': this.#autofitCols(this.#colsOf());
+      break;
+      case 'autofit-row': this.#autofitRow(this.#rowsOf(), true);
+      break;
+      case 'hide-row': doc.setHidden(sheet, 'row', this.#rowsOf(), true);
+      break;
+      case 'unhide-row': doc.setHidden(sheet, 'row', [...doc.extras(sheet).hiddenRows].filter((r) => r >= this.#rect.r1 - 1 && r <= this.#rect.r2 + 1), false);
+      break;
+      case 'hide-col': doc.setHidden(sheet, 'col', this.#colsOf(), true);
+      break;
+      case 'unhide-col': doc.setHidden(sheet, 'col', [...doc.extras(sheet).hiddenCols].filter((c) => c >= this.#rect.c1 - 1 && c <= this.#rect.c2 + 1), false);
+      break;
+      case 'autosum': if (this.#edit) this.#insertFormulaText('SUM(');
+      else this.#autosum();
+      break;
       case 'fill-down': {
         const x = this.#rect;
         const src = { ...x, r2: x.r1 };
@@ -2591,39 +2663,71 @@ class IswcSpreadsheet extends IswcElement {
         this.#flash(n ? `Relleno rápido: ${n} celdas` : 'No se detectó un patrón');
         break;
       }
-      case 'clear-contents': doc.clearContents(sheet, this.#sel.ranges); this.#rec.record('limpiar', range); this.#emitRange(this.#rect); break;
-      case 'clear-formats': doc.clearFormats(sheet, this.#sel.ranges); this.#rec.record('borrarFormato', range); break;
-      case 'clear-all': doc.clearAll(sheet, this.#sel.ranges); this.#emitRange(this.#rect); break;
+      case 'clear-contents': doc.clearContents(sheet, this.#sel.ranges);
+      this.#rec.record('limpiar', range);
+      this.#emitRange(this.#rect);
+      break;
+      case 'clear-formats': doc.clearFormats(sheet, this.#sel.ranges);
+      this.#rec.record('borrarFormato', range);
+      break;
+      case 'clear-all': doc.clearAll(sheet, this.#sel.ranges);
+      this.#emitRange(this.#rect);
+      break;
       case 'clear-comments':
         doc.transact('Borrar comentarios', () => {
           for (const x of this.#sel.ranges) for (let r = x.r1; r <= x.r2; r++) for (let c = x.c1; c <= x.c2; c++) if (doc.engine.getCell(sheet, r, c)?.c) doc.setComment(sheet, r, c, '');
         });
         break;
-      case 'sort-asc': this.#sortBy(false); break;
-      case 'sort-desc': this.#sortBy(true); break;
-      case 'sort-dialog': sortDialog(h); break;
+      case 'sort-asc': this.#sortBy(false);
+      break;
+      case 'sort-desc': this.#sortBy(true);
+      break;
+      case 'sort-dialog': sortDialog(h);
+      break;
       case 'filter': {
         const x = this.#rect.r1 === this.#rect.r2 ? doc.currentRegion(sheet, this.#sel.r, this.#sel.c) : this.#rect;
         doc.toggleFilter(sheet, doc.extras(sheet).filter ? null : x);
         break;
       }
-      case 'find': findDialog(h); break;
-      case 'goto': gotoDialog(h); break;
-      case 'chart': this.#addChart(arg ?? 'bar'); break;
-      case 'comment': commentDialog(h); break;
-      case 'link': promptDialog(h, 'Vínculo', 'Dirección', doc.engine.getCell(sheet, this.#sel.r, this.#sel.c)?.l ?? 'https://', (v) => doc.setLink(sheet, this.#sel.r, this.#sel.c, /^(https?:|mailto:)/i.test(v) ? v : ''), 'Abre con Ctrl+clic'); break;
-      case 'fx': functionDialog(h); break;
-      case 'names': namesDialog(h); break;
-      case 'define-name': namesDialog(h); break;
-      case 'show-formulas': this.#showFormulas = !this.#showFormulas; this.#render(); this.#syncRibbon(); break;
-      case 'recalc': doc.engine.rebuild(); this.#render(); this.#renderStatus(); this.#renderCharts(); break;
-      case 'import': this.#pickFile(); break;
-      case 'export-xlsx': void this.exportXlsx().then((b) => this.#download(b, `${sheet.name}.xlsx`)); break;
-      case 'export-csv': this.#download(new Blob(['﻿', this.exportCsv()], { type: 'text/csv;charset=utf-8' }), `${sheet.name}.csv`); break;
-      case 'text-columns': textColumnsDialog(h); break;
-      case 'dedupe': dedupeDialog(h); break;
-      case 'validation': validationDialog(h); break;
-      case 'goal-seek': goalSeekDialog(h); break;
+      case 'find': findDialog(h);
+      break;
+      case 'goto': gotoDialog(h);
+      break;
+      case 'chart': this.#addChart(arg ?? 'bar');
+      break;
+      case 'comment': commentDialog(h);
+      break;
+      case 'link': promptDialog(h, 'Vínculo', 'Dirección', doc.engine.getCell(sheet, this.#sel.r, this.#sel.c)?.l ?? 'https://', (v) => doc.setLink(sheet, this.#sel.r, this.#sel.c, /^(https?:|mailto:)/i.test(v) ? v : ''), 'Abre con Ctrl+clic');
+      break;
+      case 'fx': functionDialog(h);
+      break;
+      case 'names': namesDialog(h);
+      break;
+      case 'define-name': namesDialog(h);
+      break;
+      case 'show-formulas': this.#showFormulas = !this.#showFormulas;
+      this.#render();
+      this.#syncRibbon();
+      break;
+      case 'recalc': doc.engine.rebuild();
+      this.#render();
+      this.#renderStatus();
+      this.#renderCharts();
+      break;
+      case 'import': this.#pickFile();
+      break;
+      case 'export-xlsx': void this.exportXlsx().then((b) => this.#download(b, `${sheet.name}.xlsx`));
+      break;
+      case 'export-csv': this.#download(new Blob(['﻿', this.exportCsv()], { type: 'text/csv;charset=utf-8' }), `${sheet.name}.csv`);
+      break;
+      case 'text-columns': textColumnsDialog(h);
+      break;
+      case 'dedupe': dedupeDialog(h);
+      break;
+      case 'validation': validationDialog(h);
+      break;
+      case 'goal-seek': goalSeekDialog(h);
+      break;
       case 'freeze': {
         const fr = arg === 'row' ? 1 : arg === 'cell' ? this.#sel.r : 0;
         const fc = arg === 'col' ? 1 : arg === 'cell' ? this.#sel.c : 0;
@@ -2633,8 +2737,11 @@ class IswcSpreadsheet extends IswcElement {
         this.#view.scrollLeft = 0;
         break;
       }
-      case 'gridlines': doc.setGridlines(sheet, !doc.extras(sheet).gridlines); break;
-      case 'formula-bar': this.#bar.hidden = !this.#bar.hidden; this.#syncRibbon(); break;
+      case 'gridlines': doc.setGridlines(sheet, !doc.extras(sheet).gridlines);
+      break;
+      case 'formula-bar': this.#bar.hidden = !this.#bar.hidden;
+      this.#syncRibbon();
+      break;
       case 'zoom-in': case 'zoom-out': case 'zoom-reset': {
         const i = ZOOMS.indexOf(this.#zoom);
         this.#zoom = cmd === 'zoom-reset' ? 1 : (ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + (cmd === 'zoom-in' ? 1 : -1)))] ?? 1);
@@ -2648,7 +2755,8 @@ class IswcSpreadsheet extends IswcElement {
         this.#switchSheet(doc.engine.sheets.indexOf(s));
         break;
       }
-      case 'sheet-rename': this.#renameSheetInline(doc.active); break;
+      case 'sheet-rename': this.#renameSheetInline(doc.active);
+      break;
       case 'sheet-duplicate': {
         const s = doc.duplicateSheet(sheet);
         this.#switchSheet(doc.engine.sheets.indexOf(s));
@@ -2668,8 +2776,10 @@ class IswcSpreadsheet extends IswcElement {
         doc.transact('Mostrar hojas', () => { for (const s of doc.engine.sheets) doc.setSheetHidden(s, false); });
         this.#renderTabs();
         break;
-      case 'sheet-color': promptDialog(h, 'Color de pestaña', 'Color (#rrggbb)', doc.extras(sheet).tabColor ?? '', (v) => { doc.setTabColor(sheet, /^#[0-9a-f]{6}$/i.test(v) ? v : undefined); this.#renderTabs(); }); break;
-      case 'macro-editor': void this.#macroEditor(); break;
+      case 'sheet-color': promptDialog(h, 'Color de pestaña', 'Color (#rrggbb)', doc.extras(sheet).tabColor ?? '', (v) => { doc.setTabColor(sheet, /^#[0-9a-f]{6}$/i.test(v) ? v : undefined); this.#renderTabs(); });
+      break;
+      case 'macro-editor': void this.#macroEditor();
+      break;
       case 'macro-record': {
         if (this.#rec.recording) {
           const code = this.#rec.stop();
@@ -2682,7 +2792,9 @@ class IswcSpreadsheet extends IswcElement {
         this.#renderStatus();
         break;
       }
-      case 'now-date': this.#doc.setValue(sheet, this.#sel.r, this.#sel.c, Math.floor(doc.engine.evalText('=TODAY()', sheet) as number)); this.#numFmt('dd/mm/yyyy'); break;
+      case 'now-date': this.#doc.setValue(sheet, this.#sel.r, this.#sel.c, Math.floor(doc.engine.evalText('=TODAY()', sheet) as number));
+      this.#numFmt('dd/mm/yyyy');
+      break;
       case 'now-time': {
         const v = doc.engine.evalText('=NOW()', sheet) as number;
         this.#doc.setValue(sheet, this.#sel.r, this.#sel.c, v - Math.floor(v));

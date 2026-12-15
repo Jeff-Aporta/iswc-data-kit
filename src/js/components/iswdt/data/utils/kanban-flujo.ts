@@ -145,10 +145,7 @@ export function dialogoCancelacion(host: ParentNode, titulo: string): Promise<Ca
 }
 
 /** Lo que el detalle necesita saber de cada tarjeta. */
-export type FichaDetalle = {
-  heading: string; stage: string; note: string; notes: NotaPaso[]; rechazo: Rechazo | null;
-  tramos: Tramo[]; estimado: number; usado: number; restante: number | null;
-};
+export type FichaDetalle = { heading: string; stage: string; note: string; notes: NotaPaso[]; rechazo: Rechazo | null; tramos: Tramo[]; estimado: number; usado: number; restante: number | null; };
 
 const adjuntosHtml = (files: Adjunto[]) => files.length
   ? `<div class="kb-adj">${files.map((f) => f.type.startsWith('image/') ? `<a href="${f.url}" target="_blank" rel="noopener"><img src="${f.url}" alt="${esc(f.name)}"></a>` : `<a href="${f.url}" download="${esc(f.name)}">${esc(f.name)}</a>`).join('')}</div>` : '';

@@ -34,28 +34,4 @@ export type Clonacion = z.infer<typeof ClonacionSchema>;
 export const ClonacionesSchema = z.array(ClonacionSchema);
 
 /** Los eventos de la clonación masiva. */
-export type BulkCloneProgressEventos = {
-  /** Se eligió una clonación del historial (quien escucha la abre). */
-  'iswc-bulk-clone-progress-select': {
-    id: string;
-    origen: string;
-    destino: string;
-    tipo: TipoClonacion;
-    estado: EstadoClonacion;
-  };
-  /** Se pidió cancelar una clonación en curso. */
-  'iswc-bulk-clone-progress-cancel': {
-    id: string;
-    origen: string;
-    destino: string;
-    completados: number;
-    total: number;
-  };
-  /** Se pidió reintentar una clonación que fallo. */
-  'iswc-bulk-clone-progress-retry': {
-    id: string;
-    origen: string;
-    destino: string;
-    tipo: TipoClonacion;
-  };
-};
+export type BulkCloneProgressEventos = { /** Se eligió una clonación del historial (quien escucha la abre). */ 'iswc-bulk-clone-progress-select': { id: string; origen: string; destino: string; tipo: TipoClonacion; estado: EstadoClonacion; }; /** Se pidió cancelar una clonación en curso. */ 'iswc-bulk-clone-progress-cancel': { id: string; origen: string; destino: string; completados: number; total: number; }; /** Se pidió reintentar una clonación que fallo. */ 'iswc-bulk-clone-progress-retry': { id: string; origen: string; destino: string; tipo: TipoClonacion; }; };

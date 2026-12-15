@@ -73,7 +73,11 @@ export function isValid(doc: SpreadsheetDoc, sheet: Sheet, rule: ValidationRule,
       const res = firstOf(doc.engine.evalText(f, sheet, r, c));
       doc.engine.setCell(sheet, r, c, prev);
       doc.engine.recalc();
-      try { return toBool(res); } catch { return false; }
+      try {
+        return toBool(res);
+      } catch {
+        return false;
+      }
     }
   }
 }

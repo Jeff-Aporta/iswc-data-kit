@@ -188,7 +188,11 @@ export class SpreadsheetDoc {
   transact<T>(label: string, fn: () => T): T {
     if (this.#tx) {
       this.#depth++;
-      try { return fn(); } finally { this.#depth--; }
+      try {
+        return fn();
+      } finally {
+        this.#depth--;
+      }
     }
     const tx: HistoryEntry = { label, cells: [], meta: new Map() };
     this.#tx = tx;

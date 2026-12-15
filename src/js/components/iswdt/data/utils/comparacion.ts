@@ -8,26 +8,10 @@ import { formato } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
  */
 
 /** Lo mínimo que hace falta de un indicador para calcular su variación. */
-export type IndicadorComparable = {
-  /** Valor actual en número (con `previous` se calcula la variación). */
-  actual: number | null;
-  /** Valor del periodo anterior en número (con `actual` se calcula la variación). */
-  previous: number | null;
-  /** Valor del periodo anterior, ya formateado por la app. */
-  previousValue: string;
-  /** Variación ya calculada por la app (manda sobre la calculada aquí). */
-  trend: string;
-  /** Dirección de la variación: `up`, `down` o `flat`. */
-  trendDirection: string;
-};
+export type IndicadorComparable = { /** Valor actual en número (con `previous` se calcula la variación). */ actual: number | null; /** Valor del periodo anterior en número (con `actual` se calcula la variación). */ previous: number | null; /** Valor del periodo anterior, ya formateado por la app. */ previousValue: string; /** Variación ya calculada por la app (manda sobre la calculada aquí). */ trend: string; /** Dirección de la variación: `up`, `down` o `flat`. */ trendDirection: string; };
 
 /** La variación de un indicador: la cifra, su dirección y el valor del periodo anterior. */
-export type Comparacion = {
-  trend: string;
-  direccion: string;
-  previousValue: string;
-  previousLabel: string;
-};
+export type Comparacion = { trend: string; direccion: string; previousValue: string; previousLabel: string; };
 
 /** Sin comparación: nada que pintar. */
 export const SIN_COMPARACION: Comparacion = { trend: '', direccion: '', previousValue: '', previousLabel: '' };

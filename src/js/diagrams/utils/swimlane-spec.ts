@@ -73,28 +73,35 @@ export function timeScale(domain: readonly [number, number], range: readonly [nu
 
 function floorHour(ms: number): number { const d = new Date(ms);
    d.setMinutes(0, 0, 0);
-   return d.getTime(); }
+   return d.getTime();
+   }
 function floorDay(ms: number): number { const d = new Date(ms);
    d.setHours(0, 0, 0, 0);
-   return d.getTime(); }
+   return d.getTime();
+   }
 function floorMonth(ms: number): number { const d = new Date(ms);
    d.setDate(1);
    d.setHours(0, 0, 0, 0);
-   return d.getTime(); }
+   return d.getTime();
+   }
 function floorYear(ms: number): number { const d = new Date(ms);
    d.setMonth(0, 1);
    d.setHours(0, 0, 0, 0);
-   return d.getTime(); }
+   return d.getTime();
+   }
 function addHours(ms: number, n: number): number { return ms + n * HOUR_MS; }
 function addDays(ms: number, n: number): number { const d = new Date(ms);
    d.setDate(d.getDate() + n);
-   return d.getTime(); }
+   return d.getTime();
+   }
 function addMonths(ms: number, n: number): number { const d = new Date(ms);
    d.setMonth(d.getMonth() + n);
-   return d.getTime(); }
+   return d.getTime();
+   }
 function addYears(ms: number, n: number): number { const d = new Date(ms);
    d.setFullYear(d.getFullYear() + n);
-   return d.getTime(); }
+   return d.getTime();
+   }
 
 // Pasos candidatos por unidad; step=7 en 'day' da un efecto "semana", step=3
 // en 'month' da un efecto "trimestre" — sin duplicar ramas por cada nombre.

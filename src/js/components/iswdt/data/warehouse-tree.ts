@@ -39,13 +39,7 @@ registrarTerminos('es', {
 });
 
 /** Un nodo del arbol ya preparado (con su nivel, sus hermanos y su posicion). */
-type Nodo = {
-  bodega: Bodega;
-  nivel: number;
-  tieneHijos: boolean;
-  hermanos: number;
-  posicion: number;
-};
+type Nodo = { bodega: Bodega; nivel: number; tieneHijos: boolean; hermanos: number; posicion: number; };
 
 /** El numero de decimales que se muestran en las existencias. */
 const DECIMALES = 3;

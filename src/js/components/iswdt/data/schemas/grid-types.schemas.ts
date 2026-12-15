@@ -57,15 +57,7 @@ export type ColumnTypeName = z.infer<typeof ColumnTypeNameSchema>;
  * lista sin `any` ni casts. Los métodos son bivalentes en TypeScript, que es
  * justo lo que hace falta aqui.
  */
-export interface Operator {
-  value: string;
-  label: string;
-  input?: boolean;
-  multiple?: boolean;
-  range?: boolean;
-  inputType?: string;
-  test(value: CellValue, filter: FilterValue): boolean;
-}
+export type Operator = { value: string; label: string; input?: boolean; multiple?: boolean; range?: boolean; inputType?: string; test(value: CellValue, filter: FilterValue): boolean; }
 
 /** Forma en runtime de un operador (validación de configuraciones JSON). */
 const OperatorSchema = z.custom<Operator>();
@@ -74,63 +66,28 @@ const OperatorSchema = z.custom<Operator>();
 type RenderContent = Node | string | { html?: string } | null | undefined;
 
 /** Parámetros que recibe `renderCell`. */
-interface CellRenderParams {
-  value: CellValue;
-  row: Row;
-  id: CellValue;
-  colDef: ColumnDef;
-  field: string;
-  api?: unknown;
-  tabIndex?: number;
-  hasFocus?: boolean;
-}
+type CellRenderParams = { value: CellValue; row: Row; id: CellValue; colDef: ColumnDef; field: string; api?: unknown; tabIndex?: number; hasFocus?: boolean; }
 
 /** Parámetros que recibe `cellClassName` cuando es función. */
-interface CellClassParams {
-  value: CellValue;
-  row: Row;
-  id: CellValue;
-  colDef: ColumnDef;
-}
+type CellClassParams = { value: CellValue; row: Row; id: CellValue; colDef: ColumnDef; }
 
 /** Parámetros que recibe `renderHeader`. */
-interface HeaderRenderParams {
-  field: string;
-  colDef: ColumnDef;
-}
+type HeaderRenderParams = { field: string; colDef: ColumnDef; }
 
 /** Parámetros que recibe `getActions`. */
-interface ActionParams {
-  row: Row;
-  id: CellValue;
-  colDef: ColumnDef;
-}
+type ActionParams = { row: Row; id: CellValue; colDef: ColumnDef; }
 
 /**
  * Acción por fila expuesta por `getActions`. El tipo de `api` lo fija quien
  * lo consume: el kit usa `IswcDataGrid`, el consumidor ve `unknown`.
  */
-interface RowAction<TApi = unknown> {
-  label?: string;
-  icon?: string;
-  onClick?: (params: { id: CellValue; row: Row; api: TApi }) => void;
-  showInMenu?: boolean;
-  disabled?: boolean;
-}
+type RowAction<TApi = unknown> = { label?: string; icon?: string; onClick?: (params: { id: CellValue; row: Row; api: TApi }) => void; showInMenu?: boolean; disabled?: boolean; }
 
 /** Resultado de `preProcessEditCellProps`. */
-interface EditCellProps {
-  value?: CellValue;
-  error?: unknown;
-}
+type EditCellProps = { value?: CellValue; error?: unknown; }
 
 /** Parámetros que recibe `preProcessEditCellProps`. */
-interface PreProcessEditParams {
-  props: { value: CellValue };
-  row: Row;
-  id: CellValue;
-  field: string;
-}
+type PreProcessEditParams = { props: { value: CellValue }; row: Row; id: CellValue; field: string; }
 
 /**
  * Columna tal y como la declara el consumidor del grid: los campos que el
@@ -179,20 +136,7 @@ type ColumnDefBase = z.infer<typeof ColumnDefSchema>;
  * de lo que data-grid y grid-data leen de verdad, no de la API de MUI X
  * completa, para que el tipo no prometa mas de lo que el kit soporta.
  */
-export interface ColumnDef extends ColumnDefBase {
-  cellClassName?: string | ((params: CellClassParams) => string | undefined);
-  colSpan?: number | ((value: CellValue, row: Row, col: ColumnDef, ctx: unknown) => number);
-  valueGetter?: (value: CellValue, row: Row, col: ColumnDef, ctx: unknown) => CellValue;
-  valueFormatter?: (v: CellValue, row: Row, col: ColumnDef, ctx: unknown) => string;
-  valueParser?: (v: CellValue, row: Row, col: ColumnDef) => CellValue;
-  format?: (v: CellValue) => string;
-  renderCell?: (params: CellRenderParams) => RenderContent;
-  renderHeader?: (params: HeaderRenderParams) => RenderContent;
-  getActions?: (params: ActionParams) => RowAction[];
-  preProcessEditCellProps?: (
-    params: PreProcessEditParams,
-  ) => EditCellProps | Promise<EditCellProps | undefined> | undefined;
-}
+export type ColumnDef = ColumnDefBase & { cellClassName?: string | ((params: CellClassParams) => string | undefined); colSpan?: number | ((value: CellValue, row: Row, col: ColumnDef, ctx: unknown) => number); valueGetter?: (value: CellValue, row: Row, col: ColumnDef, ctx: unknown) => CellValue; valueFormatter?: (v: CellValue, row: Row, col: ColumnDef, ctx: unknown) => string; valueParser?: (v: CellValue, row: Row, col: ColumnDef) => CellValue; format?: (v: CellValue) => string; renderCell?: (params: CellRenderParams) => RenderContent; renderHeader?: (params: HeaderRenderParams) => RenderContent; getActions?: (params: ActionParams) => RowAction[]; preProcessEditCellProps?: ( params: PreProcessEditParams, ) => EditCellProps | Promise<EditCellProps | undefined> | undefined; }
 
 /** Defaults del tipo de columna: los que se aplican si la columna no los pisa. */
 const ColumnTypeSchema = z.object({

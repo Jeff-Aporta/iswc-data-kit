@@ -545,7 +545,11 @@ export class IswcAgGrid extends IswcElement {
    *  guarda como objeto para no anidar un string dentro del JSON raíz. */
   static #parseState(raw: unknown): unknown {
     if (raw && typeof raw === 'object') return raw;
-    try { return JSON.parse(String(raw)); } catch { return null; }
+    try {
+      return JSON.parse(String(raw));
+    } catch {
+      return null;
+    }
   }
 
   /** Snapshot completo bajo `localStorage['iswc:root']['iswc-ag-grid'][key]`.
@@ -582,9 +586,15 @@ export class IswcAgGrid extends IswcElement {
         try {
           const res = await fetch(s.src);
           return await res.json();
-        } catch { return null; }
+        } catch {
+          return null;
+        }
       }
-      try { return JSON.parse(s.textContent ?? ''); } catch { return null; }
+      try {
+        return JSON.parse(s.textContent ?? '');
+      } catch {
+        return null;
+      }
     };
     const parsedCols: unknown = colsAttr
       ? JSON.parse(colsAttr)
@@ -930,8 +940,11 @@ export class IswcAgGrid extends IswcElement {
         const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a') as HTMLAnchorElement;
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
         URL.revokeObjectURL(url);
       },
       exportDataAsCsv: (p: { fileName?: string; columnSeparator?: string; onlySelected?: boolean } = {}): void => {

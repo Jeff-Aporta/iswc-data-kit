@@ -12,12 +12,7 @@ import { z } from "zod";
  * `<iswc-pie-chart>`, …). La exponen los wrappers via
  * `window.__isDefineTypedChart`.
  */
-export type TypedChartFactory = (
-  tag: string,
-  fixedType: string,
-  drawMarks: (ctx: ChartCtx) => void,
-  styleModuleUrl?: string,
-) => unknown;
+export type TypedChartFactory = ( tag: string, fixedType: string, drawMarks: (ctx: ChartCtx) => void, styleModuleUrl?: string) => unknown;
 
 const ChartDataPointSchema = z.union([z.number(), z.object({
   x: z.number().optional(),
@@ -90,83 +85,29 @@ export type ResolvedOptions = z.infer<typeof ResolvedOptionsSchema>;
 
 /**
  * Contexto de pintado que recibe `drawMarks`: el lienzo, los datos ya
- * proyectados y las utilidades de escala. Es una `interface` (y no un
- * `type`) porque `drawMarks` se referencia a si mismo.
+ * proyectados y las utilidades de escala. Es un `type` (y no una `interface`)
+ * porque `drawMarks` se referencia a si mismo.
  */
 /**
  * Hook de pintado de un tipo de chart. Ademas de pintar, puede declarar
  * `domainValues` (el rango real del eje) y `plotPad` (el aire que pide).
  */
-export interface DrawMarks {
-  (ctx: ChartCtx): void;
-  /** Rango real del eje cuando el tipo lo sabe mejor que el motor. */
-  domainValues?: (datasets: readonly ChartDataset[], labels: readonly string[], opts: ResolvedOptions) => number[];
-  /** Padding en px que el tipo pide (bubble y similares). */
-  plotPad?: (ds: readonly ChartDataset[]) => number;
-}
+export type DrawMarks = { (ctx: ChartCtx): void; /** Rango real del eje cuando el tipo lo sabe mejor que el motor. */ domainValues?: (datasets: readonly ChartDataset[], labels: readonly string[], opts: ResolvedOptions) => number[]; /** Padding en px que el tipo pide (bubble y similares). */ plotPad?: (ds: readonly ChartDataset[]) => number; }
 
-export interface ChartCtx {
-  svg: HTMLElement;
-  group: SVGGElement;
-  plot: { x: number; y: number; width: number; height: number };
-  width: number;
-  height: number;
-  data: { labels: string[]; datasets: ChartDataset[] };
-  sliceMask: boolean[] | null;
-  colors: string[];
-  fills: string[];
-  text: string;
-  grid: string;
-  surface: string;
-  unit?: number;
-  style: { barRadius: number; barGap: number; lineWidth: number; pointRadius: number; sliceGap: number };
-  opts: ResolvedOptions;
-  fmt: (n: number) => string;
-  addHit: (hit: HitRecord) => void;
-  scaleLinear: (domain: [number, number], range: [number, number]) => (v: number) => number;
-  scaleBand: (count: number, range: [number, number], gapRatio?: number) => { step: number; bandwidth: number; start: (i: number) => number };
-  niceTicks: (min: number, max: number, count?: number) => number[];
-  drawMarks?: DrawMarks | null;
-  radial?: { cx: number; cy: number; rMax: number; innerRatio: number };
-  numeric?: boolean;
-  xScale?: (v: number) => number;
-  yScale?: (v: number) => number;
-  band?: { step: number; bandwidth: number; start: (v: number) => number };
-  vScale?: (v: number) => number;
-  vDomain?: [number, number];
-  horizontal?: boolean;
-  pt?: (x: number, y: number) => { x: number; y: number };
-}
+export type ChartCtx = { svg: HTMLElement; group: SVGGElement; plot: { x: number; y: number; width: number; height: number }; width: number; height: number; data: { labels: string[]; datasets: ChartDataset[] }; sliceMask: boolean[] | null; colors: string[]; fills: string[]; text: string; grid: string; surface: string; unit?: number; style: { barRadius: number; barGap: number; lineWidth: number; pointRadius: number; sliceGap: number }; opts: ResolvedOptions; fmt: (n: number) => string; addHit: (hit: HitRecord) => void; scaleLinear: (domain: [number, number], range: [number, number]) => (v: number) => number; scaleBand: (count: number, range: [number, number], gapRatio?: number) => { step: number; bandwidth: number; start: (i: number) => number }; niceTicks: (min: number, max: number, count?: number) => number[]; drawMarks?: DrawMarks | null; radial?: { cx: number; cy: number; rMax: number; innerRatio: number }; numeric?: boolean; xScale?: (v: number) => number; yScale?: (v: number) => number; band?: { step: number; bandwidth: number; start: (v: number) => number }; vScale?: (v: number) => number; vDomain?: [number, number]; horizontal?: boolean; pt?: (x: number, y: number) => { x: number; y: number }; }
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
 export type ChartEventos = { 'iswc-render': { svg: SVGElement }; 'iswc-turtle-state': { playing: boolean; idx: number; total: number; replay: number }; 'iswc-open-viewer': { payload: unknown } };
 
 declare global {
-  interface Window {
-    /**
-     * Factory expuesto por <iswc-chart> para que los wrappers tipados
-     * (bar, pie, line, …) se autoregistren. Opcional: si <iswc-chart>
-     * aún no cargó, el wrapper sale sin hacer nada.
-     */
-    __isDefineTypedChart?: TypedChartFactory;
-  }
+  // Factory expuesto por <iswc-chart> para que los wrappers tipados (bar, pie, line, …) se
+  // autoregistren. Opcional: si <iswc-chart> aún no cargó, el wrapper sale sin hacer nada.
+  // eslint-disable-next-line no-var
+  var __isDefineTypedChart: TypedChartFactory | undefined;
 }
 
 /** El `<iswc-lightbox>` del kit: lo que este chart necesita de él. */
-export interface VisorLightbox extends HTMLElement {
-  /** Abre el visor. */
-  open: boolean;
-}
+export type VisorLightbox = HTMLElement & { /** Abre el visor. */ open: boolean; }
 
 /** El `<iswc-chart>` / `<iswc-treemap>` montado dentro del visor: recibe el payload del origen. */
-export interface VisorContenido extends HTMLElement {
-  payload?: ChartConfig | unknown;
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'iswc-lightbox': VisorLightbox;
-    'iswc-chart': VisorContenido;
-    'iswc-treemap': VisorContenido;
-  }
-}
+export type VisorContenido = HTMLElement & { payload?: ChartConfig | unknown; }

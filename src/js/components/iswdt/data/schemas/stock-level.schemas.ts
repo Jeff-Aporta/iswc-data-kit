@@ -25,14 +25,4 @@ export const StockLevelPropsSchema = z.object({
 export type StockLevelProps = z.infer<typeof StockLevelPropsSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type StockLevelEventos = {
-  "iswc-stock-level-change": {
-    etiqueta: string;
-    cantidad: number;
-    minimo: number;
-    alerta: number;
-    unidad: string;
-    estado: StockLevelEstado;
-    estadoTexto: string;
-  };
-};
+export type StockLevelEventos = { "iswc-stock-level-change": { etiqueta: string; cantidad: number; minimo: number; alerta: number; unidad: string; estado: StockLevelEstado; estadoTexto: string; }; };

@@ -387,7 +387,8 @@ test('diagramas/component-diagram-ifaces', async () => {
     for (const f of failures) console.error('  -', f);
     { const salida = 1;
        if (salida) throw new Error(`salida ${salida}`);
-       return; }
+       return;
+       }
   }
   
   console.log(`component-diagram-ifaces.test.ts: PASS — ${layout.interfaces.length}+${synLayout.interfaces.length} interfaces, ${layout.edges.length}+${synLayout.edges.length} aristas`);

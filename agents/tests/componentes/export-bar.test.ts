@@ -31,11 +31,7 @@ dom.window.HTMLAnchorElement.prototype.click = function (): void {
 };
 
 /** El componente con su metodo publico de exportacion. */
-type ExportBarEl = HTMLElement & {
-  exportar: (formato: 'csv' | 'excel') => Promise<{ formato: string; filas: number; columnas: string[]; nombre: string; contenido: string; tamano: number }>;
-  estadoExport: string;
-  mensajeExport: string;
-};
+type ExportBarEl = HTMLElement & { exportar: (formato: 'csv' | 'excel') => Promise<{ formato: string; filas: number; columnas: string[]; nombre: string; contenido: string; tamano: number }>; estadoExport: string; mensajeExport: string; };
 
 /** El conjunto filtrado de la prueba: dos ventas con sus columnas. */
 const FILAS = [

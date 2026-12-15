@@ -17,7 +17,14 @@ import { ENTIDADES } from './entidades.js';
 const SHA = { base: '98749424976db2982553b4ffde37e7f9519c5d9b', ui: '5b0ea1dfdde9b81fbf4ea58bd3c04c956581f0da' };
 const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 /** ¿Existe esa URL? (para elegir entre el monorepo local y el CDN con SHA fijo). */
-const existe = async (url) => { try { const r = await fetch(url, { method: 'HEAD' }); return r.ok; } catch { return false; } };
+const existe = async (url) => {
+  try {
+    const r = await fetch(url, { method: 'HEAD' });
+    return r.ok;
+  } catch {
+    return false;
+  }
+};
 const CDN = {
   base: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${SHA.base}/dist/cdn/`,
   ui: `https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@${SHA.ui}/dist/cdn/js/components/iswu/`,
@@ -325,7 +332,9 @@ async function abrirPedido() {
   try {
     const unidad = tablero.columnOf('pendiente').querySelector('iswc-kanban-card');
     if (unidad) await tablero.next(unidad);
-  } finally { tablero.beforeMove = antes; }
+  } finally {
+    tablero.beforeMove = antes;
+  }
   return [...tablero.columnOf('preparacion').querySelectorAll('iswc-kanban-card')];
 }
 /** Mete el pedido en reparto: en «Entregando» aparece el mapa con la ruta y el repartidor. */
@@ -339,7 +348,9 @@ async function prepararEntrega() {
     if (listos.length) await tablero.move(listos, 'esperando', { via: 'api' });
     const enEspera = tablero.columnOf('esperando').querySelector('iswc-kanban-card');
     if (enEspera) await tablero.next(enEspera);
-  } finally { tablero.beforeMove = antes; }
+  } finally {
+    tablero.beforeMove = antes;
+  }
   return tablero.columnOf('entregando').querySelector('iswc-kanban-card');
 }
 
@@ -440,7 +451,11 @@ async function cambiarModo(modo) {
   if (fuera.length) {
     const antes = tablero.beforeMove;
     tablero.beforeMove = async () => true;
-    try { await tablero.move(fuera, 'listo', { via: 'api' }); } finally { tablero.beforeMove = antes; }
+    try {
+      await tablero.move(fuera, 'listo', { via: 'api' });
+    } finally {
+      tablero.beforeMove = antes;
+    }
   }
   aplicarModo();
   pintarPedido();

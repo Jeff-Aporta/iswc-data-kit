@@ -5,7 +5,7 @@
  * Generado por `scripts/migrate-zod.py`. Refinar manualmente las
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
-import type { Componente } from './diagram-uml.schemas.js';
+import type { Caja, Componente, Paquete } from './diagram-uml.schemas.js';
 import { z } from "zod";
 
 const ClusterColumnSchema = z.object({
@@ -20,3 +20,6 @@ const GroupConvSchema = z.object({
 });
 export type GroupConv = z.infer<typeof GroupConvSchema>;
 
+
+/** Un grupo de componentes con su contorno ya calculado (el empaque de un paquete). */
+export type GrupoPaquete = { p: Paquete; kids: Componente[]; padded: Caja[]; conv: GroupConv };

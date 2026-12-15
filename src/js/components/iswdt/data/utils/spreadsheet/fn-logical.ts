@@ -222,7 +222,13 @@ is('ISNONTEXT', '¿No es texto?', (v) => typeof v !== 'string');
 is('ISLOGICAL', '¿Es lógico?', (v) => typeof v === 'boolean');
 is('ISEVEN', '¿Es par?', (v) => Math.trunc(Number(v)) % 2 === 0);
 is('ISODD', '¿Es impar?', (v) => Math.abs(Math.trunc(Number(v))) % 2 === 1);
-defLazy(INFO, 'ISREF', 'valor', '¿Es una referencia?', (n, c) => { try { return evalNode(nodeAt(n, 0), c) instanceof RefValue; } catch { return false; } });
+defLazy(INFO, 'ISREF', 'valor', '¿Es una referencia?', (n, c) => {
+  try {
+    return evalNode(nodeAt(n, 0), c) instanceof RefValue;
+  } catch {
+    return false;
+  }
+});
 def(INFO, 'ISFORMULA', 'referencia', '¿La celda tiene fórmula?', (a, c) => {
   const r = a[0];
   if (!(r instanceof RefValue)) throw ERR.VALUE;

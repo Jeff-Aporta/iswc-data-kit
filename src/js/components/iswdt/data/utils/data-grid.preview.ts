@@ -18,18 +18,7 @@ export async function mount(ctx: import('@jeff-aporta/iswc-base/previews/_kit/sc
       const NAMES: string[] = ['Ana', 'Luis', 'María', 'Carlos', 'Sofía', 'Diego', 'Valentina', 'Andrés', 'Camila', 'Julián', 'Laura', 'Pedro', 'Elena', 'Mateo', 'Lucía', 'Tomás'];
       const ROLES: string[] = ['Dev', 'QA', 'PM'];
 
-      interface DemoRow extends Row {
-        id: number;
-        name: string;
-        email: string;
-        city: string;
-        role: string;
-        gross: number;
-        costs: number;
-        taxRate: number;
-        hired: Date;
-        active: boolean;
-      }
+type DemoRow = Row & { id: number; name: string; email: string; city: string; role: string; gross: number; costs: number; taxRate: number; hired: Date; active: boolean; }
 
       const makeRows = (n: number, offset = 0): DemoRow[] => Array.from({ length: n }, (_, k) => {
         const i = k + offset;

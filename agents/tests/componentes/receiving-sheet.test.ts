@@ -24,18 +24,7 @@ for (const clave of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'No
 await import(new URL('src/js/components/iswdt/data/receiving-sheet.ts', raiz).href);
 
 /** El componente con sus datos (las líneas, las bodegas y las existencias). */
-type ElIngreso = HTMLElement & {
-  shadowRoot: ShadowRoot | null;
-  lineas: string;
-  bodegas: string;
-  stock: string;
-  reparto: Record<string, Record<string, number>>;
-  repartos: { bodega_id: string; bodega: string; insumo: string; cantidad: number }[];
-  stockIngresado: { bodega_id: string; insumo_id: string; anterior: number; ingreso: number; cantidad: number }[];
-  total: number;
-  completo: boolean;
-  pendientes: number;
-};
+type ElIngreso = HTMLElement & { shadowRoot: ShadowRoot | null; lineas: string; bodegas: string; stock: string; reparto: Record<string, Record<string, number>>; repartos: { bodega_id: string; bodega: string; insumo: string; cantidad: number }[]; stockIngresado: { bodega_id: string; insumo_id: string; anterior: number; ingreso: number; cantidad: number }[]; total: number; completo: boolean; pendientes: number; };
 
 /** Las líneas de la factura de la prueba. */
 const LINEAS = JSON.stringify([

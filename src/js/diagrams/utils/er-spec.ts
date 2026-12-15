@@ -962,8 +962,10 @@ export function computeErLayout(specIn: ErSpec): ErLayout {
   const FIT_MARGIN = 32;
   const box = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const hit = (x: number, y: number): void => {
-    box.x0 = Math.min(box.x0, x); box.y0 = Math.min(box.y0, y);
-    box.x1 = Math.max(box.x1, x); box.y1 = Math.max(box.y1, y);
+    box.x0 = Math.min(box.x0, x);
+    box.y0 = Math.min(box.y0, y);
+    box.x1 = Math.max(box.x1, x);
+    box.y1 = Math.max(box.y1, y);
   };
   for (const c of [...cajones, ...entities]) { hit(c.x, c.y); hit(c.x + c.w, c.y + c.h); }
   for (const pts of routedPts.values()) for (const p of pts ?? []) hit(p.x, p.y);

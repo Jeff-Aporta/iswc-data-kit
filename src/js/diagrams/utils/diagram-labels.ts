@@ -130,7 +130,11 @@ function fuentesListas(fontFamily?: string, fontSize = 10): boolean {
   if (!fonts) return true;
   if (fonts.status !== 'loaded') return false;
   if (!fontFamily) return true;
-  try { return fonts.check(`${fontSize}px ${fontFamily}`); } catch { return true; }
+  try {
+    return fonts.check(`${fontSize}px ${fontFamily}`);
+  } catch {
+    return true;
+  }
 }
 
 /** Pide la webfont (normal y negrita) y resuelve cuando está lista para medir. */

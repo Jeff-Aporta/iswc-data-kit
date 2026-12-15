@@ -393,7 +393,11 @@ class IswdFlowchart extends DiagramElementBase {
     const hoja = href ? [...document.head.querySelectorAll('link[data-iswc-font]')].find((l) => l.getAttribute('data-iswc-font') === href) : undefined;
     const sinHoja = hoja instanceof HTMLLinkElement && !hoja.sheet ? hoja : null;
     let lista = true;
-    try { lista = document.fonts.check(spec); } catch { lista = true; }
+    try {
+      lista = document.fonts.check(spec);
+    } catch {
+      lista = true;
+    }
     if (lista && !sinHoja) return;
     this.#fontRetry = true;
     const llegaHoja = sinHoja

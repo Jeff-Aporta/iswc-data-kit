@@ -13,7 +13,7 @@
 
 import { boundsOf } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import type { Arista, Caja, Componente, Lado, OpcionesEmpaque, Paquete, Punto } from '../../consts/schemas/diagram-uml.schemas.js';
-import type { ClusterColumn, GroupConv } from "../../consts/schemas/component-pack.schemas.js";
+import type { ClusterColumn, GroupConv, GrupoPaquete } from "../../consts/schemas/component-pack.schemas.js";
 import type { Bloque } from "./schemas.ts";
 
 export const COL_GUTTER = 52;
@@ -196,7 +196,10 @@ function packLayers(
       w: innerW + 2 * pad,
       h: PKG_TAB + pad + innerH + pad,
       place: (x, y, w, h) => {
-        p.x = x; p.y = y; p.w = w; p.h = h;
+        p.x = x;
+        p.y = y;
+        p.w = w;
+        p.h = h;
         p.titleAtCorner = true;
         const inner = w - 2 * pad;
         let ry = y + PKG_TAB + pad;
@@ -400,7 +403,8 @@ function separarBloques(comps: Componente[], subs: Paquete[], packages: Paquete[
         && arriba(b) < o.c.y + o.c.h + gap && arriba(o) < b.c.y + b.c.h + gap);
       if (!choque) break;
       const dy = choque.c.y + choque.c.h + gap - arriba(b);
-      if (b.sub) shiftPackageTree(b.sub, packages, components, 0, dy); else b.c.y += dy;
+      if (b.sub) shiftPackageTree(b.sub, packages, components, 0, dy);
+      else b.c.y += dy;
     }
     puestos.push(b);
   }
@@ -822,7 +826,7 @@ export function layoutPackageOutlines(packages: readonly Paquete[], components: 
       padded.push({ x: minX, y: minY - tabH, w: tabW, h: tabH });
     }
     return { p, kids, padded, conv: occupyRects(padded, true) };
-  }).filter((g): g is { p: Paquete; kids: Componente[]; padded: Caja[]; conv: GroupConv } => g.padded.length > 0 && g.conv !== null);
+  }).filter((g): g is GrupoPaquete => g.padded.length > 0 && g.conv !== null);
 
   if (!groups.length) return;
 

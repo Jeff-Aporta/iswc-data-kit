@@ -51,18 +51,4 @@ export const AuditTrailPropsSchema = z.object({
 export type AuditTrailProps = z.infer<typeof AuditTrailPropsSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type AuditTrailEventos = {
-  /** Cada cambio de filtro (con cuantos movimientos quedan a la vista). */
-  "iswc-audit-trail-filtro": {
-    local: string;
-    usuario: string;
-    accion: string;
-    visibles: number;
-  };
-  /** El movimiento que se abre o se cierra (con el movimiento entero). */
-  "iswc-audit-trail-movimiento": {
-    id: string;
-    movimiento: AuditMovimiento;
-    abierto: boolean;
-  };
-};
+export type AuditTrailEventos = { /** Cada cambio de filtro (con cuantos movimientos quedan a la vista). */ "iswc-audit-trail-filtro": { local: string; usuario: string; accion: string; visibles: number; }; /** El movimiento que se abre o se cierra (con el movimiento entero). */ "iswc-audit-trail-movimiento": { id: string; movimiento: AuditMovimiento; abierto: boolean; }; };

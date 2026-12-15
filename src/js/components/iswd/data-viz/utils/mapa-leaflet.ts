@@ -45,15 +45,7 @@ export const ENLACE_MAPS_POR_DEFECTO = 'https://www.google.com/maps/search/?api=
  *   rel        rel del enlace ('noopener noreferrer' por defecto).
  *   onSelect   acción de código: si está, el componente NO abre el enlace (la app lo hace).
  */
-export type AccionMarcador = {
-  label: string;
-  icon?: string;
-  point?: Punto;
-  href?: string;
-  target?: string;
-  rel?: string;
-  onSelect?: (punto: Punto) => void;
-};
+export type AccionMarcador = { label: string; icon?: string; point?: Punto; href?: string; target?: string; rel?: string; onSelect?: (punto: Punto) => void; };
 
 /**
  * Opciones de un marcador: HTML propio (emoji, svg) o el pin por defecto, y su ficha de información.
@@ -64,17 +56,7 @@ export type AccionMarcador = {
  *   actions    acciones del menú de info (se abren con el botón de información).
  *   link       plantilla del enlace externo por defecto de las acciones.
  */
-export type OpcionesMarcador = {
-  html?: string;
-  label?: string;
-  size?: number;
-  rotate?: boolean;
-  role?: string;
-  updatedAt?: number;
-  tooltip?: string;
-  actions?: AccionMarcador[];
-  link?: string;
-};
+export type OpcionesMarcador = { html?: string; label?: string; size?: number; rotate?: boolean; role?: string; updatedAt?: number; tooltip?: string; actions?: AccionMarcador[]; link?: string; };
 
 /** ¿El marcador lleva ficha de información (la del kit) o basta la etiqueta de Leaflet? */
 export function tieneInfo(o: OpcionesMarcador): boolean {

@@ -100,7 +100,11 @@ export class CfEvaluator {
       case 'text': return String(v ?? '').toLowerCase().includes((rule.a ?? '').toLowerCase());
       case 'formula': {
         const res = this.#operand(rule, rule.a?.startsWith('=') ? rule.a : `=${rule.a ?? ''}`, sheet, x, r, c);
-        try { return toBool(res); } catch { return false; }
+        try {
+          return toBool(res);
+        } catch {
+          return false;
+        }
       }
       case 'top': case 'bottom': {
         if (typeof v !== 'number') return false;

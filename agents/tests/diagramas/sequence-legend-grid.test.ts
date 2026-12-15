@@ -76,7 +76,8 @@ test('diagramas/sequence-legend-grid', async () => {
     for (const f of failures) console.error('  -', f);
     { const salida = 1;
        if (salida) throw new Error(`salida ${salida}`);
-       return; }
+       return;
+       }
   }
   
   console.log(`sequence-legend-grid.test.ts: PASS — leyenda grid OK, ${layout.legendColX.length} columnas, legendX=${layout.legendX} > ${lastActorRightEdge.toFixed(1)}`);

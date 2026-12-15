@@ -185,7 +185,10 @@ export async function bootDiagramStudio(mode: 'view' | 'edit'): Promise<void> {
   const encoded = params.get('json');
   if (encoded) {
     try { live = decodeJsonParam(encoded); }
-    catch { statusText = 'El parámetro json no es un documento válido. Se usa el ejemplo del componente.'; live = await sampleFor(initialKind); }
+    catch {
+      statusText = 'El parámetro json no es un documento válido. Se usa el ejemplo del componente.';
+      live = await sampleFor(initialKind);
+    }
   } else {
     live = await sampleFor(initialKind);
   }

@@ -16,7 +16,11 @@ import type { BorderSide, CellStyle, CfRule, ValidationRule } from '../../schema
 /** Regex de la consulta; null si no es válida. */
 function queryRegex(q: string, o: FindOptions, global: boolean): RegExp | null {
   const body = o.regex ? q : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  try { return new RegExp(o.wholeCell ? `^(?:${body})$` : body, `${o.matchCase ? '' : 'i'}${global ? 'g' : ''}`); } catch { return null; }
+  try {
+    return new RegExp(o.wholeCell ? `^(?:${body})$` : body, `${o.matchCase ? '' : 'i'}${global ? 'g' : ''}`);
+  } catch {
+    return null;
+  }
 }
 
 /** Todas las coincidencias, en orden de filas. */

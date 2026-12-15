@@ -453,7 +453,10 @@ export function computeClassLayout(spec: ClassSpec): ClassLayout {
   // Lienzo ajustado a cajas + rieles con margen uniforme.
   const bb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const hit = (x: number, y: number): void => {
-    bb.x0 = Math.min(bb.x0, x); bb.y0 = Math.min(bb.y0, y); bb.x1 = Math.max(bb.x1, x); bb.y1 = Math.max(bb.y1, y);
+    bb.x0 = Math.min(bb.x0, x);
+    bb.y0 = Math.min(bb.y0, y);
+    bb.x1 = Math.max(bb.x1, x);
+    bb.y1 = Math.max(bb.y1, y);
   };
   for (const n of nodes) { hit(n.x, n.y); hit(n.x + n.w, n.y + n.h); }
   for (const pts of ptsOf.values()) for (const q of pts) hit(q.x, q.y);
@@ -833,7 +836,10 @@ function computePackagedClassLayout(
   // que el router saque por fuera de los paquetes.
   const bb = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const hit = (x: number, y: number): void => {
-    bb.x0 = Math.min(bb.x0, x); bb.y0 = Math.min(bb.y0, y); bb.x1 = Math.max(bb.x1, x); bb.y1 = Math.max(bb.y1, y);
+    bb.x0 = Math.min(bb.x0, x);
+    bb.y0 = Math.min(bb.y0, y);
+    bb.x1 = Math.max(bb.x1, x);
+    bb.y1 = Math.max(bb.y1, y);
   };
   for (const p of packages) { hit(p.x, p.y); hit(p.x + p.w, p.y + p.h); }
   for (const n of nodes) { hit(n.x, n.y); hit(n.x + n.w, n.y + n.h); }

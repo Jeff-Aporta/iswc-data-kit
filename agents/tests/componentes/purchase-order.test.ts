@@ -24,17 +24,7 @@ for (const clave of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'No
 await import(new URL('src/js/components/iswdt/data/purchase-order.ts', raiz).href);
 
 /** El componente con sus datos (los proveedores y las ordenes guardadas). */
-type ElOrden = HTMLElement & {
-  shadowRoot: ShadowRoot | null;
-  proveedor: string;
-  fecha: string;
-  insumo: string;
-  cantidad: number;
-  precio: number;
-  unidad: string;
-  lineasOrden: { id: string; insumo: string; cantidad: number; precio: number; unidad: string }[];
-  total: number;
-};
+type ElOrden = HTMLElement & { shadowRoot: ShadowRoot | null; proveedor: string; fecha: string; insumo: string; cantidad: number; precio: number; unidad: string; lineasOrden: { id: string; insumo: string; cantidad: number; precio: number; unidad: string }[]; total: number; };
 
 /** Los proveedores de la prueba. */
 const PROVEEDORES = JSON.stringify([

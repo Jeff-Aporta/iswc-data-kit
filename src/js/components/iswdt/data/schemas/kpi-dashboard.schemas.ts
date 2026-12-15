@@ -76,11 +76,4 @@ export const KpiDashboardPropsSchema = z.object({
 export type KpiDashboardProps = z.infer<typeof KpiDashboardPropsSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type KpiDashboardEventos = {
-  /** El filtro o el periodo cambiaron: quien muestra los datos los recarga. */
-  "iswc-kpi-dashboard-cambio": {
-    filtro: KpiDashboardFiltro | null;
-    periodo: KpiDashboardPeriodo | null;
-    comparacion: KpiDashboardProps["comparacion"];
-  };
-};
+export type KpiDashboardEventos = { /** El filtro o el periodo cambiaron: quien muestra los datos los recarga. */ "iswc-kpi-dashboard-cambio": { filtro: KpiDashboardFiltro | null; periodo: KpiDashboardPeriodo | null; comparacion: KpiDashboardProps["comparacion"]; }; };

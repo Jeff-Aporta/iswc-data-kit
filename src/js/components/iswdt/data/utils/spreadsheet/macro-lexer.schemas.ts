@@ -5,4 +5,4 @@
 export type MacroTokenType = 'num' | 'str' | 'id' | 'kw' | 'op' | 'nl' | 'eof';
 
 /** Token de macro. */
-export interface MacroToken { type: MacroTokenType; text: string; line: number; col: number }
+export type MacroToken = { type: MacroTokenType; text: string; line: number; col: number }

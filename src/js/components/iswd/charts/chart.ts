@@ -8,7 +8,7 @@ import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.m
 import { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { TypedChartFactory, ChartDataPoint, ChartDataset, ChartConfig, LegendEntry, HitRecord, ResolvedOptions, ChartCtx, DrawMarks } from "./schemas/chart.schemas.js";
 import css from 'iswc:css';
-import type { ChartEventos, VisorLightbox } from './schemas/chart.schemas.js';
+import type { ChartEventos, VisorContenido, VisorLightbox } from './schemas/chart.schemas.js';
 
 /**
  * <iswc-chart> — motor de charts en SVG, sin dependencias.
@@ -212,7 +212,11 @@ class IswcChart extends withStyleAttrs(IswcElement) {
     if (this.#renderQueued) return Promise.resolve();
     this.#renderQueued = true;
     return Promise.resolve().then(() => {
-      try { this.#render(); } finally { this.#renderQueued = false; }
+      try {
+        this.#render();
+      } finally {
+        this.#renderQueued = false;
+      }
     });
   }
 
@@ -394,7 +398,10 @@ class IswcChart extends withStyleAttrs(IswcElement) {
         };
     if (isRadial && type === 'radar') {
       // Las etiquetas radiales necesitan aire alrededor del polígono.
-      margin.right = 56 * u; margin.left = 56 * u; margin.bottom = 28 * u; margin.top = titleH + 24 * u;
+      margin.right = 56 * u;
+      margin.left = 56 * u;
+      margin.bottom = 28 * u;
+      margin.top = titleH + 24 * u;
     }
     if (!isRadial && opts.horizontal) {
       // Con barras horizontales el eje de categoría queda a la izquierda:
@@ -537,7 +544,7 @@ class IswcChart extends withStyleAttrs(IswcElement) {
     await import('@jeff-aporta/iswc-base/helpers/lightbox.min.mjs');
     let lb = this.#ownLightbox;
     if (!lb || !lb.isConnected) {
-      lb = document.createElement('iswc-lightbox');
+      lb = document.createElement('iswc-lightbox') as VisorLightbox;
       // El visor monta un <iswc-chart> a pantalla completa (zoom y pan del lightbox del kit).
       const viewer = document.createElement('iswc-chart');
       viewer.setAttribute('color', 'viewer');
@@ -548,7 +555,7 @@ class IswcChart extends withStyleAttrs(IswcElement) {
       this.#ownLightbox = propio;
     }
     // El tipo debe viajar en el payload: el visor es un <iswc-chart> genérico.
-    const visor = lb.querySelector('iswc-chart');
+    const visor = lb.querySelector<VisorContenido>('iswc-chart');
     if (visor) visor.payload = { ...(this.#config || {}), type: this.type };
     lb.open = true;
   }
@@ -576,7 +583,8 @@ class IswcChart extends withStyleAttrs(IswcElement) {
       const totalsDown = new Array<number>(len).fill(0);
       datasets.forEach((d: ChartDataset) => d.data.forEach((raw: ChartDataPoint, i: number) => {
         const v = valueOf(raw) || 0;
-        if (v >= 0) totalsUp[i] = (totalsUp[i] ?? 0) + v; else totalsDown[i] = (totalsDown[i] ?? 0) + v;
+        if (v >= 0) totalsUp[i] = (totalsUp[i] ?? 0) + v;
+        else totalsDown[i] = (totalsDown[i] ?? 0) + v;
       }));
       values = [...totalsUp, ...totalsDown];
     } else if (typeof ctx.drawMarks?.domainValues === 'function') {
@@ -734,7 +742,8 @@ class IswcChart extends withStyleAttrs(IswcElement) {
 
       item.addEventListener('click', () => {
         const set = isSlice ? this.#hiddenSlices : this.#hiddenSeries;
-        if (set.has(entry.index)) set.delete(entry.index); else set.add(entry.index);
+        if (set.has(entry.index)) set.delete(entry.index);
+        else set.add(entry.index);
         this.#queueRender();
       });
       this.#legendEl.appendChild(item);

@@ -68,17 +68,4 @@ export const StockIngresadoSchema = z.object({
 export type StockIngresado = z.infer<typeof StockIngresadoSchema>;
 
 /** Los eventos del componente: `declare static events` en la clase. */
-export type ReceivingSheetEventos = {
-  /** El ingreso quedo registrado: el reparto entre bodegas y el stock despues del ingreso. */
-  'iswc-receiving-sheet-receive': {
-    proveedor: string;
-    numero: string;
-    fecha: string;
-    total: number;
-    lineas: LineaFactura[];
-    reparto: Reparto[];
-    stock: StockIngresado[];
-  };
-  /** El ingreso no se pudo registrar (y por que). */
-  'iswc-receiving-sheet-error': { motivo: string };
-};
+export type ReceivingSheetEventos = { /** El ingreso quedo registrado: el reparto entre bodegas y el stock despues del ingreso. */ 'iswc-receiving-sheet-receive': { proveedor: string; numero: string; fecha: string; total: number; lineas: LineaFactura[]; reparto: Reparto[]; stock: StockIngresado[]; }; /** El ingreso no se pudo registrar (y por que). */ 'iswc-receiving-sheet-error': { motivo: string }; };
