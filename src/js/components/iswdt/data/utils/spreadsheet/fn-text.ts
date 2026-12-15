@@ -45,7 +45,11 @@ function nth(text: string, pat: string, n: number, fromEnd: boolean, ci: boolean
 
 /** RegExp del usuario, o #VALUE!. */
 function userRegex(pattern: string, flags: string): RegExp {
-  try { return new RegExp(pattern, flags); } catch { throw ERR.VALUE; }
+  try {
+    return new RegExp(pattern, flags);
+  } catch {
+    throw ERR.VALUE;
+  }
 }
 
 d('CONCAT', 'texto1, ...', 'Une textos y rangos.', join);

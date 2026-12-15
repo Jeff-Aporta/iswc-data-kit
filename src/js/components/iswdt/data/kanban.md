@@ -64,6 +64,10 @@ import './kanban.js';
 | `without-shadow` | boolean | Fuente define default/restricción. |
 | `cancelable` | boolean | Muestra el botón de cancelar en las tarjetas (las reglas las pone la app). |
 | `group-block` | boolean | La tarjeta no avanza si su grupo no está completo (en el tablero o en la tarjeta). |
+| `group-policy` | `together` \| `individual` | Si las etapas que exigen el grupo entero (`requires-group`) lo bloquean y lo agrupan (`together`, por defecto) o cada tarjeta avanza sola (`individual`). |
+| `flow` | string | Ids de las etapas en orden: la ruta del tablero. |
+| `step-dialog` | `confirm` \| `evidence` | (en la columna) El criterio del diálogo del paso: `confirm` (rutinario: solo «Continuar / Cancelar») o `evidence` (incidencia o evidencia útil: notas y adjuntos, siempre opcionales). |
+| `requires-group` | boolean | (en la columna) La etapa solo entra cuando todo el grupo está en la etapa previa; al entrar, el grupo pasa como una sola unidad. |
 | `items` | string (JSON) | Los ítems de la comanda: `[{ "nombre", "cantidad?", "nota?", "hecho?" }]`. |
 | `ready` | boolean | La tarjeta está lista aunque tenga ítems sin terminar (lo decide la app). |
 
@@ -152,6 +156,7 @@ No expone.
 
 | Token | Uso |
 | --- | --- |
+| `--iswc-kanban-column-width` | Ancho FIJO de todas las columnas del tablero (por defecto `17.5em`): es el mismo tengan o no tarjetas y sea cual sea su contenido. |
 | `--accent` | Token leído o definido por componente. |
 | `--bg` | Token leído o definido por componente. |
 | `--iswc-bg-2` | Token leído o definido por componente. |
@@ -265,7 +270,7 @@ Funciones SCSS reutilizables (kit base, `@use 'mixins' as *`): `tono-mix($tono, 
 
 ## Flujo de etapas (tiempos, grupos, rechazos, detalle)
 
-Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/pedidos/` (restaurante).
+Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/demo/pedidos/` (restaurante).
 
 - Etapas: `flow` en el tablero (ids en orden) o el orden de las columnas; cada columna con `stage`, `sla` (s), `warn` (fracción, default 0.75), `reminder` (s, recordatorio periódico si hay tarjetas), `next-label`.
 - `next-button` muestra en cada tarjeta el botón de pasar a la siguiente etapa; `rejectable` el de rechazar; `move-dialog` pide nota y adjuntos en cada paso.
@@ -333,6 +338,51 @@ El tablero trae el mecanismo; **las reglas son de la app** (qué se puede cancel
 - Eventos: `iswc-kanban-cancel` `{ card, by, reason, at }` es **cancelable** (con `preventDefault()` la app
   impide la cancelación) y `iswc-kanban-cancelled` `{ card, host, by, reason, at }` avisa cuando ya ocurrió.
 
-Demo de pedidos (`view/pedidos/`): se puede cancelar un plato mientras **no fue atendido** o si lleva **menos
+Demo de pedidos (`view/demo/pedidos/`): se puede cancelar un plato mientras **no fue atendido** o si lleva **menos
 de 2 minutos en preparación**; después, el botón sale deshabilitado con el motivo. Las reglas viven en
-`view/pedidos/reglas.js` (sin DOM) y las prueba `agents/tests/componentes/pedidos-cancelacion.test.ts`.
+`view/demo/pedidos/reglas.js` (sin DOM) y las prueba `agents/tests/componentes/pedidos-cancelacion.test.ts`.
+
+## El modo del tablero: un solo flujo para dos oficios
+
+El tablero no sabe de qué trata el flujo: el modo lo declara la app, por pedido o por tablero.
+
+- `group-policy="together"` (por defecto): la etapa con `requires-group` **bloquea** hasta que todo el grupo
+  esté en la etapa previa, y al entrar el grupo pasa como **una sola unidad**.
+- `group-policy="individual"`: cada tarjeta **avanza sola**; la etapa con `requires-group` no exige nada y no
+  agrupa. Es lo que necesita un flujo «mesero» (se llevan los platos a la mesa uno a uno).
+
+Mientras el grupo no esté completo, el botón «siguiente» de la tarjeta queda **deshabilitado** y el motivo
+sale en su tooltip (`Faltan 2 por pasar a «Listo»`); la tarjeta muestra el aviso (`part="blocked"`).
+Las tarjetas **canceladas no cuentan**: `groupMembers()` las deja fuera.
+
+```html
+<iswc-kanban next-button flow="pendiente,preparacion,listo,esperando" group-policy="together">
+  <iswc-kanban-column stage="listo" title="Listo" next-label="Al repartidor"></iswc-kanban-column>
+  <iswc-kanban-column stage="esperando" title="Esperando repartidor" requires-group></iswc-kanban-column>
+</iswc-kanban>
+```
+
+## El criterio del diálogo de paso (genérico)
+
+Cada columna declara cómo es el diálogo de su paso con `step-dialog`:
+
+| Valor | Cuándo | Qué pide |
+| --- | --- | --- |
+| `confirm` (por defecto) | Paso rutinario (atendido, listo, en camino). | Solo «Continuar / Cancelar»: **sin notas ni archivos**. |
+| `evidence` | Paso con incidencia o evidencia útil (cancelar un plato, entregar al cliente, devolución, un problema). | «Notas» y «Adjuntos», **siempre opcionales**. |
+
+No existe el campo «nota del paso»: el único campo de texto del diálogo se llama **Notas** y es opcional.
+
+```html
+<iswc-kanban-column stage="entregado" title="Entregado" step-dialog="evidence"></iswc-kanban-column>
+```
+
+## Las alertas: solo la tarjeta
+
+Cuando una tarjeta se avisa o se vence, **titila ella** (pulso hacia el tono). **Ni la columna ni el tablero
+titilan nunca**: el recordatorio de una columna pulsa las tarjetas que están en ella.
+
+## El ancho de las columnas
+
+Todas las columnas del tablero miden **lo mismo**: el token `--iswc-kanban-column-width` (por defecto
+`17.5em`), tengan o no tarjetas y sea cual sea su contenido.

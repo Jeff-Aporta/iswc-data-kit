@@ -81,7 +81,11 @@ class IswcMetaList extends IswcElement {
   override onConnected(): void {
     const fuente = this.querySelector('script[type="application/json"]');
     if (fuente && !this.#groups.length) {
-      try { this.#groups = aGrupos(JSON.parse(fuente.textContent ?? '[]')); } catch { this.#groups = []; }
+      try {
+        this.#groups = aGrupos(JSON.parse(fuente.textContent ?? '[]'));
+      } catch {
+        this.#groups = [];
+      }
     }
     this.#render();
   }

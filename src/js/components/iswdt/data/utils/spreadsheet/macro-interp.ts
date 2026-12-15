@@ -115,9 +115,12 @@ export class MacroInterpreter {
   #stmt(s: Stmt, scope: Scope): void {
     this.#tick(s.line);
     switch (s.k) {
-      case 'let': scope.vars.set(s.name, this.#value(s.value, scope)); return;
-      case 'assign': this.#assign(s.target, this.#value(s.value, scope), scope, s.line); return;
-      case 'expr': this.#value(s.x, scope); return;
+      case 'let': scope.vars.set(s.name, this.#value(s.value, scope));
+      return;
+      case 'assign': this.#assign(s.target, this.#value(s.value, scope), scope, s.line);
+      return;
+      case 'expr': this.#value(s.x, scope);
+      return;
       case 'fn': return;
       case 'if':
         this.#block(truthy(this.#value(s.cond, scope)) ? s.then : s.other, new Scope(scope));

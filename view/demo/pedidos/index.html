@@ -38,12 +38,14 @@
 
   <main>
     <iswc-kanban id="tablero" toolbar next-button rejectable cancelable variant="accent" layout="row" select-all-key="a">
-      <iswc-kanban-column stage="pendiente" title="Pendiente" accent="#3b82f6" sla="30" reminder="12" next-label="Atendido"></iswc-kanban-column>
-      <iswc-kanban-column stage="preparacion" title="En preparación" ungroup accent="#f59e0b" sla="60" warn="0.7" overdue-repeat="90" next-label="Listo"></iswc-kanban-column>
-      <iswc-kanban-column stage="listo" title="Listo" accent="#14b8a6" sla="30" next-label="Al repartidor"></iswc-kanban-column>
-      <iswc-kanban-column stage="esperando" title="Esperando repartidor" accent="#a855f7" sla="60" requires-group next-label="Recogido"></iswc-kanban-column>
-      <iswc-kanban-column stage="entregando" title="Entregando" accent="#6366f1" sla="60" no-alerts next-label="Entregado"></iswc-kanban-column>
-      <iswc-kanban-column stage="entregado" title="Entregado" accent="#22c55e"></iswc-kanban-column>
+      <!-- El criterio de cada paso lo declara la columna que lo recibe: `step-dialog`.
+           Rutinario (confirm): solo «Continuar / Cancelar». Con evidencia (evidence): notas y adjuntos, siempre opcionales. -->
+      <iswc-kanban-column stage="pendiente" title="Pendiente" accent="#3b82f6" sla="30" reminder="12" next-label="Atendido" step-dialog="confirm"></iswc-kanban-column>
+      <iswc-kanban-column stage="preparacion" title="En preparación" ungroup accent="#f59e0b" sla="60" warn="0.7" overdue-repeat="90" next-label="Listo" step-dialog="confirm"></iswc-kanban-column>
+      <iswc-kanban-column stage="listo" title="Listo" accent="#14b8a6" sla="30" next-label="Al repartidor" step-dialog="confirm"></iswc-kanban-column>
+      <iswc-kanban-column stage="esperando" title="Esperando repartidor" accent="#a855f7" sla="60" requires-group next-label="Recogido" step-dialog="confirm"></iswc-kanban-column>
+      <iswc-kanban-column stage="entregando" title="Entregando" accent="#6366f1" sla="60" no-alerts next-label="Entregado" step-dialog="confirm"></iswc-kanban-column>
+      <iswc-kanban-column stage="entregado" title="Entregado" accent="#22c55e" step-dialog="evidence"></iswc-kanban-column>
     </iswc-kanban>
   </main>
 

@@ -29,32 +29,7 @@ export const ExportBarPropsSchema = z.object({
 export type ExportBarProps = z.infer<typeof ExportBarPropsSchema>;
 
 /** Lo que devuelve una exportación (y lo que lleva el evento de exportación). */
-export interface ExportDetalle {
-  /** El formato del archivo (`csv` o `excel`). */
-  formato: ExportFormato;
-  /** Cuántas filas se exportaron. */
-  filas: number;
-  /** Las columnas del archivo, en orden. */
-  columnas: string[];
-  /** El nombre del archivo (con extensión). */
-  nombre: string;
-  /** El contenido del archivo (el texto del CSV o el XML de Excel). */
-  contenido: string;
-  /** El tamaño del contenido, en caracteres. */
-  tamano: number;
-  /** El motivo del fallo (si lo hubo). */
-  error?: string;
-}
+export type ExportDetalle = { /** El formato del archivo (`csv` o `excel`). */ formato: ExportFormato; /** Cuántas filas se exportaron. */ filas: number; /** Las columnas del archivo, en orden. */ columnas: string[]; /** El nombre del archivo (con extensión). */ nombre: string; /** El contenido del archivo (el texto del CSV o el XML de Excel). */ contenido: string; /** El tamaño del contenido, en caracteres. */ tamano: number; /** El motivo del fallo (si lo hubo). */ error?: string; }
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type ExportBarEventos = {
-  /** Cada cambio de estado de la descarga (preparando, listo, sin filas o con error). */
-  "iswc-export-bar-estado": {
-    estado: ExportEstado;
-    mensaje: string;
-    formato: ExportFormato;
-    filas: number;
-  };
-  /** El archivo que se ha preparado (con su contenido). */
-  "iswc-export-bar-export": ExportDetalle;
-};
+export type ExportBarEventos = { /** Cada cambio de estado de la descarga (preparando, listo, sin filas o con error). */ "iswc-export-bar-estado": { estado: ExportEstado; mensaje: string; formato: ExportFormato; filas: number; }; /** El archivo que se ha preparado (con su contenido). */ "iswc-export-bar-export": ExportDetalle; };

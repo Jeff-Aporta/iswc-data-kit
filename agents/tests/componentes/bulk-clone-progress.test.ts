@@ -22,12 +22,7 @@ for (const clave of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'No
 await import(new URL('src/js/components/iswdt/data/bulk-clone-progress.ts', raiz).href);
 
 /** El componente con sus datos (las clonaciones del historial). */
-type ElProgreso = HTMLElement & {
-  shadowRoot: ShadowRoot | null;
-  actual: string;
-  clonacionesDatos: { id: string; origen: string; destino: string; tipo: string; estado: string; total: number; completados: number; errores: number }[];
-  enCurso: { id: string; origen: string; destino: string; estado: string; total: number; completados: number } | null;
-};
+type ElProgreso = HTMLElement & { shadowRoot: ShadowRoot | null; actual: string; clonacionesDatos: { id: string; origen: string; destino: string; tipo: string; estado: string; total: number; completados: number; errores: number }[]; enCurso: { id: string; origen: string; destino: string; estado: string; total: number; completados: number } | null; };
 
 /** Las clonaciones de la prueba: una en curso y tres mas en el historial. */
 const CLONACIONES = JSON.stringify([

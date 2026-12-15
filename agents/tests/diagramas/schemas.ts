@@ -16,7 +16,4 @@ export type P = { x: number; y: number };
 export type N = { id: string; label?: string; shape?: string };
 
 /** El layout de componentes con el campo interno `_routeViolations` que reporta el router. */
-export interface LayoutConViolaciones {
-  components: CajaConId[];
-  _routeViolations?: Array<{ id: string; rules: string[] }>;
-}
+export type LayoutConViolaciones = { components: CajaConId[]; _routeViolations?: Array<{ id: string; rules: string[] }>; }

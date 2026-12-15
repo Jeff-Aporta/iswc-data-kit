@@ -27,7 +27,11 @@ export function createPopover(className: string): GridPopoverEl {
 export function showPopover(el: GridPopoverEl, anchor: HTMLElement | null, placement: string = 'bottom-end'): void {
   el.hidden = false;
   if (SUPPORTS_POPOVER && !el.matches(':popover-open')) {
-    try { el.showPopover?.(); } catch { /* ya abierto */ }
+    try {
+      el.showPopover?.();
+    } catch {
+      /* ya abierto */
+    }
   }
   positionPopover(el, anchor, placement);
 }
@@ -51,7 +55,11 @@ export function positionPopover(el: HTMLElement, anchor: HTMLElement | null, pla
 export function hidePopover(el: GridPopoverEl | null | undefined): void {
   if (!el) return;
   if (SUPPORTS_POPOVER && el.matches(':popover-open')) {
-    try { el.hidePopover?.(); } catch { /* noop */ }
+    try {
+      el.hidePopover?.();
+    } catch {
+      /* noop */
+    }
   }
   el.hidden = true;
 }

@@ -23,15 +23,7 @@ for (const clave of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'cu
 await import(new URL('src/js/components/iswdt/data/stock-level.ts', raiz).href);
 
 /** El detalle que emite el componente. */
-type Detalle = {
-  etiqueta: string;
-  cantidad: number;
-  minimo: number;
-  alerta: number;
-  unidad: string;
-  estado: string;
-  estadoTexto: string;
-};
+type Detalle = { etiqueta: string; cantidad: number; minimo: number; alerta: number; unidad: string; estado: string; estadoTexto: string; };
 
 /** Monta un nivel con sus atributos y espera su primer pintado. */
 async function montar(atributos: Record<string, string>) {

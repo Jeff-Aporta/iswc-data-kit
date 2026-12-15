@@ -336,7 +336,8 @@ ${css}`;
 
   #onToggleGroup(id: string): void {
     const next = new Set(this.#hiddenGroups);
-    if (next.has(id)) next.delete(id); else next.add(id);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
     this.#hiddenGroups = next;
     if (this.#diagramEl) this.#diagramEl.hiddenGroups = next;
   }

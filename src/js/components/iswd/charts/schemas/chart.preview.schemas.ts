@@ -8,14 +8,5 @@
 /**
  * `<iswc-chart>` del preview: el elemento con su propiedad `config`.
  */
-export type IswcChartElement = HTMLElement & {
-  config?: {
-    type?: string;
-    data?: {
-      labels?: string[];
-      datasets?: Array<{ label?: string; data: number[]; tension?: number; fill?: boolean }>;
-    };
-    options?: Record<string, unknown>;
-  };
-};
+export type IswcChartElement = HTMLElement & { config?: { type?: string; data?: { labels?: string[]; datasets?: Array<{ label?: string; data: number[]; tension?: number; fill?: boolean }>; }; options?: Record<string, unknown>; }; };
 

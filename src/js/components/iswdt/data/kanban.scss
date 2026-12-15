@@ -2,12 +2,16 @@
 @use 'mixins' as *;
 
 /* ============ <iswc-kanban> ============ */
-:host { display: block; --accent: var(--brand); }
+/* El ancho de columna es FIJO y el mismo en todas: token `--iswc-kanban-column-width`. */
+:host { display: block; --accent: var(--brand); --iswc-kanban-column-width: 17.5em; }
 :host(iswc-kanban) { display: flex; flex-direction: column; gap: 0.5em; outline: none; }
 .board { display: flex; gap: 0.75em; overflow-x: auto; padding: 0.5em; min-block-size: 25em; }
 
 ::slotted(iswc-kanban-column) {
-  flex: 0 0 17.5em;
+  flex: 0 0 var(--iswc-kanban-column-width);
+  inline-size: var(--iswc-kanban-column-width);
+  /* Sin esto, el contenido ancho (un mapa, una tabla) ensancharía la columna: el ancho es fijo. */
+  min-inline-size: 0;
   min-block-size: 25em;
 }
 
@@ -17,9 +21,9 @@
 .toolbar .sel-info { font-size: 0.85em; opacity: 0.7; margin-inline-start: 0.5em; }
 .toolbar iswc-button { --iswc-control-height: 2em; }
 
-/* layout="grid": rejilla que se acomoda al ancho. */
+/* layout="grid": rejilla con el MISMO ancho fijo de columna. */
 :host([data-layout="grid"]) {
-  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16em), 1fr)); overflow-x: visible; min-block-size: 0; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, var(--iswc-kanban-column-width)); overflow-x: auto; min-block-size: 0; }
   ::slotted(iswc-kanban-column) { min-block-size: 12em; }
 }
 

@@ -140,7 +140,9 @@ import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from ".
           try {
             const parsed: unknown = JSON.parse(script.textContent ?? '');
             data = Array.isArray(parsed) ? (parsed as OrgNode[]) : [];
-          } catch { data = []; }
+          } catch {
+            data = [];
+          }
         }
       }
       this.#rawData = data;

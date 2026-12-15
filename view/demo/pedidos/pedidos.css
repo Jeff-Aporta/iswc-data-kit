@@ -61,8 +61,8 @@ iswc-kanban-card[unit] { --iswc-kanban-card-wide: 1; }
   .pie { display: flex; justify-content: flex-end; gap: 0.5em; }
 }
 
-/* La etapa con mapa necesita más espacio que las demás. */
-iswc-kanban-column[stage="entregando"] { flex-basis: 30em; }
+/* La etapa con mapa NO puede ser más ancha que las demás: en el tablero todas las columnas
+   miden lo mismo (token `--iswc-kanban-column-width`). El mapa se adapta al ancho de la tarjeta. */
 .entrega iswc-maps { --iswc-maps-height: 18em; }
 
 /* Modal del mapa: casi a pantalla completa. */

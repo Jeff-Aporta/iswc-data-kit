@@ -174,7 +174,11 @@ export function createGridModel(options: GridOptions) {
   function notify(reason = 'all') {
     cache = compute();
     for (const fn of listeners) {
-      try { fn(cache, reason); } catch { /* ignore listener error */ }
+      try {
+        fn(cache, reason);
+      } catch {
+        /* ignore listener error */
+      }
     }
   }
 
@@ -289,7 +293,8 @@ export function createGridModel(options: GridOptions) {
     },
     toggleGroup(groupId: string) {
       const next = new Set(s.expandedGroups);
-      if (next.has(groupId)) next.delete(groupId); else next.add(groupId);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
       s.expandedGroups = next;
       ensuciar('agrupar');
       notify('expand');

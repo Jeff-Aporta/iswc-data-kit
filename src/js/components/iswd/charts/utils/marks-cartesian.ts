@@ -83,7 +83,8 @@ export function drawBarMarks(ctx: ChartCtx): void {
         const prev = value >= 0 ? cumUp : cumDown;
         v0 = vScale(prev);
         v1 = vScale(prev + value);
-        if (value >= 0) cumUp += value; else cumDown += value;
+        if (value >= 0) cumUp += value;
+        else cumDown += value;
       } else {
         v0 = base;
         v1 = vScale(value);

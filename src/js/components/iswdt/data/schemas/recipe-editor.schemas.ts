@@ -36,18 +36,7 @@ export type Linea = z.infer<typeof LineaEscandalloSchema>;
 export type InsumoCatalogo = z.infer<typeof InsumoCatalogoSchema>;
 
 /** El escandallo completo: las lineas y los totales que calcula el componente. */
-export type Escandallo = {
-  lineas: Linea[];
-  rendimiento: number;
-  precioVenta: number;
-  costoTotal: number;
-  costoPorcion: number;
-  margen: number;
-  margenPorcentaje: number;
-};
+export type Escandallo = { lineas: Linea[]; rendimiento: number; precioVenta: number; costoTotal: number; costoPorcion: number; margen: number; margenPorcentaje: number; };
 
 /** Los eventos del editor de recetas: el cambio y el guardado. */
-export type RecipeEditorEventos = {
-  'iswc-recipe-change': Escandallo;
-  'iswc-recipe-save': Escandallo;
-};
+export type RecipeEditorEventos = { 'iswc-recipe-change': Escandallo; 'iswc-recipe-save': Escandallo; };

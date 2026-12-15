@@ -8,17 +8,10 @@ import { z } from 'zod';
 export type KanbanColumnEventos = { 'iswc-kanban-move': { card: HTMLElement; from: number; to: HTMLElement } };
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type KanbanCardEventos = {
-  'iswc-kanban-card-click': { card: HTMLElement; column: HTMLElement };
-  'iswc-kanban-item-change': { card: HTMLElement; index: number; nombre: string; hecho: boolean };
-};
+export type KanbanCardEventos = { 'iswc-kanban-card-click': { card: HTMLElement; column: HTMLElement }; 'iswc-kanban-item-change': { card: HTMLElement; index: number; nombre: string; hecho: boolean }; };
 
 /** Eventos del tablero: la cancelación se puede interceptar (el evento es cancelable). */
-export type KanbanEventos = {
-  'iswc-kanban-cancel': { card: HTMLElement; by: string; reason: string; at: number };
-  'iswc-kanban-cancelled': { card: HTMLElement; host: HTMLElement; by: string; reason: string; at: number };
-  'iswc-kanban-blocked': { cards: HTMLElement[]; to: string; missing: HTMLElement[]; reason: string };
-};
+export type KanbanEventos = { 'iswc-kanban-cancel': { card: HTMLElement; by: string; reason: string; at: number }; 'iswc-kanban-cancelled': { card: HTMLElement; host: HTMLElement; by: string; reason: string; at: number }; 'iswc-kanban-blocked': { cards: HTMLElement[]; to: string; missing: HTMLElement[]; reason: string }; };
 
 /**
  * Un ítem de la comanda (un plato): su nombre, cuántas unidades, la nota de cocción y si ya

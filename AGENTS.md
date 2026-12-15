@@ -206,6 +206,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 10. Hecho = `deno task test:all` en verde.
 11. Estructura: lo de los agentes vive bajo `agents/` (`specs/`, `runbooks/`, `skills/`, `agents/scripts/`); este
     `AGENTS.md` es el índice maestro y no deja ningún `.md` huérfano. También `agents/scripts/` y `agents/tests/` van en `agents/`.
+12. Formato del autor (11-dic-2026): una sentencia por línea, un type por línea y `type` en vez de `interface`. Lo comprueba `node agents/scripts/check-formato.mjs --repo .` y la prueba `agents/tests/gate/formato-codigo.test.ts` (si alguien rompe una regla, el gate sale en rojo).
 
 ## Layout
 

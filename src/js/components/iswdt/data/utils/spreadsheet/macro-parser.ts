@@ -81,7 +81,8 @@ class Parser {
           this.#expect('=');
           return { k: 'let', name, value: this.#expr(0), line };
         }
-        case 'if': this.#next(); return this.#ifRest(line);
+        case 'if': this.#next();
+        return this.#ifRest(line);
         case 'while': {
           this.#next();
           const cond = this.#expr(0);
@@ -117,8 +118,10 @@ class Parser {
           if (p.type === 'nl' || p.type === 'eof' || p.text === '}') return { k: 'return', x: null, line };
           return { k: 'return', x: this.#expr(0), line };
         }
-        case 'break': this.#next(); return { k: 'break', line };
-        case 'continue': this.#next(); return { k: 'continue', line };
+        case 'break': this.#next();
+        return { k: 'break', line };
+        case 'continue': this.#next();
+        return { k: 'continue', line };
         default:
       }
     }

@@ -133,16 +133,26 @@ function readCf(n: XNode, dxfs: CfRule['style'][], theme: string[], seq: () => s
     const base = { id: seq(), range, style };
     const value = (t: string | undefined): string | undefined => (t === undefined ? undefined : /^-?[\d.]+$/.test(t) ? t : /^".*"$/.test(t) ? t.slice(1, -1) : `=${t}`);
     switch (r.attrs.type) {
-      case 'cellIs': out.push({ ...base, type: 'cell', op: OPS[r.attrs.operator ?? ''] ?? 'eq', a: value(f[0]), b: value(f[1]) }); break;
-      case 'containsText': out.push({ ...base, type: 'text', a: r.attrs.text }); break;
-      case 'expression': out.push({ ...base, type: 'formula', a: `=${f[0] ?? ''}` }); break;
-      case 'top10': out.push({ ...base, type: r.attrs.bottom === '1' ? 'bottom' : 'top', rank: Number(r.attrs.rank ?? 10) }); break;
-      case 'aboveAverage': out.push({ ...base, type: r.attrs.aboveAverage === '0' ? 'belowAverage' : 'aboveAverage' }); break;
-      case 'duplicateValues': out.push({ ...base, type: 'duplicate' }); break;
-      case 'uniqueValues': out.push({ ...base, type: 'unique' }); break;
-      case 'containsBlanks': out.push({ ...base, type: 'blank' }); break;
-      case 'colorScale': out.push({ ...base, type: 'colorScale', colors: children(child(r, 'colorScale'), 'color').map((c) => colorOf(c, theme) ?? '#000000') }); break;
-      case 'dataBar': out.push({ ...base, type: 'dataBar', colors: [colorOf(child(child(r, 'dataBar'), 'color'), theme) ?? '#5b9bd5'] }); break;
+      case 'cellIs': out.push({ ...base, type: 'cell', op: OPS[r.attrs.operator ?? ''] ?? 'eq', a: value(f[0]), b: value(f[1]) });
+      break;
+      case 'containsText': out.push({ ...base, type: 'text', a: r.attrs.text });
+      break;
+      case 'expression': out.push({ ...base, type: 'formula', a: `=${f[0] ?? ''}` });
+      break;
+      case 'top10': out.push({ ...base, type: r.attrs.bottom === '1' ? 'bottom' : 'top', rank: Number(r.attrs.rank ?? 10) });
+      break;
+      case 'aboveAverage': out.push({ ...base, type: r.attrs.aboveAverage === '0' ? 'belowAverage' : 'aboveAverage' });
+      break;
+      case 'duplicateValues': out.push({ ...base, type: 'duplicate' });
+      break;
+      case 'uniqueValues': out.push({ ...base, type: 'unique' });
+      break;
+      case 'containsBlanks': out.push({ ...base, type: 'blank' });
+      break;
+      case 'colorScale': out.push({ ...base, type: 'colorScale', colors: children(child(r, 'colorScale'), 'color').map((c) => colorOf(c, theme) ?? '#000000') });
+      break;
+      case 'dataBar': out.push({ ...base, type: 'dataBar', colors: [colorOf(child(child(r, 'dataBar'), 'color'), theme) ?? '#5b9bd5'] });
+      break;
       case 'iconSet': {
         const set = child(r, 'iconSet')?.attrs.iconSet ?? '';
         out.push({ ...base, type: 'iconSet', icons: /Flags/.test(set) ? 'flags' : /Traffic|Symbols/.test(set) ? 'dots' : 'arrows' });

@@ -406,7 +406,7 @@ export class DiagramElementBase extends IswcElement {
     await import('../../components/iswd/vistas/iswd-diagram-lightbox.js');
     let lb: VisorPropio | null = this.#ownViewer;
     if (!lb || !lb.isConnected) {
-      lb = document.createElement('iswd-diagram-lightbox');
+      lb = document.createElement('iswd-diagram-lightbox') as VisorPropio;
       lb.setAttribute('kind', kind);
       lb.addEventListener('iswc-after-hide', () => lb!.remove());
       document.body.appendChild(lb);

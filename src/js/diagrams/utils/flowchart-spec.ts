@@ -806,7 +806,8 @@ export function computeFlowchartLayout(
       intentadas.add(c.edge);
       const derecha = c.tramo === 'h';
       const extra = abrirEspacio(c.caja, nodes, byId, placed, offsetX, offsetY, derecha, spec.laneDirection === 'horizontal');
-      if (derecha) width += extra; else height += extra;
+      if (derecha) width += extra;
+      else height += extra;
       pegarComentarios(nodes, overrides?.nodes);
       routedEdges = rutear();
     }
@@ -843,7 +844,8 @@ export function computeFlowchartLayout(
       intentadas2.add(c.edge);
       const derecha = c.tramo === 'h';
       const extra = abrirEspacio(c.caja, nodes, byId, placed, offsetX, offsetY, derecha, spec.laneDirection === 'horizontal');
-      if (derecha) width += extra; else height += extra;
+      if (derecha) width += extra;
+      else height += extra;
       pegarComentarios(nodes, overrides?.nodes);
       pendientes = segundaPasada();
     }
@@ -1721,7 +1723,8 @@ function abrirEspacio(
   const corte = haciaLaDerecha ? caja.x : caja.y;
   const mover = (b: { x: number; y: number } | undefined): void => {
     if (!b) return;
-    if (haciaLaDerecha) b.x += extra; else b.y += extra;
+    if (haciaLaDerecha) b.x += extra;
+    else b.y += extra;
   };
   // Un controller y sus puentes son un bloque (el puente nunca se despega): se corre entero si
   // alguno de sus miembros arranca detrás del corte.
@@ -2729,7 +2732,8 @@ export function placeLanes(
     for (const id of ids) {
       if (!puenteDe.has(id)) continue;
       const g = out.find((x) => x.main === puenteDe.get(id));
-      if (g) g.puentes.push(id); else out.push({ main: id, puentes: [] });
+      if (g) g.puentes.push(id);
+      else out.push({ main: id, puentes: [] });
     }
     return out;
   };
@@ -2869,7 +2873,8 @@ export function placeLanes(
     const ctl = of ? out.find((x) => x.id === of) : undefined;
     if (!ctl) continue;
     const r = dispDe.get(of!)?.rel.get(n.id);
-    if (r) { n.x = ctl.x + r.x; n.y = ctl.y + r.y; } else if (horizontal) n.x = ctl.x + ctl.w; else n.y = ctl.y + ctl.h;
+    if (r) { n.x = ctl.x + r.x; n.y = ctl.y + r.y; } else if (horizontal) n.x = ctl.x + ctl.w;
+    else n.y = ctl.y + ctl.h;
   }
 
   // Hijo principal: el que sigue en el mismo carril; si ninguno, el del camino más largo (una

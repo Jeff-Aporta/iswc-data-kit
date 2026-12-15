@@ -77,7 +77,9 @@ try {
   const chromiumFalso: unknown = { launch: (o: Record<string, unknown>) => lanzarChromium(o) };
   if (!esChromiumDeRender(chromiumFalso)) throw new Error('chromium falso: falta launch');
   chromium = chromiumFalso;
-} catch { chromium = null; }
+} catch {
+  chromium = null;
+}
 // Sin Edge en la maquina la caja negra no se puede hacer: la prueba se SALTA con aviso (no es un fallo del codigo).
 const SIN_NAVEGADOR = !(await hayNavegadorDePruebas());
 

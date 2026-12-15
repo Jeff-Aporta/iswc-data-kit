@@ -21,14 +21,4 @@ export const UnidadesSchema = z.array(UnidadSchema);
 export type Unidad = z.infer<typeof UnidadSchema>;
 
 /** La conversión que avisa el componente: la cantidad, sus unidades y el resultado. */
-export type UnitConverterEventos = {
-  'iswc-unit-convert': {
-    value: number;
-    from: string;
-    to: string;
-    result: number;
-    factor: number;
-    rendimiento: number;
-    porRendimiento: number | null;
-  };
-};
+export type UnitConverterEventos = { 'iswc-unit-convert': { value: number; from: string; to: string; result: number; factor: number; rendimiento: number; porRendimiento: number | null; }; };

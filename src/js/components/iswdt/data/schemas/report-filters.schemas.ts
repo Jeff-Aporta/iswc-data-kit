@@ -74,16 +74,4 @@ export const ReportFiltrosSchema = z.object({
 export type ReportFiltros = z.infer<typeof ReportFiltrosSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type ReportFiltersEventos = {
-  "iswc-report-filters-change": {
-    rango: ReportRango;
-    periodo: ReportPeriodo;
-    local: string;
-    canal: string;
-    usuario: string;
-    turno: string;
-    filtros: ReportFiltros;
-    aplicados: ReportAplicado[];
-    resumen: string;
-  };
-};
+export type ReportFiltersEventos = { "iswc-report-filters-change": { rango: ReportRango; periodo: ReportPeriodo; local: string; canal: string; usuario: string; turno: string; filtros: ReportFiltros; aplicados: ReportAplicado[]; resumen: string; }; };

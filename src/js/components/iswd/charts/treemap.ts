@@ -9,7 +9,7 @@ import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.m
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import css from 'iswc:css';
 import type { TreemapEventos } from './schemas/treemap.schemas.js';
-import type { VisorLightbox } from './schemas/chart.schemas.js';
+import type { VisorContenido, VisorLightbox } from './schemas/chart.schemas.js';
 
 /**
  * <iswc-treemap> — treemap anidado en SVG (algoritmo squarified), sin librerías.
@@ -41,12 +41,15 @@ class IswcTreemap extends IswcElement {
   static override css = css;
   static override observed = ['color', 'open-on-click'];
 
-  #wrap!: HTMLElement; #svg!: HTMLElement; #tooltipEl!: HTMLElement;
+  #wrap!: HTMLElement;
+  #svg!: HTMLElement;
+  #tooltipEl!: HTMLElement;
   #payload: unknown = null;
   #spec: TreemapSpec | null = null;
   #layout: TreemapLayout | null = null;
   #mounted = false;
-  #mo: MutationObserver | null = null; #themeObs: MutationObserver | null = null;
+  #mo: MutationObserver | null = null;
+  #themeObs: MutationObserver | null = null;
   #renderQueued: Promise<void> | false = false;
   #nodeNodes = new Map<string, { n: import('./schemas/treemap-spec.schemas.js').TreemapLayoutNode; g: SVGElement }>();
   #hoverId: string | null = null;
@@ -133,7 +136,11 @@ class IswcTreemap extends IswcElement {
     if (this.#renderQueued) return this.#renderQueued;
     const task = (async () => {
       await Promise.resolve();
-      try { this.#render(); } finally { this.#renderQueued = false; }
+      try {
+        this.#render();
+      } finally {
+        this.#renderQueued = false;
+      }
     })();
     this.#renderQueued = task;
     return task;
@@ -258,7 +265,7 @@ class IswcTreemap extends IswcElement {
     await import('@jeff-aporta/iswc-base/helpers/lightbox.min.mjs');
     let lb = this.#ownLightbox;
     if (!lb || !lb.isConnected) {
-      const newLb = document.createElement('iswc-lightbox');
+      const newLb = document.createElement('iswc-lightbox') as VisorLightbox;
       const viewer = document.createElement('iswc-treemap');
       viewer.setAttribute('color', 'viewer');
       newLb.append(viewer);
@@ -267,7 +274,7 @@ class IswcTreemap extends IswcElement {
       lb = newLb;
       this.#ownLightbox = newLb;
     }
-    const visor = lb.querySelector('iswc-treemap');
+    const visor = lb.querySelector<VisorContenido>('iswc-treemap');
     if (visor) visor.payload = this.#payload;
     lb.open = true;
   }

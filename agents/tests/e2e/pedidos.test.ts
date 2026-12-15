@@ -6,20 +6,29 @@
 //   W-E2E-PED-02  cancelar un plato pide confirmación, lo saca del flujo y lo deja en la franja gris del
 //                 pie de la tarjeta (tachado); al recargar sigue cancelado.
 //   W-E2E-PED-03  un plato con más de 2 minutos en preparación sale con el botón deshabilitado y el motivo.
+//   W-E2E-PED-04  el botón «siguiente» solo se habilita cuando TODOS los platos están en «Listo»; en modo
+//                 «mesa» cada plato avanza solo.
+//   W-E2E-PED-05  un plato cancelado no cuenta para habilitar el «siguiente».
+//   W-E2E-PED-06  el paso rutinario pide solo «Continuar / Cancelar»; el de entrega pide notas y adjuntos.
+//   W-E2E-PED-07  todas las columnas del tablero miden lo mismo.
 //
 // El servidor: si el repo está dentro del monorepo (al lado de is-webcomponents), se sirve el monorepo
 // (la demo usa los dist locales del kit); si no, el repo mismo (el kit llega del CDN con SHA fijo).
 import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { serveDir } from '@std/http/file-server';
+import type { Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { enrutarCdn, hayClones } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const raizMonorepo = fileURLToPath(new URL('../', new URL('../../../', import.meta.url)));
 const hayMonorepo = existsSync(raizMonorepo + '/is-webcomponents/dist/cdn/is-base.min.css');
 /** La demo de pedidos vive en `view/demo/pedidos/`. */
 const RUTA_DEMO = 'view/demo/pedidos/';
+/** Nombre de la carpeta del repo (sirve también cuando el repo está en un worktree). */
+const NOMBRE_REPO = raizRepo.replace(/\/+$/, '').split('/').pop() ?? 'iswc-data-kit';
 
 /** Sirve la carpeta indicada en un puerto libre y devuelve su URL base. */
 async function servir(carpeta: string): Promise<{ base: string; apagar: () => Promise<void> }> {
@@ -41,14 +50,37 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
   const servidor = await servir(hayMonorepo ? raizMonorepo : raizRepo);
-  const url = servidor.base + (hayMonorepo ? 'iswc-data-kit/' + RUTA_DEMO : RUTA_DEMO);
+  const url = servidor.base + (hayMonorepo ? NOMBRE_REPO + '/' + RUTA_DEMO : RUTA_DEMO);
+  // Sin red, el CDN (kit, plugin de UI y motor de DER) se sirve desde los clones locales: el helper
+  // compartido enruta las peticiones (mismo contenido, mismo SHA pineado).
+  if (hayClones) await enrutarCdn(page);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!(window as unknown as { demoPedidos?: unknown }).demoPedidos, null, { timeout: 60_000 });
+  try {
+    await page.waitForFunction(() => !!(window as unknown as { demoPedidos?: unknown }).demoPedidos, null, { timeout: 60_000 });
+  } catch {
+    throw new Error('la demo no arrancó: ' + errores.slice(0, 5).join(' | '));
+  }
   return { ctx, page, servidor, errores };
 }
 
 /** Timeout de estas pruebas: Edge real, mapa de Leaflet por CDN y varias esperas. */
 const TIMEOUT_E2E = 240_000;
+
+/** Mueve los platos de una etapa a la siguiente sin abrir el diálogo (la regla la pone la app). */
+async function moverSinDialogo(page: Page, etapa: string, dejar = 0): Promise<void> {
+  await page.evaluate(async ([et, quantos]) => {
+    const d = (window as unknown as { demoPedidos: { tablero: { beforeMove: unknown; columnOf(s: string): { querySelectorAll(s: string): HTMLElement[] }; next(c: HTMLElement): Promise<boolean> } } }).demoPedidos;
+    const t = d.tablero;
+    const antes = t.beforeMove;
+    t.beforeMove = async () => true;
+    try {
+      const cards = [...t.columnOf(et).querySelectorAll('iswc-kanban-card')];
+      for (const c of cards.slice(0, Math.max(0, cards.length - (quantos as number)))) await t.next(c);
+    } finally {
+      t.beforeMove = antes;
+    }
+  }, [etapa, dejar]);
+}
 
 export default definirPruebas([
   {
@@ -67,6 +99,12 @@ export default definirPruebas([
             const d = (window as unknown as { demoPedidos: { prepararEntrega(): Promise<unknown> } }).demoPedidos;
             await d.prepararEntrega();
           });
+          // Leaflet viene de un CDN (npm): sin red el mapa no puede montarse y la prueba se salta
+          // con aviso (es el entorno, no el código).
+          const hayLeaflet = await page.waitForFunction(() => typeof (window as unknown as { L?: unknown }).L !== 'undefined', null, { timeout: 20_000 })
+            .then(() => true)
+            .catch(() => false);
+          if (!hayLeaflet) { saltar('sin red: Leaflet (CDN) no se pudo cargar'); return; }
           const mapa = page.locator('iswc-kanban-card .entrega iswc-maps').first();
           await mapa.waitFor({ state: 'attached', timeout: 60_000 });
           // Leaflet tarda (CDN): espera a los marcadores.
@@ -212,6 +250,202 @@ export default definirPruebas([
           expect('deshabilitado', deshabilitado !== null, 'el botón de cancelar debe quedar deshabilitado');
           const motivo = (await boton.getAttribute('title')) ?? '';
           expect('motivo', /2 minutos/.test(motivo), `el motivo va en el tooltip: "${motivo}"`);
+        } finally {
+          await ctx.close();
+          await servidor.apagar();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-PED-04 el siguiente solo se habilita cuando todos los platos estan en Listo',
+    categoria: 'what',
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin Edge en esta maquina'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const { ctx, page, servidor, errores } = await abrirVista(browser);
+        try {
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          await page.evaluate(async () => {
+            const d = (window as unknown as { demoPedidos: { abrirPedido(): Promise<unknown> } }).demoPedidos;
+            await d.abrirPedido();
+          });
+          const enPreparacion = page.locator('iswc-kanban-column[stage="preparacion"] iswc-kanban-card');
+          await enPreparacion.first().waitFor({ state: 'attached', timeout: 30_000 });
+          const n = await enPreparacion.count();
+          expect('hay platos', n >= 2, `debe haber varios platos (${n})`);
+
+          // Todos menos uno pasan a «Listo»: el que se queda en preparación bloquea el avance.
+          await moverSinDialogo(page, 'preparacion', 1);
+          await page.waitForTimeout(1600);
+          const listos = page.locator('iswc-kanban-column[stage="listo"] iswc-kanban-card');
+          await listos.first().waitFor({ state: 'attached', timeout: 30_000 });
+          const boton = listos.first().locator('iswc-button.siguiente');
+          const deshabilitado = await boton.getAttribute('disabled');
+          expect('deshabilitado', deshabilitado !== null, 'el «siguiente» debe quedar deshabilitado mientras falte un plato');
+          const motivo = (await boton.getAttribute('title')) ?? '';
+          expect('motivo', /Listo/.test(motivo), `el motivo va en el tooltip: "${motivo}"`);
+
+          // El último plato pasa a «Listo»: ahora el «siguiente» se habilita.
+          await moverSinDialogo(page, 'preparacion', 0);
+          await page.waitForTimeout(1600);
+          const habilitado = await boton.getAttribute('disabled');
+          expect('habilitado', habilitado === null, 'con todos los platos en «Listo» el «siguiente» se habilita');
+
+          // Modo «mesa»: cada plato avanza solo (el interruptor cambia de oficio, no de tablero).
+          await page.evaluate(() => {
+            const sw = document.getElementById('sw-domicilio') as HTMLElement & { checked: boolean };
+            sw.checked = false;
+            sw.dispatchEvent(new Event('change', { bubbles: true }));
+          });
+          await page.waitForTimeout(1600);
+          const enMesa = await boton.getAttribute('disabled');
+          expect('mesa sin espera', enMesa === null, 'en modo mesa el plato avanza solo: no espera a los demás');
+          const titulo = await page.locator('iswc-kanban-column[stage="entregado"]').getAttribute('title');
+          expect('titulo mesa', /mesa/i.test(titulo ?? ''), `la última columna es la de la mesa: "${titulo}"`);
+        } finally {
+          await ctx.close();
+          await servidor.apagar();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-PED-05 un plato cancelado no cuenta para habilitar el siguiente',
+    categoria: 'what',
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin Edge en esta maquina'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const { ctx, page, servidor, errores } = await abrirVista(browser);
+        try {
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          await page.evaluate(async () => {
+            const d = (window as unknown as { demoPedidos: { abrirPedido(): Promise<unknown> } }).demoPedidos;
+            await d.abrirPedido();
+          });
+          const enPreparacion = page.locator('iswc-kanban-column[stage="preparacion"] iswc-kanban-card');
+          await enPreparacion.first().waitFor({ state: 'attached', timeout: 30_000 });
+          // Todos menos uno pasan a «Listo».
+          await moverSinDialogo(page, 'preparacion', 1);
+          await page.waitForTimeout(1600);
+          const listos = page.locator('iswc-kanban-column[stage="listo"] iswc-kanban-card');
+          const boton = listos.first().locator('iswc-button.siguiente');
+          expect('bloqueado', (await boton.getAttribute('disabled')) !== null, 'con un plato en preparación el «siguiente» está bloqueado');
+
+          // Se cancela el que se quedó en «En preparación» (sigue sin atender: se puede).
+          const botonCancelar = enPreparacion.first().locator('iswc-button.cancelar');
+          await botonCancelar.waitFor({ state: 'visible', timeout: 20_000 });
+          await botonCancelar.click();
+          const ok = page.locator('iswc-dialog .kb-ok');
+          await ok.waitFor({ state: 'visible', timeout: 20_000 });
+          await ok.click();
+          await page.waitForTimeout(1800);
+
+          // El cancelado sale del flujo y no cuenta: el «siguiente» se habilita.
+          const quedan = await enPreparacion.count();
+          expect('fuera del flujo', quedan === 0, `no queda ningún plato en preparación (${quedan})`);
+          const chip = page.locator('iswc-kanban-card .cancelados .cx');
+          expect('franja gris', (await chip.count()) >= 1, 'el cancelado queda en la franja gris, tachado');
+          const tachado = await chip.first().evaluate((el) => getComputedStyle(el).textDecorationLine);
+          expect('tachado', tachado.includes('line-through'), `el cancelado va tachado (${tachado})`);
+          const habilitado = await boton.getAttribute('disabled');
+          expect('habilitado', habilitado === null, 'el cancelado no cuenta: el «siguiente» se habilita');
+        } finally {
+          await ctx.close();
+          await servidor.apagar();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-PED-06 el paso rutinario pide solo continuar y el de entrega pide notas y adjuntos',
+    categoria: 'what',
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin Edge en esta maquina'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const { ctx, page, servidor, errores } = await abrirVista(browser);
+        try {
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          await page.evaluate(async () => {
+            const d = (window as unknown as { demoPedidos: { abrirPedido(): Promise<unknown> } }).demoPedidos;
+            await d.abrirPedido();
+          });
+          const enPreparacion = page.locator('iswc-kanban-column[stage="preparacion"] iswc-kanban-card');
+          await enPreparacion.first().waitFor({ state: 'attached', timeout: 30_000 });
+
+          // Paso rutinario («Listo»): solo «Continuar / Cancelar».
+          await enPreparacion.first().locator('iswc-button.siguiente').click();
+          const dlg = page.locator('iswc-dialog');
+          await dlg.first().waitFor({ state: 'visible', timeout: 20_000 });
+          const textos = await dlg.first().locator('iswc-button').allTextContents();
+          expect('continuar', textos.some((t) => /continuar/i.test(t)), `los botones del diálogo: ${textos.join(' | ')}`);
+          expect('cancelar', textos.some((t) => /cancelar/i.test(t)), `los botones del diálogo: ${textos.join(' | ')}`);
+          expect('sin notas', (await dlg.first().locator('iswc-textarea').count()) === 0, 'el paso rutinario no pide notas');
+          expect('sin adjuntos', (await dlg.first().locator('iswc-file-input').count()) === 0, 'el paso rutinario no pide adjuntos');
+          await dlg.first().locator('iswc-button.kb-ok').click();
+          await page.waitForTimeout(600);
+
+          // Paso con evidencia (entregar al cliente): notas y adjuntos, siempre opcionales.
+          await page.evaluate(async () => {
+            const d = (window as unknown as { demoPedidos: { prepararEntrega(): Promise<unknown> } }).demoPedidos;
+            await d.prepararEntrega();
+          });
+          const entregando = page.locator('iswc-kanban-column[stage="entregando"] iswc-kanban-card');
+          await entregando.first().waitFor({ state: 'attached', timeout: 60_000 });
+          await entregando.first().locator('iswc-button.siguiente').click();
+          const dlg2 = page.locator('iswc-dialog');
+          await dlg2.first().waitFor({ state: 'visible', timeout: 20_000 });
+          const nota = dlg2.first().locator('iswc-textarea.nota');
+          expect('notas', (await nota.count()) === 1, 'el paso con evidencia pide «Notas»');
+          const etiqueta = (await nota.getAttribute('label')) ?? '';
+          expect('notas opcionales', /opcional/i.test(etiqueta), `las notas son opcionales: "${etiqueta}"`);
+          expect('adjuntos', (await dlg2.first().locator('iswc-file-input.foto').count()) === 1, 'el paso con evidencia pide adjuntos');
+        } finally {
+          await ctx.close();
+          await servidor.apagar();
+        }
+      } finally {
+        await cerrarChromium(browser);
+      }
+    },
+  },
+  {
+    nombre: 'W-E2E-PED-07 todas las columnas del tablero miden lo mismo',
+    categoria: 'what',
+    timeoutMs: TIMEOUT_E2E,
+    async correr({ expect, saltar, diag }) {
+      if (!hayEdge) { saltar('sin Edge en esta maquina'); return; }
+      const browser = await lanzarChromium();
+      try {
+        const { ctx, page, servidor, errores } = await abrirVista(browser);
+        try {
+          if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          const anchos = await page.evaluate(() =>
+            [...document.querySelectorAll('iswc-kanban-column')].map((c) => {
+              const r = c.getBoundingClientRect();
+              return Math.round(r.width * 100) / 100;
+            })
+          );
+          expect('hay columnas', anchos.length >= 4, `el tablero tiene columnas: ${anchos.length}`);
+          const distintos = [...new Set(anchos)];
+          expect('mismo ancho', distintos.length === 1, `todas las columnas deben medir lo mismo: ${anchos.join(', ')}`);
+          const token = await page.evaluate(() => {
+            const t = document.querySelector('iswc-kanban');
+            return t ? getComputedStyle(t).getPropertyValue('--iswc-kanban-column-width').trim() : '';
+          });
+          expect('token', token.length > 0, `el ancho viene del token: "${token}"`);
         } finally {
           await ctx.close();
           await servidor.apagar();

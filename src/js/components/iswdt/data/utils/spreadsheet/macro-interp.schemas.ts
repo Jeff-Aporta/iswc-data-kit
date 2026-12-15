@@ -9,4 +9,4 @@ export type MacroValue = number | string | boolean | null | MacroValue[] | Macro
 export type Builtin = (args: MacroValue[]) => MacroValue | void;
 
 /** Límites de ejecución. */
-export interface MacroLimits { steps?: number; depth?: number; ms?: number; listSize?: number }
+export type MacroLimits = { steps?: number; depth?: number; ms?: number; listSize?: number }

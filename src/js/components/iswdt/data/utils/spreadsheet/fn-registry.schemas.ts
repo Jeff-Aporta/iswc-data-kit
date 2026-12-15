@@ -11,4 +11,4 @@ export type Fn = (args: EvalValue[], ctx: Ctx) => EvalValue;
 export type LazyFn = (nodes: Node[], ctx: Ctx) => EvalValue;
 
 /** Definición de función. */
-export interface FnDef { name: string; sig: string; desc: string; cat: string; min: number; max: number; fn?: Fn; lazy?: LazyFn; volatile?: boolean }
+export type FnDef = { name: string; sig: string; desc: string; cat: string; min: number; max: number; fn?: Fn; lazy?: LazyFn; volatile?: boolean }

@@ -13,14 +13,7 @@ import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 
 const RAIZ = Deno.cwd();
 
-type Manifiesto = {
-  app?: string;
-  kit?: { repo?: string; sha?: string };
-  tags?: Record<string, string>;
-  vistas?: Record<string, { titulo?: string; ruta?: string; tags?: string[]; layout?: string }>;
-  layouts?: Record<string, { titulo?: string; ruta?: string; tags?: string[] }>;
-  rutas?: Record<string, string>;
-};
+type Manifiesto = { app?: string; kit?: { repo?: string; sha?: string }; tags?: Record<string, string>; vistas?: Record<string, { titulo?: string; ruta?: string; tags?: string[]; layout?: string }>; layouts?: Record<string, { titulo?: string; ruta?: string; tags?: string[] }>; rutas?: Record<string, string>; };
 
 /** El manifiesto que publica el build (si el build no ha corrido, no hay manifiesto). */
 const manifiesto = (): Manifiesto | null => {

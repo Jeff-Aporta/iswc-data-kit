@@ -26,20 +26,10 @@ const MenuItemSchema = z.object({
 export type MenuItem = z.infer<typeof MenuItemSchema>;
 
 /** Columnas del panel de visibilidad. */
-export type RenderColumnsPanelOpts = {
-  columns: ColumnDef[];
-  isVisible: (field: string) => boolean;
-  search?: string;
-};
+export type RenderColumnsPanelOpts = { columns: ColumnDef[]; isVisible: (field: string) => boolean; search?: string; };
 
 /** Reglas de filtro del panel: lista de reglas + operador lógico. */
-export type FilterPanelModel = {
-  items: FilterRule[];
-  logicOperator?: 'and' | 'or';
-};
+export type FilterPanelModel = { items: FilterRule[]; logicOperator?: 'and' | 'or'; };
 
 /** Columnas y modelo con los que se pinta el panel de filtros. */
-export type RenderFilterPanelOpts = {
-  columns: ColumnDef[];
-  model: FilterPanelModel;
-};
+export type RenderFilterPanelOpts = { columns: ColumnDef[]; model: FilterPanelModel; };

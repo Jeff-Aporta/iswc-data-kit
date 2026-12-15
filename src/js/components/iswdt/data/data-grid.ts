@@ -232,71 +232,28 @@ function aEm(u: number): string {
   /** Tipos internos: viven aquí para poder usar `IswcDataGrid` como tipo. */
 
   /** Acción por fila expuesta por `getActions`. */
-  type RowAction = {
-    label?: string;
-    icon?: string;
-    onClick?: (params: { id: CellValue; row: Row; api: IswcDataGrid }) => void;
-    showInMenu?: boolean;
-    disabled?: boolean;
-  };
+type RowAction = { label?: string; icon?: string; onClick?: (params: { id: CellValue; row: Row; api: IswcDataGrid }) => void; showInMenu?: boolean; disabled?: boolean; };
 
   /** Foco del teclado. */
-  type FocusArea =
-    | { area?: undefined; id: CellValue; field: string }
-    | { area: 'header'; field: string };
+type FocusArea = | { area?: undefined; id: CellValue; field: string } | { area: 'header'; field: string };
 
   /** Edición en curso. */
-  type EditState = {
-    id: CellValue;
-    field: string;
-    fields: string[];
-    values: Record<string, CellValue>;
-    errors: Record<string, string>;
-  };
+type EditState = { id: CellValue; field: string; fields: string[]; values: Record<string, CellValue>; errors: Record<string, string>; };
 
   /** Rango de celdas seleccionadas. */
-  type CellRange = {
-    start: { id: CellValue; field: string };
-    end: { id: CellValue; field: string };
-  };
+type CellRange = { start: { id: CellValue; field: string }; end: { id: CellValue; field: string }; };
 
   /** Nodo del árbol de filas. */
-  type GridNode = {
-    kind: 'leaf' | 'group';
-    id: CellValue;
-    row?: Row;
-    children?: GridNode[];
-    rows?: Row[];
-    depth?: number;
-    key?: CellValue;
-    aggregates?: Record<string, { fn: string; value: CellValue }>;
-    baseHeight?: number;
-    height?: number;
-    pinned?: 'top' | 'bottom';
-    path?: readonly string[];
-  };
+type GridNode = { kind: 'leaf' | 'group'; id: CellValue; row?: Row; children?: GridNode[]; rows?: Row[]; depth?: number; key?: CellValue; aggregates?: Record<string, { fn: string; value: CellValue }>; baseHeight?: number; height?: number; pinned?: 'top' | 'bottom'; path?: readonly string[]; };
 
   /** Salida del renderMenu (pop-item). */
-  type MenuItem = {
-    label?: string;
-    icon?: string;
-    action?: string;
-    value?: string | number;
-    checked?: boolean;
-    disabled?: boolean;
-    separator?: boolean;
-  };
+type MenuItem = { label?: string; icon?: string; action?: string; value?: string | number; checked?: boolean; disabled?: boolean; separator?: boolean; };
 
   /** Estado de redimensionado de columna. */
   type ResizeState = { field: string; startX: number; startWidth: number };
 
   /** Rango de celdas resuelto en índices. */
-  type RangeBounds = {
-    rows: [number, number];
-    cols: [number, number];
-    ids: string[];
-    fields: string[];
-  };
+type RangeBounds = { rows: [number, number]; cols: [number, number]; ids: string[]; fields: string[]; };
 
   /** Resultado de renderCell: una celda + span opcional. */
   type CellRender = { el: HTMLElement; spanCount: number };
@@ -308,18 +265,10 @@ function aEm(u: number): string {
   type HistoryPatch = Array<{ id: CellValue; before: Row; after: Row }>;
 
   /** Pivot model. */
-  type PivotModel = {
-    rows: string[];
-    columns: string[];
-    values: Array<{ field: string; fn: string }>;
-  };
+type PivotModel = { rows: string[]; columns: string[]; values: Array<{ field: string; fn: string }>; };
 
   /** Detalle del evento de selección. */
-  type RowSelectionDetail = {
-    rowSelectionModel: CellValue[];
-    selectedRows: Row[];
-    selectedIndices: number[];
-  };
+type RowSelectionDetail = { rowSelectionModel: CellValue[]; selectedRows: Row[]; selectedIndices: number[]; };
 
   type CellSelectionDetail = { cellSelectionModel: CellRange | null };
 
@@ -339,34 +288,10 @@ function aEm(u: number): string {
   type StickyRowProps = { sticky?: boolean; className?: string; style?: string };
 
   /** Hooks públicos del grid (lo que el consumidor puede inyectar). */
-  type Hooks = {
-    getRowId?: (row: Row) => CellValue;
-    getRowHeight?: (row: Row) => number;
-    getRowClassName?: (params: { row: Row; id: CellValue; index: number }) => string;
-    getCellClassName?: (params: { value: CellValue; row: Row; id: CellValue; field: string }) => string;
-    getStickyRowProps?: (params: StickyRowParams) => StickyRowProps | null | void;
-    getTreeDataPath?: (row: Row) => readonly string[];
-    getDetailPanelContent?: (params: { row: Row; id: CellValue }) => Node | string | { html?: string } | null;
-    isRowSelectable?: (params: { row: Row; id: CellValue }) => boolean;
-    isCellEditable?: (params: { row: Row; id: CellValue; field: string }) => boolean;
-    processRowUpdate?: (row: Row, before: Row) => Promise<Row | void> | Row | void;
-    rowsLoader?: (params: { start: number; api: IswcDataGrid }) => Promise<Row[]> | void;
-  };
+type Hooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: Row) => number; getRowClassName?: (params: { row: Row; id: CellValue; index: number }) => string; getCellClassName?: (params: { value: CellValue; row: Row; id: CellValue; field: string }) => string; getStickyRowProps?: (params: StickyRowParams) => StickyRowProps | null | void; getTreeDataPath?: (row: Row) => readonly string[]; getDetailPanelContent?: (params: { row: Row; id: CellValue }) => Node | string | { html?: string } | null; isRowSelectable?: (params: { row: Row; id: CellValue }) => boolean; isCellEditable?: (params: { row: Row; id: CellValue; field: string }) => boolean; processRowUpdate?: (row: Row, before: Row) => Promise<Row | void> | Row | void; rowsLoader?: (params: { start: number; api: IswcDataGrid }) => Promise<Row[]> | void; };
 
   /** Hooks aplicados al elemento real: `this.#hooks`. */
-  type ResolvedHooks = {
-    getRowId?: (row: Row) => CellValue;
-    getRowHeight?: (row: Row) => number;
-    getRowClassName?: (params: { row: Row; id: CellValue; index: number }) => string;
-    getCellClassName?: (params: { value: CellValue; row: Row; id: CellValue; field: string }) => string;
-    getStickyRowProps?: (params: StickyRowParams) => StickyRowProps | null | void;
-    getTreeDataPath?: (row: Row) => readonly string[];
-    getDetailPanelContent?: (params: { row: Row; id: CellValue }) => Node | string | { html?: string } | null;
-    isRowSelectable?: (params: { row: Row; id: CellValue }) => boolean;
-    isCellEditable?: (params: { row: Row; id: CellValue; field: string }) => boolean;
-    processRowUpdate?: (row: Row, before: Row) => Promise<Row | void> | Row | void;
-    rowsLoader?: (params: { start: number; api: IswcDataGrid }) => Promise<Row[]> | void;
-  };
+type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: Row) => number; getRowClassName?: (params: { row: Row; id: CellValue; index: number }) => string; getCellClassName?: (params: { value: CellValue; row: Row; id: CellValue; field: string }) => string; getStickyRowProps?: (params: StickyRowParams) => StickyRowProps | null | void; getTreeDataPath?: (row: Row) => readonly string[]; getDetailPanelContent?: (params: { row: Row; id: CellValue }) => Node | string | { html?: string } | null; isRowSelectable?: (params: { row: Row; id: CellValue }) => boolean; isCellEditable?: (params: { row: Row; id: CellValue; field: string }) => boolean; processRowUpdate?: (row: Row, before: Row) => Promise<Row | void> | Row | void; rowsLoader?: (params: { start: number; api: IswcDataGrid }) => Promise<Row[]> | void; };
 
   /** Argumento del `getActions` que acepta el kit (forma más explícita). */
   type ActionParams = { row: Row; id: CellValue; colDef: ColumnDef };
@@ -3336,10 +3261,14 @@ function aEm(u: number): string {
       const field = this.#menu.dataset.field ?? '';
 
       switch (action) {
-        case 'sort-asc': this.#applySort(field, 'asc', false); break;
-        case 'sort-desc': this.#applySort(field, 'desc', false); break;
-        case 'sort-none': this.#applySort(field, null, false); break;
-        case 'hide': this.setColumnVisibility(field, false); break;
+        case 'sort-asc': this.#applySort(field, 'asc', false);
+        break;
+        case 'sort-desc': this.#applySort(field, 'desc', false);
+        break;
+        case 'sort-none': this.#applySort(field, null, false);
+        break;
+        case 'hide': this.setColumnVisibility(field, false);
+        break;
         case 'manage': {
           this.#closePop();
           const anchor = this.#headRow.querySelector<HTMLElement>(`[data-field="${cssEscape(field)}"] .hmenu`) || this.#headRow;
@@ -3366,11 +3295,16 @@ function aEm(u: number): string {
           this.#filterPanel.querySelector<HTMLElement>('.filter-input')?.focus();
           return;
         }
-        case 'pin-left': this.pinColumn(field, 'left'); break;
-        case 'pin-right': this.pinColumn(field, 'right'); break;
-        case 'unpin': this.pinColumn(field, null); break;
-        case 'group-by': this.setRowGroupingModel([...this.#groupingModel, field]); break;
-        case 'ungroup': this.setRowGroupingModel(this.#groupingModel.filter((f: string) => f !== field)); break;
+        case 'pin-left': this.pinColumn(field, 'left');
+        break;
+        case 'pin-right': this.pinColumn(field, 'right');
+        break;
+        case 'unpin': this.pinColumn(field, null);
+        break;
+        case 'group-by': this.setRowGroupingModel([...this.#groupingModel, field]);
+        break;
+        case 'ungroup': this.setRowGroupingModel(this.#groupingModel.filter((f: string) => f !== field));
+        break;
         case 'aggregate': {
           const model = { ...this.#aggregationModel };
           if (value) model[field] = value;
@@ -3378,11 +3312,16 @@ function aEm(u: number): string {
           this.setAggregationModel(model);
           break;
         }
-        case 'autosize': this.#autosize(field); break;
-        case 'density': this.setDensity(value ?? ''); break;
-        case 'export-csv': this.exportDataAsCsv(); break;
-        case 'export-excel': this.exportDataAsExcel(); break;
-        case 'export-print': this.exportDataAsPrint(); break;
+        case 'autosize': this.#autosize(field);
+        break;
+        case 'density': this.setDensity(value ?? '');
+        break;
+        case 'export-csv': this.exportDataAsCsv();
+        break;
+        case 'export-excel': this.exportDataAsExcel();
+        break;
+        case 'export-print': this.exportDataAsPrint();
+        break;
         case 'row-action': {
           const idx = Number(value);
           const action = this.#menuActions?.[idx];

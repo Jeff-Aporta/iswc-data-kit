@@ -26,7 +26,7 @@ import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas.ts';
 import type { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import css from 'iswc:css';
-import type { ErEditorEventos } from '../../../consts/schemas/er-editor.schemas.js';
+import type { EntradaHistorial, ErEditorEventos } from '../../../consts/schemas/er-editor.schemas.js';
 
 const HISTORY_LIMIT = 200;
 
@@ -181,8 +181,8 @@ class IswdErEditor extends IswcElement {
   #state: ErEditorState | null = null;
   // Cada entrada de history lleva un `sig` opcional para coalescer cambios
   // rápidos en name/type de un atributo en una sola entrada de undo.
-  #past: Array<{ op: string; sig?: string; payload: unknown; inverse: () => void; redo?: () => void }> = [];
-  #future: Array<{ op: string; sig?: string; payload: unknown; inverse: () => void; redo?: () => void }> = [];
+  #past: EntradaHistorial[] = [];
+  #future: EntradaHistorial[] = [];
   #selection: Set<string> = new Set();
   #mode: 'edit' | 'connect' = 'edit';
   #pendingConnection: { fromId: string } | null = null;
@@ -213,7 +213,11 @@ class IswdErEditor extends IswcElement {
   #readJsonSlot(): ErEditorState | null {
     const script = [...this.children].find((c) => c.tagName === 'SCRIPT' && /json/i.test((c as HTMLScriptElement).type || ''));
     if (!script?.textContent?.trim()) return null;
-    try { return cloneState(JSON.parse(script.textContent)); } catch { return null; }
+    try {
+      return cloneState(JSON.parse(script.textContent));
+    } catch {
+      return null;
+    }
   }
   override disconnectedCallback() {
     this.#uninstallHotkeys();
@@ -616,15 +620,20 @@ class IswdErEditor extends IswcElement {
       const ctrl = e.ctrlKey || e.metaKey;
       const key = (e.key ?? '').toLowerCase();
       if (ctrl && !e.shiftKey && key === 'z') {
-        e.preventDefault(); this.#undo();
+        e.preventDefault();
+        this.#undo();
       } else if (ctrl && e.shiftKey && key === 'z') {
-        e.preventDefault(); this.#redo();
+        e.preventDefault();
+        this.#redo();
       } else if (ctrl && key === 'y') {
-        e.preventDefault(); this.#redo();
+        e.preventDefault();
+        this.#redo();
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         if (this.#selection.size) { e.preventDefault(); this.#deleteSelection(); }
       } else if (e.key === 'Escape') {
-        this.#selection.clear(); this.#pendingConnection = null; this.#render();
+        this.#selection.clear();
+        this.#pendingConnection = null;
+        this.#render();
       }
     };
     window.addEventListener('keydown', this.#undoHotkey, { capture: true });
@@ -673,7 +682,8 @@ class IswdErEditor extends IswcElement {
         this.#updatePanel();
       } else if (additive) {
         const ns = new Set(this.#selection);
-        if (ns.has(id)) ns.delete(id); else ns.add(id);
+        if (ns.has(id)) ns.delete(id);
+        else ns.add(id);
         this.#selection = ns;
         this.#updatePanel();
       }
@@ -812,9 +822,11 @@ class IswdErEditor extends IswcElement {
       const additive = (ev as MouseEvent).shiftKey;
       const ns = new Set(this.#selection);
       if (additive) {
-        if (ns.has(id)) ns.delete(id); else ns.add(id);
+        if (ns.has(id)) ns.delete(id);
+        else ns.add(id);
       } else if (!ns.has(id)) {
-        ns.clear(); ns.add(id);
+        ns.clear();
+        ns.add(id);
       }
       this.#selection = ns;
       this.#updatePanel();
@@ -869,13 +881,15 @@ class IswdErEditor extends IswcElement {
     input.select();
     let done = false;
     const commit = (): void => {
-      if (done) return; done = true;
+      if (done) return;
+      done = true;
       onSave(input.value.trim());
       input.remove();
       this.#render();
     };
     const cancel = (): void => {
-      if (done) return; done = true;
+      if (done) return;
+      done = true;
       input.remove();
     };
     input.addEventListener('keydown', (ev: KeyboardEvent) => {
@@ -1060,7 +1074,7 @@ class IswdErEditor extends IswcElement {
         if (!en || idx < 0 || idx >= en.attributes.length) return;
         en.attributes[idx] = { ...after };
       },
-    } as { op: string; sig?: string; payload: unknown; inverse: () => void; redo?: () => void });
+    });
     if (this.#past.length > HISTORY_LIMIT) this.#past.shift();
     this.#future = [];
   }

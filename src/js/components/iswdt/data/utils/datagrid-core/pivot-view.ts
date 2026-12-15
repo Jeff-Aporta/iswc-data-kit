@@ -14,16 +14,7 @@ type Row = Record<string, unknown>;
 export type PivotCellClick = { row: string; col: string; value: number | null; index: number };
 
 /** Lo que hace falta para pintar la tabla dinamica. */
-export type PivotViewOptions = {
-  data: readonly Row[];
-  rowsField: string;
-  colsField: string;
-  measure: string | null;
-  agg: PivotAgg;
-  locale: string;
-  decimals: number;
-  onCellClick?: (cell: PivotCellClick) => void;
-};
+export type PivotViewOptions = { data: readonly Row[]; rowsField: string; colsField: string; measure: string | null; agg: PivotAgg; locale: string; decimals: number; onCellClick?: (cell: PivotCellClick) => void; };
 
 /** Pinta la tabla dinamica dentro del contenedor (lo vacia antes). */
 export function renderPivotView(container: HTMLElement, options: PivotViewOptions): void {

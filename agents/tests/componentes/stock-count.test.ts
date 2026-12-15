@@ -22,16 +22,7 @@ for (const clave of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'No
 await import(new URL('src/js/components/iswdt/data/stock-count.ts', raiz).href);
 
 /** El componente con sus datos (las existencias de la bodega y los conteos ya tomados). */
-type ElToma = HTMLElement & {
-  shadowRoot: ShadowRoot | null;
-  bodega: string;
-  fecha: string;
-  lineas: { id: string; nombre: string; unidad: string; existencia: number; conteo: number; diferencia: number; tipo: string }[];
-  lineasContadas: { id: string }[];
-  totalFaltante: number;
-  totalSobrante: number;
-  diferenciaNeta: number;
-};
+type ElToma = HTMLElement & { shadowRoot: ShadowRoot | null; bodega: string; fecha: string; lineas: { id: string; nombre: string; unidad: string; existencia: number; conteo: number; diferencia: number; tipo: string }[]; lineasContadas: { id: string }[]; totalFaltante: number; totalSobrante: number; diferenciaNeta: number; };
 
 /** Las existencias de la prueba (lo que hay en la bodega). */
 const EXISTENCIAS = JSON.stringify([

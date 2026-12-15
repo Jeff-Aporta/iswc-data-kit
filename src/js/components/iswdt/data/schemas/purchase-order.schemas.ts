@@ -49,19 +49,4 @@ export type LineaOrden = z.infer<typeof LineaOrdenSchema>;
 export type OrdenCompra = z.infer<typeof OrdenCompraSchema>;
 
 /** Los eventos de la orden de compra. */
-export type PurchaseOrderEventos = {
-  /** Se guardo una orden (quien escucha la guarda en la base de datos). */
-  'iswc-purchase-order-save': {
-    id: string;
-    proveedor_id: string;
-    proveedor: string;
-    fecha: string;
-    estado: string;
-    lineas: LineaOrden[];
-    total: number;
-  };
-  /** No se pudo guardar la orden (y por que). */
-  'iswc-purchase-order-error': { motivo: string };
-  /** Se abrio una orden de la lista. */
-  'iswc-purchase-order-select': { id: string; orden: OrdenCompra };
-};
+export type PurchaseOrderEventos = { /** Se guardo una orden (quien escucha la guarda en la base de datos). */ 'iswc-purchase-order-save': { id: string; proveedor_id: string; proveedor: string; fecha: string; estado: string; lineas: LineaOrden[]; total: number; }; /** No se pudo guardar la orden (y por que). */ 'iswc-purchase-order-error': { motivo: string }; /** Se abrio una orden de la lista. */ 'iswc-purchase-order-select': { id: string; orden: OrdenCompra }; };

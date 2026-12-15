@@ -50,25 +50,4 @@ export type LineaToma = z.infer<typeof LineaTomaSchema>;
 export const LineasTomaSchema = z.array(LineaTomaSchema);
 
 /** Los eventos de la toma de inventario. */
-export type StockCountEventos = {
-  /** Se conto un insumo (quien escucha lo guarda en la base de datos). */
-  'iswc-stock-count-count': {
-    insumo_id: string;
-    insumo: string;
-    conteo: number;
-    diferencia: number;
-  };
-  /** Se genero el ajuste (quien escucha lo guarda en la base de datos). */
-  'iswc-stock-count-adjust': {
-    id: string;
-    fecha: string;
-    bodega: string;
-    lineas: LineaToma[];
-    total_lineas: number;
-    faltantes: number;
-    sobrantes: number;
-    diferencia_neta: number;
-  };
-  /** No se pudo generar el ajuste (y por que). */
-  'iswc-stock-count-error': { motivo: string };
-};
+export type StockCountEventos = { /** Se conto un insumo (quien escucha lo guarda en la base de datos). */ 'iswc-stock-count-count': { insumo_id: string; insumo: string; conteo: number; diferencia: number; }; /** Se genero el ajuste (quien escucha lo guarda en la base de datos). */ 'iswc-stock-count-adjust': { id: string; fecha: string; bodega: string; lineas: LineaToma[]; total_lineas: number; faltantes: number; sobrantes: number; diferencia_neta: number; }; /** No se pudo generar el ajuste (y por que). */ 'iswc-stock-count-error': { motivo: string }; };

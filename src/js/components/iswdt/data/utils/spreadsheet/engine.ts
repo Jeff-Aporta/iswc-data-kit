@@ -162,7 +162,11 @@ export class Engine implements EvalHost {
   setNameQuiet(name: string, ref: string): void {
     const text = ref.trimStart().startsWith('=') ? ref : `=${ref}`;
     let ast: Node | null = null;
-    try { ast = parseFormula(formulaBody(text)); } catch { ast = null; }
+    try {
+      ast = parseFormula(formulaBody(text));
+    } catch {
+      ast = null;
+    }
     this.names.set(name.toUpperCase(), { name, ref: text, ast });
   }
 
@@ -231,7 +235,11 @@ export class Engine implements EvalHost {
   #register(sheet: Sheet, r: number, c: number, text: string): void {
     const gk = sheet.id * SHEET_FACTOR + cellKey(r, c);
     let ast: Node | null = null;
-    try { ast = parseFormula(formulaBody(text)); } catch { ast = null; }
+    try {
+      ast = parseFormula(formulaBody(text));
+    } catch {
+      ast = null;
+    }
     const info: FormulaInfo = { sheet, r, c, ast, volatile: false, refs: [] };
     if (ast) this.#collect(ast, sheet, info, new Set());
     this.#formulas.set(gk, info);
@@ -268,7 +276,8 @@ export class Engine implements EvalHost {
         for (const a of n.args) this.#collect(a, sheet, info, seen);
         return;
       }
-      case 'un': case 'pct': case 'spill': this.#collect(n.x, sheet, info, seen); return;
+      case 'un': case 'pct': case 'spill': this.#collect(n.x, sheet, info, seen);
+      return;
       case 'bin':
         this.#collect(n.l, sheet, info, seen);
         this.#collect(n.r, sheet, info, seen);
@@ -562,7 +571,11 @@ export class Engine implements EvalHost {
       const ref = fn(def.ref, own);
       if (ref === def.ref) continue;
       def.ref = ref;
-      try { def.ast = parseFormula(formulaBody(ref)); } catch { def.ast = null; }
+      try {
+        def.ast = parseFormula(formulaBody(ref));
+      } catch {
+        def.ast = null;
+      }
     }
   }
 
@@ -591,7 +604,11 @@ export class Engine implements EvalHost {
   /** Evalúa una fórmula suelta en el contexto de una celda, sin guardarla. */
   evalText(text: string, sheet: Sheet, r = 0, c = 0): Scalar | Matrix {
     let ast: Node;
-    try { ast = parseFormula(formulaBody(text.trimStart().startsWith('=') ? text : `=${text}`)); } catch { return ERR.NAME; }
+    try {
+      ast = parseFormula(formulaBody(text.trimStart().startsWith('=') ? text : `=${text}`));
+    } catch {
+      return ERR.NAME;
+    }
     const ctx: Ctx = { host: this, sheet: sheet.id, r, c, env: null, depth: 0 };
     return this.materialize(evaluate(ast, ctx), ctx);
   }

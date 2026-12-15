@@ -286,7 +286,9 @@ import type { HeatmapEventos } from './schemas/heatmap.schemas.js';
         wrap.appendChild(lbl);
       }
       this.#legendEl.appendChild(wrap);
-      void x; void y; void h;
+      void x;
+      void y;
+      void h;
     }
 
     #onHover(e: Event): void {
