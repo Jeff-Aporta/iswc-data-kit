@@ -586,8 +586,15 @@ export function crearMotor(h: GridHost, p: PiezasMotor, int: InternosMotor) {
     }
     const asegurar = (h.opcion('__modeloExterno') as ((d: number, a: number) => void) | undefined);
     asegurar?.(win.inicio, win.fin);
-    p.viewport.setAttribute('aria-rowcount', String(n + 1));
-    p.viewport.setAttribute('aria-colcount', String(diseno.total));
+    // Los atributos de grid solo valen si el viewport SIGUE siendo un grid: sin columnas
+    // el contenedor pierde el rol y tambien ellos (aria-allowed-attr).
+    if (p.viewport.getAttribute('role') === 'grid') {
+      p.viewport.setAttribute('aria-rowcount', String(n + 1));
+      p.viewport.setAttribute('aria-colcount', String(diseno.total));
+    } else {
+      p.viewport.removeAttribute('aria-rowcount');
+      p.viewport.removeAttribute('aria-colcount');
+    }
     p.viewport.setAttribute('aria-busy', int.ocupado() ? 'true' : 'false');
     p.viewport.classList.toggle('iswc-scroll-x', scrollLeft > 0);
     medirAutoAltos();

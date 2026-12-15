@@ -60,9 +60,15 @@ export class Accesibilidad {
     const raiz = grid.shadow.querySelector(SELECTOR_GRILLA);
     if (!raiz) return;
     const arbol = Boolean(grid.estado()?.rowGroupCols.length) || grid.opcion('treeData', false);
-    raiz.setAttribute('role', arbol ? 'treegrid' : 'grid');
+    // Sin columnas el grid esta vacio: pierde el rol (un grid sin filas rompe
+    // aria-required-children) y los atributos que solo valen en un grid.
+    if (raiz.querySelector('[role="columnheader"]')) raiz.setAttribute('role', arbol ? 'treegrid' : 'grid');
+    else raiz.removeAttribute('role');
     const opciones = leerOpciones(grid.opcion('rowSelection'));
-    raiz.setAttribute('aria-multiselectable', opciones?.mode === 'multiRow' ? 'true' : 'false');
+    // `aria-multiselectable` solo vale en un grid: sin columnas el contenedor pierde el rol
+    // (un grid sin filas rompe aria-required-children) y tambien este atributo.
+    if (raiz.getAttribute('role')) raiz.setAttribute('aria-multiselectable', opciones?.mode === 'multiRow' ? 'true' : 'false');
+    else raiz.removeAttribute('aria-multiselectable');
     for (const [nombre, valor] of this.#propias) {
       if (valor == null) raiz.removeAttribute(nombre);
       else raiz.setAttribute(nombre, valor);
