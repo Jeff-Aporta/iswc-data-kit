@@ -203,7 +203,7 @@ deno task sync:entregable    # solo si existe el par _entregable: gate en verde 
 8. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
 9. Íconos: `<iswc-icon icon="set:nombre">` con el id literal; viven en `src/assets/` (no se piden a mano a la
    API). Un id armado en ejecución va en `extra` de `src/assets/dl.js`. Detalle: `10-iconos.md` del estándar.
-10. Hecho = `deno task test:all` en verde.
+10. Hecho = `deno task test:all` en verde. Un salto es ROJO: `skip`/`ignore` fallan con su motivo salvo la lista blanca de entorno documentada en `agents/tests/_shared/deno-test.ts` (`MOTIVOS_DE_ENTORNO`).
 11. Estructura: lo de los agentes vive bajo `agents/` (`specs/`, `runbooks/`, `skills/`, `agents/scripts/`); este
     `AGENTS.md` es el índice maestro y no deja ningún `.md` huérfano. También `agents/scripts/` y `agents/tests/` van en `agents/`.
 12. Formato del autor (11-dic-2026): una sentencia por línea, un type por línea y `type` en vez de `interface`. Lo comprueba `node agents/scripts/check-formato.mjs --repo .` y la prueba `agents/tests/gate/formato-codigo.test.ts` (si alguien rompe una regla, el gate sale en rojo).

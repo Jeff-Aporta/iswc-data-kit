@@ -1,9 +1,9 @@
-import { z } from "zod";
-import type { DevTokenSchema } from "./minimax.ts";
-
-export type Pagina = { goto(url: string, o?: { waitUntil?: string }): Promise<unknown>; evaluate<T, A>(fn: (a: A) => T, arg: A): Promise<T>; on(evento: string, fn: (m: { type(): string; text(): string }) => void): void; };
-
-export type CredencialesMiniMax = z.infer<typeof DevTokenSchema>['minimax'];
+// @contexto INDICE.md · skills/iswc-foundation/SKILL.md
+/**
+ * schemas.ts — los tipos del modulo `agents/scripts/gate/e2e`.
+ *
+ * Un solo fichero por carpeta: aqui viven los tipos de los modulos de al lado.
+ */
 
 export type Bloque = { type?: string; text?: string; mimeType?: string; data?: string; content?: unknown[]; input?: unknown };
 

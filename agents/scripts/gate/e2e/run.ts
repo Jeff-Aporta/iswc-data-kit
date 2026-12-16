@@ -12,7 +12,7 @@ import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirR
 import { asegurarServidor } from '../../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
 
 /**
- * El proxy de la máquina se traga la conexión CDP del navegador (que va a 127.0.0.1): Stagehand no
+ * El proxy de la máquina se traga la conexión CDP del navegador (que va a 127.0.0.1): Playwright no
  * encuentra el navegador y el arranque se agota (60 s) con un error que no menciona el proxy. Se mete el
  * localhost en la excepción del proxy (`NO_PROXY`): los procesos hijos (uno por archivo de pruebas) la
  * leen al arrancar y así hablan con el navegador por CDP. El resto de la red sigue yendo por el proxy.

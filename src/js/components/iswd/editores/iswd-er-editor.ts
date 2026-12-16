@@ -16,7 +16,7 @@
 // Tests exhaustivos:
 //   Playwright: smoke + funcional (drag, click-to-connect, undo/redo,
 //     export JSON/SVG) + determinismo (round-trip idéntico).
-//   Stagehand: validación visual (cajas no se solapan, aristas legibles).
+//   Playwright: validación visual (cajas no se solapan, aristas legibles).
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { serializeErPayload, renderErSvg as renderErSvgString } from '../../../diagrams/utils/er-archify.js';
 import type { EdgeStyleOverride } from "../../../consts/schemas/diagram-base.schemas.js";

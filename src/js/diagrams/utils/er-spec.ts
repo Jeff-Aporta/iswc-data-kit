@@ -872,7 +872,7 @@ export function computeErLayout(specIn: ErSpec): ErLayout {
   // El viewBox abraza a las cajas (incluso a las lockeadas que el empaquetado
   // ignoró). Bug histórico: lockedMax{X,Y} se calculaban pero no se usaban,
   // lo que recortaba entidades que el usuario posicionó fuera del rectángulo
-  // de packing (cubierto por er-stagehand.test.mjs).
+  // de packing (cubierto por er-visual.test.mjs).
   const baseW = (mejorPack?.width ?? 0) + offsetX + MARGIN.right;
   const minRight = Math.max(baseW, lockedMaxX + MARGIN.right);
   const contentW = legendGroups
