@@ -27,7 +27,6 @@
     "@std/http/file-server": "jsr:@std/http@1/file-server",
     "@iswc/component-schemas": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/5831b80bf7d90fc42be5813675e6938fbac80f0c/src/previews/_kit/schemas.ts",
     "@iswc/loader-schemas": "https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/5831b80bf7d90fc42be5813675e6938fbac80f0c/src/cdn/schemas.ts",
-    "@browserbasehq/stagehand": "npm:@browserbasehq/stagehand@4.1.0",
     "@types/node": "npm:@types/node@^22.20.5",
     "jsdom": "npm:jsdom@29.1.1",
     "playwright": "npm:playwright@^1.62.1",

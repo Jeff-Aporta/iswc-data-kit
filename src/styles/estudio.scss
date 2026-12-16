@@ -11,19 +11,19 @@ body {
 .studio-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 0.5em;
   align-items: center;
-  padding: 10px 14px;
+  padding: 0.625em 0.875em;
   border-bottom: 1px solid var(--iswc-border, rgba(255,255,255,.12));
   background: var(--iswc-bg-elev, #131a24);
 }
 .studio-kind {
-  font: 13px/1.4 inherit;
+  font: 0.8125em/1.4 inherit;
   color: inherit;
   background: transparent;
   border: 1px solid var(--iswc-border, rgba(255,255,255,.18));
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: 0.5em;
+  padding: 0.375em 0.625em;
   min-width: 10rem;
 }
 .studio-icon-btn {
@@ -31,9 +31,9 @@ body {
 }
 .studio-status {
   margin: 0;
-  padding: 6px 14px;
+  padding: 0.375em 0.875em;
   color: var(--iswc-text-soft, #94a3b8);
-  font-size: 12px;
+  font-size: 0.75em;
 }
 .studio-work {
   min-height: 0;
@@ -50,9 +50,9 @@ body {
   height: 100%;
   box-sizing: border-box;
 }
-.studio-pane--stage { padding: 10px; }
+.studio-pane--stage { padding: 0.625em; }
 .studio-pane--side {
-  padding: 10px;
+  padding: 0.625em;
   background: var(--iswc-bg-soft, #14181d);
 }
 .studio-stage {
