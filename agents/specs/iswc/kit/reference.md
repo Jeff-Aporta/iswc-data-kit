@@ -1,11 +1,11 @@
-<!-- Copia de skills/iswc-base/reference.md del kit Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/reference.md del kit Jeff-Aporta/is-webcomponents@586fbe2a4e7bf58f7942e6e4cebbc91ba29f6057. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: Intención → componente is-
 tags: [iswc-base, skills]
 aliases: [reference]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/reference.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-base/reference.md -->
 # Intención → componente is-*
 
 Usar este mapa al elegir tag. API exacta: MD del módulo en el repo.
@@ -63,7 +63,7 @@ Usar este mapa al elegir tag. API exacta: MD del módulo en el repo.
 | Formato fecha/número/bytes | `iswc-format-*` / `iswc-relative-time` | Intl wrappers propios |
 | Form Acme | `iswc-form` (+ json2html/html2json) | form React |
 | Toolbar de acciones ISP | `iswc-flex-options` | flex de botones nativos / reinventar FlexOptions |
-| Tools hover ancladas | `iswc-float-card` | `display:none` + recrear DOM; `iswc-floating` interno; `iswc-popover` (es click) |
+| Tools hover ancladas | `iswc-popover` | `display:none` + recrear DOM; `iswc-floating` interno; `iswc-popover` (es click) |
 | Título / texto ISP | `iswc-heading` / `iswc-text` | typography casera en apps ISP |
 | Superficie contenido | `iswc-card` | card div |
 | Colapsable | `iswc-details` | accordion casero |
@@ -87,7 +87,7 @@ Escala: subir `font-size` del contexto o del host.
 
 ## Patrón wrapper de dominio
 
-Para código **externo al kit**, tras cargar `all.min.js` (incluye `helpers/ui`), usa `IswcUi` / `Ui` (`adoptCss` es compatibilidad: enlaza el `.css` hermano; los componentes del kit usan el molde `IswcElement` con `static css`, ver `specs/componentes.md`):
+Para código **externo al kit**, tras cargar `all.min.js` (incluye `helpers/ui`), usa `IswcUi` / `Ui` (`adoptCss` es compatibilidad: enlaza el `.css` hermano; los componentes del kit usan el molde `IswcElement` con `static css`, ver `agents/specs/componentes.md`):
 
 ```js
 const { html, adoptCss, define, jsonScript } = IswcUi;
