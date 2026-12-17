@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@7ff6601e3368d25865d4d5e8173731fba60ecf0c dist/cdn/vendor-distributions/shared/tools/sync-entregable.ts
+// @vendor is-webcomponents@7cf2dd0cde45ec6bcce871f9163768ec20a2374a dist/cdn/vendor-distributions/shared/tools/sync-entregable.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-10-13T21:35:08.165Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/sync-entregable.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/08-sync-entregable.md
