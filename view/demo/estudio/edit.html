@@ -67,16 +67,6 @@
     .pie-tema { justify-content: center; }
   }
 </style>
-<script type="module">
-  // Los dos controles del pie son del kit (el plugin de UI): los pide el loader por tag.
-  const L = globalThis.iswcLoader;
-  if (L && typeof L.ensure === 'function') {
-  await Promise.all([L.loadPageStyles(['iswc-palettes-default']), L.cargarDeclarativos()]);
-    await L.ensure('iswc-palette-selector');
-    await L.observar();
-    await L.ensure('iswc-theme-toggle');
-  }
-</script>
 <!-- pie-tema: fin -->
 </body>
 </html>
