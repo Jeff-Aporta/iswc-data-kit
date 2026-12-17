@@ -1,6 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveGanttSpec, computeGanttLayout } from '../../../diagrams/utils/gantt-spec.js';
 import type { GanttLayout, GanttSpec } from '../../../consts/schemas/gantt-spec.schemas.js';
 // Tipos internos del spec (no exportados) que el renderer necesita; los
@@ -47,6 +48,7 @@ class IswdGantt extends DiagramElementBase {
   static override tag = 'iswd-gantt';
   declare static events: GanttEventos;
   static override css = css;
+  static override tooltipPropio = true;
   #turtle: PathTurtle | null = null;
   #hiddenGroups: Set<string> = new Set<string>();
   #rowNodes: Map<string, RowNodeEntry> = new Map();
@@ -343,20 +345,15 @@ class IswdGantt extends DiagramElementBase {
   };
 
   #onMouseMove = (e: PointerEvent): void => {
-    if (!this.isViewer) return;
     const g = e.composedPath().find((n: EventTarget | null) => (n as HTMLElement | undefined)?.dataset?.rowId);
     const id: string | null = (g as HTMLElement | undefined)?.dataset.rowId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
     if (id) {
-      const rect = this.wrap.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.width - 300, e.clientX - rect.left + 16));
-      this.tooltipEl.style.left = `${left}px`;
-      this.tooltipEl.style.top = `${e.clientY - rect.top + 22}px`;
+      posicionarTooltip(this.tooltipEl, e.clientX, e.clientY);
     }
   };
 
   #onMouseLeave = (_e: MouseEvent): void => {
-    if (!this.isViewer) return;
     this.#applyHover(null);
   };
 

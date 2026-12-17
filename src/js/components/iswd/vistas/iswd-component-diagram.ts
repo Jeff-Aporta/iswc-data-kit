@@ -2,6 +2,7 @@
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/diagram-layout.js';
+import { aristaCruda, descripcionDe, indexarPorId, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveComponentSpec, computeComponentLayout, packageShapePath, LOLLI_R, HTTP_METHOD_BADGE, CARD_TEXT_X, CARD_STEREO_DY } from '../../../diagrams/utils/component-spec.js';
 import type { ComponentLayout } from '../../../consts/schemas/component-spec.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
@@ -142,14 +143,10 @@ class IswdComponentDiagram extends DiagramElementBase {
   }
 
   override onDiagramConnected(): void {
-    this.wrap.addEventListener('mousemove', this.#onMouseMove);
-    this.wrap.addEventListener('mouseleave', this.#onMouseLeave);
     this.wrap.addEventListener('click', this.#onClick);
   }
 
   override onDiagramDisconnected(): void {
-    this.wrap.removeEventListener('mousemove', this.#onMouseMove);
-    this.wrap.removeEventListener('mouseleave', this.#onMouseLeave);
     this.wrap.removeEventListener('click', this.#onClick);
   }
 
@@ -270,6 +267,7 @@ class IswdComponentDiagram extends DiagramElementBase {
     for (const rawP of layout.packages) {
       const p = rawP as LayoutPackage;
       const g = svgEl('g', { class: 'cd-pkg' });
+      if (p.id) g.dataset.pkgId = String(p.id);
       if (layout.boxStyle === 'vp') {
         this.#paintVpPackage(g, p, vpDepthFill(p, layout.packages as LayoutPackage[], styleTheme), styleTheme, rotulosVp);
         this.svg.appendChild(g);
@@ -354,6 +352,7 @@ class IswdComponentDiagram extends DiagramElementBase {
           ? (e.hue != null ? edgeStrokeHex(e.hue, ep.stroke) : ep.stroke)
           : edgeStrokeHex(e.hue, theme.accent));
       const g = svgEl('g', { class: 'cd-edge' });
+      g.dataset.edgeId = e.id;
       const dashed = !ballSocket && (e.kind === 'dependency' || e.kind === 'realization');
       // butt: round pinta medio círculo DENTRO de la caja en el arranque
       // ("Inicia dentro"). El trazo nace en el borde y sale limpio.
@@ -394,6 +393,7 @@ class IswdComponentDiagram extends DiagramElementBase {
         const my = e.labelY ?? (e.fromY + e.toY) / 2;
         const w = e.labelW ?? (e.label.length * 5.6 + 8);
         const etiqueta = svgEl('g', { class: 'cd-edge__label' });
+        etiqueta.dataset.edgeId = e.id;
         const hue = e.hue ?? 205;
         etiqueta.appendChild(svgEl('rect', {
           x: mx - w / 2, y: my - 8, width: w, height: 16, rx: styleTheme ? 0 : 4,
@@ -744,8 +744,46 @@ class IswdComponentDiagram extends DiagramElementBase {
     if (!ev.defaultPrevented) this.openOwnViewer('componentDiagram');
   };
 
-  #onMouseMove = (): void => { /* placeholder para tooltip por nodo */ };
-  #onMouseLeave = (): void => { this.tooltipEl.hidden = true; };
+  /** Ficha del elemento bajo el puntero: componente, interfaz, paquete o enlace (con su `description`). */
+  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
+    const hit = this.buscarEnCamino(camino, ['cmpId', 'ifaceId', 'pkgId', 'edgeId']);
+    if (!hit) return null;
+    const crudo = indexarPorId(this.payload);
+    const layout = this.layout as { components: Array<{ id: string; name?: string; label?: string }>; edges: Array<{ id: string; from: string; to: string; label?: string; kind?: string }>; interfaces: Array<{ id: string; component: string; name?: string; label?: string }>; packages: Array<{ id?: string; name?: string; label?: string }> } | null;
+    const nombreCmp = (id: string): string => { const c = layout?.components.find((x) => x.id === id); return c?.name ?? c?.label ?? String((crudo.get(id)?.name as string | undefined) ?? id); };
+    const bruto = crudo.get(hit.id);
+    if (hit.clave === 'edgeId') {
+      const e = layout?.edges.find((x) => x.id === hit.id);
+      if (!e) return null;
+      return {
+        titulo: e.label?.trim() || `${nombreCmp(e.from)} → ${nombreCmp(e.to)}`,
+        tipo: `Enlace${e.kind ? ` · ${e.kind}` : ''}`,
+        descripcion: descripcionDe(bruto ?? aristaCruda(this.payload, e.from, e.to)),
+        secciones: [{ titulo: 'Entre', filas: [`${nombreCmp(e.from)} → ${nombreCmp(e.to)}`] }],
+      };
+    }
+    if (hit.clave === 'pkgId') {
+      const miembros = layout?.components.filter((c) => (crudo.get(c.id)?.package ?? crudo.get(c.id)?.pkg) === hit.id).map((c) => nombreCmp(c.id)) ?? [];
+      return { titulo: String(bruto?.name ?? bruto?.label ?? hit.id), tipo: 'Paquete', descripcion: descripcionDe(bruto), secciones: [{ titulo: 'Componentes', filas: miembros }] };
+    }
+    if (hit.clave === 'ifaceId') {
+      const i = layout?.interfaces.find((x) => x.id === hit.id);
+      return { titulo: String(i?.name ?? i?.label ?? bruto?.name ?? hit.id), tipo: 'Interfaz', descripcion: descripcionDe(bruto), secciones: i ? [{ titulo: 'Expuesta por', filas: [nombreCmp(i.component)] }] : [] };
+    }
+    const items = Array.isArray(bruto?.items) ? (bruto!.items as unknown[]).map((it) => typeof it === 'string' ? it : String((it as { label?: string; path?: string })?.label ?? (it as { path?: string })?.path ?? '')) : [];
+    const salen = layout?.edges.filter((e) => e.from === hit.id) ?? [];
+    const entran = layout?.edges.filter((e) => e.to === hit.id) ?? [];
+    return {
+      titulo: nombreCmp(hit.id),
+      tipo: bruto?.stereotype ? `Componente · ${String(bruto.stereotype)}` : 'Componente',
+      descripcion: descripcionDe(bruto),
+      secciones: [
+        { titulo: 'Items', filas: items },
+        { titulo: 'Recibe de', filas: entran.map((e) => nombreCmp(e.from) + (e.label ? ` — ${e.label}` : '')) },
+        { titulo: 'Envía a', filas: salen.map((e) => nombreCmp(e.to) + (e.label ? ` — ${e.label}` : '')) },
+      ],
+    };
+  }
 }
 
 define(IswdComponentDiagram, 'IswdComponentDiagram');

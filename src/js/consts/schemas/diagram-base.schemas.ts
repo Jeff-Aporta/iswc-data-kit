@@ -23,6 +23,8 @@ const DiagramThemeSchema = z.object({
 export type DiagramTheme = z.infer<typeof DiagramThemeSchema>;
 
 export const DiagramGroupSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   name: z.string(),
   hue: z.number().optional(),

@@ -57,14 +57,22 @@ function asRecord(v: unknown): Record<string, any> {
   return v && typeof v === 'object' ? (v as Record<string, any>) : {};
 }
 
+/** `description` (o `desc`) opcional de un elemento del payload: viaja al spec sin tocarlo. */
+function conDescripcion<T extends object>(out: T, raw: unknown): T {
+  const r = asRecord(raw);
+  const d = r.description ?? r.desc;
+  if (typeof d === 'string' && d.trim()) (out as { description?: string }).description = d;
+  return out;
+}
+
 function readAttribute(raw: unknown, i: number): ErSpecAttribute {
   const r = asRecord(raw);
-  return {
+  return conDescripcion({
     name: String(r.name ?? `attr${i}`),
     type: String(r.type ?? ''),
     key: r.key === 'PK' || r.key === 'FK' ? r.key : undefined,
     comment: undefined,
-  };
+  }, raw);
 }
 
 function readEntity(raw: unknown, i: number): ErSpecEntity {
@@ -244,11 +252,11 @@ export function erSpecFromPayload(payload: unknown): ErSpec | null {
   const rawEntities = src.entities;
   if (!Array.isArray(rawEntities) || !rawEntities.length) return null;
 
-  const entities: ErSpecEntity[] = rawEntities.map((e, i) => readEntity(e, i));
+  const entities: ErSpecEntity[] = rawEntities.map((e, i) => conDescripcion(readEntity(e, i), e));
   const known = new Set(entities.map((e) => e.id));
   // Descarta relaciones colgantes: una relación a un id inexistente rompería el layout.
   const relations: ErSpecRelation[] = (Array.isArray(src.relations) ? src.relations : [])
-    .map((r, i) => readRelation(r, i))
+    .map((r, i) => conDescripcion(readRelation(r, i), r))
     .filter((r) => known.has(r.from) && known.has(r.to));
 
   const dir = String(src.direction ?? 'LR').toUpperCase();

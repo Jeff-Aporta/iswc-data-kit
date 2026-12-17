@@ -16,6 +16,8 @@ export const CajaSchema = z.object({
 export type Caja = z.infer<typeof CajaSchema>;
 
 export const ComponenteSchema = z.intersection(CajaSchema, z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   package: z.union([z.string(), z.undefined()]).optional(),
   name: z.string().optional(),
@@ -45,6 +47,8 @@ export const PuntoSchema = z.object({
 export type Punto = z.infer<typeof PuntoSchema>;
 
 export const PaqueteSchema = z.intersection(CajaSchema, z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   name: z.string().optional(),
   /** Icono Iconify del rótulo (con fondo circular): ilustra el propósito del agrupador. */
@@ -169,6 +173,8 @@ export const OpcionesEmpaqueSchema = z.object({
 export type OpcionesEmpaque = z.infer<typeof OpcionesEmpaqueSchema>;
 
 export const InterfazUmlSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   component: z.string(),
   name: z.union([z.string(), z.undefined()]).optional(),

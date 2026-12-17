@@ -11,6 +11,8 @@ const ErCardinalitySchema = z.union([z.literal('one'), z.literal('many'), z.lite
 export type ErCardinality = z.infer<typeof ErCardinalitySchema>;
 
 const ErSpecAttributeSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   name: z.string(),
   type: z.string().optional(),
   key: z.union([z.literal('PK'), z.literal('FK')]).optional(),
@@ -19,6 +21,8 @@ const ErSpecAttributeSchema = z.object({
 export type ErSpecAttribute = z.infer<typeof ErSpecAttributeSchema>;
 
 const ErSpecEntitySchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   name: z.string(),
   group: z.string().optional(),
@@ -38,6 +42,8 @@ const ErDashStyleSchema = z.union([z.literal('solid'), z.literal('dashed'), z.li
 export type ErDashStyle = z.infer<typeof ErDashStyleSchema>;
 
 const ErSpecRelationSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   /** Invierte el sentido de la animación de flujo de esta arista (ver _shared/diagram-flow). */
   reverse: z.boolean().optional(),
   id: z.string(),

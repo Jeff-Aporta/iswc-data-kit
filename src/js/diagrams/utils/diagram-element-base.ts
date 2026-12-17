@@ -68,6 +68,8 @@ import { hostStyleName, loadStylesDiagram } from './diagram-styles.js';
 import { svgIconsReady } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { IswcElement } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import type { VisorPropio } from "./schemas.ts";
+import { buscarEnCamino, instalarFicha, type FichaDiagrama } from './diagram-ficha.js';
+import { sembrarTortuga } from './diagram-motion.js';
 
 /** ¿Hay alguna referencia `{ path, query }` en el payload? (recorrido liviano, sin dependencias). */
 function tieneRefs(v: unknown, n = 0): boolean {
@@ -101,7 +103,9 @@ const MAX_PASADAS_RENDER = 5;
 
 export class DiagramElementBase extends IswcElement {
   static override shadowInit: ShadowRootInit | null = null;
-  static override observed = ['color', 'look', 'diagram-style'];
+  static override observed = ['color', 'look', 'diagram-style', 'src', 'animate', 'turtle', 'hover', 'touch-modal'];
+  /** true = el diagrama pinta su propio tooltip (legado): la base no lo duplica, solo añade la pulsación larga. */
+  static tooltipPropio = false;
 
   #wrap: HTMLElement | null = null;
   #svg: SVGElement | null = null;
@@ -115,6 +119,12 @@ export class DiagramElementBase extends IswcElement {
   /** Un cambio llegó mientras se pintaba: hay que repintar al terminar. */
   #renderPendiente = false;
   #ownViewer: VisorPropio | null = null;
+  #desinstalarFicha: (() => void) | null = null;
+  /** URL ya cargada por `src` y el fetch en curso (el render lo espera). */
+  #srcCargado: string | null = null;
+  #srcPromesa: Promise<void> | null = null;
+  #srcError: string | null = null;
+  #srcBase: string | null = null;
 
   /** Construye el scaffold estándar (wrap/svg/tooltip/slot-hidden) y guarda
    *  referencias. Llamar en el constructor de la subclase: crea el shadow con
@@ -162,17 +172,84 @@ export class DiagramElementBase extends IswcElement {
     this.#themeObs.observe(document.documentElement, {
       attributes: true, attributeFilter: ['class', 'data-theme', 'data-palette', 'data-panda'],
     });
+    this.#desinstalarFicha?.();
+    this.#desinstalarFicha = instalarFicha(this, { tooltipPropio: (this.constructor as typeof DiagramElementBase).tooltipPropio });
     this.onDiagramConnected();
+    this.#iniciarSrc();
     this.queueRender();
   }
 
+  /**
+   * Qué se muestra al pasar el ratón / pulsar largo sobre un elemento del diagrama (`null` = nada).
+   * La subclase lo sobrescribe con su ficha (título, `description`, filas); por defecto, el rótulo del
+   * primer elemento con id de dato (`data-*-id`) del camino.
+   */
+  describirElemento(camino: EventTarget[]): FichaDiagrama | null {
+    for (const n of camino) {
+      const el = n as Element | undefined;
+      if (!el?.getAttribute || el === this.wrap) continue;
+      const ds = (el as HTMLElement).dataset;
+      if (ds && Object.keys(ds).some((k) => /Id$/.test(k))) {
+        const t = el.querySelector('text')?.textContent?.trim();
+        return t ? { titulo: t } : null;
+      }
+    }
+    return null;
+  }
+
+  /** Atajo para las subclases: el primer `data-*` del camino con alguna de esas claves. */
+  protected buscarEnCamino(camino: EventTarget[], claves: string[]) { return buscarEnCamino(camino, claves); }
+
+  /**
+   * `src="<url a un .json>"`: el payload sale de un archivo (relativa a la página; acepta el envoltorio
+   * editable `{ slug, tag, attrs, payload }` o el payload directo). Si falla, error visible en el lienzo.
+   */
+  #iniciarSrc(): void {
+    const src = this.getAttribute('src');
+    if (!src) { this.#srcError = null; return; }
+    const url = new URL(src, document.baseURI).href;
+    if (url === this.#srcCargado && !this.#srcError) return;
+    this.#srcPromesa = this.#cargarSrc(src, url).finally(() => { this.#srcPromesa = null; });
+  }
+
+  async #cargarSrc(src: string, url: string): Promise<void> {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const json = await r.json() as unknown;
+      const o = json && typeof json === 'object' ? json as Record<string, unknown> : null;
+      const envuelto = !!o && 'payload' in o && (typeof o.tag === 'string' || typeof o.slug === 'string' || 'attrs' in o);
+      if (envuelto && typeof o!.tag === 'string' && o!.tag !== this.localName) {
+        throw new Error(`el archivo es de <${o!.tag}>, no de <${this.localName}>`);
+      }
+      if (envuelto) {
+        const attrs = o!.attrs && typeof o!.attrs === 'object' ? o!.attrs as Record<string, unknown> : {};
+        for (const [k, v] of Object.entries(attrs)) if (!this.hasAttribute(k) && v != null) this.setAttribute(k, String(v));
+      }
+      this.#srcBase = url;
+      this.#srcCargado = url;
+      this.#srcError = null;
+      this.#payload = envuelto ? o!.payload : json;
+      this.onPayloadChanged();
+      this.queueRender();
+    } catch (e) {
+      this.#srcError = `src="${src}": ${e instanceof Error ? e.message : String(e)}`;
+      this.queueRender();
+    }
+  }
+
   override onDisconnected(): void {
+    this.#desinstalarFicha?.();
+    this.#desinstalarFicha = null;
     this.#jsonMo?.disconnect();
     this.#themeObs?.disconnect();
     this.onDiagramDisconnected();
   }
 
-  override onAttributeChanged(): void { this.queueRender(); }
+  override onAttributeChanged(name?: string): void {
+    if (name === 'src') this.#iniciarSrc();
+    this.queueRender();
+  }
 
   /** Hooks para que la subclase añada listeners/estado propio sin pisar el
    *  connect/disconnect de la base. No-op por defecto. */
@@ -244,13 +321,15 @@ export class DiagramElementBase extends IswcElement {
     // sola vez y el render espera a tenerlo, así el primer pintado ya
     // sale con su tema y un export headless no captura la versión sin
     // estilo. Si la carga falla, se pinta con el tema por defecto.
+    if (this.#srcPromesa) await this.#srcPromesa;
+    if (this.#srcError && this.#payload == null) { this.#mostrarError(new Error(this.#srcError)); return; }
     const estilo = hostStyleName(this);
     if (estilo) await loadStylesDiagram(estilo).catch(() => undefined);
     // Referencias { path, query, actions } del payload (fuentes de verdad en JSON): se resuelven
     // antes de pintar. Un valor que no existe es un error: no se pinta y se muestra.
     if (this.mounted && tieneRefs(this.#payload)) {
       try {
-        this.#payload = await resolverRefs(this.#payload, this.getAttribute('payload-base') || document.baseURI);
+        this.#payload = await resolverRefs(this.#payload, this.getAttribute('payload-base') || this.#srcBase || document.baseURI);
       } catch (e) {
         this.#mostrarError(e);
         return;
@@ -259,12 +338,14 @@ export class DiagramElementBase extends IswcElement {
     // Trabajo asíncrono previo al pintado (webfont, diagramas incrustados…).
     if (this.mounted) await this.prepareRender().catch(() => undefined);
     if (this.mounted) {
+      this.#wrap?.removeAttribute('data-error');
       this.renderDiagram();
       // Los iconos (svgIconGroup) llegan por fetch tras el pintado: se
       // esperan aquí para que `updateComplete` (y el export headless por
       // `outerHTML`) ya los incluya. Tope interno: nunca cuelga el render.
       await svgIconsReady(this.#svg);
       if (!this.mounted) return;
+      sembrarTortuga(this.#svg!, this);
       this.#autocontener();
       this.#applyLook();
     }
@@ -292,6 +373,7 @@ export class DiagramElementBase extends IswcElement {
     t.setAttribute('font-size', '12');
     t.textContent = msg;
     this.#svg.appendChild(t);
+    this.#wrap?.setAttribute('data-error', '');
   }
 
   /** Hook opcional: trabajo asíncrono que el render necesita listo (no-op por
