@@ -1,6 +1,6 @@
-// @vendor is-webcomponents@278a02dad912622126c7ba827e729719af52ca13 dist/cdn/vendor-distributions/shared/testing/salud-sqlite.ts
+// @vendor is-webcomponents@a5819970d89bffeec2694e47ac760e5cfeec591c dist/cdn/vendor-distributions/shared/testing/salud-sqlite.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
-// @vendor 2026-12-11T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/salud-sqlite.ts
+// @vendor 2026-12-15T02:24:07.230Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/salud-sqlite.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/specs/testing.md
 /**
  * salud-sqlite.ts — el SQLite de LOGS de tests, compartido por los DOS contextos (`e2e` y
@@ -101,6 +101,9 @@ export function abrirLogsSqlite(rutaSqlite: string): TSqliteDb {
     if (!abrir) throw new Error("salud: el consumidor no ha registrado el motor SQLite (globalThis.__iswcAbrirSqlite)");
     mkdirSync(dirname(rutaSqlite), { recursive: true });
     const db = abrir(rutaSqlite);
+    // Con varios procesos escribiendo a la vez (el gate en paralelo), SQLite devuelve SQLITE_BUSY al
+    // que llega segundo: con `busy_timeout` espera a que el otro termine en vez de fallar.
+    db.exec("PRAGMA busy_timeout = 15000");
     db.exec(DDL_SALUD);
     return db;
 }

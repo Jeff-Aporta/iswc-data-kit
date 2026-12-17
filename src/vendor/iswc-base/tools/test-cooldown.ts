@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@278a02dad912622126c7ba827e729719af52ca13 dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts
+// @vendor is-webcomponents@a5819970d89bffeec2694e47ac760e5cfeec591c dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-12-11T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/test-cooldown.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
@@ -18,9 +18,9 @@
 //
 // Transversal (Node y Deno): depende de `node:fs`/`node:path`/`node:process`
 // y del MÓDULO COMPARTIDO `deno-utils` (la escritura atómica vive allí, una sola
-// implementación: `vendor/deno-utils/ficheros/atomico.mjs`, pin por SHA en
-// `vendor/deno-utils/vendor.json`). Cada proyecto lo adapta con las opciones (ruta del JSON,
-// factor, desactivarlo, reloj).
+// implementación), que se consume POR CDN con pin por SHA (el pin vive en
+// `src/vendor-distributions/shared/deno-utils.json`): nada de copias en este repo.
+// Cada proyecto lo adapta con las opciones (ruta del JSON, factor, desactivarlo, reloj).
 //
 // VARIAS INSTANCIAS SOBRE EL MISMO JSON (2026-10-13): `record()` y `entries()` releen el archivo justo
 // antes de usarlo y `record()` fusiona SOLO la entrada que graba (leer fresco -> una entrada -> tmp +
@@ -35,23 +35,18 @@
 //   const r = await cd.run("tests/x.test.ts::mi test", () => miTest());
 //   if (r.skipped) console.log(`skip ${formatMs(r.remainingMs)}`);
 //
-// Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `test-cooldown`) y `../../../../vendor/deno-utils/ficheros/atomico.mjs` (el módulo compartido `deno-utils`: el consumidor lo da de alta en su `vendor.json` con `vendor/deno-utils/ficheros/atomico.mjs` → `vendor/deno-utils/ficheros/atomico.mjs`, y lo saca del kit con el pin del `vendor/deno-utils/vendor.json` del kit).
+// Perfil: shared. Vendor: `dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts` → carpeta `ISU/` del consumidor (`tools/vendor.ts`, pin por fecha ISO). Imports relativos que deben viajar con él: `../schemas.ts` (sección `test-cooldown`). El módulo compartido `deno-utils` se importa POR CDN con pin por SHA (no es relativo: el consumidor lo materializa en su carpeta `vendor/` si lo corre en Node; en Deno lo resuelve la URL).
 //
-// COOLDOWN DE LLAVES (jueces LLM y JEV, estándar entre apps): una llave que falla por saldo, key
-// rechazada o cuota queda 24 h fuera (`cooldownHasta` ISO en su entrada del archivo de llaves); el
-// mismo `-1` a mano la reactiva. Un juez caído NUNCA es error: solo aviso (ver `jueces.ts`).
 // Skill: agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
 // Doc: https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
-// Doc (jueces): https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/12-jueces.md
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import process from "node:process";
 
-import { escribirAtomico } from "../../../../vendor/deno-utils/ficheros/atomico.mjs";
+import { escribirAtomico } from "https://cdn.jsdelivr.net/gh/Jeff-Aporta/deno-utils@6d23b28c6b0793446ad641e262a9498e27037fce/ficheros/atomico.mjs";
 import { abrirLogsSqlite, hayDriverSqlite, migrarCooldownsJsonSqlite } from "./salud-sqlite.ts";
-import { ZEntradaLlave } from "./schemas.ts";
-import type { EstadoLlave, OpcionesCola, TEntradaLlave, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "./schemas.ts";
+import type { OpcionesCola, TestCooldown, TestCooldownCheck, TestCooldownEntry, TestCooldownOptions, TestCooldownRun } from "./schemas.ts";
 
 /** Factor estándar: 1440 min (24 h, un día) de cooldown por cada minuto de ejecución. */
 export const COOLDOWN_FACTOR = 1440;
@@ -93,7 +88,7 @@ export function createTestCooldown(opts: TestCooldownOptions): TestCooldown {
 
     // Escritura atómica de UNA entrada: se relee el archivo justo antes (otra instancia o proceso pudo
     // grabar en medio), se aplica solo `id` y se escribe por tmp + rename (el módulo compartido
-    // `deno-utils`, pin en `vendor/deno-utils/vendor.json`). Nunca la caché completa.
+    // `deno-utils`, pin en `src/vendor-distributions/shared/deno-utils.json`). Nunca la caché completa.
     const grabar = (id: string, entrada: TestCooldownEntry): void => {
         const fresco = leer();
         fresco[id] = entrada;
@@ -288,64 +283,4 @@ export async function runQueue<T, R>(
         }
     }));
     return out;
-}
-
-// ── Cooldown de llaves de los jueces (LLM y JEV) ─────────────────────────────
-
-/** Duración del cooldown tras un fallo definitivo. */
-export const COOLDOWN_LLAVE_MS = 24 * 60 * 60_000;
-
-/** Cooldowns de este proceso (respaldo si el archivo no se puede escribir). */
-const enMemoria = new Map<string, number>();
-
-const esObjeto = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
-const nombreDe = (e: TEntradaLlave): string => e.nombre ?? e.model ?? '';
-
-/** Estado de una entrada cruda del archivo: disponible, o en cooldown con el motivo y cómo reactivarla. */
-export function estadoLlave(entrada: unknown, now: number = Date.now()): EstadoLlave {
-  const r = ZEntradaLlave.safeParse(entrada);
-  const nombre = r.success ? nombreDe(r.data) : '';
-  const memoria = enMemoria.get(nombre);
-  const hasta = r.success && typeof r.data.cooldownHasta === 'string' ? Date.parse(r.data.cooldownHasta) : memoria ?? NaN;
-  if (Number.isFinite(hasta) && hasta > now) {
-    return { disponible: false, motivo: `${nombre || 'llave'} en cooldown hasta ${new Date(hasta).toISOString()} (para reintentar ya: cooldownHasta: -1 en el archivo de llaves)` };
-  }
-  return { disponible: true, motivo: 'ok' };
-}
-
-/**
- * Pone en cooldown (24 h por defecto) la entrada `nombre` del archivo `ruta` (en `proveedores[]` o en
- * cualquier objeto de primer nivel con ese `nombre`). Nunca lanza; devuelve el motivo para el aviso.
- */
-export function marcarCooldown(ruta: string | undefined, nombre: string, causa: string, o: { now?: number; ms?: number } = {}): string {
-  const now = o.now ?? Date.now();
-  const hasta = now + (o.ms ?? COOLDOWN_LLAVE_MS);
-  enMemoria.set(nombre, hasta);
-  const iso = new Date(hasta).toISOString();
-  const motivo = `${nombre}: ${causa} → cooldown hasta ${iso} (para reintentar ya: cooldownHasta: -1)`;
-  if (!ruta || !existsSync(ruta)) return `${motivo} [solo en memoria: sin archivo de llaves]`;
-  try {
-    const doc: unknown = JSON.parse(readFileSync(ruta, 'utf8'));
-    if (!esObjeto(doc)) return `${motivo} [solo en memoria: archivo sin objeto raíz]`;
-    let tocada = false;
-    const marcar = (e: unknown): void => {
-      if (esObjeto(e) && (e.nombre === nombre || (!e.nombre && e.model === nombre))) { e.cooldownHasta = iso; tocada = true; }
-    };
-    if (Array.isArray(doc.proveedores)) doc.proveedores.forEach(marcar);
-    // Entradas de primer nivel: por su `nombre` o por su clave (`jev: { ... }` sin nombre).
-    for (const [k, v] of Object.entries(doc)) {
-      if (Array.isArray(v)) continue;
-      if (k === nombre && esObjeto(v) && !v.nombre) { v.cooldownHasta = iso; tocada = true; } else marcar(v);
-    }
-    if (!tocada) return `${motivo} [solo en memoria: ${nombre} no está en el archivo]`;
-    writeFileSync(ruta, `${JSON.stringify(doc, null, 2)}\n`);
-    return motivo;
-  } catch (e) {
-    return `${motivo} [solo en memoria: ${e instanceof Error ? e.message : String(e)}]`;
-  }
-}
-
-/** Olvida los cooldowns en memoria (pruebas). */
-export function olvidarCooldownsEnMemoria(): void {
-  enMemoria.clear();
 }
