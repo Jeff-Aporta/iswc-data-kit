@@ -9,7 +9,7 @@
 // Protocolo: `deno task pin --nuevo=<sha40|ultimo>` sube el pin; despues `deno task vendor:iswc`,
 // build y tests. La copia lleva cabecera `@vendor is-webcomponents@<sha> <origen>` y NO se edita: se cambia
 // en el kit y se vuelve a descargar. Un guardian exige vendor == pin.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import process from 'node:process';
 
@@ -70,7 +70,15 @@ for (const rel of ['ficheros/atomico.mjs', 'reintentos/reintentar.mjs', 'vendor.
     if (r.ok) { texto = await r.text(); break; }
     await r.body?.cancel();
   }
-  if (texto === undefined) throw new Error(`vendor-iswc: vendor/deno-utils/${rel} no responde en ${urls.join(' ni en ')}`);
+  if (texto === undefined) {
+    // El nucleo ya no trae `vendor/deno-utils` (los modulos viven en el repo publico): si la copia local
+    // esta, se conserva; si no, se dice que falta.
+    if (existsSync(destino)) {
+      console.warn(`[vendor:iswc] vendor/deno-utils/${rel} no esta en ${pin.slice(0, 12)}: se conserva la copia local`);
+      continue;
+    }
+    throw new Error(`vendor-iswc: vendor/deno-utils/${rel} no responde en ${urls.join(' ni en ')}`);
+  }
   mkdirSync(dirname(destino), { recursive: true });
   writeFileSync(destino, texto);
 }

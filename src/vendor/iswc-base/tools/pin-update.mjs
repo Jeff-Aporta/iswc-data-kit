@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@278a02dad912622126c7ba827e729719af52ca13 dist/cdn/vendor-distributions/shared/tools/pin-update.mjs
+// @vendor is-webcomponents@7ff6601e3368d25865d4d5e8173731fba60ecf0c dist/cdn/vendor-distributions/shared/tools/pin-update.mjs
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-10-13T21:34:50.004Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/pin-update.mjs
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/06-pines-y-vendor.md
@@ -127,7 +127,11 @@ function archivos(op) {
   for (const r of op.raices) {
     const p = join(op.root, r);
     if (!existsSync(p)) continue;
-    if (EXT.test(r)) out.push(p); else walk(p);
+    if (EXT.test(r)) {
+      out.push(p);
+    } else {
+      walk(p);
+    }
   }
   return out;
 }
@@ -306,8 +310,11 @@ export async function ultimoSha(op = opciones()) {
     t = SHA.test(String(j?.version ?? '')) ? String(j.version) : '';
     if (t) log(`HEAD de ${op.repo}@${op.rama} → ${t} (resuelto por jsDelivr; API de GitHub ${r?.status ?? 'sin red'})`);
   }
-  if (!t) log(`HEAD de ${op.repo}@${op.rama} → sin respuesta (${r?.status ?? 'red'})`);
-  else if (r?.ok) log(`HEAD de ${op.repo}@${op.rama} → ${t}`);
+  if (!t) {
+    log(`HEAD de ${op.repo}@${op.rama} → sin respuesta (${r?.status ?? 'red'})`);
+  } else {
+    if (r?.ok) log(`HEAD de ${op.repo}@${op.rama} → ${t}`);
+  }
   return SHA.test(t) ? t : '';
 }
 
