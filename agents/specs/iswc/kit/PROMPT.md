@@ -1,4 +1,4 @@
-<!-- Copia de skills/iswc-base/PROMPT.md del kit Jeff-Aporta/is-webcomponents@7cf2dd0cde45ec6bcce871f9163768ec20a2374a. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de skills/iswc-base/PROMPT.md del kit Jeff-Aporta/is-webcomponents@a5819970d89bffeec2694e47ac760e5cfeec591c. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: ISWC (Instrucciones para LLM)
 tags: [iswc-base, skills]
