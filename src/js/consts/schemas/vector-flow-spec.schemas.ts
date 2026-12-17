@@ -24,7 +24,12 @@ const ZTipoColumna = z.enum(['clientes', 'componentes', 'flujo', 'controllers', 
 export type TTipoColumna = z.infer<typeof ZTipoColumna>;
 
 /** Un grupo dentro de una columna (región con título). */
-const ZGrupoVector = z.object({ id: z.string().min(1), label: z.string().min(1) });
+const ZGrupoVector = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
+});
 
 /**
  * Un nodo del vector: los mismos campos que un nodo del flowchart (forma, kind y su entidad, vars,
@@ -39,6 +44,8 @@ const ZNodoVector = z.object({
 export type TNodoVector = z.infer<typeof ZNodoVector>;
 
 const ZColumnaVector = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string().min(1),
   label: z.string().min(1),
   tipo: ZTipoColumna.default('custom'),
@@ -50,10 +57,19 @@ const ZColumnaVector = z.object({
 });
 export type TColumnaVector = z.infer<typeof ZColumnaVector>;
 
-const ZAristaVector = z.object({ from: z.string().min(1), to: z.string().min(1) }).passthrough();
+const ZAristaVector = z.object({ from: z.string().min(1), to: z.string().min(1), id: z.string().optional(),
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
+}).passthrough();
 
 /** El payload `vectorFlow`: columnas en orden (izquierda → derecha) y las aristas que las unen. */
 export const ZVectorFlow = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
+  /** Opciones de interacción/animación del diagrama (también por atributo): `animate`, `hover`, `touchModal`. */
+  animate: z.boolean().optional(),
+  hover: z.boolean().optional(),
+  touchModal: z.boolean().optional(),
   title: z.string().optional(),
   steps: z.union([z.literal('auto'), z.boolean()]).optional(),
   /**

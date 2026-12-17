@@ -45,6 +45,8 @@ export type FlowExclusionZone = z.infer<typeof FlowExclusionZoneSchema>;
  * PostgreSQL…). Los nodos lo nombran con `lane`. Sin carriles el diagrama es un flujo simple.
  */
 const FlowLaneSpecSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   label: z.string(),
   /** `center`: los nodos del carril van centrados a lo largo del diagrama (p. ej. el controller de cliente solo en su columna). */
@@ -117,6 +119,8 @@ const FlowNodeSpecSchema = z.object({
 export type FlowNodeSpec = z.infer<typeof FlowNodeSpecSchema>;
 
 const FlowEdgeSpecSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   from: z.string(),
   to: z.string(),
@@ -141,6 +145,8 @@ const FlowEdgeSpecSchema = z.object({
 export type FlowEdgeSpec = z.infer<typeof FlowEdgeSpecSchema>;
 
 const FlowGroupSpecSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   name: z.string(),
   hue: z.number(),

@@ -9,6 +9,8 @@ import { z } from "zod";
 import { EmbedBoxSchema, NodeEmbedSpecSchema } from './diagram-view.schemas.js';
 
 const SequenceActorSpecSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   label: z.string(),
   kind: z.union([z.literal('participant'), z.literal('actor')]).optional(),
@@ -63,6 +65,8 @@ export type SequenceAltSpec = z.infer<typeof SequenceAltSpecSchema>;
  * manda `hue`.
  */
 const SequenceGroupSpecSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   id: z.string(),
   name: z.string(),
   hue: z.number(),

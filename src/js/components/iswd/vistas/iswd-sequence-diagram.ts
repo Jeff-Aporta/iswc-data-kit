@@ -2,6 +2,7 @@
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
+import { descripcionDe, indexarPorId, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
 import { svgArrowHead, pathPoints, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
 import {
   computeSequenceLayout,
@@ -455,6 +456,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
       const labelCx = (labelLeft + labelRight) / 2;
 
       const g = svgEl('g', { class: 'seq-actor' });
+      g.dataset.actorId = a.id;
       const paint = this.#paint;
       const rect = svgEl('rect', {
         x: bx, y: a.y - 16, width: bw, height: 32, rx: paint ? paint.actorRadius : TK_DIAGRAM_RADIUS_PX,
@@ -959,7 +961,6 @@ class IswdSequenceDiagram extends DiagramElementBase {
     const g = e.composedPath().find((n: EventTarget | null) => (n as HTMLElement | undefined)?.dataset?.msgId);
     const id: string | null = (g as HTMLElement | undefined)?.dataset.msgId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
-    if (id) this.#positionTooltip(e);
   };
 
   #onMouseLeave = (_e: MouseEvent): void => {
@@ -1013,46 +1014,39 @@ class IswdSequenceDiagram extends DiagramElementBase {
     // La tortuga se congela mientras se inspecciona un mensaje.
     this.#turtle?.setPaused(!!id);
 
-    if (!hovered) {
-      this.tooltipEl.hidden = true;
-      return;
-    }
-    this.#renderTooltip(hovered);
   }
 
-  #renderTooltip(m: SequenceLayoutMessage): void {
-    const tip = this.tooltipEl;
-    tip.hidden = false;
-    tip.innerHTML = '';
-
-    const head = document.createElement('span');
-    head.className = 'dg-tooltip__title';
-    const step = document.createElement('span');
-    step.className = 'dg-tooltip__step';
-    step.textContent = `${m.step}.`;
-    head.appendChild(step);
-    const label = document.createElement('span');
-    label.innerHTML = inlineMdWeb(m.label);
-    head.appendChild(label);
-    tip.appendChild(head);
-
-    const text = sequenceMessageTooltipText(m);
-    if (text) {
-      const desc = document.createElement('div');
-      desc.className = 'dg-tooltip__desc';
-      desc.innerHTML = inlineMdWeb(text);
-      tip.appendChild(desc);
+  /** Ficha del elemento bajo el puntero: mensaje, actor o grupo (con su `description`). */
+  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
+    const hit = this.buscarEnCamino(camino, ['msgId', 'actorId', 'groupId']);
+    if (!hit) return null;
+    const crudo = indexarPorId(this.payload);
+    const spec = this.spec as { messages?: Array<{ id: string; from: string; to: string; label: string; step?: number }> } | null;
+    const layout = this.layout as { actors?: Array<{ id: string; label: string }> } | null;
+    const actor = (x: unknown): string => {
+      const a = layout?.actors?.find((y) => y.id === String(x));
+      return a?.label ?? String(x);
+    };
+    if (hit.clave === 'actorId') {
+      const a = layout?.actors?.find((y) => y.id === hit.id);
+      const filas = (spec?.messages ?? []).filter((m) => m.from === hit.id || m.to === hit.id)
+        .map((m) => `${this.#msgNodes.get(m.id)?.m.stepLabel ?? m.step ?? ''}. ${m.label}`);
+      return { titulo: a?.label ?? hit.id, tipo: 'Actor', descripcion: descripcionDe(crudo.get(hit.id)), secciones: [{ titulo: 'Participa en', filas }] };
     }
-  }
-
-  /** Sigue al cursor pero SIEMPRE por debajo de la fila, para no tapar el dot ni la flecha. */
-  #positionTooltip(e: PointerEvent): void {
-    const rect = this.wrap.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const left = Math.max(8, Math.min((rect.width || 320) - 300, x + 16));
-    this.tooltipEl.style.left = `${left}px`;
-    this.tooltipEl.style.top = `${y + 26}px`;
+    if (hit.clave === 'groupId') {
+      const g = crudo.get(hit.id);
+      return { titulo: String(g?.name ?? g?.label ?? hit.id), tipo: 'Grupo', descripcion: descripcionDe(g) };
+    }
+    const m = this.#msgNodes.get(hit.id)?.m;
+    if (!m) return null;
+    const bruto = crudo.get(hit.id);
+    const texto = sequenceMessageTooltipText(m) ?? descripcionDe(bruto);
+    return {
+      titulo: m.label,
+      tipo: `Mensaje ${m.stepLabel ?? m.step}`,
+      descripcion: texto,
+      secciones: [{ titulo: 'De → A', filas: spec?.messages?.find((x) => x.id === m.id) ? [`${actor(spec.messages.find((x) => x.id === m.id)!.from)} → ${actor(spec.messages.find((x) => x.id === m.id)!.to)}`] : [] }],
+    };
   }
 }
 

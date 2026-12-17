@@ -17,6 +17,7 @@ import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
+import { aristaCruda, descripcionDe, indexarPorId, type FichaDiagrama, type FichaSeccion } from '../../../diagrams/utils/diagram-ficha.js';
 import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/diagram-layout.js';
 import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
@@ -1208,12 +1209,6 @@ class IswdFlowchart extends DiagramElementBase {
     const g = e.composedPath().find((n: EventTarget | null) => (n as HTMLElement | undefined)?.dataset?.nodeId);
     const id: string | null = (g as HTMLElement | undefined)?.dataset.nodeId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
-    if (id) {
-      const rect = this.wrap.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.width - 300, e.clientX - rect.left + 16));
-      this.tooltipEl.style.left = `${left}px`;
-      this.tooltipEl.style.top = `${e.clientY - rect.top + 22}px`;
-    }
   };
 
   #onMouseLeave = (_e: MouseEvent): void => {
@@ -1240,23 +1235,56 @@ class IswdFlowchart extends DiagramElementBase {
 
     this.#turtle?.setPaused(!!id);
 
-    if (!entry) {
-      this.tooltipEl.hidden = true;
-      return;
+  }
+
+  /** Ficha del elemento bajo el puntero: nodo, arista o carril (con su `description`). */
+  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
+    const hit = this.buscarEnCamino(camino, ['nodeId', 'edgeId', 'laneId']);
+    if (!hit) return null;
+    const spec = this.spec as FlowResolvedSpec | null;
+    const crudo = indexarPorId(this.payload);
+    const nombreNodo = (id: string): string => spec?.nodes.find((n) => n.id === id)?.label ?? id;
+    if (hit.clave === 'laneId') {
+      const l = crudo.get(hit.id);
+      const titulo = String(spec?.lanes?.find((x) => x.id === hit.id)?.label ?? l?.label ?? hit.id);
+      const miembros = spec?.nodes.filter((n) => n.lane === hit.id).map((n) => n.label) ?? [];
+      return { titulo, tipo: 'Carril', descripcion: descripcionDe(l), secciones: [{ titulo: 'Pasos', filas: miembros }] };
     }
-    const n = entry.n;
-    this.tooltipEl.hidden = false;
-    this.tooltipEl.innerHTML = '';
-    const title = document.createElement('span');
-    title.className = 'dg-tooltip__title';
-    title.innerHTML = inlineMdWeb(n.label);
-    this.tooltipEl.appendChild(title);
-    if (n.description) {
-      const desc = document.createElement('div');
-      desc.className = 'dg-tooltip__desc';
-      desc.innerHTML = inlineMdWeb(n.description);
-      this.tooltipEl.appendChild(desc);
+    if (hit.clave === 'edgeId') {
+      const e = spec?.edges.find((x) => x.id === hit.id);
+      if (!e) return null;
+      const bruto = crudo.get(hit.id) ?? aristaCruda(this.payload, e.from, e.to);
+      return {
+        titulo: e.label?.trim() || `${nombreNodo(e.from)} → ${nombreNodo(e.to)}`,
+        tipo: 'Enlace',
+        descripcion: descripcionDe(bruto),
+        secciones: [{ titulo: 'Entre', filas: [`${nombreNodo(e.from)} → ${nombreNodo(e.to)}`] }],
+      };
     }
+    const n = this.#nodeNodes.get(hit.id)?.n;
+    if (!n) return null;
+    const bruto = crudo.get(hit.id);
+    const secciones: FichaSeccion[] = [];
+    const cmp = bruto?.component as { items?: unknown[]; stereotype?: string } | undefined;
+    if (cmp?.items?.length) secciones.push({ titulo: 'Items', filas: cmp.items.map((it) => typeof it === 'string' ? it : String((it as { label?: string; name?: string })?.label ?? (it as { name?: string })?.name ?? '')) });
+    const tabla = bruto?.table as { attributes?: Array<{ name?: string; type?: string; key?: string }> } | undefined;
+    if (tabla?.attributes?.length) secciones.push({ titulo: 'Columnas', filas: tabla.attributes.map((a) => `${a.key ? `**${a.key}** ` : ''}${a.name ?? ''}${a.type ? ` *${a.type}*` : ''}`) });
+    const clase = bruto?.class as { attributes?: unknown[]; methods?: unknown[]; fields?: unknown[] } | undefined;
+    for (const [t, arr] of [['Atributos', clase?.attributes ?? clase?.fields], ['Métodos', clase?.methods]] as const) {
+      if (Array.isArray(arr) && arr.length) secciones.push({ titulo: t, filas: arr.map((x) => typeof x === 'string' ? x : String((x as { name?: string })?.name ?? '')) });
+    }
+    const salen = spec?.edges.filter((e) => e.from === n.id) ?? [];
+    const entran = spec?.edges.filter((e) => e.to === n.id) ?? [];
+    if (entran.length) secciones.push({ titulo: 'Recibe de', filas: entran.map((e) => nombreNodo(e.from) + (e.label ? ` — ${e.label}` : '')) });
+    if (salen.length) secciones.push({ titulo: 'Envía a', filas: salen.map((e) => nombreNodo(e.to) + (e.label ? ` — ${e.label}` : '')) });
+    const lane = (n as { lane?: string }).lane ?? (bruto?.lane as string | undefined);
+    const contenedor = lane ? crudo.get(lane) : undefined;
+    return {
+      titulo: n.label,
+      tipo: cmp ? 'Componente' : tabla ? 'Tabla' : clase ? 'Clase' : (contenedor ? `Paso · ${String(contenedor.label ?? lane)}` : 'Paso'),
+      descripcion: n.description ?? descripcionDe(bruto),
+      secciones,
+    };
   }
 }
 

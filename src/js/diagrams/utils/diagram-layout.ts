@@ -139,9 +139,18 @@ export const FLUJO = {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-/** ¿El host permite la animación? (atributo `flow-anim="off"` o movimiento reducido la apagan). */
+/**
+ * ¿El host permite la animación? La animación va ENCENDIDA por defecto en todos los diagramas
+ * (rieles con flujo + tortuga de puntos). La apagan: el atributo `animate="off"` (o el legado
+ * `flow-anim="off"`), `animate: false` / `meta.animate: false` en el payload y el movimiento reducido
+ * del sistema (`prefers-reduced-motion`).
+ */
 export function flujoActivo(host?: Element | null): boolean {
   if (host?.getAttribute('flow-anim') === 'off') return false;
+  const a = host?.getAttribute('animate');
+  if (a === 'off' || a === 'false' || a === 'none') return false;
+  const p = (host as { payload?: { animate?: unknown; meta?: { animate?: unknown } } | null } | null | undefined)?.payload;
+  if (p && typeof p === 'object' && (p.animate === false || p.meta?.animate === false)) return false;
   return !(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 

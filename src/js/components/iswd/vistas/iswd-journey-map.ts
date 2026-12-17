@@ -1,6 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveJourneySpec, computeJourneyLayout } from '../../../diagrams/utils/journey-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
@@ -34,6 +35,7 @@ class IswdJourneyMap extends DiagramElementBase {
   static override tag = 'iswd-journey-map';
   declare static events: JourneyMapEventos;
   static override css = css;
+  static override tooltipPropio = true;
   #hiddenPhases = new Set<string>();
   #stepNodes = new Map<string, StepEntry>();
   #hoverId: string | null = null;
@@ -261,20 +263,15 @@ class IswdJourneyMap extends DiagramElementBase {
   };
 
   #onMouseMove = (e: MouseEvent) => {
-    if (!this.isViewer) return;
     const g = e.composedPath().find((n): n is HTMLElement => n instanceof HTMLElement && !!n.dataset?.stepId);
     const id = g?.dataset.stepId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
     if (id) {
-      const rect = this.wrap.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.width - 300, e.clientX - rect.left + 16));
-      this.tooltipEl.style.left = `${left}px`;
-      this.tooltipEl.style.top = `${e.clientY - rect.top + 22}px`;
+      posicionarTooltip(this.tooltipEl, e.clientX, e.clientY);
     }
   };
 
   #onMouseLeave = () => {
-    if (!this.isViewer) return;
     this.#applyHover(null);
   };
 

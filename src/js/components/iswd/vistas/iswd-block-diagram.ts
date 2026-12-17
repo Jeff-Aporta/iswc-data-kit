@@ -1,6 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveBlockSpec, computeBlockLayout, blockShapePath } from '../../../diagrams/utils/block-spec.js';
 import type { BlockLayout, BlockSpec } from '../../../consts/schemas/block-spec.schemas.js';
 // Tipos internos del spec (no exportados) que el renderer necesita; los
@@ -49,6 +50,7 @@ class IswdBlockDiagram extends DiagramElementBase {
   static override tag = 'iswd-block-diagram';
   declare static events: BlockDiagramEventos;
   static override css = css;
+  static override tooltipPropio = true;
   #theme: DiagramTheme | null = null;
   #turtle: PathTurtle | null = null;
   #hiddenGroups: Set<string> = new Set<string>();
@@ -409,20 +411,15 @@ class IswdBlockDiagram extends DiagramElementBase {
   };
 
   #onMouseMove = (e: PointerEvent): void => {
-    if (!this.isViewer) return;
     const g = e.composedPath().find((n: EventTarget | null) => (n as HTMLElement | undefined)?.dataset?.blockId);
     const id: string | null = (g as HTMLElement | undefined)?.dataset.blockId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
     if (id) {
-      const rect = this.wrap.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.width - 300, e.clientX - rect.left + 16));
-      this.tooltipEl.style.left = `${left}px`;
-      this.tooltipEl.style.top = `${e.clientY - rect.top + 22}px`;
+      posicionarTooltip(this.tooltipEl, e.clientX, e.clientY);
     }
   };
 
   #onMouseLeave = (_e: MouseEvent): void => {
-    if (!this.isViewer) return;
     this.#applyHover(null);
   };
 

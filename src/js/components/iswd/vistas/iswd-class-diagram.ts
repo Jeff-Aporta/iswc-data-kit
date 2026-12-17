@@ -3,6 +3,7 @@ import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-e
 import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import { styledEdgePath, edgeStrokeHex, edgeChipFill, edgeChipText } from '../../../diagrams/utils/diagram-edges.js';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveClassSpec, computeClassLayout, sentidoFlujoClase } from '../../../diagrams/utils/class-spec.js';
 import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
@@ -94,6 +95,7 @@ class IswdClassDiagram extends DiagramElementBase {
   static override tag = 'iswd-class-diagram';
   declare static events: ClassDiagramEventos;
   static override css = css;
+  static override tooltipPropio = true;
   #theme: DiagramTheme | null = null;
   /** Tema `class` del estilo cargado (paletas y rellenos semánticos). */
   #classTheme: ErThemeJson | null = null;
@@ -675,20 +677,15 @@ class IswdClassDiagram extends DiagramElementBase {
   };
 
   #onMouseMove = (e: PointerEvent) => {
-    if (!this.isViewer) return;
     const g = e.composedPath().find((n) => (n as HTMLElement | undefined)?.dataset?.nodeId);
     const id = (g as HTMLElement | undefined)?.dataset.nodeId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
     if (id) {
-      const rect = this.wrap.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.width - 300, e.clientX - rect.left + 16));
-      this.tooltipEl.style.left = `${left}px`;
-      this.tooltipEl.style.top = `${e.clientY - rect.top + 22}px`;
+      posicionarTooltip(this.tooltipEl, e.clientX, e.clientY);
     }
   };
 
   #onMouseLeave = () => {
-    if (!this.isViewer) return;
     this.#applyHover(null);
   };
 

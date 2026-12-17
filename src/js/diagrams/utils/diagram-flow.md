@@ -39,3 +39,11 @@ socket `(`, pulso y bola, en ese orden; todos los diagramas usan el mismo pintor
 
 Guardianes: `agents/tests/diagramas/flow-anim-sentido.test.ts` (sentido) y
 `flowchart-lanes.test.ts` A1 (activo por defecto).
+
+## Tortuga de puntos y valor por defecto
+
+Además del flujo de los rieles, todo diagrama siembra una **tortuga de puntos** embebida (`diagram-motion.ts`): un
+punto que recorre las aristas en orden y en bucle con `<animateMotion>`. La animación (flujo + tortuga) va
+**encendida por defecto**, sin pedirla, en ER, flowchart (incl. `vectorFlow`), secuencia y componentes; se apaga
+con `animate="off"` (o `animate: false` en el payload) y respeta `prefers-reduced-motion`. En el visor
+(`color="viewer"`) manda la tortuga interactiva. Viaja con el SVG exportado.

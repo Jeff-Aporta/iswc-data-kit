@@ -381,18 +381,23 @@ export function resolveComponentSpec(payload: unknown, host: Record<string, unkn
   const rawComponents = src.components ?? [];
   if (!Array.isArray(rawComponents) || !rawComponents.length) return null;
 
-  const packages: Paquete[] = (Array.isArray(src.packages) ? src.packages : []).map(readPackage);
-  const components: Componente[] = rawComponents.map(readComponent)
+  const conDesc = <T extends object>(out: T, raw: unknown): T => {
+    const d = asRecord(raw).description ?? asRecord(raw).desc;
+    if (typeof d === 'string' && d.trim()) (out as { description?: string }).description = d;
+    return out;
+  };
+  const packages: Paquete[] = (Array.isArray(src.packages) ? src.packages : []).map((p, i) => conDesc(readPackage(p, i), p));
+  const components: Componente[] = rawComponents.map((c, i) => conDesc(readComponent(c, i), c))
     .map((c) => (c.autoSize ? { ...c, w: fittedWidth(c) } : c))
     .map((c) => ({ ...c, h: fittedHeight(c) }));
   const compIds = new Set<string>(components.map((c) => c.id));
   // Interfaces huérfanas (component inexistente): se descartan como las aristas
   // colgantes; si no, caían a cx/cy=(0,0) y se dibujaban sueltas en la esquina.
   const interfaces: InterfazUml[] = (Array.isArray(src.interfaces) ? src.interfaces : [])
-    .map(readInterface)
+    .map((x, i) => conDesc(readInterface(x, i), x))
     .filter((i) => compIds.has(i.component));
   const rawEdges = src.edges ?? src.links ?? src.connections ?? src.relations;
-  const edges: SpecEdge[] = (Array.isArray(rawEdges) ? rawEdges : []).map(readEdge);
+  const edges: SpecEdge[] = (Array.isArray(rawEdges) ? rawEdges : []).map((x, i) => conDesc(readEdge(x, i), x));
   const layout = readLayout(src.layout);
   if (layout.minGap == null && host.minGap != null) layout.minGap = Number(host.minGap);
   const lanePitch = resolvePackingGaps(layout).lanePitch;

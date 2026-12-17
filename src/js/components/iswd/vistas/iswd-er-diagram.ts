@@ -4,6 +4,7 @@ import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagr
 import { styledEdgePath, edgeStrokeHex, edgeChipFromStroke } from '../../../diagrams/utils/diagram-edges.js';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
 import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
+import { cuerpoPayload, descripcionDe, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveErSpec, computeErLayout, entityBoxPath, ER_HEADER_H, ER_ROW_H, ER_KEY_ICON_IDS } from '../../../diagrams/utils/er-spec.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
@@ -599,12 +600,6 @@ class IswdErDiagram extends DiagramElementBase {
     const g = e.composedPath().find((n) => (n as HTMLElement | undefined)?.dataset?.entityId);
     const id = (g as HTMLElement | undefined)?.dataset.entityId ?? null;
     if (id !== this.#hoverId) this.#applyHover(id);
-    if (id) {
-      const rect = this.wrap.getBoundingClientRect();
-      const left = Math.max(8, Math.min(rect.width - 300, e.clientX - rect.left + 16));
-      this.tooltipEl.style.left = `${left}px`;
-      this.tooltipEl.style.top = `${e.clientY - rect.top + 22}px`;
-    }
   };
 
   #onMouseLeave = () => {
@@ -629,25 +624,58 @@ class IswdErDiagram extends DiagramElementBase {
       rel.g.classList.toggle('iswc-dim', !!id && !touches);
     }
 
-    if (!entry) {
-      this.tooltipEl.hidden = true;
-      return;
+  }
+
+  /** Ficha del elemento bajo el puntero: entidad, atributo o relación (con su `description`). */
+  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
+    const cuerpo = cuerpoPayload(this.payload, ['erDiagram', 'er']);
+    const ents = Array.isArray(cuerpo.entities) ? cuerpo.entities as Array<Record<string, unknown>> : [];
+    const rels = Array.isArray(cuerpo.relations) ? cuerpo.relations as Array<Record<string, unknown>> : [];
+    const nombre = (e: Record<string, unknown> | undefined, id: string): string => String(e?.name ?? e?.label ?? e?.id ?? id);
+    const entPorId = (id: string) => ents.find((e, i) => String(e.id ?? `e${i}`) === id);
+    const hit = this.buscarEnCamino(camino, ['attrIndex', 'entityId', 'relId']);
+    if (!hit) return null;
+    if (hit.clave === 'relId') {
+      const i = rels.findIndex((r, k) => String(r.id ?? `r${k}`) === hit.id);
+      const r = rels[i];
+      if (!r) return null;
+      const a = String(r.from ?? r.source ?? '');
+      const b = String(r.to ?? r.target ?? '');
+      const card = (c: unknown): string => ({ one: '1', many: 'N', zeroOrOne: '0..1', zeroOrMany: '0..N' } as Record<string, string>)[String(c)] ?? '1';
+      return {
+        titulo: String(r.label ?? '').trim() || `${nombre(entPorId(a), a)} → ${nombre(entPorId(b), b)}`,
+        tipo: 'Relación',
+        descripcion: descripcionDe(r),
+        secciones: [{ titulo: 'Entre', filas: [`${nombre(entPorId(a), a)} (${card(r.fromCard)}) → ${nombre(entPorId(b), b)} (${card(r.toCard)})`] }],
+      };
     }
-    const e = entry.e;
-    this.tooltipEl.hidden = false;
-    this.tooltipEl.innerHTML = '';
-    const title = document.createElement('span');
-    title.className = 'dg-tooltip__title';
-    title.innerHTML = inlineMdWeb(e.name);
-    this.tooltipEl.appendChild(title);
-    if (e.attributes.length) {
-      const desc = document.createElement('div');
-      desc.className = 'dg-tooltip__desc';
-      desc.innerHTML = e.attributes
-        .map((a) => `${a.key ? `<b>${a.key}</b> ` : ''}${inlineMdWeb(a.name)}${a.type ? ` <i>${a.type}</i>` : ''}`)
-        .join('<br>');
-      this.tooltipEl.appendChild(desc);
+    const entEl = hit.clave === 'attrIndex' ? this.buscarEnCamino(camino, ['entityId']) : hit;
+    const e = entEl ? entPorId(entEl.id) : undefined;
+    if (!e) return null;
+    const attrs = (Array.isArray(e.attributes) ? e.attributes : []) as Array<Record<string, unknown>>;
+    if (hit.clave === 'attrIndex') {
+      const a = attrs[Number(hit.id)];
+      if (!a) return null;
+      return {
+        titulo: String(a.name ?? ''),
+        tipo: `Atributo de ${nombre(e, entEl!.id)}`,
+        descripcion: descripcionDe(a),
+        secciones: [{ titulo: 'Definición', filas: [[a.key ? `**${a.key}**` : '', a.type ? `*${a.type}*` : ''].filter(Boolean).join(' ') || '—'] }],
+      };
     }
+    const relacionadas = rels.filter((r) => String(r.from ?? r.source) === entEl!.id || String(r.to ?? r.target) === entEl!.id);
+    return {
+      titulo: nombre(e, entEl!.id),
+      tipo: 'Entidad',
+      descripcion: descripcionDe(e),
+      secciones: [
+        { titulo: 'Atributos', filas: attrs.map((a) => `${a.key ? `**${a.key}** ` : ''}${a.name ?? ''}${a.type ? ` *${a.type}*` : ''}${descripcionDe(a) ? ` — ${descripcionDe(a)!.replace(/\s+/g, ' ').slice(0, 80)}` : ''}`) },
+        { titulo: 'Relaciones', filas: relacionadas.map((r) => {
+          const otro = String(r.from ?? r.source) === entEl!.id ? String(r.to ?? r.target) : String(r.from ?? r.source);
+          return `${nombre(entPorId(otro), otro)}${r.label ? ` — ${r.label}` : ''}`;
+        }) },
+      ],
+    };
   }
 }
 

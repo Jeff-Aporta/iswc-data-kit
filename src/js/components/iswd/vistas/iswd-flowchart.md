@@ -297,3 +297,32 @@ Visor: `demos/diagramas/app/view.html?kind=flowchart&json=<base64url>`.
 Editor: `demos/diagramas/app/edit.html?kind=flowchart&json=<base64url>`.
 
 `json` es el documento completo en base64url. Editar no reescribe ese parámetro: Compartir arma un enlace nuevo con el JSON resultante.
+
+## Animación, hover, táctil y `src` (comunes a todos los diagramas)
+
+Los diagramas del kit comparten estas capacidades desde `DiagramElementBase`. Todas van **encendidas por
+defecto** y se apagan por atributo o por payload.
+
+| Capacidad | Por defecto | Se apaga con |
+|---|---|---|
+| **Animación**: flujo en los rieles (SMIL) + **tortuga de puntos** que recorre las aristas en orden y en bucle (SMIL embebido, sin JS) | encendida (sin pedirla) | `animate="off"`, `animate: false` (o `meta.animate: false`) en el payload, `turtle="off"` (solo la tortuga), `flow-anim="off"` (legado), `prefers-reduced-motion` |
+| **Hover**: tooltip compartido (estilo de vidrio del DER) con título, tipo, `description` y filas (atributos, items, relaciones) | encendido | `hover="off"` o `hover: false` en el payload |
+| **Táctil**: sin tooltip; una **pulsación larga** (~500 ms, con anillo de feedback; se cancela si el dedo se mueve) abre un **modal** con la ficha completa. El toque simple no hace nada | encendido | `touch-modal="off"` o `touchModal: false` en el payload |
+| **`src="./ruta.json"`**: el payload sale de un archivo (relativo a la página) | — | — |
+
+- **Animación en el SVG exportado.** La tortuga y el flujo van dentro del propio `<svg>` (`<animateMotion>` y
+  `<animate>`), así que `render-lote` y el export del componente la conservan y un `<img src="x.svg">` en un `.md`
+  también se mueve. El PNG (captura estática) sale sin ella. En el visor (`color="viewer"`) manda la tortuga
+  interactiva (play/pausa/paso) y no se siembra la embebida. `turtle-color="#hex"` cambia el color del punto.
+- **`description`** (opcional, markdown o html, sanitizada: sin scripts, sin `on*`, sin `javascript:`) en los
+  elementos del payload: entidades, atributos, relaciones, grupos, carriles/columnas, nodos, componentes, items,
+  paquetes, enlaces, actores y mensajes. Se renderiza con el md-lite del kit base y se muestra bajo el título.
+- **Tooltip**: ancho de 16 a 28 em (ajustado al viewport), siempre dentro de la pantalla; el modal usa `iswc-dialog`
+  del kit si está definido y, si no, `<dialog>` nativo (Esc, foco atrapado, botón de cerrar).
+- **`src`**: acepta el payload directo o el envoltorio editable `{ slug, tag, attrs, payload }` (aplica sus `attrs`
+  si el host no los trae; si trae otro `tag`, es un error). Un fallo (HTTP, JSON inválido, otro tipo) deja un error
+  visible en el lienzo y `data-error` en el contenedor. Las referencias `{ path, query }` del payload se resuelven
+  relativas al propio archivo. En un `.md`: ```` ```iswc-flowchart src=./diagramas/ruta-x.json ```` con cuerpo vacío.
+
+Guardián: `agents/tests/e2e/diagramas-animacion-ficha-src.test.ts` (Edge, incluye emulación táctil con `hasTouch`).
+Código: `diagrams/utils/diagram-motion.ts` (tortuga), `diagram-ficha.ts` (hover, modal, sanitizado), `diagram-element-base.ts` (`src`).

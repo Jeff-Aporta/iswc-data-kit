@@ -25,6 +25,8 @@ const EdgeKindSchema = z.union([z.literal('dependency'), z.literal('association'
 export type EdgeKind = z.infer<typeof EdgeKindSchema>;
 
 const SpecEdgeSchema = z.object({
+  /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
+  description: z.string().optional(),
   /** Invierte el sentido de la animación de flujo de esta arista (ver _shared/diagram-flow). */
   reverse: z.boolean().optional(),
   id: z.string(),

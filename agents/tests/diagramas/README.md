@@ -23,6 +23,10 @@ entienden, el SVG que dibujan y los estilos que comparten.
   (el visor de diagramas es un uso suyo; en el repo no hay copia de su piel ni de sus contratos).
 - `agents/tests/e2e/visor-lightbox.test.ts` — en navegador: el visor abre, hace zoom y desplaza (los del genérico).
 
+- `agents/tests/e2e/diagramas-animacion-ficha-src.test.ts` — en Edge: animación por defecto (tortuga de puntos + flujo) en ER,
+  flowchart, vectorFlow, secuencia y componentes; `animate="off"`/reduced-motion; SVG exportado animado como `<img>`; hover con
+  `description`; pulsación larga táctil (modal); `src` (directo, envoltorio, error visible).
+
 ## Cajas negras de navegador
 
 Las que renderizan de verdad (A8, T4, L3) usan **Edge headless**, el navegador de pruebas del repo
