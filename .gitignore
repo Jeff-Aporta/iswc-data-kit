@@ -29,3 +29,6 @@ agents/tests/e2e/.cobertura/
 # Capturas de los agentes (las de una corrida): se regeneran, no se versionan.
 /capturas/
 /agents/capturas/
+
+# salidas de la corrida (gate): son artefactos, no se versionan
+out-*.txt

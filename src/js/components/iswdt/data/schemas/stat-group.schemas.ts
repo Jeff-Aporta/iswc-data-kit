@@ -3,6 +3,7 @@
  * stat-group.schemas.ts — props de `<iswc-stat-group>`.
  */
 import { z } from "zod";
+import { DEFAULT_INTENT, INTENT_VALUES } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 /** El filtro activo de la vista: qué datos se están mirando. */
 export const StatGroupFiltroSchema = z.object({
@@ -37,7 +38,8 @@ export const StatGroupItemSchema = z.object({
   previous: z.number().nullable().default(null),
   helper: z.string().default(""),
   icon: z.string().default(""),
-  color: z.enum(["brand", "neutral", "success", "warning", "danger"]).default("brand"),
+  /** Tono del indicador: la familia sale del catálogo del núcleo (una sola fuente). */
+  color: z.enum(INTENT_VALUES).default(DEFAULT_INTENT),
   trend: z.string().default(""),
   trendDirection: z.enum(["up", "down", "flat", ""]).default(""),
   /** A qué filtro pertenece el indicador: vacío = sirve para todos los filtros. */

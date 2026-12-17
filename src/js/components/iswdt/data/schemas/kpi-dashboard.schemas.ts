@@ -3,6 +3,7 @@
  * kpi-dashboard.schemas.ts — props de `<iswc-kpi-dashboard>`.
  */
 import { z } from "zod";
+import { DEFAULT_INTENT, INTENT_VALUES } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 /** El filtro activo de la vista: qué datos se están mirando. */
 export const KpiDashboardFiltroSchema = z.object({
@@ -43,7 +44,8 @@ export const KpiDashboardItemSchema = z.object({
   /** Ícono del indicador (id de iconify). */
   icon: z.string().default(""),
   /** Tono del indicador. */
-  color: z.enum(["brand", "neutral", "success", "warning", "danger"]).default("brand"),
+  /** Tono del indicador: la familia sale del catálogo del núcleo (una sola fuente). */
+  color: z.enum(INTENT_VALUES).default(DEFAULT_INTENT),
   /** Variación ya calculada por la app (manda sobre la calculada por el tablero). */
   trend: z.string().default(""),
   /** Dirección de la variación: `up`, `down` o `flat`. */

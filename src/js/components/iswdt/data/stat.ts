@@ -1,4 +1,5 @@
 // @contexto INDICE.md · src/components/data/stat.md
+import { DEFAULT_INTENT, INTENT, normalizeIntent } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { StatPropsSchema } from './schemas/stat.schemas.js';
@@ -20,7 +21,7 @@ import css from 'iswc:css';
  *   trend       string (e.g. "+12.5%" o "-3.2%")
  *   trend-direction up | down | flat   (auto-detect si trend empieza con + o -)
  *   icon        string (iconify id)
- *   color     brand | neutral | text | success | warning | danger (default 'brand')
+ *   color     brand | neutral | text | success | warning | danger | info | error (default 'brand')
  *   previous-value string (cifra del periodo anterior)
  *   previous-label string (etiqueta del periodo anterior)
  *
@@ -59,7 +60,7 @@ import css from 'iswc:css';
     trend: '',
     trendDirection: '',
     icon: '',
-    color: 'brand',
+    color: DEFAULT_INTENT,
     previousValue: '',
     previousLabel: '',
   };
@@ -73,6 +74,8 @@ import css from 'iswc:css';
 
     constructor() {
       super(INICIAL, StatPropsSchema.partial());
+      // El atributo `color` lo pone el primer pintado (#sync), no el constructor: un elemento
+      // personalizado que nace con atributos ya puestos no se puede registrar (jsdom y el DOM lo rechazan).
       const shadow = this.shadowRoot!;
       shadow.appendChild(TEMPLATE.content.cloneNode(true));
       this.#root = shadow.querySelector<HTMLElement>('.stat')!;
@@ -82,9 +85,24 @@ import css from 'iswc:css';
       this.#sync();
     }
 
+    /** Un color fuera del catálogo no se cuela: vuelve al del catálogo. */
+    override onAttributeChanged(name: string): void {
+      if (name === 'color') {
+        const bruto = this.getAttribute('color');
+        if (bruto !== null && !INTENT.includes(bruto)) {
+          this.setAttribute('color', DEFAULT_INTENT);
+          return;
+        }
+      }
+      super.onAttributeChanged(name);
+    }
+
     #sync(): void {
-      const { label, value, helper, trend, icon, color, previousValue, previousLabel } = this.props;
+      const { label, value, helper, trend, icon, previousValue, previousLabel } = this.props;
+      // La familia la manda el catálogo del núcleo; el atributo del host la refleja para el mixin de variantes.
+      const color = normalizeIntent(this.props.color);
       this.#root.dataset.color = color;
+      if (this.getAttribute('color') !== color) this.setAttribute('color', color);
       const direction = this.#detectTrendDirection(trend);
       this.#root.dataset.trend = direction;
       // El lector de pantalla oye el nombre y la cifra: el autor que ponga su propio `aria-label` manda.

@@ -13,8 +13,10 @@ import { aNumero, escaparHtml, limpiarCss, urlSegura } from './celdas-html.js';
 import { htmlSparkline, normalizarSerie, resumenSerie } from './celdas-spark.js';
 import type { AccionCelda, CambioCelda, FormatoFecha, FormatoMoneda, FormatoNumero, FormatoPorcentaje, FormatoValor, OpcionesSparkline, Umbral } from './celdas.schemas.js';
 import { paramsCelda } from './celdas-valores.js';
+import { INTENT } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
-const TONOS = new Set<string>(['success', 'danger', 'warning', 'info', 'neutral', 'brand']);
+/* Los tonos de celda son las familias del catalogo del nucleo: una sola fuente. */
+const TONOS = new Set<string>(INTENT);
 const FLECHA_ARRIBA = '<svg class="iswc-ag-flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9.5 8.5H.5z"/></svg>';
 const FLECHA_ABAJO = '<svg class="iswc-ag-flecha" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5.5 1.5h9z"/></svg>';
 const MARCA = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5 5 9l4.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
