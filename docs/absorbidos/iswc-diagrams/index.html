@@ -39,7 +39,8 @@
     // 5. La galería compartida con el catálogo de la app.
     const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
     await montarGaleria({ manifest, categorias: { diagrams: 'Diagramas', editores: 'Editores', 'data-viz': 'Gráficos' } });
-  </script>
+    await L.observar();
+</script>
 </head>
 <body>
   <iswc-doc-demo
