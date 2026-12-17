@@ -1,13 +1,26 @@
 {
   "repo": "Jeff-Aporta/deno-utils",
-  "sha": "6d23b28c6b0793446ad641e262a9498e27037fce",
+  "sha": "d1f8990f204f9f07b6c705803dfac17bf5dbc17c",
+  "modules": [
+    "ficheros",
+    "reintentos"
+  ],
+  "updated": "2026-12-17",
+  "files": [
+    "atomic.mjs",
+    "ficheros/atomico.mjs",
+    "reintentos/reintentar.mjs",
+    "retry.mjs"
+  ],
   "modulos": [
     "ficheros",
     "reintentos"
   ],
-  "actualizado": "2026-12-04",
+  "actualizado": "2026-12-17",
   "ficheros": [
+    "atomic.mjs",
     "ficheros/atomico.mjs",
-    "reintentos/reintentar.mjs"
+    "reintentos/reintentar.mjs",
+    "retry.mjs"
   ]
 }
