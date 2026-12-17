@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/build.md del kit Jeff-Aporta/is-webcomponents@586fbe2a4e7bf58f7942e6e4cebbc91ba29f6057. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/tools/build.md del kit Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: /iswc-base:build
 tags: [iswc-base, skills]
