@@ -1,0 +1,5 @@
+function p(e){return(e.filaHasta-e.filaDesde+1)*(e.colHasta-e.colDesde+1)}function d(e,a){return e.includes(a)||e.includes(`
+`)||e.includes("\r")||e.includes('"')?`"${e.replaceAll('"','""')}"`:e}function H(e,a){return e.map(i=>i.map(n=>d(n,a)).join(a)).join(`
+`)}function m(e,a,i=!1){let n=[],o=[],s="",c=!1;for(let t=0;t<e.length;t++){let l=e[t]??"";if(c){l==='"'&&e[t+1]==='"'?(s+='"',t++):l==='"'?c=!1:s+=l;continue}l==='"'&&s===""?c=!0:e.startsWith(a,t)?(o.push(s),s="",t+=a.length-1):l===`
+`||l==="\r"?(l==="\r"&&e[t+1]===`
+`&&t++,o.push(s),n.push(o),o=[],s=""):s+=l}o.push(s),n.push(o);let f=n[n.length-1];return f?.length===1&&f[0]===""&&!i&&n.length>1&&n.pop(),n}function R(e,a){let i=e.length,n=e[0]?.length??0;if(!i||!n)return e;let o=a.filaHasta-a.filaDesde+1,s=a.colHasta-a.colDesde+1,c=p(a)>i*n,f=o%i===0&&s%n===0;if(!c||!f)return e;let r=[];for(let t=0;t<o;t++){let l=e[t%i]??[],g=[];for(let u=0;u<s;u++)g.push(l[u%n]??"");r.push(g)}return r}export{R as fitToRange,m as fromText,H as toText};

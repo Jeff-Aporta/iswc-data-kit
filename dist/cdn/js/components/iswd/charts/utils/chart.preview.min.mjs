@@ -1,1 +1,1 @@
-async function o(t){let n=t.main;await customElements.whenDefined("iswc-chart");let e=document.querySelector("#jsChart");e&&(e.config={data:{labels:["Q1","Q2","Q3","Q4"],datasets:[{label:"Ventas",data:[420,580,630,710],tension:.4,fill:!0}]}})}function s(){}export{o as mount,s as unmount};
+async function o(e){let n=e.main;await customElements.whenDefined("iswc-chart");let t=document.querySelector("#jsChart");t&&(t.config={data:{labels:["Q1","Q2","Q3","Q4"],datasets:[{label:"Ventas",data:[420,580,630,710],tension:.4,fill:!0}]}})}function s(){}export{o as mount,s as unmount};
