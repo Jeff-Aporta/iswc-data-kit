@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import { serveDir } from '@std/http/file-server';
 import type { Page } from 'playwright';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
 import { enrutarCdn, hayClones } from '../_shared/clones.ts';
 

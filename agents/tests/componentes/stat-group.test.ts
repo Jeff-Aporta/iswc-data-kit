@@ -9,7 +9,7 @@
  *   W-STAT-04  sin items el grupo pinta esqueletos (los datos aún no llegan).
  */
 import { JSDOM } from 'jsdom';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 
 // El DOM mínimo: los web components del kit se montan en jsdom.
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });

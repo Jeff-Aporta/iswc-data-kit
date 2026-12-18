@@ -12,8 +12,8 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { verificarDemoCompartida } from '../../../src/vendor/iswc-base/tools/demo-compartida.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
+import { verificarDemoCompartida } from '@jeff-aporta/iswc-base/vendor-distributions/shared/tools/demo-compartida.ts';
 import { APP_TAGS, RUTAS, VIEW_TAGS } from '../../../src/js/kit-tags.ts';
 
 const RAIZ = Deno.cwd();

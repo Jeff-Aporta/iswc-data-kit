@@ -23,7 +23,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { Buffer } from 'node:buffer';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
 import { IMPORT_MAP_HOST } from '../_shared/import-map.ts';
 import { renderizarLote } from '@jeff-aporta/iswc-base/vendor-distributions/client/tools/render-lote.mjs';

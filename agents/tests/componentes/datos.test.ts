@@ -13,7 +13,7 @@
 //               enrutar un tag que no lleva el prefijo de la app (los tags NO se renombran);
 //   W-DATOS-05  lo publicado (`dist/cdn/js`) importa del kit SOLO rutas que el kit publica (`.min.mjs`, `.min.css`, `.ts`
 //               de tipos): nunca `components/…` ni `.js` (el kit no los publica: el import da 404 por CDN).
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { APP_TAGS, RUTAS } from '../../../src/js/kit-tags.ts';
 
 const raiz = new URL('../../../', import.meta.url);

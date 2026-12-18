@@ -8,7 +8,7 @@
 //   W-PIVOT-02  sin medida, la tabla cuenta filas;
 //   W-PIVOT-03  los totales se calculan sobre los valores de origen (no sobre los ya agregados);
 //   W-PIVOT-04  el puente `iswc-pivot-table` no trae su propia tabla (una sola implementacion).
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { computePivotTable, pivotCellKey } from '../../../src/js/components/iswdt/data/utils/datagrid-core/pivot-table.ts';
 
 type Fila = Record<string, unknown>;

@@ -3,7 +3,7 @@
 //   1) una sentencia por línea · 2) un type por línea · 3) `type` en vez de `interface`.
 // El detector vive EN el repo (agents/scripts/check-formato.mjs): si alguien vuelve a romper
 // una de las tres reglas, esta prueba sale en ROJO sola.
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { analizarRepo } from '../../scripts/check-formato.mjs';
 
 const RAIZ = Deno.cwd();

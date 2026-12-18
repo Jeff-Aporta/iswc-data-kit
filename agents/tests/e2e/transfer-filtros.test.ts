@@ -13,7 +13,7 @@
 // (el helper compartido enruta el CDN): si no hay clon local, la prueba se salta con aviso.
 import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from 'playwright';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { abrirVista, cerrarChromium, hayNavegadorDePruebas, lanzarChromium, servir } from '../_shared/navegador.ts';
 import { CLON_DER, CLON_UI, hayClones } from '../_shared/clones.ts';
 

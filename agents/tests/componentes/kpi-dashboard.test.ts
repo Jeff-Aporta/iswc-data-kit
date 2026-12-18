@@ -13,7 +13,7 @@
  *   W-KD-07  con `comparacion="ninguna"` los indicadores salen sin variación (pero con su gráfico).
  */
 import { JSDOM } from 'jsdom';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 
 // El DOM mínimo: los web components del kit se montan en jsdom.
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/' });

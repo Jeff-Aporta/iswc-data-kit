@@ -11,7 +11,7 @@
 // Si no hay clon local ni red, la prueba se salta con aviso: no es un fallo del codigo.
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
 import { CLON_DER, enrutarCdn, hayClones, shasDeLaPagina } from '../_shared/clones.ts';
 

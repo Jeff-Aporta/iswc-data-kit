@@ -7,7 +7,7 @@
 //   D-COLOR-04  el mixin que se usa es del núcleo y al MISMO pin que el kit
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 
 const RAIZ = Deno.cwd();
 const leer = (rel: string) => readFileSync(join(RAIZ, rel), 'utf8');

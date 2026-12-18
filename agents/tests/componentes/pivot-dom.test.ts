@@ -7,7 +7,7 @@
 //
 // El DOM se monta con jsdom (no hace falta navegador ni red): lo que se mira es lo QUE se ve.
 import { JSDOM } from 'jsdom';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import type { PivotAgg } from '../../../src/js/components/iswdt/data/schemas/pivot-tabla.schemas.ts';
 
 const raiz = new URL('../../../', import.meta.url);

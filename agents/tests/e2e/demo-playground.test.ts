@@ -9,7 +9,7 @@
 //   W-PG-05  el ojito abre un modal con el md formateado y no se ve gris
 //
 // La página es la galería de la propia LIB, servida por el runner e2e; el kit llega por CDN en su SHA pineado.
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
 
 const BASE = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';

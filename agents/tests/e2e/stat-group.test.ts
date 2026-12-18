@@ -9,7 +9,7 @@
 // se salta con aviso: no es un fallo del código.
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));

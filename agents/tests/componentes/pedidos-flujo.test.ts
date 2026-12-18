@@ -12,7 +12,7 @@
 //   W-PED-10  el criterio del diálogo de paso lo declara la columna (`step-dialog`) y no hay «nota del paso».
 //   W-PED-11  la alerta la lleva la tarjeta: ni la columna ni el tablero titilan.
 //   W-PED-12  todas las columnas tienen el mismo ancho fijo (token `--iswc-kanban-column-width`).
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { LIMITE_PREPARACION_MS, MODO_DOMICILIO, MODO_MESA, msEnEtapa, reglaAvance, reglaCancelacion } from '../../../view/demo/pedidos/reglas.js';
 
 const raiz = new URL('../../../', import.meta.url);

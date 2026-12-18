@@ -11,7 +11,7 @@
 //   W-PED-04  un plato en otra etapa (listo, reparto) NO se puede cancelar.
 //   W-PED-05  la ventana de cortesía son 2 minutos y el tiempo se mide en la etapa actual.
 //   W-PED-06  el tablero expone la regla, el evento cancelable y la franja gris de datos muertos.
-import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { LIMITE_PREPARACION_MS, msEnEtapa, reglaCancelacion } from '../../../view/demo/pedidos/reglas.js';
 
 const raiz = new URL('../../../', import.meta.url);

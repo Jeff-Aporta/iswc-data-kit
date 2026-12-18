@@ -7,7 +7,7 @@
 // Una LIB (plugin) no tiene UI propia: si todavía no usa ningún ícono, W-ICO-01 no exige nada (se llena solo).
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { definirPruebas } from '../../src/vendor/iswc-base/tools/pruebas.ts';
+import { definirPruebas } from '@jeff-aporta/iswc-base/vendor-distributions/shared/testing/pruebas.ts';
 import { PREFIJO } from '../../src/js/kit-tags.ts';
 
 const RAIZ = Deno.cwd();
