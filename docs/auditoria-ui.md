@@ -226,7 +226,7 @@ Código fuente cambia → deno task build
 | `src/js/iswc.ts` | Exporta `ISWC_LOADER_HREF` con SHA fijo (40 hex) |
 | `src/js/kit-tags.ts` | `mapaRutas()` → `tag → ruta relativa dist/cdn/`; `tagsArranque()` para galería |
 | `src/utils/build.ts` | `construirApp(opts)` genera `iswdLoader.min.mjs` + `plugin.json` |
-| `src/vendor/iswc-base/build/construir-app.ts` | Kit: empaqueta, splitting, `?v=`, registrador, importmap |
+| `dist/cdn/build/construir-app.ts` (CDN del pin) | Kit: empaqueta, splitting, `?v=`, registrador, importmap |
 
 ### `iswdLoader.loadPlugin({ app: 'diagrams', repo, sha, prefijo: 'iswd-' })`
 

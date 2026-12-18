@@ -59,7 +59,7 @@ Los dos fallos que se repiten en todas las apps ISWC y que este runbook resuelve
 - Sin Edge, la caja negra **se salta con el motivo visible** (`skip`); nunca es un rojo.
 - No se desactivan reglas del compilador (`noUncheckedIndexedAccess`, `strict`) ni se usa `as any`,
   `@ts-ignore` ni `@ts-expect-error` para callar un error: se estrecha el tipo.
-- Los `.js`/`.mjs` de `src/vendor/` no se editan: se cambian en el kit y se re-vendorizan.
+- El kit no se copia en el repo: sus herramientas se consumen por CDN con el pin (alias `@jeff-aporta/iswc-base/` de `deno.json`).
 - Si el encargo dice «no commit», no se commitea.
 
 ## Los tres fallos que mas se repiten (y como se distinguen)

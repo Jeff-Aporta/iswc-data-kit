@@ -20,7 +20,7 @@ deno task serve              # http://127.0.0.1:4300/
 deno task check              # typecheck
 deno task test:all           # build → check → pin → test:health → test:e2e
 deno task pin                # inventario de pines (un SHA, sin refs mutables)
-deno task vendor:ISWC        # re-vendorizar las tools del kit (al pin)
+deno task vendor:docs        # refresca la copia de la doc del kit (al pin)
 deno task sync:entregable    # solo si existe el par _entregable: gate en verde → copia
 ```
 
@@ -41,10 +41,9 @@ iswc-data-kit/
 │   ├── assets/                 ← dl.js (rutas) · iconify/<set>/<n>.svg
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build (construirApp con `plugin`)
-│   └── vendor/iswc-base/       ← tools del kit (no editar)
 ├── view/                       ← SOLO vistas (cada carpeta, un index.html): panel, vistas, editores, estudio
 │   └── demo/                   ← EL PLAYGROUND: index.html (galería + vistas) y manifest.json (catálogo)
-├── agents/scripts/{build,gate,vendor}/
+├── agents/scripts/{build,gate,vendor}/   ← vendor/ = scripts que bajan la doc del kit y sus SCSS (no contenido de terceros)
 ├── agents/tests/<area>/*.test.ts      ← pruebas (formato común del kit)
 ├── agents/specs/               ← FOUNDATION, W2H, especificar-what, foundation/, iswc/
 └── dist/cdn/                   ← artefactos del build (se versionan: es lo que se sirve)
@@ -58,8 +57,8 @@ iswc-data-kit/
 4. Cada componente: `.ts` + `.scss` + `.md` + `.json`, registrado UNA vez en `src/js/kit-tags.ts` (`APP_TAGS` +
    `RUTAS`) y en `view/demo/manifest.json`.
 5. Tipos con Zod en `src/js/consts/schemas/*.schemas.ts`; datos externos se parsean, nunca `as`.
-6. Pines fijos: un SHA de 40 hex del kit en toda la LIB; tools vendorizadas al mismo SHA. Nunca `@main`.
-7. `src/vendor/` no se edita: se cambia en el kit y se re-vendoriza (`deno task vendor:ISWC`).
+6. Pines fijos: un SHA de 40 hex del kit en toda la LIB. Nunca `@main`.
+7. Las herramientas del kit se consumen por CDN con el pin (alias `@jeff-aporta/iswc-base/` de `deno.json`); el repo NO tiene carpeta `vendor`.
 8. Specs WHAT primero; pruebas de caja negra en `agents/tests/` con el formato común del kit.
 9. Hecho = `deno task test:all` en verde.
 

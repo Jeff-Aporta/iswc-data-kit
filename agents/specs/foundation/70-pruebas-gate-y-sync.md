@@ -22,7 +22,7 @@ ejecutable: si `src/` y `view/` se reconstruyen, el catálogo de la sección 6 d
 
 ## 4. Contratos HOW STRONG
 
-- [HS-PRU-01] Tools vendorizadas del kit en `src/vendor/iswc-base/tools/` (`pruebas`, `test-cooldown`, `sync-entregable`, `pin-update`), al SHA del pin.
+- [HS-PRU-01] Tools del kit consumidas por CDN con el SHA del pin (alias `@jeff-aporta/iswc-base/vendor-distributions/shared/…` de `deno.json`): `pruebas`, `test-cooldown`, `sync-entregable`, `pin-update`. El repo no tiene carpeta `vendor`.
 - [HS-PRU-02] Pruebas en `agents/tests/<area>/*.test.ts`, cada archivo `export default definirPruebas([...])`; `nombre` único (incluye el `[W-*]`), `categoria: 'what'|'how'`.
 - [HS-PRU-03] `test:all` = `agents/scripts/gate/run-test-all.mjs` (build → check → pin → test:health → test:e2e) con `gate-cooldown.mjs` (huella de entradas en `.tmp/gate-huellas.json`).
 - [HS-PRU-04] E2E: `agents/scripts/gate/e2e/run.ts` (autoservidor 8851+, reusa solo el servidor de ESTE checkout) + `harness.ts` (Stagehand 4.1, atraviesa shadow roots, sin LLM en el gate).

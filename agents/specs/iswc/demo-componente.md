@@ -56,7 +56,7 @@ muestra. Contrato y ejemplo: [17-demo-compartida.md](https://raw.githubuserconte
 - Todo componente tiene su línea en `view/demo/manifest.json` y viceversa (`{ "tag", "file" }`, `file`
   relativo a `view/demo/`; admite `?v=<hash>`).
 - **Todo componente tiene demo con playground** (≥1 bloque `demo` con `controls`); sin excepción por tamaño.
-- El guardián `W-DEMO-01..04` (`deno run -A src/vendor/iswc-base/tools/demo-compartida.ts`) comprueba
+- El guardián `W-DEMO-01..04` (`deno run -A https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/vendor-distributions/shared/tools/demo-compartida.ts`) comprueba
   que la demo está armada con el kit y que el catálogo cubre **todos** los componentes registrados.
 - Componente general (sin dominio de la app): `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }`
   en la raíz del `.json` (`ReusoDemoSchema`); se revisan periódicamente para subirlos al kit.

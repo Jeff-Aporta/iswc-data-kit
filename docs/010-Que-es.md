@@ -21,8 +21,8 @@ Librería (plugin) de Web Components sobre el kit **iswc-base**, creada con `cre
 | `deno task dev` | deno run -A src/utils/build.ts --watch |
 | `deno task serve` | deno run -A jsr:@std/http@1/file-server -p 4300 --host 127.0.0.1 |
 | `deno task check` | deno check src/js/kit-tags.ts src/js/base/ src/js/boot.ts src/js/consts/ view/ |
-| `deno task pin` | deno run -A src/vendor/iswc-base/tools/pin-update.mjs --repo=Jeff-Aporta/is-webcomponents  |
-| `deno task vendor:ISWC` | deno run -A agents/scripts/vendor/vendor-iswc-tools.mjs |
+| `deno task pin` | deno run -A https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/vendor-distributions/shared/tools/pin-update.mjs --repo=Jeff-Aporta/is-webcomponents  |
+| `deno task vendor:docs` | deno run -A agents/scripts/vendor/vendor-kit-docs.mjs |
 | `deno task test` | deno task build && deno run -A agents/scripts/gate/test-health.mjs |
 | `deno task test:health` | deno run -A agents/scripts/gate/test-health.mjs |
 | `deno task test:e2e` | deno run -A agents/scripts/gate/e2e/run.ts |

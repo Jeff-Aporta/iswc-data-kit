@@ -12,7 +12,7 @@ Los pines son **fijos**: un único SHA de 40 hex ya publicado, igual en todo HTM
 deno task pin                                   # inventario; exit 1 si hay >1 SHA, refs mutables o nombre viejo del repo
 deno task pin --nuevo=ultimo --dry-run          # qué cambiaría (ultimo = HEAD de main del kit)
 deno task pin --nuevo=<sha40|ultimo>            # verifica en jsDelivr y reemplaza en lote (exit 3 si no está publicado)
-deno task vendor:ISWC                           # tools del kit al MISMO SHA del pin
+deno task vendor:docs                           # copia de la doc del kit al MISMO SHA del pin
 deno task build && deno task test:all           # el gate decide si el pin nuevo se queda
 ```
 
@@ -23,8 +23,9 @@ deno task build && deno task test:all           # el gate decide si el pin nuevo
   `https://cdn.jsdelivr.net/gh/<repo>@<sha40>/dist/cdn/` en el mismo paso.
 - Las URL de módulos del kit con la extensión anterior a F3 (`<ruta>.min.js` en `core/`, `lib/`, `<cat>/<tag>`) pasan
   a `.min.mjs`; terceros y `*.classic.js` no se tocan. Un SHA anterior a F3 se rechaza con un mensaje que lo dice.
-- `--nuevo` también baja `dist/cdn/deps.json` del SHA nuevo a `src/vendor/iswc-base/deps.json` (`--sin-deps` lo
-  apaga): el build saca de ahí los `<link rel="modulepreload">` del shell crítico (`SHELL_CRITICO`).
+- El grafo del kit (`deps.json`) no se copia: `construirApp` lo baja del CDN del pin; de ahí salen los
+  `<link rel="modulepreload">` del shell crítico (`SHELL_CRITICO`).
+- Las herramientas del kit se consumen por CDN con el pin (alias `@jeff-aporta/iswc-base/` de `deno.json`): el repo no tiene carpeta `vendor`.
 - `deno.json` (`@iswc/component-schemas`, `@iswc/loader-schemas`) también va por SHA: lo cubre el inventario.
 - Si el gate queda en rojo con el pin nuevo: se arregla la app o se vuelve al SHA anterior con
   `--nuevo=<sha anterior>`; no se deja la app a medias.

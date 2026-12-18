@@ -1,4 +1,4 @@
-<!-- Copia de skills/iswc-base/catalog.md del kit Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de skills/iswc-base/catalog.md del kit Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b. No editar: se refresca con `deno task vendor:docs`. -->
 ---
 title: Catálogo iswc- (inventario completo)
 tags: [iswc-base, skills]

@@ -227,11 +227,11 @@ runner de pruebas del kit, que es el mismo que usa el gate:
 
 ```bash
 # un fichero e2e entero (Chromium headless, con el CDN servido desde los clones locales)
-deno run -A --no-check src/vendor/iswc-base/tools/pruebas.ts --hijo \
+deno run -A --no-check --config deno.json https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/vendor-distributions/shared/testing/pruebas.ts --hijo \
   '{"archivo":"agents/tests/e2e/<tag>.test.ts","raiz":".","sinCooldown":true}'
 
 # solo las pruebas que cuyo nombre empieza por W-E2E-XX
-deno run -A --no-check src/vendor/iswc-base/tools/pruebas.ts --hijo \
+deno run -A --no-check --config deno.json https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<sha40>/dist/cdn/vendor-distributions/shared/testing/pruebas.ts --hijo \
   '{"archivo":"agents/tests/e2e/<tag>.test.ts","raiz":".","solo":["W-E2E-XX"],"sinCooldown":true}'
 
 # una prueba de componente (jsdom) o de salud

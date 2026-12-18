@@ -74,7 +74,7 @@ las rutas, el gateway del kit las enruta, y el SHA del plugin queda pineado en e
 ### Paso 2 - Subir el pin del kit al SHA que publica vistas
 
 - **Qué**: `deno task pin --nuevo=<sha40>` (el SHA del kit, ya publicado) y despues
-  `deno task vendor:ISWC` (las tools al mismo SHA) y el mapa de imports:
+  `deno task vendor:docs` (la copia de la doc del kit al mismo SHA) y el mapa de imports:
   `deno run -A agents/scripts/gen-import-map.mjs --kit-local <ruta-del-kit> --escribir`.
 - **Por que**: el conversor (`construirApp`) y el gateway viven en el kit; sin SHA nuevo no hay vistas.
 - **Verificacion**: `deno task pin` (el inventario) sale en 0 y `deno task build` deja el manifiesto con
