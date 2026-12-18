@@ -49,6 +49,9 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
+  // Qué recurso falló (la consola solo dice «404»): sin la URL el rojo no se puede diagnosticar.
+  page.on('response', (r) => { if (r.status() >= 400) errores.push(`${r.status()} ${r.url()}`); });
+  page.on('requestfailed', (r) => errores.push(`falló ${r.url()}`));
   const servidor = await servir(hayMonorepo ? raizMonorepo : raizRepo);
   const url = servidor.base + (hayMonorepo ? NOMBRE_REPO + '/' + RUTA_DEMO : RUTA_DEMO);
   // Sin red, el CDN (kit, plugin de UI y motor de DER) se sirve desde los clones locales: el helper

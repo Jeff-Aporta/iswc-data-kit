@@ -136,6 +136,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](src/js/diagrams/README.md) — Diagramas: flujo, clases, estados, ER, Gantt y demas, en SVG.
 - [diagram-flow](src/js/diagrams/utils/diagram-flow.md) — Estándar de **todos** los diagramas del kit: cada riel muestra hacia dónde va lo que transporta.
 - [diagram-studio](src/js/diagrams/utils/diagram-studio.md) — tag: iswc-diagram-studio
+- [diagram-url](src/js/diagrams/utils/diagram-url.md) — Diagramas como archivo y enlace: visor por URL (`?d=`), `render="svg"`, `toSvg`/`svgUrl`/`viewerUrl`.
 - [vector-flow](src/js/diagrams/utils/vector-flow.md) — Un **vector de diagramas**: cada columna es un sub-diagrama restringido a los tipos de entidad que
 - [README](view/editores/README.md) — view/editores — los componentes que dibujan y dejan editar
 - [README](view/estudio/README.md) — view/estudio — el visor y el editor de diagramas

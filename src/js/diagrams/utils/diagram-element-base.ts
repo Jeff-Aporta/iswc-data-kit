@@ -70,6 +70,21 @@ import { IswcElement } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import type { VisorPropio } from "./schemas.ts";
 import { buscarEnCamino, instalarFicha, type FichaDiagrama } from './diagram-ficha.js';
 import { sembrarTortuga } from './diagram-motion.js';
+import { attrsDe, blobSvg, encolarRender, guardarSvgCache, leerSvgCache, llaveSvg, svgAutocontenido, urlVisor } from './diagram-url.js';
+
+/** jsdom (pruebas unitarias) no tiene layout: ahí no se difiere nada por visibilidad. */
+const SIN_LAYOUT = typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
+
+/** Estilos de la base: pausa fuera de pantalla y el modo estático (`render="svg"`). */
+const ESTILOS_BASE = /* css */ `
+.wrap.iswc-paused *{animation-play-state:paused!important}
+.wrap[data-static-pending]{min-block-size:12em}
+.wrap[data-static-pending]>svg{visibility:hidden}
+.wrap[data-static]>svg{display:none}
+.dg-static{display:block;inline-size:max-content;max-inline-size:100%;line-height:0;cursor:zoom-in}
+.dg-static img{display:block;max-inline-size:100%;block-size:auto}
+.dg-static:focus-visible{outline:.15em solid var(--iswc-accent,#4f46e5);outline-offset:.15em}
+`;
 
 /** ¿Hay alguna referencia `{ path, query }` en el payload? (recorrido liviano, sin dependencias). */
 function tieneRefs(v: unknown, n = 0): boolean {
@@ -103,7 +118,7 @@ const MAX_PASADAS_RENDER = 5;
 
 export class DiagramElementBase extends IswcElement {
   static override shadowInit: ShadowRootInit | null = null;
-  static override observed = ['color', 'look', 'diagram-style', 'src', 'animate', 'turtle', 'hover', 'touch-modal'];
+  static override observed = ['color', 'look', 'diagram-style', 'src', 'animate', 'turtle', 'hover', 'touch-modal', 'render'];
   /** true = el diagrama pinta su propio tooltip (legado): la base no lo duplica, solo añade la pulsación larga. */
   static tooltipPropio = false;
 
@@ -125,6 +140,20 @@ export class DiagramElementBase extends IswcElement {
   #srcPromesa: Promise<void> | null = null;
   #srcError: string | null = null;
   #srcBase: string | null = null;
+  /** Visibilidad (IntersectionObserver) y el estado activo de la animación. */
+  #io: IntersectionObserver | null = null;
+  #visible = false;
+  #conCaja = false;
+  #esperasCaja: Array<() => void> = [];
+  /** Modo estático: el pintado de ahora es para serializar (no lo intercepta el modo estático). */
+  #pintandoEstatico = false;
+  #estatico: Promise<void> | null = null;
+  #estaticoPendiente = false;
+  #blobUrl: string | null = null;
+  /** Último SVG serializado (modo estático o `toSvg`). */
+  #svgTexto: string | null = null;
+  /** Llave del SVG estático ya mostrado (un aviso repetido sin cambios no vuelve a buscar ni pintar). */
+  #llaveMostrada: string | null = null;
 
   /** Construye el scaffold estándar (wrap/svg/tooltip/slot-hidden) y guarda
    *  referencias. Llamar en el constructor de la subclase: crea el shadow con
@@ -165,6 +194,21 @@ export class DiagramElementBase extends IswcElement {
    *  sobre por qué NO es solo la primera vez): monta el observer de JSON
    *  slot y el de tema, y dispara el primer render. */
   override onConnected(): void {
+    this.#asegurarEstilosBase();
+    this.#observarVisibilidad();
+    if (this.esEstatico) {
+      // Modo documento: ni listeners de ficha ni de tema por nodo; un SVG inerte dentro de un enlace al visor.
+      this.#readJsonSlot();
+      this.#jsonMo = new MutationObserver(() => this.#readJsonSlot());
+      this.#jsonMo.observe(this, { childList: true, characterData: true, subtree: true });
+      this.#themeObs = new MutationObserver(() => this.queueRender());
+      this.#themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
+      this.#iniciarSrc();
+      this.queueRender();
+      return;
+    }
+    this.wrap.addEventListener('click', this.#alClicSvg, true);
+    this.wrap.addEventListener('auxclick', this.#alClicSvg, true);
     this.#readJsonSlot();
     this.#jsonMo = new MutationObserver(() => this.#readJsonSlot());
     this.#jsonMo.observe(this, { childList: true, characterData: true, subtree: true });
@@ -239,6 +283,13 @@ export class DiagramElementBase extends IswcElement {
   }
 
   override onDisconnected(): void {
+    this.#io?.disconnect();
+    this.#io = null;
+    document.removeEventListener('visibilitychange', this.#alCambiarPestana);
+    this.wrap?.removeEventListener('click', this.#alClicSvg, true);
+    this.wrap?.removeEventListener('auxclick', this.#alClicSvg, true);
+    if (this.#blobUrl) URL.revokeObjectURL(this.#blobUrl);
+    this.#blobUrl = null;
     this.#desinstalarFicha?.();
     this.#desinstalarFicha = null;
     this.#jsonMo?.disconnect();
@@ -249,6 +300,185 @@ export class DiagramElementBase extends IswcElement {
   override onAttributeChanged(name?: string): void {
     if (name === 'src') this.#iniciarSrc();
     this.queueRender();
+  }
+
+  /** `render="svg"`: el diagrama se pinta una vez, se serializa y queda como imagen enlazada al visor. */
+  get esEstatico(): boolean { return this.getAttribute('render') === 'svg'; }
+
+  #asegurarEstilosBase(): void {
+    const raiz = this.shadowRoot;
+    if (!raiz || raiz.querySelector('style[data-dg-base]')) return;
+    const st = document.createElement('style');
+    st.setAttribute('data-dg-base', '');
+    st.textContent = ESTILOS_BASE;
+    raiz.appendChild(st);
+  }
+
+  /* ── visibilidad: animar solo lo que se ve; no pintar lo que no tiene caja ── */
+
+  #alCambiarPestana = (): void => this.#aplicarActividad();
+
+  #observarVisibilidad(): void {
+    document.addEventListener('visibilitychange', this.#alCambiarPestana);
+    if (SIN_LAYOUT || typeof IntersectionObserver === 'undefined') { this.#visible = true; this.#conCaja = true; return; }
+    this.#io?.disconnect();
+    this.#conCaja = this.getClientRects().length > 0;
+    this.#io = new IntersectionObserver((entradas) => {
+      const e = entradas[entradas.length - 1]!;
+      this.#visible = e.isIntersecting;
+      this.#conCaja = e.boundingClientRect.width > 0 || e.boundingClientRect.height > 0;
+      if (this.#conCaja && this.#esperasCaja.length) for (const r of this.#esperasCaja.splice(0)) r();
+      this.#aplicarActividad();
+    }, { rootMargin: '25% 0px' });
+    this.#io.observe(this);
+  }
+
+  /** ¿El diagrama está en pantalla (o cerca) y la pestaña visible? */
+  get enPantalla(): boolean { return this.#visible && !document.hidden; }
+
+  /** Pausa (CSS, SMIL y tortuga JS) fuera de pantalla, en paneles ocultos y con la pestaña oculta. */
+  #aplicarActividad(): void {
+    const activo = this.enPantalla;
+    this.#wrap?.classList.toggle('iswc-paused', !activo);
+    const svg = this.#svg as SVGSVGElement | null;
+    try { if (activo) svg?.unpauseAnimations?.(); else svg?.pauseAnimations?.(); } catch { /* sin SMIL */ }
+    const t = (this as unknown as { turtle?: { setPaused?: (p: boolean) => void } | null }).turtle;
+    t?.setPaused?.(!activo);
+    this.onActividad(activo);
+  }
+
+  /** Hook: la subclase pausa/reanuda lo suyo (no-op por defecto). */
+  onActividad(_activo: boolean): void {}
+
+  /** Espera a que el host tenga caja (un panel de pestaña oculto no se pinta hasta mostrarse). */
+  #esperarCaja(): Promise<void> {
+    if (this.#conCaja || SIN_LAYOUT || !this.#io) return Promise.resolve();
+    return new Promise((r) => this.#esperasCaja.push(r));
+  }
+
+  /** Espera a estar en pantalla (o cerca): el modo estático no pinta lo que nadie mira. */
+  #esperarVisible(): Promise<void> {
+    if (this.#visible || SIN_LAYOUT || !this.#io) return Promise.resolve();
+    return new Promise((r) => {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); r(); } }, { rootMargin: '25% 0px' });
+      io.observe(this);
+    });
+  }
+
+  /* ── SVG como archivo y como enlace ── */
+
+  /** `{tag, attrs, payload}` del diagrama (lo que viaja al visor). */
+  get descriptor(): { tag: string; attrs: Record<string, string>; payload: unknown } {
+    return { tag: this.localName, attrs: attrsDe(this), payload: this.#payload };
+  }
+
+  /** El SVG actual como texto autocontenido (estilos, keyframes, fuentes por URL y animación SMIL). */
+  toSvg(): string {
+    if (this.esEstatico && this.#svgTexto) return this.#svgTexto;
+    this.#svgTexto = svgAutocontenido(this.#svg!, this.shadowRoot);
+    return this.#svgTexto;
+  }
+
+  /** Blob URL `image/svg+xml` del SVG (para enlazar o descargar un .svg). */
+  async svgUrl(): Promise<string> {
+    if (!this.esEstatico) await this.renderEnCurso();
+    const url = blobSvg(this.toSvg());
+    this.dispatchEvent(new CustomEvent('iswd-svg-url', { bubbles: true, composed: true, detail: { url, tag: this.localName } }));
+    return url;
+  }
+
+  /** Enlace al visor interactivo (`view/diagrama/?d=…`) con este diagrama. */
+  viewerUrl(base?: string): Promise<string> { return urlVisor(this.descriptor, base); }
+
+  /** Ctrl/Cmd+clic o clic medio: abre el SVG autocontenido en una pestaña nueva (sin tocar el clic normal). */
+  #alClicSvg = (e: MouseEvent): void => {
+    const medio = e.type === 'auxclick' && e.button === 1;
+    const mod = e.type === 'click' && (e.ctrlKey || e.metaKey);
+    if (!medio && !mod) return;
+    e.preventDefault();
+    e.stopPropagation();
+    // window.open síncrono (dentro del gesto) y la URL después: el bloqueador de ventanas no lo corta.
+    const w = window.open('about:blank', '_blank');
+    const url = blobSvg(this.toSvg());
+    this.dispatchEvent(new CustomEvent('iswd-svg-url', { bubbles: true, composed: true, detail: { url, tag: this.localName } }));
+    if (w) w.location.href = url;
+    else window.open(url, '_blank');
+  };
+
+  /**
+   * Modo estático: (1) espera a estar en pantalla, (2) busca el SVG en la caché por hash de {tag, attrs,
+   * payload, tema}, (3) si no está, pinta UNA vez en la cola global (uno a la vez), serializa y guarda,
+   * (4) deja `<a href=visor target=_blank><img src=blob:…></a>` y vacía el lienzo vivo.
+   */
+  #modoEstatico(): Promise<void> {
+    if (this.#estatico) { this.#estaticoPendiente = true; return this.#estatico; }
+    this.#estatico = (async () => {
+      try {
+        do {
+          this.#estaticoPendiente = false;
+          await Promise.resolve();
+          if (this.#srcPromesa) await this.#srcPromesa;
+          if (this.#payload == null) return;
+          this.#wrap!.setAttribute('data-static-pending', '');
+          await this.#esperarVisible();
+          const desc = this.descriptor;
+          const tema = `${this.isDarkTheme ? 'dark' : 'light'}|${document.documentElement.getAttribute('data-palette') ?? ''}`;
+          const llave = await llaveSvg({ ...desc, tema });
+          if (llave === this.#llaveMostrada && this.#wrap!.hasAttribute('data-static')) { this.#wrap!.removeAttribute('data-static-pending'); continue; }
+          let svg = await leerSvgCache(llave);
+          let desdeCache = true;
+          if (!svg) {
+            desdeCache = false;
+            svg = await encolarRender(async () => {
+              this.#pintandoEstatico = true;
+              try {
+                this.#wrap!.removeAttribute('data-static');
+                await this.queueRender();
+                return svgAutocontenido(this.#svg!, this.shadowRoot);
+              } finally { this.#pintandoEstatico = false; }
+            });
+            void guardarSvgCache(llave, svg);
+          }
+          if (!this.isConnected) return;
+          this.#svgTexto = svg;
+          (this as unknown as { turtle?: { destroy?: () => void } | null }).turtle?.destroy?.();
+          this.#svg!.replaceChildren();
+          await this.#mostrarEstatico(svg, desc);
+          this.#llaveMostrada = llave;
+          this.#wrap!.dataset.staticSource = desdeCache ? 'cache' : 'render';
+          this.dispatchEvent(new CustomEvent('iswd-svg-ready', { bubbles: true, composed: true, detail: { tag: this.localName, cache: desdeCache } }));
+        } while (this.#estaticoPendiente);
+      } finally {
+        this.#estatico = null;
+      }
+    })();
+    return this.#estatico;
+  }
+
+  async #mostrarEstatico(svg: string, desc: { tag: string; attrs: Record<string, string>; payload: unknown }): Promise<void> {
+    const wrap = this.#wrap!;
+    wrap.querySelector('.dg-static')?.remove();
+    if (this.#blobUrl) URL.revokeObjectURL(this.#blobUrl);
+    this.#blobUrl = blobSvg(svg);
+    const a = document.createElement('a');
+    a.className = 'dg-static';
+    a.part.add('static-link');
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.href = await urlVisor(desc);
+    const titulo = this.getAttribute('aria-label') || this.getAttribute('title') || 'Diagrama';
+    a.title = `${titulo}: abrir interactivo en una pestaña nueva`;
+    const img = document.createElement('img');
+    img.part.add('static-image');
+    img.alt = titulo;
+    img.decoding = 'async';
+    img.src = this.#blobUrl;
+    const m = /<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/.exec(svg) ?? /<svg[^>]*\sheight="([\d.]+)"[^>]*\swidth="([\d.]+)"/.exec(svg);
+    if (m) { img.width = Math.round(Number(m[1])); img.height = Math.round(Number(m[2])); }
+    a.appendChild(img);
+    wrap.insertBefore(a, wrap.firstChild);
+    wrap.removeAttribute('data-static-pending');
+    wrap.setAttribute('data-static', '');
   }
 
   /** Hooks para que la subclase añada listeners/estado propio sin pisar el
@@ -293,6 +523,7 @@ export class DiagramElementBase extends IswcElement {
    * que sin esto un `diagram-style` puesto a mitad de pintado se ignoraba).
    */
   queueRender(): Promise<void> {
+    if (this.esEstatico && !this.#pintandoEstatico && this.isConnected) return this.#modoEstatico();
     if (this.#renderQueued) {
       this.#renderPendiente = true;
       return this.#renderQueued;
@@ -337,6 +568,8 @@ export class DiagramElementBase extends IswcElement {
     }
     // Trabajo asíncrono previo al pintado (webfont, diagramas incrustados…).
     if (this.mounted) await this.prepareRender().catch(() => undefined);
+    // Un panel de pestaña oculto (sin caja) no se pinta: se mide mal y gasta. Se pinta al mostrarse.
+    if (this.mounted) await this.#esperarCaja();
     if (this.mounted) {
       this.#wrap?.removeAttribute('data-error');
       this.renderDiagram();
@@ -348,6 +581,8 @@ export class DiagramElementBase extends IswcElement {
       sembrarTortuga(this.#svg!, this);
       this.#autocontener();
       this.#applyLook();
+      this.#svgTexto = null;
+      this.#aplicarActividad();
     }
   }
 

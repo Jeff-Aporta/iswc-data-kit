@@ -114,3 +114,6 @@
 
 .flow-embed-stage { position: absolute; left: -30000em; top: 0; width: 1200em; visibility: hidden; pointer-events: none; }
 
+
+// El nodo bajo el cursor nunca se atenúa (el atenuado es para los demás), tenga o no descripción.
+.flow-node.iswc-active, .flow-node:hover { opacity: 1 !important; }

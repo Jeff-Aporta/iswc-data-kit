@@ -1206,8 +1206,14 @@ class IswdFlowchart extends DiagramElementBase {
 
   #onMouseMove = (e: PointerEvent): void => {
     if (!this.isViewer) return;
-    const g = e.composedPath().find((n: EventTarget | null) => (n as HTMLElement | undefined)?.dataset?.nodeId);
-    const id: string | null = (g as HTMLElement | undefined)?.dataset.nodeId ?? null;
+    // El primer `data-node-id` del camino que sea un nodo DE ESTE flujo: un diagrama incrustado (una clase
+    // dentro de la columna Cliente) trae sus propios `data-node-id`, que aquí no existen; tomarlos dejaba
+    // TODO atenuado, también el nodo bajo el cursor.
+    let id: string | null = null;
+    for (const n of e.composedPath()) {
+      const nid = (n as HTMLElement | undefined)?.dataset?.nodeId;
+      if (nid && this.#nodeNodes.has(nid)) { id = nid; break; }
+    }
     if (id !== this.#hoverId) this.#applyHover(id);
   };
 
