@@ -5,8 +5,8 @@
 import { z } from "zod";
 
 /** El estado del nivel: por debajo del mínimo (bajo), por debajo del aviso (alerta) o correcto (ok). */
-export const StockLevelEstadoSchema = z.enum(["ok", "alerta", "bajo"]);
-export type StockLevelEstado = z.infer<typeof StockLevelEstadoSchema>;
+export const StockLevelStateSchema = z.enum(["ok", "alerta", "bajo"]);
+export type StockLevelState = z.infer<typeof StockLevelStateSchema>;
 
 export const StockLevelPropsSchema = z.object({
   /** Nombre del insumo (la etiqueta visible). */
@@ -25,4 +25,4 @@ export const StockLevelPropsSchema = z.object({
 export type StockLevelProps = z.infer<typeof StockLevelPropsSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type StockLevelEventos = { "iswc-stock-level-change": { etiqueta: string; cantidad: number; minimo: number; alerta: number; unidad: string; estado: StockLevelEstado; estadoTexto: string; }; };
+export type StockLevelEvents = { "iswc-stock-level-change": { etiqueta: string; cantidad: number; minimo: number; alerta: number; unidad: string; estado: StockLevelState; estadoTexto: string; }; };

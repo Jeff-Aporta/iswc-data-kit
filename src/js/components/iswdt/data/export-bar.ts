@@ -2,10 +2,10 @@
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
-import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { crearNodo as createNode } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { ExportBarPropsSchema } from './schemas/export-bar.schemas.js';
-import type { ExportBarEventos, ExportBarProps, ExportDetalle, ExportEstado, ExportFormato } from './schemas/export-bar.schemas.js';
+import type { ExportBarEvents, ExportBarProps, ExportDetail, ExportState, ExportFormat } from './schemas/export-bar.schemas.js';
 import css from 'iswc:css';
 
 // Los botones viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -37,10 +37,10 @@ registrarTerminos('es', {
  */
 
 /** La extensión de cada formato. */
-const EXTENSION: Record<ExportFormato, string> = { csv: 'csv', excel: 'xls' };
+const EXTENSION: Record<ExportFormat, string> = { csv: 'csv', excel: 'xls' };
 
 /** El tipo MIME de cada formato (el que va en el blob de la descarga). */
-const MIME: Record<ExportFormato, string> = {
+const MIME: Record<ExportFormat, string> = {
   csv: 'text/csv;charset=utf-8',
   excel: 'application/vnd.ms-excel;charset=utf-8',
 };
@@ -77,7 +77,7 @@ const csvDe = (columnas: string[], filas: Record<string, unknown>[]): string => 
   return `${BOM}${lineas.join('\r\n')}\r\n`;
 };
 
-/** El texto de una celda de Excel, con sus entidades XML. */
+/** El texto de una cell de Excel, con sus entidades XML. */
 const celdaXml = (valor: unknown): string =>
   textoDe(valor)
     .replace(/&/g, '&amp;')
@@ -86,7 +86,7 @@ const celdaXml = (valor: unknown): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
 
-/** El XML de Excel (SpreadsheetML): la hoja que Excel abre sin instalar nada. */
+/** El XML de Excel (SpreadsheetML): la hoja que Excel abre sin install nada. */
 const excelDe = (columnas: string[], filas: Record<string, unknown>[]): string => {
   const celdas = (valores: unknown[]): string =>
     valores
@@ -108,13 +108,13 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
   static override tag = 'iswc-export-bar';
   static override css = css;
   static override observed = atributosDe(INICIAL);
-  declare static events: ExportBarEventos;
+  declare static events: ExportBarEvents;
   /** La raiz del shadow (donde vive la barra). */
   #raiz: ShadowRoot;
   /** Los nodos pintados (se actualizan, no se rehacen: el foco no se pierde). */
   #controles: { barra?: HTMLElement; titulo?: HTMLElement; huecos?: HTMLSlotElement; filtros?: HTMLElement; estado?: HTMLElement; botones: HTMLElement[] } = { botones: [] };
   /** El estado de la ultima exportacion. */
-  #estado: ExportEstado = 'inactivo';
+  #estado: ExportState = 'inactivo';
   /** El texto que se ve (el del estado). */
   #mensaje = '';
   /** La firma del conjunto filtrado (para saber cuando cambian las filas). */
@@ -127,7 +127,7 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
   }
 
   /** El estado de la ultima exportacion (`inactivo`, `preparando`, `listo`, `vacio` o `error`). */
-  get estadoExport(): ExportEstado {
+  get estadoExport(): ExportState {
     return this.#estado;
   }
 
@@ -155,34 +155,34 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
 
   /** La barra: el rotulo, los filtros, los dos botones y el estado. */
   #construir(): void {
-    const barra = crearNodo('div', { class: 'barra', part: 'base', role: 'group' });
+    const barra = createNode('div', { class: 'barra', part: 'base', role: 'group' });
     this.#controles.barra = barra;
 
-    const titulo = crearNodo('span', { class: 'titulo', part: 'titulo' });
-    const hueco = crearNodo('slot', { name: 'label' });
+    const titulo = createNode('span', { class: 'titulo', part: 'titulo' });
+    const hueco = createNode('slot', { name: 'label' });
     titulo.appendChild(hueco);
     this.#controles.titulo = titulo;
     this.#controles.huecos = hueco as HTMLSlotElement;
     barra.appendChild(titulo);
 
-    const filtros = crearNodo('span', { class: 'filtros', part: 'filtros' });
+    const filtros = createNode('span', { class: 'filtros', part: 'filtros' });
     this.#controles.filtros = filtros;
     barra.appendChild(filtros);
 
-    const acciones = crearNodo('span', { class: 'acciones', part: 'acciones' });
-    for (const formato of ['csv', 'excel'] as ExportFormato[]) {
-      const boton = crearNodo(
+    const actions = createNode('span', { class: 'actions', part: 'actions' });
+    for (const formato of ['csv', 'excel'] as ExportFormat[]) {
+      const buttonControl = createNode(
         'iswc-button',
-        { class: 'boton', part: 'boton', 'data-formato': formato, variant: 'soft', color: 'neutral' },
+        { class: 'buttonControl', part: 'buttonControl', 'data-formato': formato, variant: 'soft', color: 'neutral' },
         this.t(formato === 'csv' ? 'exportBarCsv' : 'exportBarExcel'),
       );
-      boton.addEventListener('click', () => void this.exportar(formato));
-      this.#controles.botones.push(boton);
-      acciones.appendChild(boton);
+      buttonControl.addEventListener('click', () => void this.exportar(formato));
+      this.#controles.botones.push(buttonControl);
+      actions.appendChild(buttonControl);
     }
-    barra.appendChild(acciones);
+    barra.appendChild(actions);
 
-    const estado = crearNodo('p', { class: 'estado', part: 'estado', role: 'status', 'aria-live': 'polite' });
+    const estado = createNode('p', { class: 'estado', part: 'estado', role: 'status', 'aria-live': 'polite' });
     this.#controles.estado = estado;
     barra.appendChild(estado);
 
@@ -206,14 +206,14 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
   }
 
   /** El nombre del archivo: el de la barra con la extension del formato. */
-  #nombreDe(formato: ExportFormato): string {
+  #nombreDe(formato: ExportFormat): string {
     const base = this.props.nombre.trim() || 'exportacion';
     const limpio = base.replace(/[\\/:*?"<>|]+/g, '-');
     return `${limpio}.${EXTENSION[formato]}`;
   }
 
   /** Exporta el conjunto filtrado: arma el archivo, lo descarga y avisa del estado. */
-  async exportar(formato: ExportFormato): Promise<ExportDetalle> {
+  async exportar(formato: ExportFormat): Promise<ExportDetail> {
     const filas = this.props.filas;
     const columnas = this.#columnas();
     if (!filas.length) {
@@ -225,7 +225,7 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
       const contenido = formato === 'csv' ? csvDe(columnas, filas) : excelDe(columnas, filas);
       const nombre = this.#nombreDe(formato);
       if (this.props.descargar) this.#descarga(contenido, nombre, formato);
-      const detalle: ExportDetalle = { formato, filas: filas.length, columnas, nombre, contenido, tamano: contenido.length };
+      const detalle: ExportDetail = { formato, filas: filas.length, columnas, nombre, contenido, tamano: contenido.length };
       this.#avanza('listo', this.t('exportBarListo', formato, nombre, filas.length), formato, filas.length);
       emit(this, 'iswc-export-bar-export', detalle);
       return detalle;
@@ -236,12 +236,12 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
     }
   }
 
-  /** La descarga del navegador: el blob, el enlace y su clic. */
-  #descarga(contenido: string, nombre: string, formato: ExportFormato): void {
-    if (typeof URL.createObjectURL !== 'function') throw new Error('el navegador no puede crear el archivo');
+  /** La descarga del navegador: el blob, el renderLink y su clic. */
+  #descarga(contenido: string, nombre: string, formato: ExportFormat): void {
+    if (typeof URL.createObjectURL !== 'function') throw new Error('el navegador no puede create el archivo');
     const blob = new Blob([contenido], { type: MIME[formato] });
     const url = URL.createObjectURL(blob);
-    const ancla = crearNodo('a', { href: url, download: nombre, rel: 'noopener' });
+    const ancla = createNode('a', { href: url, download: nombre, rel: 'noopener' });
     document.body.appendChild(ancla);
     ancla.click();
     ancla.remove();
@@ -249,7 +249,7 @@ class IswcExportBar extends PropsElement<ExportBarProps> {
   }
 
   /** Cambia el estado, lo escribe y lo avisa. */
-  #avanza(estado: ExportEstado, mensaje: string, formato: ExportFormato, filas: number): void {
+  #avanza(estado: ExportState, mensaje: string, formato: ExportFormat, filas: number): void {
     this.#estado = estado;
     this.#mensaje = mensaje;
     if (this.#controles.estado) this.#controles.estado.textContent = mensaje;

@@ -12,28 +12,28 @@ void Promise.all(['iswc-dialog', 'iswc-tab-group', 'iswc-tab', 'iswc-tab-panel',
 /** Archivo adjunto ya serializado (data URL) para poder guardarse con la tarjeta. */
 export type Adjunto = { name: string; type: string; url: string };
 /** Nota de un paso: quién la dejó, al pasar de qué etapa a cuál, texto y adjuntos. */
-export type NotaPaso = { at: number; from: string; to: string; text: string; files: Adjunto[]; by?: string };
+export type StepNote = { at: number; from: string; to: string; text: string; files: Adjunto[]; by?: string };
 /**
  * Criterio del diálogo de un paso, declarado por la columna que lo recibe:
  * `confirm` (paso rutinario: solo confirmar «Continuar / Cancelar») o
  * `evidence` (paso con incidencia o evidencia útil: notas y adjuntos, siempre opcionales).
  */
-export type ModoPaso = 'confirm' | 'evidence';
+export type StepMode = 'confirm' | 'evidence';
 /** Tramo de tiempo en una etapa. `leave` vacío = etapa actual. `budget` en segundos. */
-export type Tramo = { stage: string; enter: number; leave?: number; budget: number };
+export type Span = { stage: string; enter: number; leave?: number; budget: number };
 /** Evento de la bitácora del tablero. */
-export type EventoTablero = { at: number; type: string; text: string; card?: string };
+export type BoardEvent = { at: number; type: string; text: string; card?: string };
 /** Resultado de un avance: nota y adjuntos (o false = cancelado). */
-export type ResultadoAvance = { note?: string; files?: Adjunto[] } | false;
+export type AdvanceResult = { note?: string; files?: Adjunto[] } | false;
 /** Motivo de rechazo. */
 export type Rechazo = { by: 'cliente' | 'admin' | string; reason: string; note?: string; at: number };
 /** Cancelación: quién la pide, por qué y cuándo. */
 export type Cancelacion = { by: 'cliente' | 'admin' | string; reason?: string; at: number; note?: string; files?: Adjunto[] };
 /** Dato muerto: lo que quedó cancelado y se muestra al pie de una tarjeta (gris y tachado). */
-export type EntradaCancelada = { texto: string; by: string; reason?: string; at: number };
+export type CancelledInput = { texto: string; by: string; reason?: string; at: number };
 
 /** Segundos → «m:ss» (o «h:mm:ss»). Negativos con signo. */
-export function reloj(seg: number): string {
+export function clock(seg: number): string {
   const s = Math.abs(Math.round(seg));
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -72,7 +72,7 @@ function dialogo(host: ParentNode, label: string, cuerpo: string, pie: string): 
  * `confirm`: paso rutinario → solo «Continuar / Cancelar» (sin notas ni archivos).
  * `evidence`: paso con incidencia o evidencia útil → «Notas» y «Adjuntos», siempre opcionales.
  */
-export function dialogoAvance(host: ParentNode, titulo: string, resumen: string, modo: ModoPaso = 'confirm'): Promise<ResultadoAvance> {
+export function advanceDialog(host: ParentNode, titulo: string, resumen: string, modo: StepMode = 'confirm'): Promise<AdvanceResult> {
   const cuerpo = modo === 'evidence'
     ? `<p class="kb-resumen">${esc(resumen)}</p>
        <iswc-textarea class="kb-nota" label="Notas (opcional)" rows="3" resize="auto" max-rows="8" placeholder="Qué pasó, quién lo atendió…"></iswc-textarea>
@@ -89,7 +89,7 @@ export function dialogoAvance(host: ParentNode, titulo: string, resumen: string,
   }
   return new Promise((fin) => {
     let hecho = false;
-    const cerrar = (v: ResultadoAvance) => { if (hecho) return; hecho = true; fin(v); d.hide(); };
+    const cerrar = (v: AdvanceResult) => { if (hecho) return; hecho = true; fin(v); d.hide(); };
     d.querySelector('.kb-cancelar')!.addEventListener('click', () => cerrar(false));
     d.addEventListener('iswc-after-hide', () => cerrar(false));
     d.querySelector('.kb-ok')!.addEventListener('click', async () => {
@@ -101,7 +101,7 @@ export function dialogoAvance(host: ParentNode, titulo: string, resumen: string,
 }
 
 /** Diálogo de rechazo: quién rechaza, motivo y nota. */
-export function dialogoRechazo(host: ParentNode, titulo: string): Promise<Rechazo | null> {
+export function rejectDialog(host: ParentNode, titulo: string): Promise<Rechazo | null> {
   const d = dialogo(host, 'Rechazar · ' + titulo,
     `<iswc-select class="kb-por" label="Rechaza"><iswc-option value="admin" selected>Administración</iswc-option><iswc-option value="cliente">Cliente</iswc-option></iswc-select>
      <iswc-input class="kb-motivo" label="Motivo" placeholder="Ej.: no hay ingredientes" required></iswc-input>
@@ -122,7 +122,7 @@ export function dialogoRechazo(host: ParentNode, titulo: string): Promise<Rechaz
 }
 
 /** Diálogo de cancelación: confirmación de quién cancela y por qué (motivo, notas y adjuntos opcionales). */
-export function dialogoCancelacion(host: ParentNode, titulo: string): Promise<Cancelacion | null> {
+export function cancelDialog(host: ParentNode, titulo: string): Promise<Cancelacion | null> {
   const d = dialogo(host, 'Cancelar · ' + titulo,
     `<p class="kb-resumen">Sale del flujo y queda como dato muerto al pie de la tarjeta.</p>
      <iswc-select class="kb-por" label="Cancela"><iswc-option value="cliente" selected>Cliente</iswc-option><iswc-option value="admin">Administración</iswc-option></iswc-select>
@@ -145,7 +145,7 @@ export function dialogoCancelacion(host: ParentNode, titulo: string): Promise<Ca
 }
 
 /** Lo que el detalle necesita saber de cada tarjeta. */
-export type FichaDetalle = { heading: string; stage: string; note: string; notes: NotaPaso[]; rechazo: Rechazo | null; tramos: Tramo[]; estimado: number; usado: number; restante: number | null; };
+export type DetailCard = { heading: string; stage: string; note: string; notes: StepNote[]; rechazo: Rechazo | null; tramos: Span[]; estimado: number; usado: number; restante: number | null; };
 
 const adjuntosHtml = (files: Adjunto[]) => files.length
   ? `<div class="kb-adj">${files.map((f) => f.type.startsWith('image/') ? `<a href="${f.url}" target="_blank" rel="noopener"><img src="${f.url}" alt="${esc(f.name)}"></a>` : `<a href="${f.url}" download="${esc(f.name)}">${esc(f.name)}</a>`).join('')}</div>` : '';
@@ -153,7 +153,7 @@ const adjuntosHtml = (files: Adjunto[]) => files.length
 const hora = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /** Diálogo de detalle con pestañas. `tab`: notas | rechazos | metricas. */
-export function dialogoDetalle(host: ParentNode, fichas: FichaDetalle[], eventos: EventoTablero[], tab: string, nombreEtapa: (s: string) => string) {
+export function detailDialog(host: ParentNode, fichas: DetailCard[], eventos: BoardEvent[], tab: string, nombreEtapa: (s: string) => string) {
   const conNota = fichas.filter((f) => f.note || f.notes.some((n) => n.text || n.files.length));
   const rechazadas = fichas.filter((f) => f.rechazo);
   const notas = conNota.map((f) => `
@@ -169,10 +169,10 @@ export function dialogoDetalle(host: ParentNode, fichas: FichaDetalle[], eventos
     const pct = f.estimado ? Math.min(100, Math.round((f.usado / f.estimado) * 100)) : 0;
     const color = f.rechazo ? 'neutral' : f.usado > f.estimado ? 'danger' : pct > 75 ? 'warning' : 'success';
     return `<article class="kb-ficha"><header><strong>${esc(f.heading)}</strong><span class="kb-etapa">${f.rechazo ? 'Rechazada' : esc(nombreEtapa(f.stage))}</span></header>
-      <div class="kb-total"><span>Usado <b>${reloj(f.usado)}</b> de ${reloj(f.estimado)} estimados</span><iswc-progress-bar value="${pct}" color="${color}" label="Tiempo usado"></iswc-progress-bar></div>
+      <div class="kb-total"><span>Usado <b>${clock(f.usado)}</b> de ${clock(f.estimado)} estimados</span><iswc-progress-bar value="${pct}" color="${color}" label="Tiempo usado"></iswc-progress-bar></div>
       <table class="kb-tramos"><thead><tr><th>Etapa</th><th>Usado</th><th>Meta</th></tr></thead><tbody>${f.tramos.map((t) => {
         const u = ((t.leave ?? Date.now()) - t.enter) / 1000;
-        return `<tr class="${u > t.budget ? 'kb-tarde' : ''}"><td>${esc(nombreEtapa(t.stage))}${t.leave ? '' : ' ●'}</td><td>${reloj(u)}</td><td>${t.budget ? reloj(t.budget) : '—'}</td></tr>`;
+        return `<tr class="${u > t.budget ? 'kb-tarde' : ''}"><td>${esc(nombreEtapa(t.stage))}${t.leave ? '' : ' ●'}</td><td>${clock(u)}</td><td>${t.budget ? clock(t.budget) : '—'}</td></tr>`;
       }).join('')}</tbody></table></article>`;
   }).join('');
   const ev = eventos.slice(-80).reverse().map((e) => `<li data-type="${esc(e.type)}"><span class="kb-cuando">${hora(e.at)}</span> ${esc(e.text)}</li>`).join('');

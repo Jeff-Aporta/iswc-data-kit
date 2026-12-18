@@ -1,18 +1,18 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { resolveSwimlaneSpec, computeSwimlaneLayout } from '../../../diagrams/utils/swimlane-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { resolveSwimlaneSpec, computeSwimlaneLayout } from '../../../diagrams/utils/specs/swimlane-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/diagram-edges.js';
+import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/core/diagram-edges.js';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { SwimlaneLayout, SwimlaneStepKind } from "../../../consts/schemas/swimlane-spec.schemas.js";
 import type { StepEntry, LinkEntry } from "../../../consts/schemas/swimlane-diagram.schemas.js";
 import css from 'iswc:css';
-import type { SwimlaneDiagramEventos } from '../../../consts/schemas/swimlane-diagram.schemas.js';
+import type { SwimlaneDiagramEvents } from '../../../consts/schemas/swimlane-diagram.schemas.js';
 
 /**
  * <iswd-swimlane-diagram> — diagrama de carriles en SVG, sin Mermaid.
@@ -42,7 +42,7 @@ function stepPath(kind: SwimlaneStepKind, x: number, y: number, w: number, h: nu
 
 class IswdSwimlaneDiagram extends DiagramElementBase {
   static override tag = 'iswd-swimlane-diagram';
-  declare static events: SwimlaneDiagramEventos;
+  declare static events: SwimlaneDiagramEvents;
   static override css = css;
   #hiddenLanes = new Set<string>();
   #stepNodes = new Map<string, StepEntry>();

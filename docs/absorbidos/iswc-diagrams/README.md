@@ -33,9 +33,9 @@ El contrato (`iswc-plugin/v1`) es `dist/cdn/plugin.json`, que escribe el build (
 
 | Carpeta | Contenido |
 | --- | --- |
-| `view/vistas/` | los componentes que **solo dibujan** (reciben `payload` o JSON en el light DOM): 17 diagramas y el visor `iswd-diagram-lightbox` (`index.html` + `README.md` en la raíz de la vista) |
-| `view/editores/` | los que además **dejan editar**: `iswd-er-editor` (`index.html` + `README.md` en la raíz de la vista) |
-| `view/estudio/` | fichas de las páginas «visor» y «editor» de diagramas por enlace (`diagram-studio`); `index.html` es el índice de la vista y `README.md` su contrato |
+| `view/views/` | los componentes que **solo dibujan** (reciben `payload` o JSON en el light DOM): 17 diagramas y el visor `iswd-diagram-lightbox` (`index.html` + `README.md` en la raíz de la vista) |
+| `view/editors/` | los que además **dejan editar**: `iswd-er-editor` (`index.html` + `README.md` en la raíz de la vista) |
+| `view/studio/` | fichas de las páginas «visor» y «editor» de diagramas por enlace (`diagram-studio`); `index.html` es el índice de la vista y `README.md` su contrato |
 | `demo/` | el catálogo de la galería (fichas `iswc-preview/v1` por componente, `manifest.json`) |
 | `docs/` | la documentación del repo: `README.md` (índice), `index.html` (visor), `010-General/`, `020-Vistas/`, `999-Adjuntos/`, la auditoría UI/UX (`auditoria-ui.md`) y las capturas antes/después (`capturas/`) |
 | `agents/` | el material de los agentes: `specs/` (el QUÉ), `runbooks/` (el CÓMO), `scripts/` (las herramientas) |

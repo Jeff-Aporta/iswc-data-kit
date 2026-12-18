@@ -12,7 +12,7 @@ import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
 import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/build/construir-app.ts';
 import { hashPorRuta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/build/hash.ts';
-import { APP_TAGS, KIT_TAGS, LAYOUTS, mapaRutas, PREFIJO, RUTAS_PUBLICAS, SHELL_CRITICO, tagsArranque, VIEW_TAGS, VISTAS } from '../js/kit-tags.ts';
+import { APP_TAGS, KIT_TAGS, LAYOUTS, routeMap, PREFIJO, PUBLIC_ROUTES, SHELL_CRITICO, tagsArranque, VIEW_TAGS, VIEWS } from '../js/kit-tags.ts';
 
 // Los tags de una vista (lista vacía si la vista no existe): `VIEW_TAGS` es un registro y su acceso puede fallar.
 const tagsVista = (vista: string): readonly string[] => VIEW_TAGS[vista] ?? [];
@@ -23,7 +23,7 @@ const MODULO_ARRANQUE = 'src/js/kit-tags.ts';
 // Las páginas de la vista `panel` (la vista aislada y su playground): mismo arranque que la galería.
 const PAGINAS_PANEL = { kit: [...SHELL_CRITICO], app: [...tagsVista('panel'), MODULO_ARRANQUE] };
 // Páginas «visor» y «editor» de diagramas por enlace (?kind=&json=) (absorbidas de iswc-diagrams): su cierre es el del estudio.
-const PAGINAS_ESTUDIO = { kit: ['iswc-icon'], app: ['src/js/diagrams/utils/diagram-studio.ts'] };
+const PAGINAS_ESTUDIO = { kit: ['iswc-icon'], app: ['src/js/diagrams/utils/core/diagram-studio.ts'] };
 // La vista de la comanda (QA del tablero con ítems y bloqueo por grupo): su cierre es el del tablero.
 const PAGINAS_KANBAN = { kit: [...SHELL_CRITICO], app: ['iswc-kanban', 'iswc-kanban-card', 'iswc-kanban-column', MODULO_ARRANQUE] };
 // La vista de la bitácora de webhooks (QA del log con la carga útil y su resultado): su cierre es el del log.
@@ -39,7 +39,7 @@ const opts = {
   raiz,
   prefijo: PREFIJO,
   planos: ['src/js/boot.ts'],
-  tags: Object.fromEntries(Object.entries(mapaRutas()).map(([t, r]) => [t, fuente(r)])),
+  tags: Object.fromEntries(Object.entries(routeMap()).map(([t, r]) => [t, fuente(r)])),
   // El motor de DER (la base de datos del navegador) lo piden las vistas: alias con SHA fijo.
   importMap: IMPORT_MAP_DER,
   html: [
@@ -58,12 +58,12 @@ const opts = {
     // La vista de la bitácora de webhooks (QA del log con la carga útil y su resultado).
     { archivo: 'view/trace-log/index.html', ...PAGINAS_TRACE },
     // El playground de cada vista (la vista aislada, con sus datos de muestra).
-    { archivo: 'view/demo/vistas/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('vistas'), MODULO_ARRANQUE] },
-    { archivo: 'view/demo/editores/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('editores'), MODULO_ARRANQUE] },
-    { archivo: 'view/demo/estudio/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('vistas'), ...tagsVista('editores'), MODULO_ARRANQUE] },
+    { archivo: 'view/demo/views/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('views'), MODULO_ARRANQUE] },
+    { archivo: 'view/demo/editors/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('editors'), MODULO_ARRANQUE] },
+    { archivo: 'view/demo/studio/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('views'), ...tagsVista('editors'), MODULO_ARRANQUE] },
     // El estudio de diagramas: visor y editor por enlace.
-    { archivo: 'view/demo/estudio/view.html', ...PAGINAS_ESTUDIO },
-    { archivo: 'view/demo/estudio/edit.html', ...PAGINAS_ESTUDIO },
+    { archivo: 'view/demo/studio/view.html', ...PAGINAS_ESTUDIO },
+    { archivo: 'view/demo/studio/edit.html', ...PAGINAS_ESTUDIO },
     // La pagina de prueba del componente (aislada, con sus datos sembrados por el motor de DER).
     { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('transfer'), MODULO_ARRANQUE] },
     // La pagina de prueba de la barra de filtros (los locales, los canales, los usuarios y los turnos, por DER).
@@ -105,9 +105,9 @@ const opts = {
     version,
     registra: [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()],
     // Vistas, layouts y rutas: lo que hace que el plugin sea COMPLETO (el gateway enruta por ruta).
-    vistas: VISTAS,
+    vistas: VIEWS,
     layouts: LAYOUTS,
-    rutas: RUTAS_PUBLICAS,
+    rutas: PUBLIC_ROUTES,
   },
 };
 

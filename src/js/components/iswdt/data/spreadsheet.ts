@@ -2,38 +2,38 @@
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { parseWorkbookDoc } from './schemas/spreadsheet.schemas.js';
 import type { CellStyle, ChartDef, MacroDef, SpreadsheetChangeDetail, SpreadsheetSelectDetail, WorkbookDoc } from './schemas/spreadsheet.schemas.js';
-import { cellName, colName, inRect, normalize, parseCell, parseRange, quoteSheet, rangeName } from './utils/spreadsheet/address.js';
-import type { Rect } from './utils/spreadsheet/address.schemas.js';
-import type { Axis } from './utils/spreadsheet/ui-render.js';
-import { CfEvaluator } from './utils/spreadsheet/conditional.js';
-import { detectDelimiter, parseDelimited, toDelimited } from './utils/spreadsheet/csv.js';
-import { SpreadsheetDoc } from './utils/spreadsheet/document.js';
-import type { Sheet } from './utils/spreadsheet/engine.js';
-import { runMacro } from './utils/spreadsheet/macro-host.js';
-import type { MacroView } from './utils/spreadsheet/macro-host.schemas.js';
-import { MacroRecorder } from './utils/spreadsheet/macro-recorder.js';
-import type { RecordArg } from './utils/spreadsheet/macro-recorder.schemas.js';
-import { adjustDecimals, NUMBER_FORMATS } from './utils/spreadsheet/numfmt.js';
-import { parseClipboardHtml, toHtml, toTsv } from './utils/spreadsheet/ui-clipboard.js';
-import { cfDialog, cfManageDialog, commentDialog, dedupeDialog, findDialog, formatDialog, functionDialog, goalSeekDialog, gotoDialog, MACRO_HELP, namesDialog, pasteSpecialDialog, promptDialog, sortDialog, textColumnsDialog, validationDialog } from './utils/spreadsheet/ui-dialogs.js';
-import type { DialogHost, DialogSpec, Fields } from './utils/spreadsheet/ui-dialogs.schemas.js';
-import { canPoint, cycleAbsolute, formulaRefs, rectText, refAtCaret, signatureAt, signatureParts, suggestionsAt } from './utils/spreadsheet/ui-formula-assist.js';
-import type { Suggestion } from './utils/spreadsheet/ui-formula-assist.schemas.js';
-import { buildAxes, computeWindow, esc, HEAD_HEIGHT, renderGrid, rowHeadWidth } from './utils/spreadsheet/ui-render.js';
-import type { GridWindow } from './utils/spreadsheet/ui-render.schemas.js';
-import { CELL_MENU, COL_MENU, menuHtml, ribbonHtml, ribbonItem, ROW_MENU, SWATCHES, TAB_MENU } from './utils/spreadsheet/ui-ribbon.js';
-import type { MenuItem } from './utils/spreadsheet/ui-ribbon.schemas.js';
-import { isValid, listItems } from './utils/spreadsheet/validation.js';
-import { displayValue } from './utils/spreadsheet/values.js';
-import type { Scalar } from './utils/spreadsheet/values.schemas.js';
-import { readXlsx } from './utils/spreadsheet/xlsx-read.js';
-import { writeXlsx } from './utils/spreadsheet/xlsx-write.js';
+import { cellName, colName, inRect, normalize, parseCell, parseRange, quoteSheet, rangeName } from './utils/spreadsheet/core/address.js';
+import type { Rect } from './utils/spreadsheet/core/address.schemas.js';
+import type { Axis } from './utils/spreadsheet/ui/ui-render.js';
+import { CfEvaluator } from './utils/spreadsheet/core/conditional.js';
+import { detectDelimiter, parseDelimited, toDelimited } from './utils/spreadsheet/core/csv.js';
+import { SpreadsheetDoc } from './utils/spreadsheet/core/document.js';
+import type { Sheet } from './utils/spreadsheet/core/engine.js';
+import { runMacro } from './utils/spreadsheet/macros/macro-host.js';
+import type { MacroView } from './utils/spreadsheet/macros/macro-host.schemas.js';
+import { MacroRecorder } from './utils/spreadsheet/macros/macro-recorder.js';
+import type { RecordArg } from './utils/spreadsheet/macros/macro-recorder.schemas.js';
+import { adjustDecimals, NUMBER_FORMATS } from './utils/spreadsheet/core/numfmt.js';
+import { parseClipboardHtml, toHtml, toTsv } from './utils/spreadsheet/ui/ui-clipboard.js';
+import { cfDialog, cfManageDialog, commentDialog, dedupeDialog, findDialog, formatDialog, functionDialog, goalSeekDialog, gotoDialog, MACRO_HELP, namesDialog, pasteSpecialDialog, promptDialog, sortDialog, textColumnsDialog, validationDialog } from './utils/spreadsheet/ui/ui-dialogs.js';
+import type { DialogHost, DialogSpec, Fields } from './utils/spreadsheet/ui/ui-dialogs.schemas.js';
+import { canPoint, cycleAbsolute, formulaRefs, rectText, refAtCaret, signatureAt, signatureParts, suggestionsAt } from './utils/spreadsheet/ui/ui-formula-assist.js';
+import type { Suggestion } from './utils/spreadsheet/ui/ui-formula-assist.schemas.js';
+import { buildAxes, computeWindow, esc, HEAD_HEIGHT, renderGrid, rowHeadWidth } from './utils/spreadsheet/ui/ui-render.js';
+import type { GridWindow } from './utils/spreadsheet/ui/ui-render.schemas.js';
+import { CELL_MENU, COL_MENU, menuHtml, ribbonHtml, ribbonItem, ROW_MENU, SWATCHES, TAB_MENU } from './utils/spreadsheet/ui/ui-ribbon.js';
+import type { MenuItem } from './utils/spreadsheet/ui/ui-ribbon.schemas.js';
+import { isValid, listItems } from './utils/spreadsheet/core/validation.js';
+import { displayValue } from './utils/spreadsheet/core/values.js';
+import type { Scalar } from './utils/spreadsheet/core/values.schemas.js';
+import { readXlsx } from './utils/spreadsheet/core/xlsx-read.js';
+import { writeXlsx } from './utils/spreadsheet/core/xlsx-write.js';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-context-menu', 'iswc-checkbox', 'iswc-color-picker', 'iswc-input', 'iswc-option', 'iswc-select', 'iswc-textarea', 'iswc-dialog', 'iswc-tab-group'].map((t) => pedirTag(t)));
 import type { Selection, Edit, Pointing, Drag, Clip, ValueEl } from './spreadsheet.schemas.js';
 import css from 'iswc:css';
-import type { SpreadsheetEventos } from './schemas/spreadsheet.schemas.js';
+import type { SpreadsheetEvents } from './schemas/spreadsheet.schemas.js';
 
 /**
  * <iswc-spreadsheet> — Hoja de cálculo completa en un web component: varias hojas, más de 380
@@ -94,7 +94,7 @@ const ARROWS: Record<string, readonly [number, number]> = { ArrowUp: [-1, 0], Ar
 
 class IswcSpreadsheet extends IswcElement {
   static override tag = 'iswc-spreadsheet';
-  declare static events: SpreadsheetEventos;
+  declare static events: SpreadsheetEvents;
   static override css = css;
   static override deps = ['iswc-button', 'iswc-icon', 'iswc-chart'];
   static override observed = OBSERVED;
@@ -2123,7 +2123,7 @@ class IswcSpreadsheet extends IswcElement {
     d.classList.toggle('wide', !!spec.wide);
     this.#dialogOk = spec.onOk ?? null;
     const ok = spec.hideOk ? '' : `<iswc-button data-dlg="ok" color="brand">${esc(spec.okLabel ?? 'Aceptar')}</iswc-button>`;
-    d.innerHTML = `<div class="dlg-body">${spec.body}</div><div slot="footer" class="dlg-foot"><iswc-button data-dlg="cancel" variant="text" color="neutral">${spec.hideOk ? 'Cerrar' : 'Cancelar'}</iswc-button>${ok}</div>`;
+    d.innerHTML = `<div class="dlg-body">${spec.body}</div><div slot="footer" class="dlg-foot"><iswc-button data-dlg="cancel" variant="text" color="neutral">${spec.hideOk ? 'Cerrar' : 'Cancel'}</iswc-button>${ok}</div>`;
     const body = d.querySelector<HTMLElement>('.dlg-body')!;
     for (const el of body.querySelectorAll<ValueEl>('iswc-color-picker[data-initial]')) {
       if (el.dataset.initial) el.value = el.dataset.initial;

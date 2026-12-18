@@ -3,10 +3,10 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { ocultarSlotsVacios } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import css from 'iswc:css';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import { dialogoAvance, dialogoCancelacion, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
-import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, ModoPaso, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
+import { advanceDialog, cancelDialog, detailDialog, rejectDialog, clock } from './utils/kanban-flujo.js';
+import type { Cancelacion, CancelledInput, BoardEvent, DetailCard, StepMode, StepNote, Rechazo, AdvanceResult, Span } from './utils/kanban-flujo.js';
 void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
-import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './schemas/kanban.schemas.js';
+import type { KanbanColumnEvents, KanbanCardEvents, KanbanEvents } from './schemas/kanban.schemas.js';
 import { ItemsComandaSchema } from './schemas/kanban.schemas.js';
 import type { ItemComanda } from './schemas/kanban.schemas.js';
 
@@ -150,7 +150,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
   const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label', 'step-dialog'];
   const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected', 'cancelled', 'items', 'ready'];
   /** Tarjeta con su estado de flujo (propiedades de IswcKanbanCard). */
-  type CardFlujo = HTMLElement & { track: Tramo[]; notes: NotaPaso[]; rejection: Rechazo | null; cancellation: Cancelacion | null; cancelados: EntradaCancelada[]; members: CardFlujo[]; estimates: Record<string, number>; ready: boolean; items: ItemComanda[]; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null, bloqueo?: string | null): void; setBloqueo(motivo: string | null): void; addCancelado(e: EntradaCancelada): void };
+  type CardFlujo = HTMLElement & { track: Span[]; notes: StepNote[]; rejection: Rechazo | null; cancellation: Cancelacion | null; cancelados: CancelledInput[]; members: CardFlujo[]; estimates: Record<string, number>; ready: boolean; items: ItemComanda[]; setTimer(u: number | null, b?: number, estado?: string): void; setControls(sig: string | null, rechazable: boolean, cancelacion?: { permitido: boolean; motivo?: string } | null, bloqueo?: string | null): void; setBloqueo(motivo: string | null): void; addCancelado(e: CancelledInput): void };
   /** Regla de cancelación de la app: si no se puede, el motivo sale en el tooltip del botón. */
   type ReglaCancelacion = { permitido: boolean; motivo?: string };
   /** Argumento del gancho beforeMove del consumidor. */
@@ -189,7 +189,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
 
   class IswcKanban extends IswcElement {
     static override tag = 'iswc-kanban';
-    declare static events: KanbanEventos;
+    declare static events: KanbanEvents;
     // Con shadow y su hoja: sin ella las reglas .board / ::slotted no aplicaban y las columnas caían apiladas.
     static override css = css;
     static override observed = BOARD_OBSERVED;
@@ -274,7 +274,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       this.#mo = new MutationObserver(() => this.#sync());
       this.#mo.observe(this, { childList: true });
       document.addEventListener('pointerdown', this.#fuera, true);
-      this.#reloj = setInterval(() => this.#tic(), 1000) as unknown as number;
+      this.#clock = setInterval(() => this.#tic(), 1000) as unknown as number;
       queueMicrotask(() => this.#tic());
     }
     override disconnectedCallback(): void {
@@ -282,7 +282,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       this.#mo?.disconnect();
       this.#mo = null;
       document.removeEventListener('pointerdown', this.#fuera, true);
-      clearInterval(this.#reloj);
+      clearInterval(this.#clock);
     }
     override attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
       super.attributeChangedCallback(name, oldVal, newVal);
@@ -400,15 +400,15 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     }
 
     // ── Flujo: etapas, avance, tiempos, rechazos, grupos ─────────────────────────────────────────
-    #reloj = 0;
-    #bitacora: EventoTablero[] = [];
+    #clock = 0;
+    #bitacora: BoardEvent[] = [];
     #recordado = new Map<string, number>();
     /** Tarjetas con recordatorio: titilan ellas (nunca la columna ni el tablero). */
     #recordatorio = new Set<HTMLElement>();
     /** Gancho del consumidor antes de cada cambio de etapa: devuelve false para cancelar o { note, files }. */
-    beforeMove: ((a: AvanceKanban) => ResultadoAvance | Promise<ResultadoAvance>) | null = null;
+    beforeMove: ((a: AvanceKanban) => AdvanceResult | Promise<AdvanceResult>) | null = null;
     /** Bitácora de eventos (avances, alertas, rechazos, recordatorios). */
-    get log(): EventoTablero[] { return [...this.#bitacora]; }
+    get log(): BoardEvent[] { return [...this.#bitacora]; }
     #anotar(type: string, text: string, card?: HTMLElement) {
       this.#bitacora.push({ at: Date.now(), type, text, card: card?.getAttribute('heading') || undefined });
       if (this.#bitacora.length > 500) this.#bitacora.shift();
@@ -487,7 +487,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       return [`Faltan ${faltan.length} por pasar a «${this.stageName(previa)}»`];
     }
     /** El criterio del diálogo de un paso, declarado por la columna que lo recibe. */
-    #modoPaso(etapa: string): ModoPaso {
+    #modoPaso(etapa: string): StepMode {
       return this.columnOf(etapa)?.getAttribute('step-dialog') === 'evidence' ? 'evidence' : 'confirm';
     }
     /** El grupo de la tarjeta está completo (todas en su etapa y todas listas). */
@@ -500,9 +500,9 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       return this.groupMembers(card).filter((m) => m !== card && (this.stageOf(m.parentElement) !== etapa || !(m as CardFlujo).ready));
     }
     /** El diálogo por defecto del avance (nota y adjuntos), para usarlo desde un beforeMove propio. */
-    promptMove(a: AvanceKanban): Promise<ResultadoAvance> {
+    promptMove(a: AvanceKanban): Promise<AdvanceResult> {
       const nombres = a.cards.map((c) => c.getAttribute('heading')).join(', ');
-      return dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(a.to), nombres + ' · de ' + this.stageName(a.from) + ' a ' + this.stageName(a.to), this.#modoPaso(a.to));
+      return advanceDialog(this.shadowRoot!, 'Pasar a ' + this.stageName(a.to), nombres + ' · de ' + this.stageName(a.from) + ' a ' + this.stageName(a.to), this.#modoPaso(a.to));
     }
     /** Avanza una tarjeta (o el lote seleccionado de su columna) a la etapa siguiente. */
     async next(card: HTMLElement): Promise<boolean> {
@@ -561,11 +561,11 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
           return c.members.map((m) => { const mm = m as CardFlujo; mm.track = [...mm.track, ...c.track.map((t) => ({ ...t }))]; mm.notes = [...mm.notes, ...c.notes]; return mm; });
         });
       }
-      let res: ResultadoAvance = {};
+      let res: AdvanceResult = {};
       if (this.beforeMove) res = await this.beforeMove({ cards: lote, from: desde, to: etapa, via });
       else if (this.hasAttribute('move-dialog')) {
         const nombres = lote.map((c) => c.getAttribute('heading')).join(', ');
-        res = await dialogoAvance(this.shadowRoot!, 'Pasar a ' + this.stageName(etapa), nombres + ' · de ' + this.stageName(desde) + ' a ' + this.stageName(etapa), this.#modoPaso(etapa));
+        res = await advanceDialog(this.shadowRoot!, 'Pasar a ' + this.stageName(etapa), nombres + ' · de ' + this.stageName(desde) + ' a ' + this.stageName(etapa), this.#modoPaso(etapa));
       }
       if (res === false) {
         // Cancelado: las tarjetas abiertas vuelven a ser solo miembros (su tiempo queda en la unidad).
@@ -576,7 +576,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       for (const u of abiertas) { u.remove(); u.members = []; }
       const ahora = Date.now();
       const antes = lote.map(posDe);
-      const nota: NotaPaso = { at: ahora, from: desde, to: etapa, text: res?.note || '', files: res?.files || [] };
+      const nota: StepNote = { at: ahora, from: desde, to: etapa, text: res?.note || '', files: res?.files || [] };
       for (const c of lote) {
         const t = c.track.at(-1);
         if (t && !t.leave) t.leave = ahora;
@@ -607,7 +607,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       return r;
     }
     /** Junta las tarjetas de cada grupo en una unidad (una sola tarjeta que lleva a las demás). */
-    #agrupar(lote: CardFlujo[], destino: HTMLElement, etapa: string, nota: NotaPaso): HTMLElement[] {
+    #agrupar(lote: CardFlujo[], destino: HTMLElement, etapa: string, nota: StepNote): HTMLElement[] {
       const unidades: HTMLElement[] = [];
       const grupos = new Map<string, CardFlujo[]>();
       for (const c of lote) { const g = c.getAttribute('group') || ''; grupos.set(g, [...(grupos.get(g) ?? []), c]); }
@@ -652,7 +652,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     }
     /** Abre el diálogo de rechazo y rechaza si se confirma. */
     async openReject(card: HTMLElement): Promise<boolean> {
-      const r = await dialogoRechazo(this.shadowRoot!, card.getAttribute('heading') || '');
+      const r = await rejectDialog(this.shadowRoot!, card.getAttribute('heading') || '');
       if (!r) return false;
       this.reject(card, r);
       return true;
@@ -689,7 +689,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       el.removeAttribute('selected');
       el.classList.remove('iswc-fx-pulse', 'iswc-fx-radar', 'iswc-fx-danger', 'iswc-fx-warning');
       const duena = this.cancelOwner(el);
-      const entrada: EntradaCancelada = { texto: el.getAttribute('heading') || '', by: cancelacion.by, reason: cancelacion.reason, at: cancelacion.at };
+      const entrada: CancelledInput = { texto: el.getAttribute('heading') || '', by: cancelacion.by, reason: cancelacion.reason, at: cancelacion.at };
       if (duena && duena !== el) {
         const unidad = (duena as CardFlujo).members?.includes(el) ? (duena as CardFlujo) : null;
         if (unidad) {
@@ -712,7 +712,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     }
     /** Abre el diálogo de confirmación y cancela si se acepta. */
     async openCancel(card: HTMLElement): Promise<boolean> {
-      const r = await dialogoCancelacion(this.shadowRoot!, card.getAttribute('heading') || '');
+      const r = await cancelDialog(this.shadowRoot!, card.getAttribute('heading') || '');
       if (!r) return false;
       return this.cancel(card, r);
     }
@@ -729,7 +729,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       u.setAttribute('meta', u.members.length + ' en una sola unidad');
     }
     /** Métricas por tarjeta: tramos por etapa, tiempo usado y estimado total (suma de etapas del flujo). */
-    metrics(): FichaDetalle[] {
+    metrics(): DetailCard[] {
       const ahora = Date.now();
       return this.#todas.map((c) => {
         const usado = (c.track ?? []).reduce((s, t) => s + ((t.leave ?? ahora) - t.enter) / 1000, 0);
@@ -741,7 +741,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     }
     /** Diálogo de detalle (pestañas Notas · Rechazos · Métricas) abierto en «tab». */
     openDetail(tab: 'notas' | 'rechazos' | 'metricas' = 'notas') {
-      return dialogoDetalle(this.shadowRoot!, this.metrics(), this.#bitacora, tab, (s) => this.stageName(s));
+      return detailDialog(this.shadowRoot!, this.metrics(), this.#bitacora, tab, (s) => this.stageName(s));
     }
     /** Cada segundo: tramos, cronómetros, alertas, recordatorios y franja de rechazados. */
     #tic() {
@@ -779,13 +779,13 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
         c.classList.toggle('iswc-fx-pulse', estado !== 'ok' || enRecordatorio);
         c.classList.toggle('iswc-fx-warning', estado === 'warn' || enRecordatorio);
         c.classList.toggle('iswc-fx-danger', estado === 'over');
-        const marca = t as Tramo & { avisado?: string; repetido?: number };
+        const marca = t as Span & { avisado?: string; repetido?: number };
         // overdue-repeat (s): mientras siga vencida, el aviso de retraso se repite cada tanto.
         const repetir = Number(columna?.getAttribute('overdue-repeat')) * 1000;
         if (estado === 'over' && repetir && marca.avisado === 'over' && ahora - (marca.repetido ?? ahora) >= repetir) {
           marca.repetido = ahora;
           const tarde = Math.round(usado - t.budget);
-          this.#anotar('retraso', (c.getAttribute('heading') || '') + ' sigue con retraso en ' + this.stageName(etapa) + ' (' + reloj(tarde) + ' tarde)', c);
+          this.#anotar('retraso', (c.getAttribute('heading') || '') + ' sigue con retraso en ' + this.stageName(etapa) + ' (' + clock(tarde) + ' tarde)', c);
           emit(this, 'iswc-kanban-overdue', { card: c, stage: etapa, used: usado, budget: t.budget, repeat: true, late: tarde });
         }
         if (estado !== 'ok' && marca.avisado !== estado) {
@@ -844,7 +844,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
 
   class IswcKanbanColumn extends IswcElement {
     static override tag = 'iswc-kanban-column';
-    declare static events: KanbanColumnEventos;
+    declare static events: KanbanColumnEvents;
     static override css = css;
     static override observed = COLUMN_OBSERVED;
     #root!: HTMLElement | null;
@@ -955,7 +955,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
 
   class IswcKanbanCard extends IswcElement {
     static override tag = 'iswc-kanban-card';
-    declare static events: KanbanCardEventos;
+    declare static events: KanbanCardEvents;
     static override css = css;
     static override observed = CARD_OBSERVED;
     #root!: HTMLElement;
@@ -971,15 +971,15 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     /** Firma de los ítems pintados (para no rehacer la lista y perder el foco). */
     #firma = '';
     /** Tramos de tiempo por etapa (los llena el tablero). */
-    track: Tramo[] = [];
+    track: Span[] = [];
     /** Notas de cada paso (las llena el tablero). */
-    notes: NotaPaso[] = [];
+    notes: StepNote[] = [];
     /** Rechazo, si lo hubo. */
     rejection: Rechazo | null = null;
     /** Cancelación, si la hubo (sale del flujo). */
     cancellation: Cancelacion | null = null;
     /** Datos muertos que esta tarjeta hospeda (los cancelados, en gris y tachados). */
-    cancelados: EntradaCancelada[] = [];
+    cancelados: CancelledInput[] = [];
     /** Tarjetas que esta unidad agrupa. */
     members: HTMLElement[] = [];
     /** Estimado propio por etapa en segundos: { preparacion: 90 } (atributo estimates en JSON). */
@@ -1093,8 +1093,8 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       if (usado == null) return;
       const resta = budget - usado;
       caja.dataset.estado = estado;
-      caja.querySelector('.t-usado')!.textContent = reloj(usado) + ' / ' + reloj(budget);
-      caja.querySelector('.t-resta')!.textContent = resta >= 0 ? 'quedan ' + reloj(resta) : 'tarde ' + reloj(-resta);
+      caja.querySelector('.t-usado')!.textContent = clock(usado) + ' / ' + clock(budget);
+      caja.querySelector('.t-resta')!.textContent = resta >= 0 ? 'quedan ' + clock(resta) : 'tarde ' + clock(-resta);
       const barra = caja.querySelector<HTMLElement>('.t-barra')!;
       barra.setAttribute('value', String(Math.max(0, Math.round((resta / budget) * 100))));
       barra.setAttribute('color', estado === 'over' ? 'danger' : estado === 'warn' ? 'warning' : 'success');
@@ -1136,7 +1136,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       sh.querySelector<HTMLElement>('.acciones')!.hidden = off && sh.querySelector<HTMLElement>('.rechazar')!.hidden && btn.hidden && !propias;
     }
     /** Añade un dato muerto al pie de la tarjeta (gris y tachado) y lo pinta. */
-    addCancelado(entrada: EntradaCancelada): void {
+    addCancelado(entrada: CancelledInput): void {
       this.cancelados = [...this.cancelados, entrada];
       this.#pintarCancelados();
     }

@@ -7,14 +7,14 @@ import { z } from 'zod';
 /** Medidas del conector: largo del palo, radio del socket `(` y radio de la bola O (px). */
 const MedidasSocketSchema = z.object({ palo: z.number(), socket: z.number(), bola: z.number() });
 
-const PuntoSchema = z.object({ x: z.number(), y: z.number() });
+const PointSchema = z.object({ x: z.number(), y: z.number() });
 
 /** Opciones de `pintarSocket`. */
 const OpcionesSocketSchema = z.object({
   /** Borde del expositor donde nace el palo. */
-  tip: PuntoSchema,
+  tip: PointSchema,
   /** Unitario de la bola hacia el expositor. */
-  dir: PuntoSchema,
+  dir: PointSchema,
   medidas: MedidasSocketSchema,
   /** Color del trazo y ancho de línea. */
   color: z.string(),
@@ -26,4 +26,4 @@ const OpcionesSocketSchema = z.object({
   /** Prefijo de clases CSS (`flow-edge` → `flow-edge__lollipop`, `flow-edge__socket`). */
   clase: z.string(),
 });
-export type OpcionesSocket = z.infer<typeof OpcionesSocketSchema>;
+export type SocketOptions = z.infer<typeof OpcionesSocketSchema>;

@@ -1,25 +1,25 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
-import { resolveBlockSpec, computeBlockLayout, blockShapePath } from '../../../diagrams/utils/block-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { resolveBlockSpec, computeBlockLayout, blockShapePath } from '../../../diagrams/utils/specs/block-spec.js';
 import type { BlockLayout, BlockSpec } from '../../../consts/schemas/block-spec.schemas.js';
 // Tipos internos del spec (no exportados) que el renderer necesita; los
 // redefinimos localmente para no tocar la firma del spec.
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/diagram-edges.js';
+import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/core/diagram-edges.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { BlockSpecBlock, BlockLayoutBlock, BlockLayoutEdge, TurtleState, BlockNodeEntry, EdgeNodeEntry } from "../../../consts/schemas/block-diagram.schemas.js";
 import css from 'iswc:css';
-import type { BlockDiagramEventos } from '../../../consts/schemas/block-diagram.schemas.js';
+import type { BlockDiagramEvents } from '../../../consts/schemas/block-diagram.schemas.js';
 
 /**
  * <iswd-block-diagram> — diagrama de bloques en SVG, sin Mermaid.
@@ -48,7 +48,7 @@ import type { BlockDiagramEventos } from '../../../consts/schemas/block-diagram.
 
 class IswdBlockDiagram extends DiagramElementBase {
   static override tag = 'iswd-block-diagram';
-  declare static events: BlockDiagramEventos;
+  declare static events: BlockDiagramEvents;
   static override css = css;
   static override tooltipPropio = true;
   #theme: DiagramTheme | null = null;

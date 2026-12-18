@@ -23,4 +23,4 @@ const LinkEntrySchema = z.object({
 export type LinkEntry = z.infer<typeof LinkEntrySchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type SwimlaneDiagramEventos = { 'iswc-render': DiagramRenderDetail; 'iswc-toggle-lane': { id: string | undefined }; 'iswc-open-viewer': DiagramViewerDetail };
+export type SwimlaneDiagramEvents = { 'iswc-render': DiagramRenderDetail; 'iswc-toggle-lane': { id: string | undefined }; 'iswc-open-viewer': DiagramViewerDetail };

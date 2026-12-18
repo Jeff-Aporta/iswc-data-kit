@@ -30,7 +30,7 @@ export const RUTAS_EDGE = [
 ];
 
 /** Ruta de `msedge.exe` del sistema (Playwright usaria Chrome si no se le da una); null si no hay Edge. */
-export function rutaEdge(): string | null {
+export function edgeRoute(): string | null {
   return RUTAS_EDGE.find((r) => existsSync(r)) ?? null;
 }
 
@@ -42,11 +42,11 @@ export function rutaEdge(): string | null {
  * Playwright (que lo busca también en su caché y en las rutas del sistema): así una maquina con Edge en una ruta
  * no listada sigue haciendo la caja negra de verdad.
  */
-export async function hayNavegadorDePruebas(): Promise<boolean> {
-  if (rutaEdge()) return true;
+export async function hasTestBrowser(): Promise<boolean> {
+  if (edgeRoute()) return true;
   try {
     const browser = await lanzarChromium();
-    await cerrarChromium(browser);
+    await closeChromium(browser);
     return true;
   } catch {
     return false;
@@ -89,7 +89,7 @@ export async function servir(carpeta: string): Promise<{ base: string; apagar: (
  * pineado. `errores` recoge los `pageerror` y los errores de consola; `listo` dice si la pagina marco
  * `data-app-ready` (la app arranco): no lanza si no llega, para que la prueba se salte con motivo.
  */
-export async function abrirVista(page: Page, url: string): Promise<{ errores: string[]; listo: boolean }> {
+export async function openView(page: Page, url: string): Promise<{ errores: string[]; listo: boolean }> {
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text().slice(0, 200)); });
@@ -109,9 +109,9 @@ export async function abrirVista(page: Page, url: string): Promise<{ errores: st
  * Medido 6-nov-2026: 0,7-8 s sin carga, 23-80 s con el equipo cargado (un cierre lento no acaba en unos segundos
  * más): plazo corto, como `cerrarNavegador` de render-diagram.
  */
-export async function cerrarChromium(browser: Browser, ms = 2000): Promise<void> {
-  let reloj: number | undefined;
-  const plazo = new Promise<void>((r) => { reloj = setTimeout(r, ms) as unknown as number; });
+export async function closeChromium(browser: Browser, ms = 2000): Promise<void> {
+  let clock: number | undefined;
+  const plazo = new Promise<void>((r) => { clock = setTimeout(r, ms) as unknown as number; });
   await Promise.race([browser.close().catch(() => {}), plazo]);
-  clearTimeout(reloj);
+  clearTimeout(clock);
 }

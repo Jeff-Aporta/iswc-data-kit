@@ -6,9 +6,9 @@ import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { Viewport, DragState, TileCfg } from "./schemas/maps.schemas.js";
 import css from 'iswc:css';
 import { MapaLeaflet } from './utils/mapa-leaflet.js';
-import type { AccionMarcador, OpcionesMarcador, Paso, Punto, Recorrido, Ruta } from './utils/mapa-leaflet.js';
-import { ENLACE_MAPS_POR_DEFECTO, tieneInfo } from './utils/mapa-leaflet.js';
-import type { MapsEventos } from './schemas/maps.schemas.js';
+import type { MarkerAction, MarkerOptions, RouteStep, Point, Recorrido, Route } from './utils/mapa-leaflet.js';
+import { DEFAULT_MAPS_URL, tieneInfo } from './utils/mapa-leaflet.js';
+import type { MapsEvents } from './schemas/maps.schemas.js';
 
 /** Viewport geográfico (lon/lat) usado por <iswc-maps>. */
 
@@ -75,7 +75,7 @@ function hace(ms: number): string {
 
   class IswcMaps extends withStyleAttrs(IswcElement) {
     static override tag = 'iswc-maps';
-    declare static events: MapsEventos;
+    declare static events: MapsEvents;
     static override css = css;
     /** La ficha del marcador se monta con piezas del kit (tooltip, botón, menú). */
     static override deps = ['iswc-tooltip', 'iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item'];
@@ -149,17 +149,17 @@ function hace(ms: number): string {
       }
       return this.#leaflet;
     }
-    addMarker(id: string, p: Punto, o?: OpcionesMarcador) { return this.#mapa().marcador(id, p, o); }
+    addMarker(id: string, p: Point, o?: MarkerOptions) { return this.#mapa().marcador(id, p, o); }
     /** Actualiza la ficha de un marcador (rol, «actualizado hace», acciones) sin quitarlo del mapa. */
-    updateMarker(id: string, o: OpcionesMarcador) {
+    updateMarker(id: string, o: MarkerOptions) {
       const previo = this.#mapa().opciones(id) ?? {};
       return this.#mapa().marcador(id, this.#mapa().posicion(id) ?? [0, 0], { ...previo, ...o });
     }
     /** Actualiza un dato de la ficha (p. ej. `updatedAt`) sin recrear el marcador ni moverlo. */
-    actualizar(id: string, o: Partial<OpcionesMarcador>) { this.#mapa().actualizar(id, o); }
-    route(desde: Punto, hasta: Punto, color?: string): Promise<Ruta> { return this.#mapa().ruta(desde, hasta, color); }
-    travel(id: string, ruta: Ruta, ms: number, alPaso?: (p: Paso, i: number) => void, alAvance?: (f: number) => void): Recorrido { return this.#mapa().animar(id, ruta, ms, alPaso, alAvance); }
-    center(p: Punto, zoom?: number) { return this.#mapa().centrar(p, zoom); }
+    actualizar(id: string, o: Partial<MarkerOptions>) { this.#mapa().actualizar(id, o); }
+    route(desde: Point, hasta: Point, color?: string): Promise<Route> { return this.#mapa().ruta(desde, hasta, color); }
+    travel(id: string, ruta: Route, ms: number, alPaso?: (p: RouteStep, i: number) => void, alAvance?: (f: number) => void): Recorrido { return this.#mapa().animar(id, ruta, ms, alPaso, alAvance); }
+    center(p: Point, zoom?: number) { return this.#mapa().centrar(p, zoom); }
     /** Encuadra todos los marcadores y la ruta (motor leaflet). */
     fit(margin?: number) { return this.#mapa().encuadrar(margin); }
 
@@ -179,14 +179,14 @@ function hace(ms: number): string {
     }
 
     /** Texto de la ficha: rol · etiqueta y «actualizado hace X». */
-    #textoInfo(o: OpcionesMarcador): string {
+    #textoInfo(o: MarkerOptions): string {
       const titulo = [o.role, o.label].filter(Boolean).join(' · ');
       const cuando = o.updatedAt ? `actualizado hace ${hace(o.updatedAt)}` : (o.tooltip ?? '');
       return [titulo, cuando].filter(Boolean).join(' — ');
     }
 
     /** Construye el contenido del tooltip: rol, última actualización y el botón de info con su menú. */
-    #construirFicha(id: string, o: OpcionesMarcador): HTMLElement {
+    #construirFicha(id: string, o: MarkerOptions): HTMLElement {
       const caja = document.createElement('div');
       caja.className = 'mk-info';
       const titulo = document.createElement('div');
@@ -203,24 +203,24 @@ function hace(ms: number): string {
         const menu = document.createElement('iswc-dropdown');
         menu.className = 'mk-menu';
         menu.setAttribute('placement', 'bottom-end');
-        const boton = document.createElement('iswc-button');
-        boton.className = 'mk-boton';
-        boton.setAttribute('slot', 'trigger');
-        boton.setAttribute('variant', 'text');
-        boton.setAttribute('color', 'neutral');
-        boton.setAttribute('size', 'small');
-        boton.setAttribute('aria-label', 'Acciones del marcador');
-        boton.setAttribute('title', 'Acciones del marcador');
+        const buttonControl = document.createElement('iswc-button');
+        buttonControl.className = 'mk-boton';
+        buttonControl.setAttribute('slot', 'trigger');
+        buttonControl.setAttribute('variant', 'text');
+        buttonControl.setAttribute('color', 'neutral');
+        buttonControl.setAttribute('size', 'small');
+        buttonControl.setAttribute('aria-label', 'Acciones del marcador');
+        buttonControl.setAttribute('title', 'Acciones del marcador');
         const icono = document.createElement('iswc-icon');
         icono.setAttribute('slot', 'start');
         icono.setAttribute('icon', 'mdi:information-outline');
-        boton.appendChild(icono);
-        menu.appendChild(boton);
+        buttonControl.appendChild(icono);
+        menu.appendChild(buttonControl);
         o.actions.forEach((accion, i) => {
           const item = document.createElement('iswc-dropdown-item');
           item.setAttribute('value', String(i));
           item.textContent = accion.label;
-          item.dataset.href = this.#enlace(id, accion, o);
+          item.dataset.href = this.#renderLink(id, accion, o);
           if (accion.icon) {
             const ic = document.createElement('iswc-icon');
             ic.setAttribute('slot', 'icon');
@@ -241,16 +241,16 @@ function hace(ms: number): string {
     }
 
     /** Enlace externo de una acción (plantilla con {lat} y {lng}). */
-    #enlace(id: string, accion: AccionMarcador, o: OpcionesMarcador): string {
+    #renderLink(id: string, accion: MarkerAction, o: MarkerOptions): string {
       const punto = accion.point ?? this.#mapa().posicion(id) ?? [0, 0];
-      const plantilla = accion.href ?? o.link ?? ENLACE_MAPS_POR_DEFECTO;
+      const plantilla = accion.href ?? o.link ?? DEFAULT_MAPS_URL;
       return plantilla.replaceAll('{lat}', String(punto[0])).replaceAll('{lng}', String(punto[1]));
     }
 
     /** Ejecuta la acción: la de código, o el enlace externo en pestaña nueva (rel=noopener). */
-    #ejecutarAccion(id: string, accion: AccionMarcador, o: OpcionesMarcador): void {
+    #ejecutarAccion(id: string, accion: MarkerAction, o: MarkerOptions): void {
       const punto = accion.point ?? this.#mapa().posicion(id) ?? [0, 0];
-      const url = this.#enlace(id, accion, o);
+      const url = this.#renderLink(id, accion, o);
       if (accion.onSelect) {
         accion.onSelect(punto);
       } else if (url) {

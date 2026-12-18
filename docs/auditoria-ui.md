@@ -1,7 +1,7 @@
 # Auditoría UI/UX — ISWC Diagrams (Fase F2b)
 
 **Fecha:** 2025-11-29
-**Alcance:** 19 vistas `iswd-*` + `demo/` (galería) + `view/estudio` (visor/editor) + `iswd-er-editor`
+**Alcance:** 19 vistas `iswd-*` + `demo/` (galería) + `view/studio` (visor/editor) + `iswd-er-editor`
 **Base:** `iswc-base@2a651e4` (SHA fijado en `src/js/iswc.ts`)
 
 ---
@@ -50,8 +50,8 @@
 | 18 | `iswd-journey-map` | vista | ✅ | ✅ | Completa |
 | 19 | `iswd-er-editor` | editor | ✅ | ✅ | Completa |
 | 20 | `demo/` (galería) | app | N/A | `manifest.json` | ✅ |
-| 21 | `view/estudio/view.html` | app | `iswd-diagram-view-app.md` | — | ✅ |
-| 22 | `view/estudio/edit.html` | app | `iswd-diagram-edit-app.md` | — | ✅ |
+| 21 | `view/studio/view.html` | app | `iswd-diagram-view-app.md` | — | ✅ |
+| 22 | `view/studio/edit.html` | app | `iswd-diagram-edit-app.md` | — | ✅ |
 
 **Total:** 22 entradas (19 componentes + 3 apps). Todas tienen ficha `.md` con front matter + secciones contrato.
 
@@ -66,7 +66,7 @@
 | Todas las vistas `iswd-*` | ✅ | Heredan de `diagram-element-base.ts` → `diagram-kit.scss` (vendorizado) |
 | `iswd-er-editor` | ✅ | `studio.scss` + `er-editor.scss` solo tokens |
 | `demo/` | ✅ | Inline styles en `index.html` usan `var(--iswc-*)` |
-| `view/estudio` | ✅ | `studio.scss` solo tokens; `boot.ts` aplica tema |
+| `view/studio` | ✅ | `studio.scss` solo tokens; `boot.ts` aplica tema |
 
 **Radios:** `--iswc-radius-sm`, `--iswc-radius`, `calc(var(--iswc-radius) * 1.5)` vía `_tokens.scss:radio()`.
 
@@ -97,14 +97,14 @@
 | App | Implementación |
 |-----|----------------|
 | `demo/index.html` | `html, body { height: 100%; overflow: hidden; }` + `.app { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }` |
-| `view/estudio/studio.scss` | `html, body { height: 100%; margin: 0; overflow: hidden; }` + `body { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }` |
+| `view/studio/studio.scss` | `html, body { height: 100%; margin: 0; overflow: hidden; }` + `body { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }` |
 
 ### Panel redimensionable (`iswc-split-panel`)
 
 | App | Uso |
 |-----|-----|
 | Galería (`demo/`) | `<iswc-split-panel id="split" class="cuerpo" orientation="horizontal" position="18" storage-key="iswd-galeria-split">` |
-| Editor (`view/estudio`) | `diagram-studio.ts` instancia `iswc-split-panel` para lienzo + panel lateral |
+| Editor (`view/studio`) | `diagram-studio.ts` instancia `iswc-split-panel` para lienzo + panel lateral |
 
 ### Drawer sm/xs (`iswc-drawer`)
 
@@ -171,7 +171,7 @@
 | Foco/Teclado | ✅ | `iswc-button` en nav con `aria-current`; `Tab` navega; `Enter` selecciona |
 | Responsive | ✅ | `<48em`: nav → drawer, botón menú visible, `gap` reducido |
 
-### 4.4 App Estudio (`view/estudio/view.html` + `edit.html`)
+### 4.4 App Estudio (`view/studio/view.html` + `edit.html`)
 
 | Criterio | Estado | Detalle |
 |----------|--------|---------|
@@ -301,9 +301,9 @@ preview: ./iswd-<nombre>.json
 |---|--------------|----------|--------|--------|
 | 1 | **Todas las vistas (18)** | Sin estado vacío explícito | Añadir mensaje «Sin datos» / «Payload vacío» en `diagram-element-base.ts` cuando `!payload` | 🔄 **Pendiente** (común) |
 | 2 | `iswd-er-editor` | Falta documentación de `CSS parts` y `CSS custom properties` en `.md` | Añadir secciones vacías o «No expone» | 🔄 **Pendiente** |
-| 3 | `view/estudio/view.html` | Visor sin diagrama muestra canvas vacío sin feedback | Mostrar callout «Selecciona un diagrama» o cargar demo por defecto | 🔄 **Pendiente** |
+| 3 | `view/studio/view.html` | Visor sin diagrama muestra canvas vacío sin feedback | Mostrar callout «Selecciona un diagrama» o cargar demo por defecto | 🔄 **Pendiente** |
 | 4 | `demo/index.html` | Inline styles en `<style>` (110 líneas) | Mover a `demo.scss` + build; mantener solo variables críticas | 🔄 **Pendiente** |
-| 5 | `view/estudio/studio.scss` | `.studio-pane--side iswc-tab-group::part(body) { overflow: hidden }` | Verificar que no corta contenido en panel de ayuda | ✅ **OK** (revisado) |
+| 5 | `view/studio/studio.scss` | `.studio-pane--side iswc-tab-group::part(body) { overflow: hidden }` | Verificar que no corta contenido en panel de ayuda | ✅ **OK** (revisado) |
 | 6 | `iswd-diagram-lightbox` | Toolbar botones `aria-label` en inglés | Verificar i18n (app es ES) | 🔄 **Pendiente** |
 | 7 | **Todas las vistas** | Atributo `color="viewer"` fuerza fondo `--iswc-bg` del lightbox | Verificar contraste en modo `viewer` (lightbox oscuro sobre fondo claro) | 🔄 **Pendiente** |
 | 8 | `demo/manifest.json` | 19 entradas hardcoded; nueva vista = edición manual | Autogenerar desde `VIEW_TAGS` en build | 🔄 **Pendiente** |
@@ -372,11 +372,11 @@ preview: ./iswd-<nombre>.json
 
 | Prioridad | Acción | Esfuerzo | Archivos |
 |-----------|--------|----------|----------|
-| **P1** | Estado vacío global en `diagram-element-base.ts` | Medio | `src/js/diagrams/utils/diagram-element-base.ts`, 18 `.ts` vistas |
+| **P1** | Estado vacío global en `diagram-element-base.ts` | Medio | `src/js/diagrams/utils/core/diagram-element-base.ts`, 18 `.ts` vistas |
 | **P1** | Autogenerar `manifest.json` desde `VIEW_TAGS` | Bajo | `src/utils/build.ts`, `src/js/kit-tags.ts` |
 | **P2** | Verificar contraste `color: viewer` en lightbox | Medio | `iswd-diagram-lightbox.ts`, `diagram-kit.scss` |
 | **P2** | Mover inline styles `demo/index.html` → `demo.scss` | Bajo | `demo/index.html`, nuevo `demo/demo.scss` |
-| **P3** | Completar `.md` de `iswd-er-editor` (parts, CSS props) | Bajo | `src/js/components/iswd/editores/iswd-er-editor.md` |
+| **P3** | Completar `.md` de `iswd-er-editor` (parts, CSS props) | Bajo | `src/js/components/iswd/editors/iswd-er-editor.md` |
 | **P3** | i18n `aria-label` lightbox (ES) | Bajo | `iswd-diagram-lightbox.ts` |
 
 ### 📋 Próximos pasos recomendados
@@ -398,10 +398,10 @@ preview: ./iswd-<nombre>.json
 | `src/utils/build.ts` | 65-74 | `sellarManifiesto()` — hashes `?v=` |
 | `src/utils/build.ts` | 37-58 | `recursos()` — copia JSON + manifest a `dist/cdn/` |
 | `demo/components/iswd-galeria.ts` | 60-71 | Carga manifest + fichas con `?v=` |
-| `view/estudio/studio.scss` | 11-26, 85-117 | Layout app (grid, no scroll, pane, stage) |
+| `view/studio/studio.scss` | 11-26, 85-117 | Layout app (grid, no scroll, pane, stage) |
 | `demo/index.html` | 74-96 | Layout galería (grid, split-panel, drawer) |
-| `src/js/diagrams/utils/diagram-element-base.ts` | — | Base común 18 vistas (JSON slot, tema, lightbox) |
-| `src/js/components/iswd/editores/iswd-er-editor.ts` | — | Editor ER (toolbar, split, panel props, undo) |
+| `src/js/diagrams/utils/core/diagram-element-base.ts` | — | Base común 18 vistas (JSON slot, tema, lightbox) |
+| `src/js/components/iswd/editors/iswd-er-editor.ts` | — | Editor ER (toolbar, split, panel props, undo) |
 
 ---
 

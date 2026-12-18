@@ -4,8 +4,8 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Existencia, LineaToma, StockCountEventos, TipoLinea } from './schemas/stock-count.schemas.js';
-import { ConteosSchema, ExistenciasSchema } from './schemas/stock-count.schemas.js';
+import type { Existencia, CountLine, StockCountEvents, LineType } from './schemas/stock-count.schemas.js';
+import { CountsSchema, ExistenciasSchema } from './schemas/stock-count.schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -73,7 +73,7 @@ class IswcStockCount extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-input', 'iswc-button'];
-  declare static events: StockCountEventos;
+  declare static events: StockCountEvents;
 
   /** Las existencias de la bodega (JSON: `id`, `nombre`, `unidad`, `cantidad`). */
   @prop() accessor existencias = '';
@@ -115,7 +115,7 @@ class IswcStockCount extends IswcReactive {
   }
 
   /** Las lineas de la toma: cada insumo con su existencia, su conteo y su diferencia. */
-  get lineas(): LineaToma[] {
+  get lineas(): CountLine[] {
     return this.existenciasDatos.map((existencia) => {
       const contado = Object.prototype.hasOwnProperty.call(this.conteo, existencia.id);
       const conteo = contado ? redondea(this.conteo[existencia.id] ?? 0) : 0;
@@ -133,7 +133,7 @@ class IswcStockCount extends IswcReactive {
   }
 
   /** Las lineas contadas (las que van al ajuste). */
-  get lineasContadas(): LineaToma[] {
+  get lineasContadas(): CountLine[] {
     return this.lineas.filter((linea) => linea.tipo !== 'sin-contar');
   }
 
@@ -228,7 +228,7 @@ class IswcStockCount extends IswcReactive {
   }
 
   /** Una linea de la toma (un insumo con su existencia, su conteo y su diferencia). */
-  #linea(linea: LineaToma): ReturnType<typeof html> {
+  #linea(linea: CountLine): ReturnType<typeof html> {
     const contado = linea.tipo !== 'sin-contar';
     return html`<tr class="linea" part="linea" data-tipo=${linea.tipo}>
       <td class="celda-insumo" part="celda-insumo">${linea.nombre}</td>
@@ -253,7 +253,7 @@ class IswcStockCount extends IswcReactive {
   }
 
   /** El tipo de la linea: sin contar, contada, faltante o sobrante. */
-  #tipo(contado: boolean, diferencia: number): TipoLinea {
+  #tipo(contado: boolean, diferencia: number): LineType {
     if (!contado) return 'sin-contar';
     if (diferencia < 0) return 'faltante';
     if (diferencia > 0) return 'sobrante';
@@ -261,7 +261,7 @@ class IswcStockCount extends IswcReactive {
   }
 
   /** El texto visible del estado de la linea. */
-  #textoEstado(tipo: TipoLinea): string {
+  #textoEstado(tipo: LineType): string {
     if (tipo === 'faltante') return this.t('stockCountStateShort');
     if (tipo === 'sobrante') return this.t('stockCountStateOver');
     if (tipo === 'contado') return this.t('stockCountStateCounted');
@@ -354,7 +354,7 @@ class IswcStockCount extends IswcReactive {
     if (!texto) return [];
     try {
       const bruto: unknown = JSON.parse(texto);
-      const parseo = ConteosSchema.safeParse(bruto);
+      const parseo = CountsSchema.safeParse(bruto);
       return parseo.success ? parseo.data : [];
     } catch {
       return [];

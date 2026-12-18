@@ -5,12 +5,12 @@
 import { z } from "zod";
 
 /** Los formatos de la exportación: CSV o Excel (hoja XML que Excel abre). */
-export const ExportFormatoSchema = z.enum(["csv", "excel"]);
-export type ExportFormato = z.infer<typeof ExportFormatoSchema>;
+export const ExportFormatSchema = z.enum(["csv", "excel"]);
+export type ExportFormat = z.infer<typeof ExportFormatSchema>;
 
 /** El estado de la barra: quieta, preparando la descarga, lista, sin filas o con error. */
-export const ExportEstadoSchema = z.enum(["inactivo", "preparando", "listo", "vacio", "error"]);
-export type ExportEstado = z.infer<typeof ExportEstadoSchema>;
+export const ExportStateSchema = z.enum(["inactivo", "preparando", "listo", "vacio", "error"]);
+export type ExportState = z.infer<typeof ExportStateSchema>;
 
 export const ExportBarPropsSchema = z.object({
   /** El rótulo de la barra (el texto visible). */
@@ -29,7 +29,7 @@ export const ExportBarPropsSchema = z.object({
 export type ExportBarProps = z.infer<typeof ExportBarPropsSchema>;
 
 /** Lo que devuelve una exportación (y lo que lleva el evento de exportación). */
-export type ExportDetalle = { /** El formato del archivo (`csv` o `excel`). */ formato: ExportFormato; /** Cuántas filas se exportaron. */ filas: number; /** Las columnas del archivo, en orden. */ columnas: string[]; /** El nombre del archivo (con extensión). */ nombre: string; /** El contenido del archivo (el texto del CSV o el XML de Excel). */ contenido: string; /** El tamaño del contenido, en caracteres. */ tamano: number; /** El motivo del fallo (si lo hubo). */ error?: string; }
+export type ExportDetail = { /** El formato del archivo (`csv` o `excel`). */ formato: ExportFormat; /** Cuántas filas se exportaron. */ filas: number; /** Las columnas del archivo, en orden. */ columnas: string[]; /** El nombre del archivo (con extensión). */ nombre: string; /** El contenido del archivo (el texto del CSV o el XML de Excel). */ contenido: string; /** El tamaño del contenido, en caracteres. */ tamano: number; /** El motivo del fallo (si lo hubo). */ error?: string; }
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type ExportBarEventos = { /** Cada cambio de estado de la descarga (preparando, listo, sin filas o con error). */ "iswc-export-bar-estado": { estado: ExportEstado; mensaje: string; formato: ExportFormato; filas: number; }; /** El archivo que se ha preparado (con su contenido). */ "iswc-export-bar-export": ExportDetalle; };
+export type ExportBarEvents = { /** Cada cambio de estado de la descarga (preparando, listo, sin filas o con error). */ "iswc-export-bar-estado": { estado: ExportState; mensaje: string; formato: ExportFormat; filas: number; }; /** El archivo que se ha preparado (con su contenido). */ "iswc-export-bar-export": ExportDetail; };

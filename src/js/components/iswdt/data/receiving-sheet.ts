@@ -4,10 +4,10 @@ import { IswcReactive, prop, state } from '@jeff-aporta/iswc-base/core/iswc-reac
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { LineaFactura, ReceivingSheetEventos, Reparto, StockIngresado } from './schemas/receiving-sheet.schemas.js';
-import { LineasFacturaSchema, RepartosSchema, StockIngresadoSchema } from './schemas/receiving-sheet.schemas.js';
+import type { InvoiceLine, ReceivingSheetEvents, Reparto, StockIngresado } from './schemas/receiving-sheet.schemas.js';
+import { InvoiceLinesSchema, RepartosSchema, StockIngresadoSchema } from './schemas/receiving-sheet.schemas.js';
 import type { Bodega, Stock } from './schemas/warehouse-tree.schemas.js';
-import { BodegasSchema, StockSchemaLista } from './schemas/warehouse-tree.schemas.js';
+import { BodegasSchema, StockListSchema } from './schemas/warehouse-tree.schemas.js';
 import type { ZodType } from 'zod';
 import css from 'iswc:css';
 
@@ -98,7 +98,7 @@ class IswcReceivingSheet extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-button', 'iswc-icon'];
-  declare static events: ReceivingSheetEventos;
+  declare static events: ReceivingSheetEvents;
 
   /** Las lineas de la factura (JSON). */
   @prop() accessor lineas = '';
@@ -127,7 +127,7 @@ class IswcReceivingSheet extends IswcReactive {
 
   /** Cache de las lineas ya parseadas. */
   #claveLineas = '';
-  #lineasCache: LineaFactura[] = [];
+  #lineasCache: InvoiceLine[] = [];
   /** Cache de las bodegas ya parseadas. */
   #claveBodegas = '';
   #bodegasCache: Bodega[] = [];
@@ -138,10 +138,10 @@ class IswcReceivingSheet extends IswcReactive {
   #prefill: Record<string, string> = {};
 
   /** Las lineas de la factura (una lista mala se trata como lista vacia). */
-  get lineasDatos(): LineaFactura[] {
+  get lineasDatos(): InvoiceLine[] {
     if (this.#claveLineas === this.lineas) return this.#lineasCache;
     this.#claveLineas = this.lineas;
-    this.#lineasCache = this.#parsea(this.lineas, LineasFacturaSchema);
+    this.#lineasCache = this.#parsea(this.lineas, InvoiceLinesSchema);
     return this.#lineasCache;
   }
 
@@ -157,7 +157,7 @@ class IswcReceivingSheet extends IswcReactive {
   get stockDatos(): Stock[] {
     if (this.#claveStock === this.stock) return this.#stockCache;
     this.#claveStock = this.stock;
-    this.#stockCache = this.#parsea(this.stock, StockSchemaLista);
+    this.#stockCache = this.#parsea(this.stock, StockListSchema);
     return this.#stockCache;
   }
 
@@ -226,13 +226,13 @@ class IswcReceivingSheet extends IswcReactive {
   }
 
   /** La cantidad ya repartida de una linea. */
-  asignadoDe(linea: LineaFactura): number {
+  asignadoDe(linea: InvoiceLine): number {
     const porBodega = this.reparto[linea.id] ?? {};
     return Object.values(porBodega).reduce((suma, cantidad) => suma + cantidad, 0);
   }
 
   /** Lo que falta por repartir de una linea. */
-  restanteDe(linea: LineaFactura): number {
+  restanteDe(linea: InvoiceLine): number {
     return Math.max(0, linea.cantidad - this.asignadoDe(linea));
   }
 
@@ -359,7 +359,7 @@ class IswcReceivingSheet extends IswcReactive {
   }
 
   /** Una linea de la factura (una fila de la tabla). */
-  #linea(linea: LineaFactura): ReturnType<typeof html> {
+  #linea(linea: InvoiceLine): ReturnType<typeof html> {
     const elegido = this.bodegaElegida[linea.id] ?? '';
     const texto = this.cantidadElegida[linea.id] ?? '';
     return html`<tr class="linea" part="linea">
@@ -463,7 +463,7 @@ class IswcReceivingSheet extends IswcReactive {
   };
 
   /** Elige la bodega de una linea (y ofrece la cantidad que falta). */
-  #elegirBodega(linea: LineaFactura, evento: Event): void {
+  #elegirBodega(linea: InvoiceLine, evento: Event): void {
     const valor = String((evento as CustomEvent<{ value?: string }>).detail?.value ?? '');
     const elegidas = { ...this.bodegaElegida, [linea.id]: valor };
     this.bodegaElegida = elegidas;
@@ -479,14 +479,14 @@ class IswcReceivingSheet extends IswcReactive {
   }
 
   /** Escribe la cantidad a repartir de una linea. */
-  #escribirCantidad(linea: LineaFactura, evento: Event): void {
+  #escribirCantidad(linea: InvoiceLine, evento: Event): void {
     const valor = String((evento as CustomEvent<{ value?: string }>).detail?.value ?? '');
     this.cantidadElegida = { ...this.cantidadElegida, [linea.id]: valor };
     this.error = '';
   }
 
   /** Asigna una cantidad de la linea a la bodega elegida. */
-  #asignar(linea: LineaFactura): void {
+  #asignar(linea: InvoiceLine): void {
     const bodegaId = this.bodegaElegida[linea.id] ?? '';
     if (!bodegaId) {
       this.#falla(this.t('receivingSheetNoWarehouse'));

@@ -4,4 +4,4 @@
  */
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type PivotTableEventos = { 'iswc-cell-click': { row: string; col: string; value: unknown } };
+export type PivotTableEvents = { 'iswc-cell-click': { row: string; col: string; value: unknown } };

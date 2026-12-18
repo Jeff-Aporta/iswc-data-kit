@@ -16,12 +16,12 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/report-filters/index.html';
 
-const hayNavegador = await hayNavegadorDePruebas();
+const hayNavegador = await hasTestBrowser();
 
 /** Sirve el repo en un puerto libre (la pagina pide el kit al CDN). */
 async function servir(): Promise<{ base: string; apagar: () => Promise<void> }> {
@@ -185,7 +185,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -225,7 +225,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -256,8 +256,8 @@ export default definirPruebas([
           }, null, { timeout: 30_000 });
           await page.evaluate(() => {
             const barra = document.getElementById('rf-completa');
-            const boton = barra?.shadowRoot?.querySelector('[data-action="clear"]') as HTMLElement | undefined;
-            boton?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+            const buttonControl = barra?.shadowRoot?.querySelector('[data-action="clear"]') as HTMLElement | undefined;
+            buttonControl?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
           });
           await page.waitForFunction(() => {
             const prueba = (globalThis as { pruebaReportFilters?: { cambios?: { id: string; detalle: { local: string; canal: string } }[] } }).pruebaReportFilters;
@@ -272,7 +272,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -320,7 +320,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -359,7 +359,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -396,7 +396,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -441,7 +441,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

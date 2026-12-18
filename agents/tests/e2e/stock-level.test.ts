@@ -12,18 +12,18 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, enrutarCdn, hayClones, shasDeLaPagina } from '../_shared/clones.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, enrutarCdn, hayClones, pageShas } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/stock-level/index.html';
 
 /** El SHA pineado del kit y el del motor de DER: los saca del import map de la propia pagina. */
 const pagina = await Deno.readTextFile(raizRepo + RUTA).catch(() => '');
-const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
+const { kit: SHA_KIT, der: SHA_DER } = pageShas(pagina);
 const hayClonesUtiles = hayClones && !!CLON_DER && SHA_KIT !== '' && SHA_DER !== '';
 
-const hayNavegador = await hayNavegadorDePruebas();
+const hayNavegador = await hasTestBrowser();
 
 /** Sirve el repo en un puerto libre (la pagina pide el kit al CDN). */
 async function servir(): Promise<{ base: string; apagar: () => Promise<void> }> {
@@ -58,7 +58,7 @@ const ESTADO = () => {
 };
 
 /** Sirve el CDN desde los clones locales (en su SHA pineado) y abre la pagina. */
-async function abrir(): Promise<{ ok: boolean; motivo: string; estado: ReturnType<typeof ESTADO>; errores: string[] }> {
+async function open(): Promise<{ ok: boolean; motivo: string; estado: ReturnType<typeof ESTADO>; errores: string[] }> {
   const browser = await lanzarChromium();
   const errores: string[] = [];
   try {
@@ -84,7 +84,7 @@ async function abrir(): Promise<{ ok: boolean; motivo: string; estado: ReturnTyp
       await ctx.close();
     }
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
   }
 }
 
@@ -95,7 +95,7 @@ export default definirPruebas([
     timeoutMs: 240_000,
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
-      const { ok, motivo, estado, errores } = await abrir();
+      const { ok, motivo, estado, errores } = await open();
       if (!ok) { saltar(motivo); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('los niveles estan en la base de datos del navegador', estado.sembrado === 5, String(estado.sembrado));
@@ -109,7 +109,7 @@ export default definirPruebas([
     timeoutMs: 240_000,
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
-      const { ok, motivo, estado, errores } = await abrir();
+      const { ok, motivo, estado, errores } = await open();
       if (!ok) { saltar(motivo); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const por = (id: string) => estado.niveles.find((n) => n.id === id);
@@ -126,7 +126,7 @@ export default definirPruebas([
     timeoutMs: 240_000,
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
-      const { ok, motivo, estado, errores } = await abrir();
+      const { ok, motivo, estado, errores } = await open();
       if (!ok) { saltar(motivo); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('cada nivel avisa de su estado', estado.cambios >= 5, String(estado.cambios));

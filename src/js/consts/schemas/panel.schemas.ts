@@ -13,21 +13,21 @@ import { MetaGroupSchema } from '../../components/iswdt/data/schemas/meta-list.s
 import { ColumnDefSchema, RowSchema } from '../../components/iswdt/data/schemas/grid-types.schemas.js';
 
 /** Los datos del panel: el titulo, los indicadores, la tabla y los metadatos. */
-export const PanelDatosSchema = z.object({
+export const DataPanelSchema = z.object({
   titulo: z.string().default(''),
   kpis: z.array(StatGroupItemSchema).default([]),
   columnas: z.array(ColumnDefSchema).default([]),
   filas: z.array(RowSchema).default([]),
   meta: z.array(MetaGroupSchema).default([]),
 });
-export type PanelDatos = z.infer<typeof PanelDatosSchema>;
+export type DataPanel = z.infer<typeof DataPanelSchema>;
 
 /** Los datos TAL COMO LOS DA EL CONSUMIDOR (sin los valores por defecto): lo que se escribe a mano. */
-export type PanelDatosCrudos = z.input<typeof PanelDatosSchema>;
+export type RawDataPanel = z.input<typeof DataPanelSchema>;
 
 /** Las props del shell `<iswdt-panel>`: el titulo y los datos (o `null`, si todavia no llegan). */
 export const PanelPropsSchema = z.object({
   titulo: z.string(),
-  datos: PanelDatosSchema.nullable(),
+  datos: DataPanelSchema.nullable(),
 });
 export type PanelProps = z.infer<typeof PanelPropsSchema>;

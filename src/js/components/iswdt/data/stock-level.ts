@@ -3,7 +3,7 @@ import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { StockLevelPropsSchema } from './schemas/stock-level.schemas.js';
-import type { StockLevelEstado, StockLevelEventos, StockLevelProps } from './schemas/stock-level.schemas.js';
+import type { StockLevelState, StockLevelEvents, StockLevelProps } from './schemas/stock-level.schemas.js';
 import css from 'iswc:css';
 
 // Los textos del componente, en su propio diccionario (el del kit los resuelve por idioma).
@@ -38,7 +38,7 @@ const INICIAL: StockLevelProps = {
 };
 
 /** El estado del nivel: `bajo` manda sobre `alerta` (el mínimo es lo crítico). */
-const estadoDe = (cantidad: number, minimo: number, alerta: number): StockLevelEstado => {
+const estadoDe = (cantidad: number, minimo: number, alerta: number): StockLevelState => {
   if (minimo > 0 && cantidad < minimo) return 'bajo';
   if (alerta > 0 && cantidad < alerta) return 'alerta';
   return 'ok';
@@ -68,7 +68,7 @@ class IswcStockLevel extends PropsElement<StockLevelProps> {
   static override tag = 'iswc-stock-level';
   static override css = css;
   static override observed = atributosDe(INICIAL);
-  declare static events: StockLevelEventos;
+  declare static events: StockLevelEvents;
   #root!: HTMLElement;
   /** La firma de los números pintados: si cambia, el componente avisa. */
   #firma = '';
@@ -102,7 +102,7 @@ class IswcStockLevel extends PropsElement<StockLevelProps> {
   }
 
   /** El texto visible del estado (el que se ve y el que se avisa). */
-  #textoEstado(estado: StockLevelEstado, cantidad: number): string {
+  #textoEstado(estado: StockLevelState, cantidad: number): string {
     if (cantidad <= 0) return this.t('stockLevelEstadoSinStock');
     if (estado === 'bajo') return this.t('stockLevelEstadoBajo');
     if (estado === 'alerta') return this.t('stockLevelEstadoAlerta');

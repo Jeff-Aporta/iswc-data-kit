@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
-import type { RadarChartLike } from "../schemas/radar-chart.preview.schemas";
+import type { RadarChartLike } from "../schemas/radar-chart.preview.schemas.ts";
 
 export async function mount(ctx: PreviewMountContext): Promise<void> {
   const root = ctx.main;

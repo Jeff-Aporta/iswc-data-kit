@@ -17,8 +17,8 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, pageShas } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: Edge real y la carga del kit. */
@@ -34,17 +34,17 @@ async function servir(carpeta: string): Promise<{ base: string; apagar: () => Pr
   return { base: `http://127.0.0.1:${puerto}/`, apagar: async () => { ac.abort(); await srv.finished; } };
 }
 
-const hayEdge = await hayNavegadorDePruebas();
+const hayEdge = await hasTestBrowser();
 
 /** El SHA pineado del kit y el del motor de DER: los saca del import map de la propia vista. */
 const pagina = await Deno.readTextFile(raizRepo + 'view/unit-converter/index.html').catch(() => '');
-const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
+const { kit: SHA_KIT, der: SHA_DER } = pageShas(pagina);
 /** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
 const SHA_UI = await shaDelPluginUi(SHA_KIT);
 const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
 /** Abre la vista del convertidor (el plugin local y el kit por CDN o por el clon local). */
-async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
+async function openView(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errores: string[] = [];
@@ -90,7 +90,7 @@ const ESTADO = (id: string) => {
 };
 
 /** Elige una unidad en el desplegable de destino (por la abreviatura de la unidad). */
-const elegirDestino = async (page: Awaited<ReturnType<typeof abrirVista>>['page'], id: string, abreviatura: string): Promise<boolean> => {
+const elegirDestino = async (page: Awaited<ReturnType<typeof openView>>['page'], id: string, abreviatura: string): Promise<boolean> => {
   return page.evaluate(({ id, abreviatura }) => {
     const el = document.getElementById(id) as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
     const sombraSelect = el?.shadowRoot?.querySelector('iswc-select[name="to"]')?.shadowRoot ?? null;
@@ -113,7 +113,7 @@ export default definirPruebas([
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -143,7 +143,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -156,7 +156,7 @@ export default definirPruebas([
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -181,7 +181,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

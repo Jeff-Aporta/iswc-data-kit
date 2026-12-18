@@ -13,7 +13,7 @@
 //
 // category: "how"
 import type { CuerpoT } from '@jeff-aporta/iswc-base/vendor-distributions/shared/schemas.ts';
-import type { Registrar, DenoDef } from "./schemas.ts";
+import type { Registry, DenoDef } from "./schemas.ts";
 
 /**
  * Lista blanca de entorno: el salto con un motivo que empieza así se reporta como saltado (no rojo).
@@ -30,7 +30,7 @@ function motivoDeSalto(skip?: string, ignore?: boolean): string | null {
 }
 
 /** Registra la prueba saltada: con motivo de entorno se salta; con cualquier otro motivo es roja. */
-function registrarSalto(test: Registrar, nombre: string, motivo: string, fn: CuerpoT): void {
+function registrarSalto(test: Registry, nombre: string, motivo: string, fn: CuerpoT): void {
   if (MOTIVOS_DE_ENTORNO.some((m) => motivo.startsWith(m))) {
     test(nombre, { skip: motivo }, fn);
     return;
@@ -40,7 +40,7 @@ function registrarSalto(test: Registrar, nombre: string, motivo: string, fn: Cue
   });
 }
 
-export function denoTestCon(test: Registrar) {
+export function denoTestWith(test: Registry) {
   return (a: string | DenoDef, b?: CuerpoT | { ignore?: boolean; skip?: string }, c?: CuerpoT): void => {
     if (typeof a !== 'string') {
       const motivo = motivoDeSalto(a.skip, a.ignore);

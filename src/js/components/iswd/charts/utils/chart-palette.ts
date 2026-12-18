@@ -7,7 +7,7 @@
  * diagramas usan `resolveColor()`: su SVG se exporta y necesita valores literales.
  */
 
-import type { PaletteKey, PaletteMode, Status } from "../schemas/chart-palette.schemas";
+import type { PaletteKey, PaletteMode, Status } from "../schemas/chart-palette.schemas.ts";
 import { PALETAS } from "@jeff-aporta/iswc-base/core/app-init.min.mjs";
 import { fijarSerieColores, SERIE_HUES } from "@jeff-aporta/iswc-base/core/color.min.mjs";
 
@@ -94,7 +94,7 @@ export function resolveColor(el: Element, color: string, fallback: string = 'tra
  * Colores del treemap resueltos a literales (su SVG se exporta) y las series listas para los tonos automáticos
  * (`tkHueToCss`). Sin DOM quedan los del tema base. Es lo que antes daba `paletteTheme` de los diagramas.
  */
-export function temaTreemap(el: Element, dark: boolean): { text: string; muted: string; accent: string; surface: string; headerTint: string } {
+export function treemapTheme(el: Element, dark: boolean): { text: string; muted: string; accent: string; surface: string; headerTint: string } {
   // Respaldos con nombres CSS (sin hex ni rgb(): el guardián chart-tokens prohíbe colores fijos en las gráficas).
   const base = dark ? { text: 'gainsboro', muted: 'darkgray', accent: 'lightgray' } : { text: 'darkslategray', muted: 'slategray', accent: 'dimgray' };
   const surface = 'var(--iswc-bg-elev)';

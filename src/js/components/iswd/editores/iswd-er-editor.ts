@@ -18,15 +18,15 @@
 //     export JSON/SVG) + determinismo (round-trip idéntico).
 //   Playwright: validación visual (cajas no se solapan, aristas legibles).
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { serializeErPayload, renderErSvg as renderErSvgString } from '../../../diagrams/utils/er-archify.js';
+import { serializeErPayload, renderErSvg as renderErSvgString } from '../../../diagrams/utils/core/er-archify.js';
 import type { EdgeStyleOverride } from "../../../consts/schemas/diagram-base.schemas.js";
 import type { ErEditorState, ErSpec, ErSpecAttribute, ErSpecEntity, ErSpecRelation } from "../../../consts/schemas/diagram-er.schemas.js";
 import { createPanZoom } from '@jeff-aporta/iswc-base/core/pan-zoom.min.mjs';
 import type { PanZoomController } from '@jeff-aporta/iswc-base/core/schemas.ts';
-import type { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import type { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
 import { snapDiagramGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import css from 'iswc:css';
-import type { EntradaHistorial, ErEditorEventos } from '../../../consts/schemas/er-editor.schemas.js';
+import type { HistoryEntry, ErEditorEvents } from '../../../consts/schemas/er-editor.schemas.js';
 
 const HISTORY_LIMIT = 200;
 
@@ -171,7 +171,7 @@ const EDITOR_TEMPLATE = `
 
 class IswdErEditor extends IswcElement {
   static override tag = 'iswd-er-editor';
-  declare static events: ErEditorEventos;
+  declare static events: ErEditorEvents;
   static override css = css;
   // El menu y el panel partido los trae el loader por su tag (protocolo 17).
   static override deps = ['iswc-icon', 'iswc-split-panel', 'iswc-context-menu'];
@@ -181,8 +181,8 @@ class IswdErEditor extends IswcElement {
   #state: ErEditorState | null = null;
   // Cada entrada de history lleva un `sig` opcional para coalescer cambios
   // rápidos en name/type de un atributo en una sola entrada de undo.
-  #past: EntradaHistorial[] = [];
-  #future: EntradaHistorial[] = [];
+  #past: HistoryEntry[] = [];
+  #future: HistoryEntry[] = [];
   #selection: Set<string> = new Set();
   #mode: 'edit' | 'connect' = 'edit';
   #pendingConnection: { fromId: string } | null = null;

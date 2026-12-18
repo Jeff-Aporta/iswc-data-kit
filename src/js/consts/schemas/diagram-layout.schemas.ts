@@ -12,7 +12,7 @@ export type AristaDirigida = z.infer<typeof AristaDirigidaSchema>;
 export type GrafoDirigido = { /** Aristas de retorno (claves `from>to`). */ atras: Set<string>; /** Nodos con alguna salida y ninguna entrada (en el orden dado). */ fuentes: string[]; /** ¿Tiene alguna entrada (contando retornos)? */ conEntrada: (id: string) => boolean; /** ¿Tiene alguna salida (contando retornos)? */ conSalida: (id: string) => boolean; /** Hijos hacia adelante (sin retornos ni repetidos), en el orden de lectura del llamador. */ siguientes: (id: string) => string[]; /** Todo lo alcanzable desde `id` hacia adelante (sin `id`), memorizado. */ alcanzables: (id: string) => Set<string>; /** Donde se reúnen varias ramas: el primer nodo (por cercanía a la primera) alcanzable desde todas. */ reunion: (ramas: readonly string[]) => string | null; };
 
 /** Opciones de `grafoDirigido`: orden de los hijos y nodos que no se atraviesan. */
-export type OpcionesGrafo = { orden?: (a: string, b: string) => number; termina?: (id: string) => boolean };
+export type GraphOptions = { orden?: (a: string, b: string) => number; termina?: (id: string) => boolean };
 
 // ── diagram-flow.schemas ──
 /**
@@ -22,11 +22,11 @@ export type OpcionesGrafo = { orden?: (a: string, b: string) => number; termina?
  * Puntos de un riel continuo personalizados (`dots` de la arista). Por defecto: el color de la arista
  * y un diámetro de su ancho + `FLUJO.puntos.grosorExtra`.
  */
-export const ZPuntosRiel = z.object({
+export const ZTrackPoints = z.object({
   color: z.string().optional(),
   size: z.number().positive().optional(),
 });
-export type TPuntosRiel = z.infer<typeof ZPuntosRiel>;
+export type TTrackPoints = z.infer<typeof ZTrackPoints>;
 
 const ZOpcionesFlujo = z.object({
   /** El riel es punteado (anima su patrón) o continuo (lleva la línea de puntos encima). */
@@ -37,11 +37,11 @@ const ZOpcionesFlujo = z.object({
   color: z.string().optional(),
   ancho: z.number().optional(),
   /** Puntos personalizados por el consumidor: color y tamaño (diámetro, px). */
-  puntos: ZPuntosRiel.optional(),
+  puntos: ZTrackPoints.optional(),
   /** Patrón del riel punteado si no es el estándar (`stroke-dasharray` del path). */
   dasharray: z.string().optional(),
 });
-export type TOpcionesFlujo = z.infer<typeof ZOpcionesFlujo>;
+export type FlowOptions = z.infer<typeof ZOpcionesFlujo>;
 
 // ── node-link-layout.schemas ──
 /**

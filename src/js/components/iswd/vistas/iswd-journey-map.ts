@@ -1,18 +1,18 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
-import { resolveJourneySpec, computeJourneyLayout } from '../../../diagrams/utils/journey-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { resolveJourneySpec, computeJourneyLayout } from '../../../diagrams/utils/specs/journey-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { JourneyLayout } from "../../../consts/schemas/journey-spec.schemas.js";
 import type { StepEntry } from "../../../consts/schemas/journey-map.schemas.js";
 import css from 'iswc:css';
-import type { JourneyMapEventos } from '../../../consts/schemas/journey-map.schemas.js';
+import type { JourneyMapEvents } from '../../../consts/schemas/journey-map.schemas.js';
 
 /**
  * <iswd-journey-map> — mapa de recorrido (user journey) en SVG, sin Mermaid.
@@ -33,7 +33,7 @@ import type { JourneyMapEventos } from '../../../consts/schemas/journey-map.sche
 
 class IswdJourneyMap extends DiagramElementBase {
   static override tag = 'iswd-journey-map';
-  declare static events: JourneyMapEventos;
+  declare static events: JourneyMapEvents;
   static override css = css;
   static override tooltipPropio = true;
   #hiddenPhases = new Set<string>();

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { DEFAULT_INTENT, INTENT_VALUES } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 /** El filtro activo de la vista: qué datos se están mirando. */
-export const StatGroupFiltroSchema = z.object({
+export const StatGroupFilterSchema = z.object({
   /** Identificador del filtro: los indicadores con otro `filtroId` no se pintan. */
   id: z.string().default(""),
   /** Nombre del filtro («Local», «Canal»…). */
@@ -14,16 +14,16 @@ export const StatGroupFiltroSchema = z.object({
   /** Valor activo del filtro («Centro», «Delivery»…). */
   valor: z.string().default(""),
 });
-export type StatGroupFiltro = z.infer<typeof StatGroupFiltroSchema>;
+export type StatGroupFilter = z.infer<typeof StatGroupFilterSchema>;
 
 /** Los dos periodos que se comparan: el actual y el anterior. */
-export const StatGroupPeriodoSchema = z.object({
+export const StatGroupPeriodSchema = z.object({
   /** Etiqueta del periodo actual («diciembre 2026»). */
   actual: z.string().default(""),
   /** Etiqueta del periodo anterior («noviembre 2026»). */
   anterior: z.string().default(""),
 });
-export type StatGroupPeriodo = z.infer<typeof StatGroupPeriodoSchema>;
+export type StatGroupPeriod = z.infer<typeof StatGroupPeriodSchema>;
 
 /** Un indicador: lo que pinta un `iswc-stat`. El `id` identifica la celda entre refrescos. */
 export const StatGroupItemSchema = z.object({
@@ -54,9 +54,9 @@ export const StatGroupPropsSchema = z.object({
   /** `auto` compara solo los indicadores que tienen periodo anterior; `periodo` lo exige; `ninguna` no compara. */
   comparacion: z.enum(["auto", "periodo", "ninguna"]).default("auto"),
   /** Etiquetas de los dos periodos que se comparan. */
-  periodo: StatGroupPeriodoSchema.nullable().default(null),
+  periodo: StatGroupPeriodSchema.nullable().default(null),
   /** El filtro activo: el grupo solo pinta los indicadores de ese filtro. */
-  filtro: StatGroupFiltroSchema.nullable().default(null),
+  filtro: StatGroupFilterSchema.nullable().default(null),
   /** Título del grupo (encabezado). */
   titulo: z.string().default(""),
 });

@@ -9,8 +9,8 @@
 
 import { computePosition } from '@jeff-aporta/iswc-base/core/position.min.mjs';
 import { AGGREGATION_FNS, operatorNeedsInput } from './grid-types.js';
-import type { ColumnDef, FilterRule, Operator } from '../schemas/grid-types.schemas';
-import type { GridPopoverEl, MenuItem, RenderColumnsPanelOpts, RenderFilterPanelOpts } from "../schemas/grid-ui.schemas";
+import type { ColumnDef, FilterRule, Operator } from '../schemas/grid-types.schemas.ts';
+import type { GridPopoverEl, MenuItem, RenderColumnsPanelOpts, RenderFilterPanelOpts } from "../schemas/grid-ui.schemas.ts";
 
 const SUPPORTS_POPOVER = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
 

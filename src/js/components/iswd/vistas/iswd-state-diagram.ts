@@ -1,21 +1,21 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { resolveStateSpec, computeStateLayout } from '../../../diagrams/utils/state-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { resolveStateSpec, computeStateLayout } from '../../../diagrams/utils/specs/state-spec.js';
 import type { StateLayout, StateResolvedSpec, StateSpec } from '../../../consts/schemas/state-spec.schemas.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/diagram-edges.js';
+import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/core/diagram-edges.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { TurtleState, NodeNodeEntry, EdgeNodeEntry } from "../../../consts/schemas/state-diagram.schemas.js";
 import css from 'iswc:css';
-import type { StateDiagramEventos } from '../../../consts/schemas/state-diagram.schemas.js';
+import type { StateDiagramEvents } from '../../../consts/schemas/state-diagram.schemas.js';
 
 /**
  * <iswd-state-diagram> — diagrama de estados en SVG, sin Mermaid.
@@ -56,7 +56,7 @@ function statePath(kind: string, x: number, y: number, w: number, h: number): st
 
 class IswdStateDiagram extends DiagramElementBase {
   static override tag = 'iswd-state-diagram';
-  declare static events: StateDiagramEventos;
+  declare static events: StateDiagramEvents;
   static override css = css;
   #theme: DiagramTheme | null = null;
   #turtle: PathTurtle | null = null;

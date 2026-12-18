@@ -1,23 +1,23 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
-import { styledEdgePath, edgeStrokeHex, edgeChipFromStroke } from '../../../diagrams/utils/diagram-edges.js';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
-import { cuerpoPayload, descripcionDe, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
-import { resolveErSpec, computeErLayout, entityBoxPath, ER_HEADER_H, ER_ROW_H, ER_KEY_ICON_IDS } from '../../../diagrams/utils/er-spec.js';
+import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
+import { styledEdgePath, edgeStrokeHex, edgeChipFromStroke } from '../../../diagrams/utils/core/diagram-edges.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { animarRielEn, flujoActivo } from '../../../diagrams/utils/core/diagram-layout.js';
+import { payloadBody, descriptionOf, type DiagramCard } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { resolveErSpec, computeErLayout, entityBoxPath, ER_HEADER_H, ER_ROW_H, ER_KEY_ICON_IDS } from '../../../diagrams/utils/specs/er-spec.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import { resolveErTheme, themeToDiagramTheme, clusterPalette, entityPaint, edgePaint, findOrphanEntityIds, injectThemeCss, pickThemeMode } from '../../../diagrams/utils/theme.js';
+import { resolveErTheme, themeToDiagramTheme, clusterPalette, entityPaint, edgePaint, findOrphanEntityIds, injectThemeCss, pickThemeMode } from '../../../diagrams/utils/core/theme.js';
 import { type ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
-import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/diagram-styles.js';
+import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/core/diagram-styles.js';
 import type { DiagramGroup, DiagramTheme } from "../../../consts/schemas/diagram-base.schemas.js";
 import type { ErLayout, ErLayoutEdge, ErLayoutEdgeMark, ErLayoutEntity } from "../../../consts/schemas/diagram-er.schemas.js";
 import css from 'iswc:css';
-import type { ErDiagramEventos } from '../../../consts/schemas/er-diagram.schemas.js';
+import type { ErDiagramEvents } from '../../../consts/schemas/er-diagram.schemas.js';
 
 /**
  * <iswd-er-diagram> — diagrama entidad-relación en SVG, sin Mermaid.
@@ -54,7 +54,7 @@ const iswcAnimDashCss = `
 
 class IswdErDiagram extends DiagramElementBase {
   static override tag = 'iswd-er-diagram';
-  declare static events: ErDiagramEventos;
+  declare static events: ErDiagramEvents;
   static override css = css;
   static override observed = [...DiagramElementBase.observed, 'theme', 'animation', 'open-on-click'];
 
@@ -627,13 +627,13 @@ class IswdErDiagram extends DiagramElementBase {
   }
 
   /** Ficha del elemento bajo el puntero: entidad, atributo o relación (con su `description`). */
-  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
-    const cuerpo = cuerpoPayload(this.payload, ['erDiagram', 'er']);
+  override describirElemento(camino: EventTarget[]): DiagramCard | null {
+    const cuerpo = payloadBody(this.payload, ['erDiagram', 'er']);
     const ents = Array.isArray(cuerpo.entities) ? cuerpo.entities as Array<Record<string, unknown>> : [];
     const rels = Array.isArray(cuerpo.relations) ? cuerpo.relations as Array<Record<string, unknown>> : [];
     const nombre = (e: Record<string, unknown> | undefined, id: string): string => String(e?.name ?? e?.label ?? e?.id ?? id);
     const entPorId = (id: string) => ents.find((e, i) => String(e.id ?? `e${i}`) === id);
-    const hit = this.buscarEnCamino(camino, ['attrIndex', 'entityId', 'relId']);
+    const hit = this.searchInPath(camino, ['attrIndex', 'entityId', 'relId']);
     if (!hit) return null;
     if (hit.clave === 'relId') {
       const i = rels.findIndex((r, k) => String(r.id ?? `r${k}`) === hit.id);
@@ -645,11 +645,11 @@ class IswdErDiagram extends DiagramElementBase {
       return {
         titulo: String(r.label ?? '').trim() || `${nombre(entPorId(a), a)} → ${nombre(entPorId(b), b)}`,
         tipo: 'Relación',
-        descripcion: descripcionDe(r),
+        descripcion: descriptionOf(r),
         secciones: [{ titulo: 'Entre', filas: [`${nombre(entPorId(a), a)} (${card(r.fromCard)}) → ${nombre(entPorId(b), b)} (${card(r.toCard)})`] }],
       };
     }
-    const entEl = hit.clave === 'attrIndex' ? this.buscarEnCamino(camino, ['entityId']) : hit;
+    const entEl = hit.clave === 'attrIndex' ? this.searchInPath(camino, ['entityId']) : hit;
     const e = entEl ? entPorId(entEl.id) : undefined;
     if (!e) return null;
     const attrs = (Array.isArray(e.attributes) ? e.attributes : []) as Array<Record<string, unknown>>;
@@ -659,7 +659,7 @@ class IswdErDiagram extends DiagramElementBase {
       return {
         titulo: String(a.name ?? ''),
         tipo: `Atributo de ${nombre(e, entEl!.id)}`,
-        descripcion: descripcionDe(a),
+        descripcion: descriptionOf(a),
         secciones: [{ titulo: 'Definición', filas: [[a.key ? `**${a.key}**` : '', a.type ? `*${a.type}*` : ''].filter(Boolean).join(' ') || '—'] }],
       };
     }
@@ -667,9 +667,9 @@ class IswdErDiagram extends DiagramElementBase {
     return {
       titulo: nombre(e, entEl!.id),
       tipo: 'Entidad',
-      descripcion: descripcionDe(e),
+      descripcion: descriptionOf(e),
       secciones: [
-        { titulo: 'Atributos', filas: attrs.map((a) => `${a.key ? `**${a.key}** ` : ''}${a.name ?? ''}${a.type ? ` *${a.type}*` : ''}${descripcionDe(a) ? ` — ${descripcionDe(a)!.replace(/\s+/g, ' ').slice(0, 80)}` : ''}`) },
+        { titulo: 'Atributos', filas: attrs.map((a) => `${a.key ? `**${a.key}** ` : ''}${a.name ?? ''}${a.type ? ` *${a.type}*` : ''}${descriptionOf(a) ? ` — ${descriptionOf(a)!.replace(/\s+/g, ' ').slice(0, 80)}` : ''}`) },
         { titulo: 'Relaciones', filas: relacionadas.map((r) => {
           const otro = String(r.from ?? r.source) === entEl!.id ? String(r.to ?? r.target) : String(r.from ?? r.source);
           return `${nombre(entPorId(otro), otro)}${r.label ? ` — ${r.label}` : ''}`;

@@ -28,12 +28,12 @@ const archivos = archivosDePrueba(join(raiz, 'agents', 'tests', 'e2e')).filter((
 
 const servidor = await asegurarServidor(raiz);
 Deno.env.set('E2E_BASE_URL', servidor.base);
-let codigo = 1;
+let code = 1;
 try {
   const reporte = await correrPruebas({ archivos, raiz, aislar: { comando: [Deno.execPath(), 'run', '-A', '--no-check'] }, ...opcionesDeArgv() });
   console.log(resumirReporte(reporte));
-  codigo = codigoSalida(reporte);
+  code = codigoSalida(reporte);
 } finally {
   await servidor.apagar();
 }
-Deno.exit(codigo);
+Deno.exit(code);

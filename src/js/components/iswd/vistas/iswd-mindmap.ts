@@ -1,19 +1,19 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
-import { resolveMindmapSpec, computeMindmapLayout } from '../../../diagrams/utils/mindmap-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { resolveMindmapSpec, computeMindmapLayout } from '../../../diagrams/utils/specs/mindmap-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { MindmapLayout } from "../../../consts/schemas/mindmap-spec.schemas.js";
 import type { NodeEntry, EdgeEntry } from "../../../consts/schemas/mindmap.schemas.js";
 import css from 'iswc:css';
-import type { MindmapEventos } from '../../../consts/schemas/mindmap.schemas.js';
+import type { MindmapEvents } from '../../../consts/schemas/mindmap.schemas.js';
 
 /**
  * <iswd-mindmap> — mapa mental en SVG, sin Mermaid.
@@ -34,7 +34,7 @@ import type { MindmapEventos } from '../../../consts/schemas/mindmap.schemas.js'
 
 class IswdMindmap extends DiagramElementBase {
   static override tag = 'iswd-mindmap';
-  declare static events: MindmapEventos;
+  declare static events: MindmapEvents;
   static override css = css;
   static override tooltipPropio = true;
   #nodeNodes = new Map<string, NodeEntry>();

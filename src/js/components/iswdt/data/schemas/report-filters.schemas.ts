@@ -7,21 +7,21 @@ import { z } from "zod";
 /** Los periodos cortos que calcula el propio componente (el rango por defecto). */
 export const REPORT_PERIODOS = ["hoy", "7d", "30d", "mes", "anio", "personal"] as const;
 const ReportPeriodoSchema = z.enum(REPORT_PERIODOS);
-export type ReportPeriodo = z.infer<typeof ReportPeriodoSchema>;
+export type ReportPeriod = z.infer<typeof ReportPeriodoSchema>;
 
 /** Una opción de un filtro (local, canal, usuario o turno): su id y su nombre visible. */
-export const ReportOpcionSchema = z.object({
+export const ReportOptionSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
 });
-export type ReportOpcion = z.infer<typeof ReportOpcionSchema>;
+export type ReportOption = z.infer<typeof ReportOptionSchema>;
 
 /** El rango de fechas aplicado. */
-export const ReportRangoSchema = z.object({
+export const ReportRangeSchema = z.object({
   desde: z.string(),
   hasta: z.string(),
 });
-export type ReportRango = z.infer<typeof ReportRangoSchema>;
+export type ReportRange = z.infer<typeof ReportRangeSchema>;
 
 /** Un filtro aplicado: su clave, su etiqueta y el valor (con su texto visible). */
 export const ReportAplicadoSchema = z.object({
@@ -63,15 +63,15 @@ export const ReportFiltersPropsSchema = z.object({
 export type ReportFiltersProps = z.infer<typeof ReportFiltersPropsSchema>;
 
 /** El conjunto de filtros aplicados (lo que emite el componente). */
-export const ReportFiltrosSchema = z.object({
-  rango: ReportRangoSchema,
+export const ReportFiltersSchema = z.object({
+  rango: ReportRangeSchema,
   periodo: ReportPeriodoSchema,
   local: z.string(),
   canal: z.string(),
   usuario: z.string(),
   turno: z.string(),
 });
-export type ReportFiltros = z.infer<typeof ReportFiltrosSchema>;
+export type ReportFilters = z.infer<typeof ReportFiltersSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type ReportFiltersEventos = { "iswc-report-filters-change": { rango: ReportRango; periodo: ReportPeriodo; local: string; canal: string; usuario: string; turno: string; filtros: ReportFiltros; aplicados: ReportAplicado[]; resumen: string; }; };
+export type ReportFiltersEvents = { "iswc-report-filters-change": { rango: ReportRange; periodo: ReportPeriod; local: string; canal: string; usuario: string; turno: string; filtros: ReportFilters; aplicados: ReportAplicado[]; resumen: string; }; };

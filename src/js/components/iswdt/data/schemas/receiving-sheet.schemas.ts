@@ -9,7 +9,7 @@
 import { z } from 'zod';
 
 /** Una linea de la factura (o de la mercaderia que entra). */
-export const LineaFacturaSchema = z.object({
+export const InvoiceLineSchema = z.object({
   id: z.string().min(1),
   /** El id del insumo (para sumarlo a su existencias). */
   insumo_id: z.string().default(''),
@@ -22,10 +22,10 @@ export const LineaFacturaSchema = z.object({
   /** El precio unitario (para el total de la factura). */
   precio: z.number().default(0),
 });
-export type LineaFactura = z.infer<typeof LineaFacturaSchema>;
+export type InvoiceLine = z.infer<typeof InvoiceLineSchema>;
 
 /** Las lineas de la factura. */
-export const LineasFacturaSchema = z.array(LineaFacturaSchema);
+export const InvoiceLinesSchema = z.array(InvoiceLineSchema);
 
 /** El reparto: la parte de una linea que entra a una bodega. */
 export const RepartoSchema = z.object({
@@ -68,4 +68,4 @@ export const StockIngresadoSchema = z.object({
 export type StockIngresado = z.infer<typeof StockIngresadoSchema>;
 
 /** Los eventos del componente: `declare static events` en la clase. */
-export type ReceivingSheetEventos = { /** El ingreso quedo registrado: el reparto entre bodegas y el stock despues del ingreso. */ 'iswc-receiving-sheet-receive': { proveedor: string; numero: string; fecha: string; total: number; lineas: LineaFactura[]; reparto: Reparto[]; stock: StockIngresado[]; }; /** El ingreso no se pudo registrar (y por que). */ 'iswc-receiving-sheet-error': { motivo: string }; };
+export type ReceivingSheetEvents = { /** El ingreso quedo registrado: el reparto entre bodegas y el stock despues del ingreso. */ 'iswc-receiving-sheet-receive': { proveedor: string; numero: string; fecha: string; total: number; lineas: InvoiceLine[]; reparto: Reparto[]; stock: StockIngresado[]; }; /** El ingreso no se pudo registrar (y por que). */ 'iswc-receiving-sheet-error': { motivo: string }; };

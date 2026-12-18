@@ -7,15 +7,15 @@
  */
 import { z } from 'zod';
 
-export const CajaSchema = z.object({
+export const BoxSchema = z.object({
   x: z.number(),
   y: z.number(),
   w: z.number(),
   h: z.number(),
 });
-export type Caja = z.infer<typeof CajaSchema>;
+export type Box = z.infer<typeof BoxSchema>;
 
-export const ComponenteSchema = z.intersection(CajaSchema, z.object({
+export const ComponentSchema = z.intersection(BoxSchema, z.object({
   /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
   description: z.string().optional(),
   id: z.string(),
@@ -38,15 +38,15 @@ export const ComponenteSchema = z.intersection(CajaSchema, z.object({
   connects: z.array(z.unknown()).optional(),
   items: z.array(z.unknown()).optional(),
 }));
-export type Componente = z.infer<typeof ComponenteSchema>;
+export type Component = z.infer<typeof ComponentSchema>;
 
-export const PuntoSchema = z.object({
+export const PointSchema = z.object({
   x: z.number(),
   y: z.number(),
 });
-export type Punto = z.infer<typeof PuntoSchema>;
+export type Point = z.infer<typeof PointSchema>;
 
-export const PaqueteSchema = z.intersection(CajaSchema, z.object({
+export const PaqueteSchema = z.intersection(BoxSchema, z.object({
   /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
   description: z.string().optional(),
   id: z.string(),
@@ -82,9 +82,9 @@ export const PaqueteSchema = z.intersection(CajaSchema, z.object({
    * Caja del rótulo del agrupador: la calcula el layout (la banda de texto
    * que el theme pinta arriba). No viene del payload.
    */
-  titleBox: CajaSchema.optional(),
+  titleBox: BoxSchema.optional(),
   /** Contorno ortogonal del agrupador: lo calcula el layout. */
-  outline: z.array(PuntoSchema).optional(),
+  outline: z.array(PointSchema).optional(),
 }));
 export type Paquete = z.infer<typeof PaqueteSchema>;
 
@@ -95,10 +95,10 @@ const AristaSchema = z.object({
 });
 export type Arista = z.infer<typeof AristaSchema>;
 
-export const LadoSchema = z.union([z.literal('top'), z.literal('right'), z.literal('bottom'), z.literal('left')]);
-export type Lado = z.infer<typeof LadoSchema>;
+export const UmlSideSchema = z.union([z.literal('top'), z.literal('right'), z.literal('bottom'), z.literal('left')]);
+export type UmlSide = z.infer<typeof UmlSideSchema>;
 
-export const OpcionesEmpaqueSchema = z.object({
+export const PackageOptionsSchema = z.object({
   mode: z.union([z.literal('manual'), z.literal('triptych'), z.string()]).optional(),
   ungroup: z.array(z.unknown()).optional(),
   colGutter: z.number().optional(),
@@ -125,14 +125,14 @@ export const OpcionesEmpaqueSchema = z.object({
   tabH: z.number().optional(),
   clearance: z.number().optional(),
   sourceGap: z.number().optional(),
-  fromBox: CajaSchema.optional(),
-  toBox: CajaSchema.optional(),
-  fromSide: LadoSchema.optional(),
-  toSide: LadoSchema.optional(),
+  fromBox: BoxSchema.optional(),
+  toBox: BoxSchema.optional(),
+  fromSide: UmlSideSchema.optional(),
+  toSide: UmlSideSchema.optional(),
   sources: z.array(z.unknown()).optional(),
   sourceSides: z.record(z.string(), z.unknown()).optional(),
   wrapBoxes: z.array(z.unknown() /* TODO: cannot convert */).optional(),
-  frame: CajaSchema.optional(),
+  frame: BoxSchema.optional(),
   usedSegs: z.array(z.unknown()).optional(),
   /** Permite tramos en diagonal (línea recta) entre conectores. */
   allowDiagonal: z.boolean().optional(),
@@ -170,19 +170,19 @@ export const OpcionesEmpaqueSchema = z.object({
    */
   consolidate: z.union([z.boolean(), z.object({ starts: z.boolean().optional(), ends: z.boolean().optional() })]).optional(),
 });
-export type OpcionesEmpaque = z.infer<typeof OpcionesEmpaqueSchema>;
+export type PackageOptions = z.infer<typeof PackageOptionsSchema>;
 
-export const InterfazUmlSchema = z.object({
+export const UmlInterfaceSchema = z.object({
   /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */
   description: z.string().optional(),
   id: z.string(),
   component: z.string(),
   name: z.union([z.string(), z.undefined()]).optional(),
-  side: LadoSchema,
+  side: UmlSideSchema,
   offset: z.number(),
   kind: z.union([z.literal('provided'), z.literal('required')]),
   cx: z.number().optional(),
   cy: z.number().optional(),
   docked: z.boolean().optional(),
 });
-export type InterfazUml = z.infer<typeof InterfazUmlSchema>;
+export type UmlInterface = z.infer<typeof UmlInterfaceSchema>;

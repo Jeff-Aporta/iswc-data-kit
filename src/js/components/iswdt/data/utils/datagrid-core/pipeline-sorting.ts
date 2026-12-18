@@ -15,7 +15,7 @@
 
 import { ColumnType } from './types.js';
 import { getCellValue } from './value-formatter.js';
-import type { SortDirName, ColumnState, RowNode, SortModel } from "../../schemas/datagrid-types.schemas";
+import type { SortDirName, ColumnState, RowNode, SortModel } from "../../schemas/datagrid-types.schemas.ts";
 
 /** Normaliza el valor a algo barato de comparar: numero, texto o null. */
 function claveOrden(v: unknown, type: string): number | string | null {

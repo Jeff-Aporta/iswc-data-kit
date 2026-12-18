@@ -64,32 +64,32 @@ todas las apps iswc.
 - [maps](src/js/components/iswd/data-viz/maps.md) — tag: iswc-maps
 - [README](src/js/demo/README.md) — demo · lo que la galería añade al shell del kit
 - [README](src/js/diagrams/README.md) — Diagramas: flujo, clases, estados, ER, Gantt y demas, en SVG.
-- [diagram-flow](src/js/diagrams/utils/diagram-flow.md) — Estándar de **todos** los diagramas del kit: cada riel muestra hacia dónde va lo que transporta.
-- [diagram-studio](src/js/diagrams/utils/diagram-studio.md) — tag: iswc-diagram-studio
-- [vector-flow](src/js/diagrams/utils/vector-flow.md) — Un **vector de diagramas**: cada columna es un sub-diagrama restringido a los tipos de entidad que
+- [diagram-flow](src/js/diagrams/utils/core/diagram-flow.md) — Estándar de **todos** los diagramas del kit: cada riel muestra hacia dónde va lo que transporta.
+- [diagram-studio](src/js/diagrams/utils/core/diagram-studio.md) — tag: iswc-diagram-studio
+- [vector-flow](src/js/diagrams/utils/core/vector-flow.md) — Un **vector de diagramas**: cada columna es un sub-diagrama restringido a los tipos de entidad que
 - [README](tests/diagramas/README.md) — tests/diagramas — los diagramas
 - [README](tests/fixtures/ayudas-ejemplo/README.md) — Fixture Kit (mínimo, versionado)
-- [iswd-er-editor](src/js/components/iswd/editores/iswd-er-editor.md) — Editor visual del diagrama entidad-relación.
-- [iswd-diagram-edit-app](src/js/components/iswd/estudio/iswd-diagram-edit-app.md) — tag: iswd-diagram-edit-app
-- [iswd-diagram-view-app](src/js/components/iswd/estudio/iswd-diagram-view-app.md) — tag: iswd-diagram-view-app
-- [iswd-block-diagram](src/js/components/iswd/vistas/iswd-block-diagram.md) — Diagrama de bloques en SVG, sin Mermaid.
-- [iswd-class-diagram](src/js/components/iswd/vistas/iswd-class-diagram.md) — Diagrama de clases UML en SVG, sin Mermaid.
-- [iswd-component-diagram](src/js/components/iswd/vistas/iswd-component-diagram.md) — Diagrama de **componentes UML** en SVG, sin Mermaid.
-- [iswd-diagram-lightbox](src/js/components/iswd/vistas/iswd-diagram-lightbox.md) — Visor a pantalla completa pensado para diagramas: hereda del <iswc-lightbox> genérico el zoom anclado al cursor, el pan y el dialog top-layer, y le suma la barra de la animación tortuga (play / pause / prev / next), el anillo de auto-replay, el panel de código JSON y el enlace compartible con el payload en ?d=.
-- [iswd-er-diagram](src/js/components/iswd/vistas/iswd-er-diagram.md) — Diagrama entidad-relación en SVG, sin Mermaid.
-- [iswd-flowchart](src/js/components/iswd/vistas/iswd-flowchart.md) — Diagrama de flujo en SVG, sin Mermaid.
-- [iswd-gantt](src/js/components/iswd/vistas/iswd-gantt.md) — Diagrama de Gantt en SVG, sin Mermaid.
-- [iswd-journey-map](src/js/components/iswd/vistas/iswd-journey-map.md) — Mapa de **recorrido de usuario** en SVG, sin Mermaid: fases arriba, pasos en orden y la curva de satisfacción que los atraviesa.
-- [iswd-mindmap](src/js/components/iswd/vistas/iswd-mindmap.md) — Mapa mental en SVG, sin Mermaid.
-- [iswd-org-chart](src/js/components/iswd/vistas/iswd-org-chart.md) — Organigrama jerárquico dibujado en SVG a partir de una lista plana de nodos con `parent`.
-- [iswd-quadrant-chart](src/js/components/iswd/vistas/iswd-quadrant-chart.md) — Matriz **2×2** en SVG, sin Mermaid.
-- [iswd-sankey-diagram](src/js/components/iswd/vistas/iswd-sankey-diagram.md) — Diagrama de **Sankey** en SVG, sin Mermaid.
-- [iswd-sequence-diagram](src/js/components/iswd/vistas/iswd-sequence-diagram.md) — Diagrama de secuencia en SVG, sin Mermaid.
-- [iswd-state-diagram](src/js/components/iswd/vistas/iswd-state-diagram.md) — Diagrama de estados en SVG, sin Mermaid.
-- [iswd-swimlane-diagram](src/js/components/iswd/vistas/iswd-swimlane-diagram.md) — Diagrama de **carriles** (cross-functional flowchart) en SVG, sin Mermaid: cada fila es un responsable y cada columna un momento del proceso.
-- [iswd-timeline](src/js/components/iswd/vistas/iswd-timeline.md) — Línea de tiempo de hitos en SVG, sin Mermaid.
-- [iswd-use-case-diagram](src/js/components/iswd/vistas/iswd-use-case-diagram.md) — Diagrama de **casos de uso UML** en SVG, sin Mermaid: actores fuera del límite del sistema, casos en elipses dentro, y relaciones con su estereotipo (`«include»`, `«extend»`) o su punta hueca de generalización.
-- [iswd-venn-diagram](src/js/components/iswd/vistas/iswd-venn-diagram.md) — Diagrama de **Venn** de dos o tres conjuntos en SVG, sin Mermaid, con las posiciones canónicas y las regiones etiquetadas.
+- [iswd-er-editor](src/js/components/iswd/editors/iswd-er-editor.md) — Editor visual del diagrama entidad-relación.
+- [iswd-diagram-edit-app](src/js/components/iswd/studio/iswd-diagram-edit-app.md) — tag: iswd-diagram-edit-app
+- [iswd-diagram-view-app](src/js/components/iswd/studio/iswd-diagram-view-app.md) — tag: iswd-diagram-view-app
+- [iswd-block-diagram](src/js/components/iswd/views/iswd-block-diagram.md) — Diagrama de bloques en SVG, sin Mermaid.
+- [iswd-class-diagram](src/js/components/iswd/views/iswd-class-diagram.md) — Diagrama de clases UML en SVG, sin Mermaid.
+- [iswd-component-diagram](src/js/components/iswd/views/iswd-component-diagram.md) — Diagrama de **componentes UML** en SVG, sin Mermaid.
+- [iswd-diagram-lightbox](src/js/components/iswd/views/iswd-diagram-lightbox.md) — Visor a pantalla completa pensado para diagramas: hereda del <iswc-lightbox> genérico el zoom anclado al cursor, el pan y el dialog top-layer, y le suma la barra de la animación tortuga (play / pause / prev / next), el anillo de auto-replay, el panel de código JSON y el enlace compartible con el payload en ?d=.
+- [iswd-er-diagram](src/js/components/iswd/views/iswd-er-diagram.md) — Diagrama entidad-relación en SVG, sin Mermaid.
+- [iswd-flowchart](src/js/components/iswd/views/iswd-flowchart.md) — Diagrama de flujo en SVG, sin Mermaid.
+- [iswd-gantt](src/js/components/iswd/views/iswd-gantt.md) — Diagrama de Gantt en SVG, sin Mermaid.
+- [iswd-journey-map](src/js/components/iswd/views/iswd-journey-map.md) — Mapa de **recorrido de usuario** en SVG, sin Mermaid: fases arriba, pasos en orden y la curva de satisfacción que los atraviesa.
+- [iswd-mindmap](src/js/components/iswd/views/iswd-mindmap.md) — Mapa mental en SVG, sin Mermaid.
+- [iswd-org-chart](src/js/components/iswd/views/iswd-org-chart.md) — Organigrama jerárquico dibujado en SVG a partir de una lista plana de nodos con `parent`.
+- [iswd-quadrant-chart](src/js/components/iswd/views/iswd-quadrant-chart.md) — Matriz **2×2** en SVG, sin Mermaid.
+- [iswd-sankey-diagram](src/js/components/iswd/views/iswd-sankey-diagram.md) — Diagrama de **Sankey** en SVG, sin Mermaid.
+- [iswd-sequence-diagram](src/js/components/iswd/views/iswd-sequence-diagram.md) — Diagrama de secuencia en SVG, sin Mermaid.
+- [iswd-state-diagram](src/js/components/iswd/views/iswd-state-diagram.md) — Diagrama de estados en SVG, sin Mermaid.
+- [iswd-swimlane-diagram](src/js/components/iswd/views/iswd-swimlane-diagram.md) — Diagrama de **carriles** (cross-functional flowchart) en SVG, sin Mermaid: cada fila es un responsable y cada columna un momento del proceso.
+- [iswd-timeline](src/js/components/iswd/views/iswd-timeline.md) — Línea de tiempo de hitos en SVG, sin Mermaid.
+- [iswd-use-case-diagram](src/js/components/iswd/views/iswd-use-case-diagram.md) — Diagrama de **casos de uso UML** en SVG, sin Mermaid: actores fuera del límite del sistema, casos en elipses dentro, y relaciones con su estereotipo (`«include»`, `«extend»`) o su punta hueca de generalización.
+- [iswd-venn-diagram](src/js/components/iswd/views/iswd-venn-diagram.md) — Diagrama de **Venn** de dos o tres conjuntos en SVG, sin Mermaid, con las posiciones canónicas y las regiones etiquetadas.
 
 ## Documentación
 
@@ -114,8 +114,8 @@ todas las apps iswc.
 - Índice de la documentación: [`docs/README.md`](docs/README.md) · visor: [`docs/index.html`](docs/index.html)
   · las tres vistas: [`docs/020-Vistas/010-Vistas-y-estudio.md`](docs/010-Vistas-y-estudio.md).
 - Cada vista de `view/` tiene su `index.html` (el índice de la vista) y su `README.md` (el alcance y el
-  contrato): [`view/vistas/`](view/vistas/README.md) · [`view/editores/`](view/editores/README.md) ·
-  [`view/estudio/`](view/estudio/README.md).
+  contrato): [`view/views/`](view/views/README.md) · [`view/editors/`](view/editors/README.md) ·
+  [`view/studio/`](view/studio/README.md).
 - Material de los agentes: [`agents/specs/`](agents/specs/README.md) (el QUÉ) ·
   [`agents/runbooks/`](agents/runbooks/README.md) (el CÓMO) · [`agents/scripts/`](agents/scripts/README.md)
   (las herramientas). El estándar de estructura, resumido en
@@ -178,9 +178,9 @@ iswc-diagrams/
 │   ├── styles/                 ← _tokens.scss, _mixins.scss, app.scss
 │   ├── utils/build.ts          ← build
 │   └── vendor/iswc-base/       ← tools del kit (no editar)
-├── view/vistas/                ← los componentes que DIBUJAN (17 diagramas + el lightbox): index.html, README.md, components/
-├── view/editores/              ← los componentes que además EDITAN (iswd-er-editor): index.html, README.md, components/
-├── view/estudio/               ← la app que abre un diagrama por enlace: index.html, README.md, view.html (visor), edit.html (editor)
+├── view/views/                ← los componentes que DIBUJAN (17 diagramas + el lightbox): index.html, README.md, components/
+├── view/editors/              ← los componentes que además EDITAN (iswd-er-editor): index.html, README.md, components/
+├── view/studio/               ← la app que abre un diagrama por enlace: index.html, README.md, view.html (visor), edit.html (editor)
 ├── demo/                  ← galería de componentes (manifest.json)
 ├── docs/                       ← la documentación: README.md (índice), index.html (visor), 010-General/, 020-Vistas/, 999-Adjuntos/
 ├── scripts/{build,gate,vendor}/ ← pipeline del producto (build, vendor, gate): no se mueve

@@ -9,7 +9,7 @@
 import { z } from 'zod';
 
 /** Una linea del escandallo (un insumo de la receta). */
-export const LineaEscandalloSchema = z.object({
+export const RecipeLineSchema = z.object({
   id: z.string().default(''),
   insumo_id: z.string().default(''),
   nombre: z.string().default(''),
@@ -27,16 +27,16 @@ export const InsumoCatalogoSchema = z.object({
 });
 
 /** Las lineas del escandallo (la lista que edita el componente). */
-export const LineasEscandalloSchema = z.array(LineaEscandalloSchema);
+export const RecipeLinesSchema = z.array(RecipeLineSchema);
 
 /** El catalogo de insumos (la lista para elegir). */
 export const CatalogoInsumosSchema = z.array(InsumoCatalogoSchema);
 
-export type Linea = z.infer<typeof LineaEscandalloSchema>;
+export type Line = z.infer<typeof RecipeLineSchema>;
 export type InsumoCatalogo = z.infer<typeof InsumoCatalogoSchema>;
 
 /** El escandallo completo: las lineas y los totales que calcula el componente. */
-export type Escandallo = { lineas: Linea[]; rendimiento: number; precioVenta: number; costoTotal: number; costoPorcion: number; margen: number; margenPorcentaje: number; };
+export type Escandallo = { lineas: Line[]; rendimiento: number; precioVenta: number; costoTotal: number; costoPorcion: number; margen: number; margenPorcentaje: number; };
 
 /** Los eventos del editor de recetas: el cambio y el guardado. */
-export type RecipeEditorEventos = { 'iswc-recipe-change': Escandallo; 'iswc-recipe-save': Escandallo; };
+export type RecipeEditorEvents = { 'iswc-recipe-change': Escandallo; 'iswc-recipe-save': Escandallo; };

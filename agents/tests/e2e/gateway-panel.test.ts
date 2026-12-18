@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { ISWC_LOADER_HREF } from '../../../src/js/iswc.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
 import { enrutarCdn, hayClones } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -86,7 +86,7 @@ async function servidor(): Promise<{ base: string; apagar: () => Promise<void> }
   return { base: `http://127.0.0.1:${(srv.addr as Deno.NetAddr).port}`, apagar: async () => { ac.abort(); await srv.finished; } };
 }
 
-const hayEdge = await hayNavegadorDePruebas();
+const hayEdge = await hasTestBrowser();
 
 export default definirPruebas([
   {
@@ -144,7 +144,7 @@ export default definirPruebas([
           await srv.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

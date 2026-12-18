@@ -1,10 +1,10 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import css from 'iswc:css';
-import type { OrgChartEventos } from '../../../consts/schemas/org-chart.schemas.js';
+import type { OrgChartEvents } from '../../../consts/schemas/org-chart.schemas.js';
 import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from "../../../consts/schemas/diagram-vistas.schemas.js";
 
 /**
@@ -56,7 +56,7 @@ import type { OrgNode, OrgPayload, LayoutPoint, PlacedPoint, NodeEntry } from ".
 
   class IswdOrgChart extends IswcElement {
     static override tag = 'iswd-org-chart';
-    declare static events: OrgChartEventos;
+    declare static events: OrgChartEvents;
     static override css = css;
     static override observed = OBSERVED;
     #mounted = false;

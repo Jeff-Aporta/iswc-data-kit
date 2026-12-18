@@ -7,4 +7,4 @@
 
 export type Bloque = { type?: string; text?: string; mimeType?: string; data?: string; content?: unknown[]; input?: unknown };
 
-export type Servidor = { base: string; apagar: () => Promise<void> };
+export type Server = { base: string; apagar: () => Promise<void> };

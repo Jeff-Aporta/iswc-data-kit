@@ -23,6 +23,6 @@ El componente NO guarda nada: la pagina escucha `iswc-bulk-clone-progress-cancel
 
 ## Como se prueba
 
-- `agents/tests/componentes/bulk-clone-progress.test.ts` (jsdom): lo QUE se ve y lo que avisa.
+- `agents/tests/components/bulk-clone-progress.test.ts` (jsdom): lo QUE se ve y lo que avisa.
 - `agents/tests/e2e/bulk-clone-progress.test.ts` (Chromium headless): la pagina completa, con sus datos
   sembrados por DER.

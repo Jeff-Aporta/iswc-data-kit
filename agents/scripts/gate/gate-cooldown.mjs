@@ -47,7 +47,7 @@ export function huella(raiz, entradas) {
  * Devuelve el exit code del paso (0 si verde o si se salto por cooldown).
  * `cooldown: false` para pasos que ya aplican cooldown por dentro (runners de tests).
  */
-export function crearGate({ raiz, log, err }) {
+export function createGate({ raiz, log, err }) {
   const cd = testCooldownFromEnv();
   const rutaHuellas = join(raiz, ".tmp", "gate-huellas.json");
   const leer = () => { try { return JSON.parse(readFileSync(rutaHuellas, "utf8")); } catch { return {}; } };

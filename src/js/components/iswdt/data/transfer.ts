@@ -3,7 +3,7 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { observarIdioma, registrarTerminos, resolverLocale, termino } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import css from 'iswc:css';
-import type { TransferEventos, TransferFilters } from './schemas/transfer.schemas.js';
+import type { TransferEvents, TransferFilters } from './schemas/transfer.schemas.js';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-input', 'iswc-select', 'iswc-option'].map((t) => pedirTag(t)));
@@ -128,7 +128,7 @@ registrarTerminos('es', {
 
   class IswcTransfer extends IswcElement {
     static override tag = 'iswc-transfer';
-    declare static events: TransferEventos;
+    declare static events: TransferEvents;
     static override css = css;
     static override deps = ['iswc-button', 'iswc-empty-state', 'iswc-icon'];
 
@@ -541,16 +541,16 @@ registrarTerminos('es', {
 
     /** El botón de enviar (solo tiene sentido si el origen y el destino son locales distintos). */
     #paintSend(): void {
-      const boton = this.shadowRoot!.querySelector<HTMLElement>('[data-action="send"]');
-      if (!boton) return;
+      const buttonControl = this.shadowRoot!.querySelector<HTMLElement>('[data-action="send"]');
+      if (!buttonControl) return;
       const visible = this.#hayLocales() && this.sourceLocal !== this.targetLocal && !this.hasAttribute('without-send');
-      boton.toggleAttribute('hidden', !visible);
+      buttonControl.toggleAttribute('hidden', !visible);
       if (!visible) return;
       const vacio = this.#itemsDestino().length === 0;
-      boton.toggleAttribute('disabled', vacio);
+      buttonControl.toggleAttribute('disabled', vacio);
       const etiqueta = vacio ? this.#t('transferSendEmpty') : this.#t('transferSend');
-      boton.setAttribute('aria-label', etiqueta);
-      boton.setAttribute('title', etiqueta);
+      buttonControl.setAttribute('aria-label', etiqueta);
+      buttonControl.setAttribute('title', etiqueta);
     }
 
     /** Envía el traspaso: el destino y el origen son locales distintos. */

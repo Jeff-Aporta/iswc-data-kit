@@ -1,10 +1,10 @@
 // @contexto INDICE.md · src/components/data/stat-group.md
-import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { crearNodo as createNode } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { StatGroupItemSchema, StatGroupPropsSchema } from './schemas/stat-group.schemas.js';
 import { comparacionDe } from './utils/comparacion.js';
 import type { Comparacion } from './utils/comparacion.js';
-import type { StatGroupFiltro, StatGroupItem, StatGroupPeriodo, StatGroupProps } from './schemas/stat-group.schemas.js';
+import type { StatGroupFilter, StatGroupItem, StatGroupPeriod, StatGroupProps } from './schemas/stat-group.schemas.js';
 import './stat.js';
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
@@ -32,7 +32,7 @@ const INICIAL: StatGroupProps = {
 };
 
 /** El evento con el que la barra de filtros avisa del filtro activo (en el documento). */
-export const EVENTO_FILTRO = 'iswc-filtro-cambio';
+export const FILTER_EVENT = 'iswc-filtro-cambio';
 
 function aplicar(el: Element, k: StatGroupItem, comparacion: Comparacion): void {
   const atributos = {
@@ -53,7 +53,7 @@ function aplicar(el: Element, k: StatGroupItem, comparacion: Comparacion): void 
 }
 
 /** El filtro activo manda: un indicador de otro filtro no se pinta. */
-function delFiltro(k: StatGroupItem, filtro: StatGroupFiltro | null): boolean {
+function delFiltro(k: StatGroupItem, filtro: StatGroupFilter | null): boolean {
   if (!filtro || !filtro.id) return true;
   if (!k.filtroId) return true;
   return k.filtroId === filtro.id;
@@ -74,11 +74,11 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    document.addEventListener(EVENTO_FILTRO, this.#alFiltrar);
+    document.addEventListener(FILTER_EVENT, this.#alFiltrar);
   }
 
   override disconnectedCallback(): void {
-    document.removeEventListener(EVENTO_FILTRO, this.#alFiltrar);
+    document.removeEventListener(FILTER_EVENT, this.#alFiltrar);
     super.disconnectedCallback();
   }
 
@@ -93,7 +93,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
     const { items, esqueletos, comparacion: modo, periodo, filtro, titulo } = this.props;
     const visibles = this.#visiblesDe(items, filtro);
     const comparaciones = visibles ? visibles.map((k) => this.#comparacionDe(k, modo, periodo)) : [];
-    const grupo = this.#root.querySelector<HTMLElement>('.grupo') ?? crearNodo('div', { class: 'grupo', part: 'grupo' });
+    const grupo = this.#root.querySelector<HTMLElement>('.grupo') ?? createNode('div', { class: 'grupo', part: 'grupo' });
     const rejilla = this.#rejilla(visibles, comparaciones, esqueletos);
     const anterior = grupo.firstElementChild;
     const cabeceraPrevia = anterior?.classList.contains('cabecera') ? (anterior as HTMLElement) : null;
@@ -106,7 +106,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
   }
 
   /** Los indicadores visibles: los del filtro activo, con los datos normalizados. */
-  #visiblesDe(valor: StatGroupItem[] | null, filtro: StatGroupFiltro | null): StatGroupItem[] | null {
+  #visiblesDe(valor: StatGroupItem[] | null, filtro: StatGroupFilter | null): StatGroupItem[] | null {
     if (valor === null) return null;
     const bruto: unknown = valor;
     let lista: StatGroupItem[];
@@ -122,8 +122,8 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
   #rejilla(visibles: StatGroupItem[] | null, comparaciones: Comparacion[], esqueletos: number): HTMLElement {
     const rejilla = this.#root.querySelector<HTMLElement>('.rejilla');
     if (!visibles) {
-      const celdas = Array.from({ length: esqueletos }, () => crearNodo('iswc-skeleton', { class: 'esqueleto' }));
-      const nueva = crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'true' }, ...celdas);
+      const celdas = Array.from({ length: esqueletos }, () => createNode('iswc-skeleton', { class: 'esqueleto' }));
+      const nueva = createNode('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'true' }, ...celdas);
       return nueva;
     }
     const stats = [...(rejilla?.querySelectorAll<HTMLElement>('.kpi') ?? [])];
@@ -133,19 +133,19 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
       return rejilla;
     }
     const celdas = visibles.map((k, i) => {
-      const stat = crearNodo('iswc-stat', { class: 'kpi', part: 'kpi', 'data-id': k.id });
+      const stat = createNode('iswc-stat', { class: 'kpi', part: 'kpi', 'data-id': k.id });
       aplicar(stat, k, comparaciones[i]!);
       return stat;
     });
-    return crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'false' }, ...celdas);
+    return createNode('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'false' }, ...celdas);
   }
 
   /** El encabezado: título, periodo actual y el filtro activo (lo que se está mirando). */
-  #cabecera(existente: HTMLElement | null, titulo: string, periodo: StatGroupPeriodo | null, filtro: StatGroupFiltro | null): HTMLElement | null {
+  #cabecera(existente: HTMLElement | null, titulo: string, periodo: StatGroupPeriod | null, filtro: StatGroupFilter | null): HTMLElement | null {
     const filtroTexto = filtro ? (filtro.etiqueta && filtro.valor ? `${filtro.etiqueta}: ${filtro.valor}` : filtro.etiqueta || filtro.valor) : '';
     const periodoTexto = periodo?.actual ?? '';
     if (!titulo && !filtroTexto && !periodoTexto) return null;
-    const cabecera = existente ?? crearNodo('div', { class: 'cabecera', part: 'cabecera', 'aria-live': 'polite' });
+    const cabecera = existente ?? createNode('div', { class: 'cabecera', part: 'cabecera', 'aria-live': 'polite' });
     this.#textoEn(cabecera, 'titulo', titulo);
     this.#textoEn(cabecera, 'periodo', periodoTexto);
     this.#textoEn(cabecera, 'filtro', filtroTexto);
@@ -156,7 +156,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
   #textoEn(cabecera: HTMLElement, clase: string, texto: string): void {
     let nodo = cabecera.querySelector<HTMLElement>(`.${clase}`);
     if (!nodo) {
-      nodo = crearNodo('span', { class: clase, part: clase });
+      nodo = createNode('span', { class: clase, part: clase });
       cabecera.appendChild(nodo);
     }
     nodo.textContent = texto;
@@ -164,7 +164,7 @@ class IswcStatGroup extends PropsElement<StatGroupProps> {
   }
 
   /** La variación contra el periodo anterior: la cifra, su dirección y el valor previo. */
-  #comparacionDe(k: StatGroupItem, modo: StatGroupProps['comparacion'], periodo: StatGroupPeriodo | null): Comparacion {
+  #comparacionDe(k: StatGroupItem, modo: StatGroupProps['comparacion'], periodo: StatGroupPeriod | null): Comparacion {
     return comparacionDe(k, modo, periodo, this.locale);
   }
 

@@ -10,7 +10,7 @@
  */
 
 import { ColumnType } from './types.js';
-import type { ColumnState, Lectora, RowNode } from "../../schemas/datagrid-types.schemas";
+import type { ColumnState, Lectora, RowNode } from "../../schemas/datagrid-types.schemas.ts";
 
 /**
  * @param {ColumnState} col

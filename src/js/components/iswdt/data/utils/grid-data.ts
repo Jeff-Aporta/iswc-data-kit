@@ -16,8 +16,8 @@ import {
   stringComparator,
   typeOf,
 } from './grid-types.js';
-import type { CellValue, ColumnDef, ColumnType, Comparator, Row } from '../schemas/grid-types.schemas';
-import type { ResolvedColumn, NormalizeOptions, PivotModel, SortModelItem, AggregationModel, BuildTreeOpts, FilterCtx, ApplyFiltersOpts, TreeNode, PivotResult } from "../schemas/grid-data.schemas";
+import type { CellValue, ColumnDef, ColumnType, Comparator, Row } from '../schemas/grid-types.schemas.ts';
+import type { ResolvedColumn, NormalizeOptions, PivotModel, SortModelItem, AggregationModel, BuildTreeOpts, FilterCtx, ApplyFiltersOpts, TreeNode, PivotResult } from "../schemas/grid-data.schemas.ts";
 
 /** Columna con los defaults aplicados: misma forma que `ColumnDef` pero mutable,
  * porque `normalizeColumns` la construye con spreads + assigns. */

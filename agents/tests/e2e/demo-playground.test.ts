@@ -10,7 +10,7 @@
 //
 // La página es la galería de la propia LIB, servida por el runner e2e; el kit llega por CDN en su SHA pineado.
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, lanzarChromium } from '../_shared/navegador.ts';
+import { closeChromium, lanzarChromium } from '../_shared/navegador.ts';
 
 const BASE = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
 const TAG = 'iswd-gantt';
@@ -107,6 +107,6 @@ export default definirPruebas([
     await abrirDemo();
   },
   despues: async () => {
-    if (navegador) await cerrarChromium(navegador);
+    if (navegador) await closeChromium(navegador);
   },
 });

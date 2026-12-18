@@ -21,7 +21,7 @@ const repo = arg('repo');
 const simular = argv.includes('--simular');
 
 if (!repo || !existsSync(repo)) {
-  console.log(JSON.stringify({ ok: false, codigo: 2, motivo: 'repo no encontrado o sin --repo' }, null, 2));
+  console.log(JSON.stringify({ ok: false, code: 2, motivo: 'repo no encontrado o sin --repo' }, null, 2));
   process.exit(2);
 }
 
@@ -35,7 +35,7 @@ const RUTAS_EDGE = [
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
 ];
 
-const out = { ok: true, codigo: 0, repo, navegador: false, donde: null, cajas_negras: [], consultan_disponibilidad: false, avisos: [] };
+const out = { ok: true, code: 0, repo, navegador: false, donde: null, cajas_negras: [], consultan_disponibilidad: false, avisos: [] };
 
 // 1. Edge del sistema.
 const delSistema = RUTAS_EDGE.find((r) => existsSync(r));
@@ -92,10 +92,10 @@ if (!out.navegador) {
   const sinConsultar = out.cajas_negras.filter((c) => !c.consulta_disponibilidad);
   if (sinConsultar.length) {
     out.ok = false;
-    out.codigo = 1;
+    out.code = 1;
     out.motivo = `${sinConsultar.length} caja(s) negra(s) sin Edge y sin skip con motivo: ${sinConsultar.map((c) => c.fichero).join(', ')}`;
   }
 }
 
 console.log(JSON.stringify(out, null, 2));
-process.exit(out.codigo);
+process.exit(out.code);

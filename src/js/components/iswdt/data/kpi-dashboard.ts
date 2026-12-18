@@ -1,10 +1,10 @@
 // @contexto INDICE.md · src/components/data/kpi-dashboard.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
-import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { crearNodo as createNode } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { KpiDashboardItemSchema, KpiDashboardPropsSchema } from './schemas/kpi-dashboard.schemas.js';
-import type { KpiDashboardEventos, KpiDashboardFiltro, KpiDashboardItem, KpiDashboardPeriodo, KpiDashboardProps } from './schemas/kpi-dashboard.schemas.js';
+import type { KpiDashboardEvents, KpiDashboardFilter, KpiDashboardItem, KpiDashboardPeriod, KpiDashboardProps } from './schemas/kpi-dashboard.schemas.js';
 import { comparacionDe } from './utils/comparacion.js';
 import type { Comparacion } from './utils/comparacion.js';
 import './stat.js';
@@ -36,7 +36,7 @@ registrarTerminos('es', {
  */
 
 /** El evento con el que la barra de filtros avisa del filtro activo (en el documento). */
-export const EVENTO_FILTRO = 'iswc-filtro-cambio';
+export const FILTER_EVENT = 'iswc-filtro-cambio';
 
 const INICIAL: KpiDashboardProps = {
   items: null,
@@ -49,7 +49,7 @@ const INICIAL: KpiDashboardProps = {
 };
 
 /** El filtro activo manda: un indicador de otro filtro no se pinta. */
-const delFiltro = (k: KpiDashboardItem, filtro: KpiDashboardFiltro | null): boolean => {
+const delFiltro = (k: KpiDashboardItem, filtro: KpiDashboardFilter | null): boolean => {
   if (!filtro || !filtro.id) return true;
   if (!k.filtroId) return true;
   return k.filtroId === filtro.id;
@@ -71,7 +71,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
   static override css = css;
   static override deps = ['iswc-skeleton'];
   static override observed = atributosDe(INICIAL);
-  declare static events: KpiDashboardEventos;
+  declare static events: KpiDashboardEvents;
 
   #root: ShadowRoot;
 
@@ -82,11 +82,11 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    document.addEventListener(EVENTO_FILTRO, this.#alFiltrar);
+    document.addEventListener(FILTER_EVENT, this.#alFiltrar);
   }
 
   override disconnectedCallback(): void {
-    document.removeEventListener(EVENTO_FILTRO, this.#alFiltrar);
+    document.removeEventListener(FILTER_EVENT, this.#alFiltrar);
     super.disconnectedCallback();
   }
 
@@ -101,7 +101,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
     const { items, esqueletos, comparacion: modo, periodo, filtro, grafico, titulo } = this.props;
     const visibles = this.#visiblesDe(items, filtro);
     const comparaciones = visibles ? visibles.map((k) => comparacionDe(k, modo, periodo, this.locale)) : [];
-    const tablero = this.#root.querySelector<HTMLElement>('.tablero') ?? crearNodo('div', { class: 'tablero', part: 'tablero' });
+    const tablero = this.#root.querySelector<HTMLElement>('.tablero') ?? createNode('div', { class: 'tablero', part: 'tablero' });
     const anterior = tablero.firstElementChild;
     const cabeceraPrevia = anterior?.classList.contains('cabecera') ? (anterior as HTMLElement) : null;
     const cabecera = this.#cabecera(cabeceraPrevia, titulo, periodo, filtro);
@@ -114,7 +114,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
   }
 
   /** Los indicadores visibles: los del filtro activo, con los datos normalizados. */
-  #visiblesDe(valor: KpiDashboardItem[] | null, filtro: KpiDashboardFiltro | null): KpiDashboardItem[] | null {
+  #visiblesDe(valor: KpiDashboardItem[] | null, filtro: KpiDashboardFilter | null): KpiDashboardItem[] | null {
     if (valor === null) return null;
     const bruto: unknown = valor;
     let lista: KpiDashboardItem[];
@@ -130,8 +130,8 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
   #rejilla(visibles: KpiDashboardItem[] | null, comparaciones: Comparacion[], esqueletos: number, grafico: KpiDashboardProps['grafico']): HTMLElement {
     const rejilla = this.#root.querySelector<HTMLElement>('.rejilla');
     if (!visibles) {
-      const celdas = Array.from({ length: esqueletos }, () => crearNodo('iswc-skeleton', { class: 'esqueleto' }));
-      const nueva = crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'true' }, ...celdas);
+      const celdas = Array.from({ length: esqueletos }, () => createNode('iswc-skeleton', { class: 'esqueleto' }));
+      const nueva = createNode('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'true' }, ...celdas);
       return nueva;
     }
     const celdas = [...(rejilla?.querySelectorAll<HTMLElement>('.celda') ?? [])];
@@ -140,28 +140,28 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
       rejilla.setAttribute('aria-busy', 'false');
       return rejilla;
     }
-    const nuevas = visibles.map((k, i) => this.#celda(k, comparaciones[i]!, grafico));
-    return crearNodo('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'false' }, ...nuevas);
+    const nuevas = visibles.map((k, i) => this.#cell(k, comparaciones[i]!, grafico));
+    return createNode('div', { class: 'rejilla', part: 'rejilla', 'aria-busy': 'false' }, ...nuevas);
   }
 
   /** La celda de un indicador: la cifra con su variación y el gráfico de la serie. */
-  #celda(k: KpiDashboardItem, comparacion: Comparacion, grafico: KpiDashboardProps['grafico']): HTMLElement {
-    const celda = crearNodo('div', { class: 'celda', part: 'celda', 'data-id': k.id });
-    const stat = crearNodo('iswc-stat', { class: 'kpi' });
+  #cell(k: KpiDashboardItem, comparacion: Comparacion, grafico: KpiDashboardProps['grafico']): HTMLElement {
+    const cell = createNode('div', { class: 'celda', part: 'celda', 'data-id': k.id });
+    const stat = createNode('iswc-stat', { class: 'kpi' });
     this.#aplicarStat(stat, k, comparacion);
-    celda.appendChild(stat);
-    if (grafico !== 'ninguno') celda.appendChild(this.#grafico(k, comparacion, grafico));
-    return celda;
+    cell.appendChild(stat);
+    if (grafico !== 'ninguno') cell.appendChild(this.#grafico(k, comparacion, grafico));
+    return cell;
   }
 
   /** Actualiza la celda que ya está en la pantalla (sin rehacerla). */
-  #actualizarCelda(celda: HTMLElement, k: KpiDashboardItem, comparacion: Comparacion, grafico: KpiDashboardProps['grafico']): void {
-    const stat = celda.querySelector<HTMLElement>('iswc-stat');
+  #actualizarCelda(cell: HTMLElement, k: KpiDashboardItem, comparacion: Comparacion, grafico: KpiDashboardProps['grafico']): void {
+    const stat = cell.querySelector<HTMLElement>('iswc-stat');
     if (stat) this.#aplicarStat(stat, k, comparacion);
     const hayGrafico = grafico !== 'ninguno';
-    const actual = celda.querySelector<HTMLElement>('iswc-sparkline');
+    const actual = cell.querySelector<HTMLElement>('iswc-sparkline');
     if (hayGrafico && actual) this.#aplicarGrafico(actual, k, comparacion, grafico);
-    else if (hayGrafico && !actual) celda.appendChild(this.#grafico(k, comparacion, grafico));
+    else if (hayGrafico && !actual) cell.appendChild(this.#grafico(k, comparacion, grafico));
     else if (!hayGrafico && actual) actual.remove();
   }
 
@@ -186,7 +186,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
 
   /** El gráfico del indicador: el `iswc-sparkline` con la serie y el color de la variación. */
   #grafico(k: KpiDashboardItem, comparacion: Comparacion, grafico: KpiDashboardProps['grafico']): HTMLElement {
-    const linea = crearNodo('iswc-sparkline', { class: 'grafico', part: 'grafico' });
+    const linea = createNode('iswc-sparkline', { class: 'grafico', part: 'grafico' });
     this.#aplicarGrafico(linea, k, comparacion, grafico);
     return linea;
   }
@@ -208,11 +208,11 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
   }
 
   /** El encabezado: título, periodo actual y el filtro activo (lo que se está mirando). */
-  #cabecera(existente: HTMLElement | null, titulo: string, periodo: KpiDashboardPeriodo | null, filtro: KpiDashboardFiltro | null): HTMLElement | null {
+  #cabecera(existente: HTMLElement | null, titulo: string, periodo: KpiDashboardPeriod | null, filtro: KpiDashboardFilter | null): HTMLElement | null {
     const filtroTexto = filtro ? (filtro.etiqueta && filtro.valor ? `${filtro.etiqueta}: ${filtro.valor}` : filtro.etiqueta || filtro.valor) : '';
     const periodoTexto = periodo?.actual ?? '';
     if (!titulo && !filtroTexto && !periodoTexto) return null;
-    const cabecera = existente ?? crearNodo('div', { class: 'cabecera', part: 'cabecera', 'aria-live': 'polite' });
+    const cabecera = existente ?? createNode('div', { class: 'cabecera', part: 'cabecera', 'aria-live': 'polite' });
     this.#textoEn(cabecera, 'titulo', titulo);
     this.#textoEn(cabecera, 'periodo', periodoTexto);
     this.#textoEn(cabecera, 'filtro', filtroTexto);
@@ -223,7 +223,7 @@ class IswcKpiDashboard extends PropsElement<KpiDashboardProps> {
   #textoEn(cabecera: HTMLElement, clase: string, texto: string): void {
     let nodo = cabecera.querySelector<HTMLElement>(`.${clase}`);
     if (!nodo) {
-      nodo = crearNodo('span', { class: clase, part: clase });
+      nodo = createNode('span', { class: clase, part: clase });
       cabecera.appendChild(nodo);
     }
     nodo.textContent = texto;

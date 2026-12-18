@@ -35,10 +35,10 @@ export const StockSchema = z.object({
 });
 
 /** Las existencias (las de todas las bodegas). */
-export const StockSchemaLista = z.array(StockSchema);
+export const StockListSchema = z.array(StockSchema);
 
 export type Bodega = z.infer<typeof BodegaSchema>;
 export type Stock = z.infer<typeof StockSchema>;
 
 /** Los eventos del arbol de bodegas. */
-export type WarehouseTreeEventos = { /** Se eligio una bodega del arbol. */ 'iswc-warehouse-select': { id: string; nombre: string; bodega: Bodega }; /** Se pidio un traspaso entre dos bodegas (quien escucha lo guarda en la base de datos). */ 'iswc-warehouse-transfer': { origen: string; destino: string; insumo_id: string; insumo: string; cantidad: number; unidad: string; }; /** El traspaso no se pudo hacer (y por que). */ 'iswc-warehouse-error': { motivo: string }; };
+export type WarehouseTreeEvents = { /** Se eligio una bodega del arbol. */ 'iswc-warehouse-select': { id: string; nombre: string; bodega: Bodega }; /** Se pidio un traspaso entre dos bodegas (quien escucha lo guarda en la base de datos). */ 'iswc-warehouse-transfer': { origen: string; destino: string; insumo_id: string; insumo: string; cantidad: number; unidad: string; }; /** El traspaso no se pudo hacer (y por que). */ 'iswc-warehouse-error': { motivo: string }; };

@@ -12,7 +12,7 @@
  * las migró en este navegador; no escribe nada (la migración es de `core/app-init.ts`).
  */
 (function () {
-  type Estado = { theme?: unknown; palette?: unknown };
+  type State = { theme?: unknown; palette?: unknown };
   const raiz = document.documentElement;
   const leer = (k: string): string | null => {
     try {
@@ -21,15 +21,15 @@
       return null;
     }
   };
-  const json = (t: string | null): Estado => {
+  const json = (t: string | null): State => {
     try {
       const v: unknown = t ? JSON.parse(t) : null;
-      return v && typeof v === 'object' ? (v as Estado) : {};
+      return v && typeof v === 'object' ? (v as State) : {};
     } catch {
       return {};
     }
   };
-  const url = (): Estado => {
+  const url = (): State => {
     try {
       const s = new URLSearchParams(location.search).get('s');
       if (!s) return {};

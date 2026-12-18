@@ -1,10 +1,10 @@
 // @contexto INDICE.md · src/components/data/audit-trail.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { crearNodo as createNode } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { AuditTrailPropsSchema } from './schemas/audit-trail.schemas.js';
-import type { AuditMovimiento, AuditTrailEventos, AuditTrailProps } from './schemas/audit-trail.schemas.js';
+import type { AuditMovement, AuditTrailEvents, AuditTrailProps } from './schemas/audit-trail.schemas.js';
 import css from 'iswc:css';
 
 // Los textos del componente, en su propio diccionario (el del kit los resuelve por idioma).
@@ -79,7 +79,7 @@ class IswcAuditTrail extends PropsElement<AuditTrailProps> {
   static override tag = 'iswc-audit-trail';
   static override css = css;
   static override observed = atributosDe(INICIAL);
-  declare static events: AuditTrailEventos;
+  declare static events: AuditTrailEvents;
 
   /** La raiz del shadow (donde vive la traza). */
   #raiz: ShadowRoot;
@@ -94,7 +94,7 @@ class IswcAuditTrail extends PropsElement<AuditTrailProps> {
   }
 
   /** Los movimientos que pasan los filtros (los que se ven). */
-  get visibles(): AuditMovimiento[] {
+  get visibles(): AuditMovement[] {
     const { movimientos, filtroLocal, filtroUsuario, filtroAccion } = this.props;
     return movimientos.filter((movimiento) => {
       if (filtroLocal !== '' && movimiento.local !== filtroLocal) return false;
@@ -114,50 +114,50 @@ class IswcAuditTrail extends PropsElement<AuditTrailProps> {
   }
 
   /** Un boton (el de los filtros y el del movimiento). */
-  #boton(clase: string, clave: string, atributos: Record<string, string | boolean>, alPulsar: () => void, ...hijos: (Node | string)[]): HTMLElement {
-    const boton = crearNodo('button', { type: 'button', class: clase, 'data-clave': clave, ...atributos }, ...hijos);
-    boton.addEventListener('click', alPulsar);
-    return boton;
+  #buttonControl(clase: string, clave: string, atributos: Record<string, string | boolean>, alPulsar: () => void, ...hijos: (Node | string)[]): HTMLElement {
+    const buttonControl = createNode('button', { type: 'button', class: clase, 'data-clave': clave, ...atributos }, ...hijos);
+    buttonControl.addEventListener('click', alPulsar);
+    return buttonControl;
   }
 
   /** Un grupo de filtros: su rotulo, la ficha de «todos» y una ficha por valor. */
   #grupo(rotulo: string, clave: string, valores: readonly string[], seleccionado: string, alFiltrar: (valor: string) => void): HTMLElement {
     const fichas = [
-      this.#boton('ficha', `${clave}:__todos__`, { 'aria-pressed': String(seleccionado === '') }, () => alFiltrar(''), this.t('auditTrailTodos')),
+      this.#buttonControl('ficha', `${clave}:__todos__`, { 'aria-pressed': String(seleccionado === '') }, () => alFiltrar(''), this.t('auditTrailTodos')),
     ];
     for (const valor of valores) {
-      fichas.push(this.#boton('ficha', `${clave}:${valor}`, { 'aria-pressed': String(seleccionado === valor) }, () => alFiltrar(valor), valor));
+      fichas.push(this.#buttonControl('ficha', `${clave}:${valor}`, { 'aria-pressed': String(seleccionado === valor) }, () => alFiltrar(valor), valor));
     }
-    return crearNodo('div', { class: 'grupo', part: 'grupo', role: 'group', 'aria-label': rotulo }, crearNodo('span', { class: 'grupo-titulo' }, rotulo), ...fichas);
+    return createNode('div', { class: 'grupo', part: 'grupo', role: 'group', 'aria-label': rotulo }, createNode('span', { class: 'grupo-titulo' }, rotulo), ...fichas);
   }
 
   /** Los cambios de un movimiento: el campo, como estaba y como quedo. */
-  #cambios(movimiento: AuditMovimiento): HTMLElement {
+  #cambios(movimiento: AuditMovement): HTMLElement {
     if (!movimiento.cambios.length) {
-      return crearNodo('div', { class: 'cambios', part: 'cambios' }, crearNodo('span', { class: 'cambios-titulo' }, this.t('auditTrailSinCambios')));
+      return createNode('div', { class: 'cambios', part: 'cambios' }, createNode('span', { class: 'cambios-titulo' }, this.t('auditTrailSinCambios')));
     }
     const filas = movimiento.cambios.map((cambio) =>
-      crearNodo(
+      createNode(
         'li',
         { class: 'cambio', part: 'cambio' },
-        crearNodo('span', { class: 'campo', part: 'campo' }, cambio.campo),
-        crearNodo('span', { class: 'antes', part: 'antes' }, cambio.antes),
-        crearNodo('span', { class: 'despues', part: 'despues' }, cambio.despues),
+        createNode('span', { class: 'campo', part: 'campo' }, cambio.campo),
+        createNode('span', { class: 'antes', part: 'antes' }, cambio.antes),
+        createNode('span', { class: 'despues', part: 'despues' }, cambio.despues),
       )
     );
-    return crearNodo(
+    return createNode(
       'div',
       { class: 'cambios', part: 'cambios' },
-      crearNodo('span', { class: 'cambios-titulo' }, this.t('auditTrailCambios')),
-      crearNodo('ul', { class: 'cambio-lista' }, ...filas),
+      createNode('span', { class: 'cambios-titulo' }, this.t('auditTrailCambios')),
+      createNode('ul', { class: 'cambio-lista' }, ...filas),
     );
   }
 
   /** Un movimiento: su boton (quien, cuando, que y desde que local) y sus cambios. */
-  #movimiento(movimiento: AuditMovimiento): HTMLElement {
+  #movimiento(movimiento: AuditMovement): HTMLElement {
     const abierto = this.#abierto === movimiento.id;
     const fecha = fechaDe(movimiento.ts);
-    const boton = this.#boton(
+    const buttonControl = this.#buttonControl(
       'movimiento-btn',
       `mov:${movimiento.id}`,
       {
@@ -165,19 +165,19 @@ class IswcAuditTrail extends PropsElement<AuditTrailProps> {
         'aria-label': `${movimiento.usuario} · ${movimiento.accion} · ${movimiento.entidad} · ${fecha.texto} · ${movimiento.local}`,
       },
       () => this.#abre(movimiento),
-      crearNodo('span', { class: 'actor', part: 'actor' }, movimiento.usuario),
-      crearNodo('span', { class: 'accion', part: 'accion' }, movimiento.accion),
-      crearNodo('span', { class: 'entidad', part: 'entidad' }, movimiento.entidad),
-      crearNodo('time', { class: 'fecha', part: 'fecha', datetime: fecha.iso }, fecha.texto),
-      crearNodo('span', { class: 'local', part: 'local' }, movimiento.local),
+      createNode('span', { class: 'actor', part: 'actor' }, movimiento.usuario),
+      createNode('span', { class: 'accion', part: 'accion' }, movimiento.accion),
+      createNode('span', { class: 'entidad', part: 'entidad' }, movimiento.entidad),
+      createNode('time', { class: 'fecha', part: 'fecha', datetime: fecha.iso }, fecha.texto),
+      createNode('span', { class: 'local', part: 'local' }, movimiento.local),
     );
-    const item = crearNodo('li', { class: 'movimiento', part: 'movimiento', 'data-id': movimiento.id }, boton);
+    const item = createNode('li', { class: 'movimiento', part: 'movimiento', 'data-id': movimiento.id }, buttonControl);
     if (abierto) item.appendChild(this.#cambios(movimiento));
     return item;
   }
 
   /** Abre un movimiento (o lo cierra si ya estaba abierto) y lo avisa. */
-  #abre(movimiento: AuditMovimiento): void {
+  #abre(movimiento: AuditMovement): void {
     const abierto = this.#abierto !== movimiento.id;
     this.#abierto = abierto ? movimiento.id : '';
     this.#foco = `mov:${movimiento.id}`;
@@ -205,39 +205,39 @@ class IswcAuditTrail extends PropsElement<AuditTrailProps> {
     const visibles = this.visibles;
     const hayFiltro = filtroLocal !== '' || filtroUsuario !== '' || filtroAccion !== '';
 
-    const cuenta = crearNodo('span', { class: 'cuenta', part: 'cuenta' }, this.t('auditTrailMovimientos', movimientos.length));
-    const cabecera = crearNodo(
+    const cuenta = createNode('span', { class: 'cuenta', part: 'cuenta' }, this.t('auditTrailMovimientos', movimientos.length));
+    const cabecera = createNode(
       'header',
       { class: 'cabecera', part: 'cabecera' },
-      crearNodo('h3', { class: 'titulo', part: 'titulo' }, titulo || this.t('auditTrailTitulo')),
+      createNode('h3', { class: 'titulo', part: 'titulo' }, titulo || this.t('auditTrailTitulo')),
       cuenta,
     );
 
     const usuarios = unicos(movimientos.map((movimiento) => movimiento.usuario));
-    const acciones = unicos(movimientos.map((movimiento) => movimiento.accion));
+    const actions = unicos(movimientos.map((movimiento) => movimiento.accion));
     const localesFiltro = locales.length ? unicos(locales) : unicos(movimientos.map((movimiento) => movimiento.local));
-    const filtros = crearNodo(
+    const filtros = createNode(
       'div',
       { class: 'filtros', part: 'filtros' },
       this.#grupo(this.t('auditTrailFiltroLocal'), 'filtroLocal', localesFiltro, filtroLocal, (valor) => this.#filtra('filtroLocal', valor)),
       this.#grupo(this.t('auditTrailFiltroUsuario'), 'filtroUsuario', usuarios, filtroUsuario, (valor) => this.#filtra('filtroUsuario', valor)),
-      this.#grupo(this.t('auditTrailFiltroAccion'), 'filtroAccion', acciones, filtroAccion, (valor) => this.#filtra('filtroAccion', valor)),
-      this.#boton('limpiar', 'limpiar', { hidden: hayFiltro ? false : true }, () => {
+      this.#grupo(this.t('auditTrailFiltroAccion'), 'filtroAccion', actions, filtroAccion, (valor) => this.#filtra('filtroAccion', valor)),
+      this.#buttonControl('limpiar', 'limpiar', { hidden: hayFiltro ? false : true }, () => {
         this.#foco = 'limpiar';
         this.props = { filtroLocal: '', filtroUsuario: '', filtroAccion: '' };
         emit(this, 'iswc-audit-trail-filtro', { local: '', usuario: '', accion: '', visibles: this.visibles.length });
       }, this.t('auditTrailLimpiar')),
     );
 
-    const lista = crearNodo(
+    const lista = createNode(
       'ol',
       { class: 'lista', part: 'lista', 'aria-label': this.t('auditTrailLista') },
       ...(visibles.length
         ? visibles.map((movimiento) => this.#movimiento(movimiento))
-        : [crearNodo('li', { class: 'vacio', part: 'vacio' }, this.t('auditTrailSinMovimientos'))]),
+        : [createNode('li', { class: 'vacio', part: 'vacio' }, this.t('auditTrailSinMovimientos'))]),
     );
 
-    const seccion = crearNodo(
+    const seccion = createNode(
       'section',
       { class: 'traza', part: 'base', 'aria-label': titulo || this.t('auditTrailTitulo'), 'data-cuenta': String(visibles.length) },
       cabecera,

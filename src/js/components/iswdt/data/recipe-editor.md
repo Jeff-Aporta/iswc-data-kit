@@ -106,6 +106,7 @@ El componente no usa slots: todo su contenido se pinta en el shadow.
 | `titulo` | El título de la tabla. |
 | `fila` | Cada línea del escandallo. |
 | `celda` | Cada celda de la tabla. |
+| `cell` | Cada celda de la tabla (el nombre nuevo; `celda` se retira tras la Ola 5). |
 | `entrada` | Los campos de cantidad y de costo unitario. |
 | `subtotal` | La celda del subtotal de la línea. |
 | `vacio` | El aviso de que la receta no tiene insumos. |

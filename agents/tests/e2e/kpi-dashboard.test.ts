@@ -19,8 +19,8 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, pageShas } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Sirve la carpeta indicada en un puerto libre y devuelve su URL base. */
@@ -33,17 +33,17 @@ async function servir(carpeta: string): Promise<{ base: string; apagar: () => Pr
   return { base: `http://127.0.0.1:${puerto}/`, apagar: async () => { ac.abort(); await srv.finished; } };
 }
 
-const hayEdge = await hayNavegadorDePruebas();
+const hayEdge = await hasTestBrowser();
 
 /** El SHA pineado del kit y el del motor de DER: los saca del import map de la propia vista. */
 const pagina = await Deno.readTextFile(raizRepo + 'view/kpi-dashboard/index.html').catch(() => '');
-const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
+const { kit: SHA_KIT, der: SHA_DER } = pageShas(pagina);
 /** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
 const SHA_UI = await shaDelPluginUi(SHA_KIT);
 const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
 /** Abre la vista del tablero (el plugin local y el kit por CDN o por el clon local). */
-async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
+async function openView(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errores: string[] = [];
@@ -75,11 +75,11 @@ const ESTADO = (id: string) => {
     periodo: sombra?.querySelector('.periodo')?.textContent?.trim() ?? '',
     filtro: sombra?.querySelector('.filtro')?.textContent?.trim() ?? '',
     esqueletos: sombra?.querySelectorAll('.esqueleto').length ?? 0,
-    celdas: celdas.map((celda) => {
-      const stat = celda.querySelector('iswc-stat');
-      const grafico = celda.querySelector('iswc-sparkline');
+    celdas: celdas.map((cell) => {
+      const stat = cell.querySelector('iswc-stat');
+      const grafico = cell.querySelector('iswc-sparkline');
       return {
-        id: celda.getAttribute('data-id') ?? '',
+        id: cell.getAttribute('data-id') ?? '',
         trend: stat?.getAttribute('trend') ?? '',
         direccion: stat?.getAttribute('trend-direction') ?? '',
         previo: stat?.getAttribute('previous-value') ?? '',
@@ -99,7 +99,7 @@ export default definirPruebas([
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -112,15 +112,15 @@ export default definirPruebas([
           expect('una celda por indicador', estado.celdas.length === 5, `${estado.celdas.length} celdas`);
           expect('el titulo en el encabezado', estado.titulo.includes('diciembre'), estado.titulo);
           expect('el periodo en el encabezado', estado.periodo.includes('diciembre 2026'), estado.periodo);
-          for (const celda of estado.celdas) {
-            expect(`${celda.id} tiene grafico`, celda.serie.length > 0, celda.serie);
+          for (const cell of estado.celdas) {
+            expect(`${cell.id} tiene grafico`, cell.serie.length > 0, cell.serie);
           }
         } finally {
           await servidor.apagar();
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -132,24 +132,24 @@ export default definirPruebas([
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const estado = await page.evaluate(ESTADO, 'kd-completo');
-          for (const celda of estado.celdas) {
-            expect(`${celda.id} tiene variacion`, celda.trend.length > 0, celda.trend);
-            expect(`${celda.id} tiene direccion`, ['up', 'down', 'flat'].includes(celda.direccion), celda.direccion);
-            expect(`${celda.id} tiene la cifra del periodo anterior`, celda.previo.length > 0, celda.previo);
-            expect(`${celda.id} el grafico lleva la serie`, celda.serie.split(' ').length === 5, celda.serie);
-            expect(`${celda.id} el grafico con el color de la variacion`, ['positive', 'negative', 'neutral'].includes(celda.color), celda.color);
+          for (const cell of estado.celdas) {
+            expect(`${cell.id} tiene variacion`, cell.trend.length > 0, cell.trend);
+            expect(`${cell.id} tiene direccion`, ['up', 'down', 'flat'].includes(cell.direccion), cell.direccion);
+            expect(`${cell.id} tiene la cifra del periodo anterior`, cell.previo.length > 0, cell.previo);
+            expect(`${cell.id} el grafico lleva la serie`, cell.serie.split(' ').length === 5, cell.serie);
+            expect(`${cell.id} el grafico con el color de la variacion`, ['positive', 'negative', 'neutral'].includes(cell.color), cell.color);
           }
         } finally {
           await servidor.apagar();
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -161,7 +161,7 @@ export default definirPruebas([
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -177,7 +177,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

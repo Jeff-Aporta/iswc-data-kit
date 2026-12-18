@@ -21,33 +21,33 @@ export type Existencia = z.infer<typeof ExistenciaSchema>;
 export const ExistenciasSchema = z.array(ExistenciaSchema);
 
 /** Un conteo ya tomado (el insumo y lo que se conto). */
-export const ConteoSchema = z.object({
+export const CountSchema = z.object({
   id: z.string().min(1),
   conteo: z.number().default(0),
 });
-export type Conteo = z.infer<typeof ConteoSchema>;
+export type Count = z.infer<typeof CountSchema>;
 
 /** Los conteos ya tomados. */
-export const ConteosSchema = z.array(ConteoSchema);
+export const CountsSchema = z.array(CountSchema);
 
 /** El tipo de una linea: sin contar, contada, faltante o sobrante. */
-export const TIPOS_LINEA = ['sin-contar', 'contado', 'faltante', 'sobrante'] as const;
-export type TipoLinea = (typeof TIPOS_LINEA)[number];
+export const LINE_TYPES = ['sin-contar', 'contado', 'faltante', 'sobrante'] as const;
+export type LineType = (typeof LINE_TYPES)[number];
 
 /** Una linea de la toma: el insumo, la existencia, el conteo y la diferencia. */
-export const LineaTomaSchema = z.object({
+export const CountLineSchema = z.object({
   id: z.string().min(1),
   nombre: z.string().default(''),
   unidad: z.string().default(''),
   existencia: z.number().default(0),
   conteo: z.number().default(0),
   diferencia: z.number().default(0),
-  tipo: z.enum(TIPOS_LINEA).default('sin-contar'),
+  tipo: z.enum(LINE_TYPES).default('sin-contar'),
 });
-export type LineaToma = z.infer<typeof LineaTomaSchema>;
+export type CountLine = z.infer<typeof CountLineSchema>;
 
 /** Las lineas de la toma (las que van al ajuste). */
-export const LineasTomaSchema = z.array(LineaTomaSchema);
+export const CountLinesSchema = z.array(CountLineSchema);
 
 /** Los eventos de la toma de inventario. */
-export type StockCountEventos = { /** Se conto un insumo (quien escucha lo guarda en la base de datos). */ 'iswc-stock-count-count': { insumo_id: string; insumo: string; conteo: number; diferencia: number; }; /** Se genero el ajuste (quien escucha lo guarda en la base de datos). */ 'iswc-stock-count-adjust': { id: string; fecha: string; bodega: string; lineas: LineaToma[]; total_lineas: number; faltantes: number; sobrantes: number; diferencia_neta: number; }; /** No se pudo generar el ajuste (y por que). */ 'iswc-stock-count-error': { motivo: string }; };
+export type StockCountEvents = { /** Se conto un insumo (quien escucha lo guarda en la base de datos). */ 'iswc-stock-count-count': { insumo_id: string; insumo: string; conteo: number; diferencia: number; }; /** Se genero el ajuste (quien escucha lo guarda en la base de datos). */ 'iswc-stock-count-adjust': { id: string; fecha: string; bodega: string; lineas: CountLine[]; total_lineas: number; faltantes: number; sobrantes: number; diferencia_neta: number; }; /** No se pudo generar el ajuste (y por que). */ 'iswc-stock-count-error': { motivo: string }; };

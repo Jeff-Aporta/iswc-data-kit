@@ -44,4 +44,4 @@ const RegionNodeEntrySchema = z.object({
 export type RegionNodeEntry = z.infer<typeof RegionNodeEntrySchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type VennDiagramEventos = { 'iswc-render': DiagramRenderDetail; 'iswc-open-viewer': DiagramViewerDetail };
+export type VennDiagramEvents = { 'iswc-render': DiagramRenderDetail; 'iswc-open-viewer': DiagramViewerDetail };

@@ -6,11 +6,11 @@
  * diagrama de componentes, el de clases y el DER los comparten.
  */
 import { z } from "zod";
-import { CajaSchema, LadoSchema, PuntoSchema } from "./diagram-uml.schemas.js";
+import { BoxSchema, UmlSideSchema, PointSchema } from "./diagram-uml.schemas.js";
 
 const SetDeTextoSchema = z.custom<ReadonlySet<string>>((v) => v instanceof Set);
 
-const RouterBoxSchema = CajaSchema.extend({
+const RouterBoxSchema = BoxSchema.extend({
   id: z.string(),
 });
 export type RouterBox = z.infer<typeof RouterBoxSchema>;
@@ -25,29 +25,29 @@ const RouterWorldSchema = z.object({
   /** Agrupadores: costo por anidación y por cercanía al borde; muro si prohibido. */
   packages: z.array(RouterPackageSchema),
   /** Títulos de agrupador (ya inflados). Muro. */
-  titles: z.array(CajaSchema),
+  titles: z.array(BoxSchema),
   /** Hitbox de cada conector -(O- (glifo + aire). Muro salvo para su propia llegada. */
   rings: z.array(RouterBoxSchema),
   /**
    * Rieles ya trazados por fuera del router (p. ej. el flujo principal del flowchart): cuentan como
    * rieles ajenos permanentes (encima, pegado o cruzando cuesta lo de siempre) y no se re-rutean.
    */
-  fixedRails: z.array(z.array(PuntoSchema)).optional(),
+  fixedRails: z.array(z.array(PointSchema)).optional(),
 });
 export type RouterWorld = z.infer<typeof RouterWorldSchema>;
 
 /** Puerto candidato: punto sobre una cara y la cara. */
-const RouterPortSchema = z.object({ x: z.number(), y: z.number(), side: LadoSchema });
+const RouterPortSchema = z.object({ x: z.number(), y: z.number(), side: UmlSideSchema });
 export type RouterPort = z.infer<typeof RouterPortSchema>;
 
 const RouterEdgeSchema = z.object({
   id: z.string(),
   /** Punto en la cara del origen y cara por la que sale. */
-  from: PuntoSchema,
-  fromSide: LadoSchema,
+  from: PointSchema,
+  fromSide: UmlSideSchema,
   /** Punto de llegada (dorso de la C acoplada al O) y cara del O. */
-  to: PuntoSchema,
-  toSide: LadoSchema,
+  to: PointSchema,
+  toSide: UmlSideSchema,
   fromBox: RouterBoxSchema,
   toBox: RouterBoxSchema,
   /** Hitbox del conector destino (la punta B queda fuera de él). */
@@ -223,7 +223,7 @@ const RouterOptsSchema = z.object({
 export type RouterOpts = z.infer<typeof RouterOptsSchema>;
 
 const RouteResultSchema = z.object({
-  paths: z.array(z.union([z.array(PuntoSchema), z.null()])),
+  paths: z.array(z.union([z.array(PointSchema), z.null()])),
   /** Por arista: reglas duras violadas (vacío = legal). */
   violations: z.array(z.array(z.string())),
   /**
@@ -250,15 +250,15 @@ const PortLinkSchema = z.object({
   from: z.string(),
   to: z.string(),
   /** Cara fija opcional (autor). */
-  fromSide: LadoSchema.optional(),
-  toSide: LadoSchema.optional(),
+  fromSide: UmlSideSchema.optional(),
+  toSide: UmlSideSchema.optional(),
 });
 export type PortLink = z.infer<typeof PortLinkSchema>;
 
 const PortPlanSchema = z.object({
-  fromSide: LadoSchema,
-  toSide: LadoSchema,
-  from: PuntoSchema,
-  to: PuntoSchema,
+  fromSide: UmlSideSchema,
+  toSide: UmlSideSchema,
+  from: PointSchema,
+  to: PointSchema,
 });
 export type PortPlan = z.infer<typeof PortPlanSchema>;

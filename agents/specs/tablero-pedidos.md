@@ -94,7 +94,7 @@ tablero muestra tiempos, alertas, notas y métricas, y avisa por eventos todo lo
 - «Esperando repartidor» rechaza la entrada hasta que los tres platos están listos.
 - Código errado no entrega; correcto entrega.
 - Lo guardado desaparece tras su caducidad.
-- E2E del tablero (`agents/tests/e2e/pedidos-der.test.ts`): el pedido entra con el id que da el motor de DER, cambia de etapa, queda guardado en la base del navegador y, tras recargar, sigue en su etapa.
+- E2E del tablero (`agents/tests/e2e/orders-der.test.ts`): el pedido entra con el id que da el motor de DER, cambia de etapa, queda guardado en la base del navegador y, tras recargar, sigue en su etapa.
 - Cancelación: se puede sin atender y con menos de 2 minutos en preparación; a los 3 minutos, el botón queda deshabilitado con el motivo; el cancelado sale del flujo, queda tachado en la franja gris y se guarda.
 - Modo del pedido: en «domicilio» el botón «siguiente» de «Listo» está deshabilitado con el motivo mientras falten platos por llegar a «Listo»; en «mesa» cada plato avanza solo.
 - Cancelados: un plato cancelado no cuenta para habilitar el «siguiente».

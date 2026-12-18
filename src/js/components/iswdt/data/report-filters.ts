@@ -2,10 +2,10 @@
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
-import { crearNodo } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { crearNodo as createNode } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { atributosDe, PropsElement } from '@jeff-aporta/iswc-base/core/props-element.min.mjs';
 import { ReportFiltersPropsSchema } from './schemas/report-filters.schemas.js';
-import type { ReportAplicado, ReportFiltersEventos, ReportFiltersProps, ReportOpcion, ReportPeriodo } from './schemas/report-filters.schemas.js';
+import type { ReportAplicado, ReportFiltersEvents, ReportFiltersProps, ReportOption, ReportPeriod } from './schemas/report-filters.schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -49,7 +49,7 @@ registrarTerminos('es', {
 const TODOS = '__todos__';
 
 /** Los periodos cortos que el componente sabe calcular. */
-const PERIODOS: { id: ReportPeriodo; texto: string }[] = [
+const PERIODOS: { id: ReportPeriod; texto: string }[] = [
   { id: 'hoy', texto: 'reportFiltersPeriodoHoy' },
   { id: '7d', texto: 'reportFiltersPeriodo7d' },
   { id: '30d', texto: 'reportFiltersPeriodo30d' },
@@ -86,7 +86,7 @@ const INICIAL: ReportFiltersProps = {
 const isoDe = (fecha: Date): string => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
 
 /** El rango de fechas de un periodo corto (hoy es el día 0). */
-const rangoDePeriodo = (periodo: ReportPeriodo, hoy: Date): { desde: string; hasta: string } => {
+const rangoDePeriodo = (periodo: ReportPeriod, hoy: Date): { desde: string; hasta: string } => {
   const hasta = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
   const desde = new Date(hasta);
   if (periodo === 'hoy') return { desde: isoDe(hasta), hasta: isoDe(hasta) };
@@ -101,7 +101,7 @@ const rangoDePeriodo = (periodo: ReportPeriodo, hoy: Date): { desde: string; has
 };
 
 /** Las opciones de una dimensión: los ids con su nombre visible (si no hay nombre, el id). */
-const opcionesDe = (ids: string, labels: string): ReportOpcion[] => {
+const optionsOf = (ids: string, labels: string): ReportOption[] => {
   const listaIds = ids.split(',').map((s) => s.trim()).filter((s) => s !== '');
   const listaLabels = labels.split(',').map((s) => s.trim());
   return listaIds.map((id, i) => ({ id, label: listaLabels[i] ?? id }));
@@ -123,11 +123,11 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
   static override tag = 'iswc-report-filters';
   static override css = css;
   static override observed = atributosDe(INICIAL);
-  declare static events: ReportFiltersEventos;
+  declare static events: ReportFiltersEvents;
 
   #root: ShadowRoot;
   /** El conjunto de filtros aplicado (la verdad del componente). */
-  #filtros: ReportFiltersEventos['iswc-report-filters-change']['filtros'] = {
+  #filtros: ReportFiltersEvents['iswc-report-filters-change']['filtros'] = {
     rango: { desde: '', hasta: '' },
     periodo: '30d',
     local: '',
@@ -145,7 +145,7 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
   }
 
   /** El conjunto de filtros aplicado (solo lectura). */
-  get filtros(): Readonly<ReportFiltersEventos['iswc-report-filters-change']['filtros']> {
+  get filtros(): Readonly<ReportFiltersEvents['iswc-report-filters-change']['filtros']> {
     return this.#filtros;
   }
 
@@ -206,20 +206,20 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
 
   /** La barra: los controles (periodo, rango y una dimensión por cada una), el botón de limpiar y el resumen. */
   #construir(): void {
-    const barra = crearNodo('div', { class: 'barra', part: 'barra', role: 'group' });
+    const barra = createNode('div', { class: 'barra', part: 'barra', role: 'group' });
     barra.setAttribute('aria-label', this.props.titulo || this.t('reportFiltersTitulo'));
 
-    const periodo = crearNodo('iswc-select', { class: 'periodo', name: 'periodo', label: this.t('reportFiltersPeriodo') });
-    for (const p of PERIODOS) periodo.appendChild(crearNodo('iswc-option', { value: p.id }, this.t(p.texto)));
+    const periodo = createNode('iswc-select', { class: 'periodo', name: 'periodo', label: this.t('reportFiltersPeriodo') });
+    for (const p of PERIODOS) periodo.appendChild(createNode('iswc-option', { value: p.id }, this.t(p.texto)));
     periodo.addEventListener('iswc-change', this.#alPeriodo);
     this.#controles.periodo = periodo;
-    barra.appendChild(crearNodo('div', { class: 'campo', part: 'campo' }, periodo));
+    barra.appendChild(createNode('div', { class: 'campo', part: 'campo' }, periodo));
 
     // El rango: un boton (el disparador) y el calendario dentro de un popover del kit, que es una capa
     // flotante: el calendario no empuja la barra ni la pagina.
-    const disparador = crearNodo('iswc-button', { class: 'rango-disparador', id: 'rango-disparador', variant: 'outlined', color: 'neutral' });
+    const disparador = createNode('iswc-button', { class: 'rango-disparador', id: 'rango-disparador', variant: 'outlined', color: 'neutral' });
     disparador.appendChild(document.createTextNode(this.t('reportFiltersSinRango')));
-    const rango = crearNodo('iswc-date-range-picker', { class: 'rango', name: 'rango' });
+    const rango = createNode('iswc-date-range-picker', { class: 'rango', name: 'rango' });
     rango.setAttribute('aria-label', this.t('reportFiltersRango'));
     rango.addEventListener('iswc-change', this.#alRango);
     // El calendario se ve de UN mes en pantallas estrechas (a 390 px el de dos meses no cabe bajo el
@@ -228,21 +228,21 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
     rango.style.setProperty('--iswc-date-range-picker-height', `calc(var(--iswc-month-h, 19.5em) * ${mesesVisibles})`);
     // El calendario abre DEBAJO del campo: con el volteo del popover se iba a la derecha (el volteo elige
     // el lado con mas hueco y ahi el alto es toda la ventana) y a 390 px se estrujaba.
-    const popover = crearNodo('iswc-popover', { class: 'rango-popover', for: 'rango-disparador', placement: 'bottom-start', flip: 'false', shift: true });
+    const popover = createNode('iswc-popover', { class: 'rango-popover', for: 'rango-disparador', placement: 'bottom-start', flip: 'false', shift: true });
     popover.appendChild(rango);
     this.#controles.rango = rango;
     this.#controles.rangoDisparador = disparador;
-    barra.appendChild(crearNodo('div', { class: 'campo campo-rango', part: 'campo' },
-      crearNodo('span', { class: 'etiqueta' }, this.t('reportFiltersRango')),
+    barra.appendChild(createNode('div', { class: 'campo campo-rango', part: 'campo' },
+      createNode('span', { class: 'etiqueta' }, this.t('reportFiltersRango')),
       disparador,
       popover));
 
-    const limpiar = crearNodo('iswc-button', { class: 'limpiar', 'data-action': 'clear', variant: 'soft', color: 'neutral' }, this.t('reportFiltersLimpiar'));
+    const limpiar = createNode('iswc-button', { class: 'limpiar', 'data-action': 'clear', variant: 'soft', color: 'neutral' }, this.t('reportFiltersLimpiar'));
     limpiar.addEventListener('click', this.#alLimpiar);
     this.#controles.limpiar = limpiar;
     barra.appendChild(limpiar);
 
-    const resumen = crearNodo('p', { class: 'resumen', part: 'resumen', 'aria-live': 'polite' });
+    const resumen = createNode('p', { class: 'resumen', part: 'resumen', 'aria-live': 'polite' });
     this.#controles.resumen = resumen;
     barra.appendChild(resumen);
 
@@ -254,23 +254,23 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
   /** Un desplegable por dimensión (solo si hay opciones): se rehace si cambian sus opciones. */
   #pintarDesplegables(): void {
     for (const dim of DIMENSIONES) {
-      const opciones = opcionesDe(String(this.props[dim.ids as keyof ReportFiltersProps]), String(this.props[dim.labels as keyof ReportFiltersProps]));
+      const opciones = optionsOf(String(this.props[dim.ids as keyof ReportFiltersProps]), String(this.props[dim.labels as keyof ReportFiltersProps]));
       const previo = this.#controles.dimensiones.get(dim.clave);
       if (!opciones.length) {
         previo?.campo.remove();
         this.#controles.dimensiones.delete(dim.clave);
         continue;
       }
-      const select = crearNodo('iswc-select', { class: `dim dim-${dim.clave}`, name: dim.clave, label: this.t(dim.etiqueta) });
-      select.appendChild(crearNodo('iswc-option', { value: TODOS }, this.t('reportFiltersTodos')));
-      for (const opcion of opciones) select.appendChild(crearNodo('iswc-option', { value: opcion.id }, opcion.label));
+      const select = createNode('iswc-select', { class: `dim dim-${dim.clave}`, name: dim.clave, label: this.t(dim.etiqueta) });
+      select.appendChild(createNode('iswc-option', { value: TODOS }, this.t('reportFiltersTodos')));
+      for (const opcion of opciones) select.appendChild(createNode('iswc-option', { value: opcion.id }, opcion.label));
       select.addEventListener('iswc-change', this.#alDimension);
       if (previo) {
         previo.campo.replaceChildren(select);
         previo.select = select;
         continue;
       }
-      const campo = crearNodo('div', { class: 'campo', part: 'campo' }, select);
+      const campo = createNode('div', { class: 'campo', part: 'campo' }, select);
       this.#controles.dimensiones.set(dim.clave, { campo, select });
       const barra = this.#root.querySelector('.barra');
       barra?.insertBefore(campo, this.#controles.limpiar ?? null);
@@ -328,12 +328,12 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
   #textoDe(clave: string, valor: string): string {
     const dim = DIMENSIONES.find((d) => d.clave === clave);
     if (!dim) return valor;
-    const opciones = opcionesDe(String(this.props[dim.ids as keyof ReportFiltersProps]), String(this.props[dim.labels as keyof ReportFiltersProps]));
+    const opciones = optionsOf(String(this.props[dim.ids as keyof ReportFiltersProps]), String(this.props[dim.labels as keyof ReportFiltersProps]));
     return opciones.find((o) => o.id === valor)?.label ?? valor;
   }
 
   /** El detalle que emite el componente: el conjunto de filtros aplicados. */
-  #detalle(): ReportFiltersEventos['iswc-report-filters-change'] {
+  #detalle(): ReportFiltersEvents['iswc-report-filters-change'] {
     const aplicados = this.#aplicados();
     return {
       rango: { ...this.#filtros.rango },
@@ -359,7 +359,7 @@ class IswcReportFilters extends PropsElement<ReportFiltersProps> {
   /** Elige un periodo corto: el componente calcula el rango. */
   #alPeriodo = (evento: Event): void => {
     const detalle = (evento as CustomEvent<{ value?: string }>).detail;
-    const periodo = (detalle?.value ?? '') as ReportPeriodo;
+    const periodo = (detalle?.value ?? '') as ReportPeriod;
     if (!PERIODOS.some((p) => p.id === periodo)) return;
     this.#filtros = { ...this.#filtros, periodo, rango: periodo === 'personal' ? this.#filtros.rango : rangoDePeriodo(periodo, new Date()) };
     this.#actualizarControles();

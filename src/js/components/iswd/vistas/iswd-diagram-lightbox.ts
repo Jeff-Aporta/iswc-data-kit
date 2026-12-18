@@ -1,11 +1,11 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { IswcLightbox } from '@jeff-aporta/iswc-base/helpers/lightbox.min.mjs';
-import { getDiagramTag } from '../../../diagrams/utils/diagram-model.js';
-import { expandSequencePayloadForJson } from '../../../diagrams/utils/sequence-spec.js';
+import { getDiagramTag } from '../../../diagrams/utils/core/diagram-model.js';
+import { expandSequencePayloadForJson } from '../../../diagrams/utils/specs/sequence-spec.js';
 import type { TurtleStateDetail, ToggleGroupDetail, TurtleApi, DiagramHost } from "../../../consts/schemas/diagram-lightbox.schemas.js";
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import css from 'iswc:css';
-import type { LightboxKitInstancia, LightboxKitEstaticos } from "../../../consts/schemas/diagram-vistas.schemas.js";
+import type { LightboxKitInstance, LightboxKitEstaticos } from "../../../consts/schemas/diagram-vistas.schemas.js";
 
 /**
  * <iswd-diagram-lightbox> — variante del visor genérico para diagramas.
@@ -88,7 +88,7 @@ function buildViewerUrl(kind: string, payload: unknown): string {
 const claseDelKit: unknown = IswcLightbox;
 
 /** ¿El valor es la clase del lightbox del kit (se construye con `new`)? */
-function esConstructorDeLightbox(valor: unknown): valor is new () => LightboxKitInstancia {
+function esConstructorDeLightbox(valor: unknown): valor is new () => LightboxKitInstance {
   return typeof valor === 'function' && 'prototype' in valor;
 }
 

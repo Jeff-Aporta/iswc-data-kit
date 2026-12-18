@@ -8,7 +8,7 @@
 import { z } from 'zod';
 
 /** La unidad de medida de un insumo. */
-export const UnidadSchema = z.object({
+export const UnitSchema = z.object({
   id: z.string().min(1),
   nombre: z.string().default(''),
   abreviatura: z.string().default(''),
@@ -16,9 +16,9 @@ export const UnidadSchema = z.object({
 });
 
 /** Las unidades de un mismo insumo (la lista que convierte el componente). */
-export const UnidadesSchema = z.array(UnidadSchema);
+export const UnitsSchema = z.array(UnitSchema);
 
-export type Unidad = z.infer<typeof UnidadSchema>;
+export type Unit = z.infer<typeof UnitSchema>;
 
 /** La conversión que avisa el componente: la cantidad, sus unidades y el resultado. */
-export type UnitConverterEventos = { 'iswc-unit-convert': { value: number; from: string; to: string; result: number; factor: number; rendimiento: number; porRendimiento: number | null; }; };
+export type UnitConverterEvents = { 'iswc-unit-convert': { value: number; from: string; to: string; result: number; factor: number; rendimiento: number; porRendimiento: number | null; }; };

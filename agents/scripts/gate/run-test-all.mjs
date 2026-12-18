@@ -12,12 +12,12 @@
 // Por defecto corre TODO y sale con el peor exit (todos los rojos de una vez); `--halt` corta en el
 // primer rojo. `TEST_COOLDOWN=0` o `--sin-cooldown` corren todo (diagnostico; el sync nunca los usa).
 import process from 'node:process';
-import { crearGate } from './gate-cooldown.mjs';
+import { createGate } from './gate-cooldown.mjs';
 
 const RAIZ = process.cwd();
 const halt = process.argv.includes('--halt');
 const banner = (s) => console.log(`\n${'='.repeat(72)}\n${s}\n${'='.repeat(72)}`);
-const paso = crearGate({ raiz: RAIZ, log: (m) => console.log(`[test:all] ${m}`), err: (m) => console.error(`[test:all] ${m}`) });
+const paso = createGate({ raiz: RAIZ, log: (m) => console.log(`[test:all] ${m}`), err: (m) => console.error(`[test:all] ${m}`) });
 const ENTRADAS = ['src', 'view', 'deno.json', 'agents/scripts/build'];
 
 const pasos = [

@@ -1,15 +1,15 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { resolveFlowchartSpec, computeFlowchartLayout, shapePath, flowPaint, FLOW_LINE_H, FLOW_PILL_ICON, pillStepW, SOCKET, VARS, PUENTE, CRUD_SQL, centroPuente, ejesPuente } from '../../../diagrams/utils/flowchart-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { resolveFlowchartSpec, computeFlowchartLayout, shapePath, flowPaint, FLOW_LINE_H, FLOW_PILL_ICON, pillStepW, SOCKET, VARS, PUENTE, CRUD_SQL, centroPuente, ejesPuente } from '../../../diagrams/utils/specs/flowchart-spec.js';
 import type { FlowLayoutOptions, FlowPaint, FlowLayout, FlowLayoutNode, FlowLayoutOverrides, FlowResolvedSpec, FlowNodeSpec } from '../../../consts/schemas/flowchart-spec.schemas.js';
-import { hostStyleName, styleThemeFor, ANGULO_AUREO, hexToOklch, oklchToHex, rotarTono } from '../../../diagrams/utils/diagram-styles.js';
-import { pickThemeMode, themeToDiagramTheme, injectThemeCss } from '../../../diagrams/utils/theme.js';
+import { hostStyleName, styleThemeFor, ANGULO_AUREO, hexToOklch, oklchToHex, rotarTono } from '../../../diagrams/utils/core/diagram-styles.js';
+import { pickThemeMode, themeToDiagramTheme, injectThemeCss } from '../../../diagrams/utils/core/theme.js';
 import type { ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
-import { cargarFuente, wrapText, buildTspans, ETIQUETA_ICONO, ETIQUETA_LINE_H } from '../../../diagrams/utils/diagram-labels.js';
-import { pathEndDirection, pathPoints, arrowHeadPoints, openArrowHeadPoints, svgArrowHead, edgeStrokeHex, edgeChipFill, edgeChipText, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
+import { loadFont, wrapText, buildTspans, LABEL_ICON, LINE_LABEL_HEIGHT } from '../../../diagrams/utils/core/diagram-labels.js';
+import { pathEndDirection, pathPoints, arrowHeadPoints, openArrowHeadPoints, svgArrowHead, edgeStrokeHex, edgeChipFill, edgeChipText, styledEdgePath } from '../../../diagrams/utils/core/diagram-edges.js';
 import { tokenizeCode } from '@jeff-aporta/iswc-base/core/code-highlight.min.mjs';
-import { captureEmbeddedDiagram, embedSvgElement, resolveEmbedDiagram } from '../../../diagrams/utils/diagram-view.js';
+import { captureEmbeddedDiagram, embedSvgElement, resolveEmbedDiagram } from '../../../diagrams/utils/core/diagram-view.js';
 import type { EmbedCapture, EmbedSize } from '../../../consts/schemas/diagram-view.schemas.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
@@ -17,12 +17,12 @@ import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { svgIconGroup } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { aristaCruda, descripcionDe, indexarPorId, type FichaDiagrama, type FichaSeccion } from '../../../diagrams/utils/diagram-ficha.js';
-import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/diagram-layout.js';
-import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { aristaCruda, descriptionOf, indexarPorId, type DiagramCard, type CardSection } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/core/diagram-layout.js';
+import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
-import { pintarSocket } from '../../../diagrams/utils/diagram-socket.js';
+import { pintarSocket } from '../../../diagrams/utils/core/diagram-socket.js';
 
 import {
   loadOverrides,
@@ -30,12 +30,12 @@ import {
   emitLayoutChange,
   attachNodeDrag,
   openInlineEditor,
-} from '../../../diagrams/utils/diagram-edit.js';
+} from '../../../diagrams/utils/core/diagram-edit.js';
 import { snapDiagramGrid as snapToGrid } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import type { DiagramOverrides } from '../../../consts/schemas/diagram-edit.schemas.js';
 import type { TurtleState, NodeNodeEntry, EdgeNodeEntry, FlowInk } from "../../../consts/schemas/flowchart.schemas.js";
 import css from 'iswc:css';
-import type { FlowchartEventos } from '../../../consts/schemas/flowchart.schemas.js';
+import type { FlowchartEvents } from '../../../consts/schemas/flowchart.schemas.js';
 /**
  * <iswd-flowchart> — diagrama de flujo en SVG, sin Mermaid.
  *
@@ -168,7 +168,7 @@ function parseAnimationTokens(raw: string | null | undefined): string[] {
 
 class IswdFlowchart extends DiagramElementBase {
   static override tag = 'iswd-flowchart';
-  declare static events: FlowchartEventos;
+  declare static events: FlowchartEvents;
   static override css = css;
   static override observed = [...DiagramElementBase.observed, 'mode', 'persist', 'storage-key', 'animation'];
 
@@ -417,7 +417,7 @@ class IswdFlowchart extends DiagramElementBase {
       injectThemeCss(this.svg, styleTheme);
       await esperarHoja(styleTheme.font.import);
       const paint = styleTheme.flow ? flowPaint(styleTheme) : null;
-      await conTope(cargarFuente(styleTheme.font.family, paint?.fontSize ?? 11), 4000);
+      await conTope(loadFont(styleTheme.font.family, paint?.fontSize ?? 11), 4000);
     }
     const spec = resolveFlowchartSpec(this.payload ?? {});
     if (!spec) return;
@@ -856,9 +856,9 @@ class IswdFlowchart extends DiagramElementBase {
           // Ícono delante del texto: a la izquierda (horizontal) o abajo (vertical, el texto sube).
           const b = e.labelBox;
           const [ix, iy] = e.labelVertical
-            ? [b.x + (b.w - ETIQUETA_ICONO) / 2, b.y + b.h - ETIQUETA_ICONO - 2]
-            : [b.x + 2, b.y + (ETIQUETA_LINE_H - ETIQUETA_ICONO) / 2];
-          const ic = svgIconGroup(e.labelIcon, { x: ix, y: iy, size: ETIQUETA_ICONO, color: paint.labelText });
+            ? [b.x + (b.w - LABEL_ICON) / 2, b.y + b.h - LABEL_ICON - 2]
+            : [b.x + 2, b.y + (LINE_LABEL_HEIGHT - LABEL_ICON) / 2];
+          const ic = svgIconGroup(e.labelIcon, { x: ix, y: iy, size: LABEL_ICON, color: paint.labelText });
           ic.classList.add('flow-edge__label-icon');
           g.appendChild(ic);
         }
@@ -1001,7 +1001,7 @@ class IswdFlowchart extends DiagramElementBase {
         g.appendChild(svgEl('rect', { x, y, width: w, height: VARS.fila, fill: '#F1F5F9', class: 'flow-vars__head' }));
         let hx = x;
         ['Variable', 'Valor', ...(conDesc ? ['Descripción'] : [])].forEach((t, c) => {
-          const th = svgEl('text', { x: hx + VARS.celda, y: y + VARS.fila / 2, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 1, 'font-weight': 700, 'font-family': paint.font, fill: paint.muted });
+          const th = svgEl('text', { x: hx + VARS.cell, y: y + VARS.fila / 2, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 1, 'font-weight': 700, 'font-family': paint.font, fill: paint.muted });
           th.textContent = t;
           g.appendChild(th);
           hx += cols[c]!;
@@ -1010,12 +1010,12 @@ class IswdFlowchart extends DiagramElementBase {
         n.vars.forEach((v, i) => {
           const alto = n.varsFilas?.[i] ?? VARS.fila;
           g.appendChild(svgEl('line', { x1: x, y1: fy, x2: x + w, y2: fy, stroke: paint.muted, 'stroke-opacity': 0.35, 'stroke-width': 1 }));
-          const y0 = fy + VARS.celda / 2 + VARS.lineaCodigo / 2;
-          const nombre = svgEl('text', { x: x + VARS.celda, y: y0, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 0.5, 'font-weight': 700, 'font-family': mono, fill: '#001080', class: 'flow-vars__name' });
+          const y0 = fy + VARS.cell / 2 + VARS.lineaCodigo / 2;
+          const nombre = svgEl('text', { x: x + VARS.cell, y: y0, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 0.5, 'font-weight': 700, 'font-family': mono, fill: '#001080', class: 'flow-vars__name' });
           nombre.textContent = v.alias ?? v.name;
           g.appendChild(nombre);
           (n.varsValor?.[i] ?? [v.value]).forEach((linea, k) => {
-            const t = svgEl('text', { x: x + cols[0]! + VARS.celda, y: y0 + k * VARS.lineaCodigo, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 0.5, 'font-family': mono, 'xml:space': 'preserve', class: 'flow-vars__value' });
+            const t = svgEl('text', { x: x + cols[0]! + VARS.cell, y: y0 + k * VARS.lineaCodigo, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 0.5, 'font-family': mono, 'xml:space': 'preserve', class: 'flow-vars__value' });
             for (const tok of tokenizeCode(linea, 'javascript').lines[0]?.tokens ?? [{ type: 'plain', text: linea }]) {
               const ts = svgEl('tspan', { fill: COLOR_CODIGO[tok.type] ?? '#000000' });
               ts.textContent = tok.text;
@@ -1024,7 +1024,7 @@ class IswdFlowchart extends DiagramElementBase {
             g.appendChild(t);
           });
           if (conDesc && v.desc) {
-            const d = svgEl('text', { x: x + cols[0]! + cols[1]! + VARS.celda, y: y0, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 0.5, 'font-style': 'italic', 'font-family': paint.font, fill: paint.muted, class: 'flow-vars__desc' });
+            const d = svgEl('text', { x: x + cols[0]! + cols[1]! + VARS.cell, y: y0, 'dominant-baseline': 'central', 'font-size': paint.fontSize - 0.5, 'font-style': 'italic', 'font-family': paint.font, fill: paint.muted, class: 'flow-vars__desc' });
             d.textContent = v.desc;
             g.appendChild(d);
           }
@@ -1238,8 +1238,8 @@ class IswdFlowchart extends DiagramElementBase {
   }
 
   /** Ficha del elemento bajo el puntero: nodo, arista o carril (con su `description`). */
-  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
-    const hit = this.buscarEnCamino(camino, ['nodeId', 'edgeId', 'laneId']);
+  override describirElemento(camino: EventTarget[]): DiagramCard | null {
+    const hit = this.searchInPath(camino, ['nodeId', 'edgeId', 'laneId']);
     if (!hit) return null;
     const spec = this.spec as FlowResolvedSpec | null;
     const crudo = indexarPorId(this.payload);
@@ -1248,7 +1248,7 @@ class IswdFlowchart extends DiagramElementBase {
       const l = crudo.get(hit.id);
       const titulo = String(spec?.lanes?.find((x) => x.id === hit.id)?.label ?? l?.label ?? hit.id);
       const miembros = spec?.nodes.filter((n) => n.lane === hit.id).map((n) => n.label) ?? [];
-      return { titulo, tipo: 'Carril', descripcion: descripcionDe(l), secciones: [{ titulo: 'Pasos', filas: miembros }] };
+      return { titulo, tipo: 'Carril', descripcion: descriptionOf(l), secciones: [{ titulo: 'Pasos', filas: miembros }] };
     }
     if (hit.clave === 'edgeId') {
       const e = spec?.edges.find((x) => x.id === hit.id);
@@ -1257,14 +1257,14 @@ class IswdFlowchart extends DiagramElementBase {
       return {
         titulo: e.label?.trim() || `${nombreNodo(e.from)} → ${nombreNodo(e.to)}`,
         tipo: 'Enlace',
-        descripcion: descripcionDe(bruto),
+        descripcion: descriptionOf(bruto),
         secciones: [{ titulo: 'Entre', filas: [`${nombreNodo(e.from)} → ${nombreNodo(e.to)}`] }],
       };
     }
     const n = this.#nodeNodes.get(hit.id)?.n;
     if (!n) return null;
     const bruto = crudo.get(hit.id);
-    const secciones: FichaSeccion[] = [];
+    const secciones: CardSection[] = [];
     const cmp = bruto?.component as { items?: unknown[]; stereotype?: string } | undefined;
     if (cmp?.items?.length) secciones.push({ titulo: 'Items', filas: cmp.items.map((it) => typeof it === 'string' ? it : String((it as { label?: string; name?: string })?.label ?? (it as { name?: string })?.name ?? '')) });
     const tabla = bruto?.table as { attributes?: Array<{ name?: string; type?: string; key?: string }> } | undefined;
@@ -1282,7 +1282,7 @@ class IswdFlowchart extends DiagramElementBase {
     return {
       titulo: n.label,
       tipo: cmp ? 'Componente' : tabla ? 'Tabla' : clase ? 'Clase' : (contenedor ? `Paso · ${String(contenedor.label ?? lane)}` : 'Paso'),
-      descripcion: n.description ?? descripcionDe(bruto),
+      descripcion: n.description ?? descriptionOf(bruto),
       secciones,
     };
   }

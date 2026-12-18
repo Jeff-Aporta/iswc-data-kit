@@ -6,7 +6,7 @@
  * entradas marcadas con TODO cuando se quiera validación runtime.
  */
 import { z } from "zod";
-import { ZPuntosRiel } from './diagram-layout.schemas.js';
+import { ZTrackPoints } from './diagram-layout.schemas.js';
 import { DiagramNodeKindSchema, NodeEmbedSpecSchema, EmbedBoxSchema, EmbedSizeSchema } from './diagram-view.schemas.js';
 
 const AnchorSideSchema = z.union([z.literal('left'), z.literal('right'), z.literal('top'), z.literal('bottom')]);
@@ -69,8 +69,8 @@ export type FlowLaneDirection = z.infer<typeof FlowLaneDirectionSchema>;
  * con otro.
  */
 /** Tipos de entidad con color identificador, en orden fijo (un tipo conserva su color en todo diagrama). */
-export const TipoEntidadSchema = z.enum(['cliente', 'componente', 'controller', 'pojo', 'tabla']);
-export type TipoEntidad = z.infer<typeof TipoEntidadSchema>;
+export const EntityTypeSchema = z.enum(['cliente', 'componente', 'controller', 'pojo', 'tabla']);
+export type EntityType = z.infer<typeof EntityTypeSchema>;
 
 /**
  * Puente `-(O=` de un controller: el consumo de una acción entra por el O y sale redirigido (p. ej. a
@@ -140,7 +140,7 @@ const FlowEdgeSpecSchema = z.object({
   /** Color de la arista (riel, punta y, por defecto, sus puntos animados). */
   color: z.string().optional(),
   /** Puntos animados del riel continuo: color y tamaño (por defecto, el color y el ancho de la arista). */
-  dots: ZPuntosRiel.optional(),
+  dots: ZTrackPoints.optional(),
 });
 export type FlowEdgeSpec = z.infer<typeof FlowEdgeSpecSchema>;
 
@@ -257,7 +257,7 @@ const FlowLayoutEdgeSchema = z.object({
   reverse: z.boolean().optional(),
   /** Color de la arista y puntos animados personalizados (del spec). */
   color: z.string().optional(),
-  dots: ZPuntosRiel.optional(),
+  dots: ZTrackPoints.optional(),
   hue: z.number().optional(),
 });
 export type FlowLayoutEdge = z.infer<typeof FlowLayoutEdgeSchema>;
@@ -436,8 +436,8 @@ export type FlowSegment = z.infer<typeof FlowSegmentSchema>;
 
 /** Lado del controller del que cuelga un puente `-(O=`. */
 const LadoPuenteSchema = z.enum(['bottom', 'right', 'left', 'top']);
-export type LadoPuente = z.infer<typeof LadoPuenteSchema>;
+export type BridgeSide = z.infer<typeof LadoPuenteSchema>;
 /** Caja de un puente colocado (con su lado). */
-export type CajaPuente = { x: number; y: number; w: number; h: number; lado?: LadoPuente };
+export type BridgeBox = { x: number; y: number; w: number; h: number; lado?: BridgeSide };
 /** Puerto de un puente: tipo, lado, punto sobre la bola y su proyección al borde de la caja. */
-export type PuertoPuente = { tipo: 'entrada' | 'salida'; lado: LadoPuente; x: number; y: number; bx: number; by: number };
+export type PuertoPuente = { tipo: 'entrada' | 'salida'; lado: BridgeSide; x: number; y: number; bx: number; by: number };

@@ -267,7 +267,7 @@ respaldo `data-<nombre>`**. En jsdom no hay `ElementInternals.states`, asi que:
 1. Los **atributos de la plantilla** (`html`) son todo dinamicos o todo fijos: nunca mezclados.
 2. Las **constantes de la pagina** se declaran fuera del `try` que importa el motor de DER.
 3. El **e2e sirve el CDN por el SHA de cada URL** (kit, plugin de UI y DER), en sus dos formas.
-4. Los **tests de componente** (jsdom) van en `agents/tests/componentes/` y los **e2e** (navegador) en
+4. Los **tests de componente** (jsdom) van en `agents/tests/components/` y los **e2e** (navegador) en
    `agents/tests/e2e/`, con los mismos ids `W-…`.
 5. Una sola prueba se corre con el **runner del kit** (`--hijo`), no con la bateria entera.
 6. Un rojo se **compara con la base** (worktree en HEAD) antes de arreglarlo: si ya estaba rojo, no es de este cambio.

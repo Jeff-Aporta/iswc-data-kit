@@ -1,24 +1,24 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/diagram-layout.js';
-import { aristaCruda, descripcionDe, indexarPorId, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
-import { resolveComponentSpec, computeComponentLayout, packageShapePath, LOLLI_R, HTTP_METHOD_BADGE, CARD_TEXT_X, CARD_STEREO_DY } from '../../../diagrams/utils/component-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/core/diagram-layout.js';
+import { aristaCruda, descriptionOf, indexarPorId, type DiagramCard } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { resolveComponentSpec, computeComponentLayout, packageShapePath, LOLLI_R, HTTP_METHOD_BADGE, CARD_TEXT_X, CARD_STEREO_DY } from '../../../diagrams/utils/specs/component-spec.js';
 import type { ComponentLayout } from '../../../consts/schemas/component-spec.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import { edgeStrokeHex, edgeChipFill, edgeChipText, hexMixWhite, RECEIVER_COLOR, svgArrowHead, pathEndDirection, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
+import { edgeStrokeHex, edgeChipFill, edgeChipText, hexMixWhite, RECEIVER_COLOR, svgArrowHead, pathEndDirection, styledEdgePath } from '../../../diagrams/utils/core/diagram-edges.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
-import type { Caja, Lado, Paquete } from '../../../consts/schemas/diagram-uml.schemas.js';
-import { registerDiagramKind, edgeStyleFor } from '../../../diagrams/utils/diagram-model.js';
+import type { Box, UmlSide, Paquete } from '../../../consts/schemas/diagram-uml.schemas.js';
+import { registerDiagramKind, edgeStyleFor } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { svgIconGroup, svgIconBadge } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
-import { resolveErTheme, pickThemeMode, themeToDiagramTheme, clusterPalette, componentBoxPaint, edgePaint, injectThemeCss } from '../../../diagrams/utils/theme.js';
+import { resolveErTheme, pickThemeMode, themeToDiagramTheme, clusterPalette, componentBoxPaint, edgePaint, injectThemeCss } from '../../../diagrams/utils/core/theme.js';
 import { type ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
-import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/diagram-styles.js';
+import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/core/diagram-styles.js';
 
-import type { InterfaceStemPoint, LayoutPackage, AnchorPoint } from "../../../consts/schemas/component-diagram.schemas.js";
+import type { InterfaceStemPoint, PackageLayout, AnchorPoint } from "../../../consts/schemas/component-diagram.schemas.js";
 import css from 'iswc:css';
-import type { ComponentDiagramEventos } from '../../../consts/schemas/component-diagram.schemas.js';
+import type { ComponentDiagramEvents } from '../../../consts/schemas/component-diagram.schemas.js';
 
 /**
  * <iswd-component-diagram> — diagrama de componentes UML en SVG, sin Mermaid.
@@ -102,7 +102,7 @@ function inkOn(hex: string): string {
 }
 
 /** Arco C. `side` nombra abertura: right abre a +X, bottom abre a +Y (hacia el O). */
-function requiredSocketPath(cx: number, cy: number, r: number, side: Lado): string {
+function requiredSocketPath(cx: number, cy: number, r: number, side: UmlSide): string {
   if (side === 'right') return `M${cx},${cy - r} A${r},${r} 0 0 0 ${cx},${cy + r}`;
   if (side === 'left') return `M${cx},${cy - r} A${r},${r} 0 0 1 ${cx},${cy + r}`;
   if (side === 'bottom') return `M${cx - r},${cy} A${r},${r} 0 0 1 ${cx + r},${cy}`;
@@ -111,7 +111,7 @@ function requiredSocketPath(cx: number, cy: number, r: number, side: Lado): stri
 
 /** Forma del círculo O y la C (conector UML `-(O-`). */
 
-function stemInner(iface: { cx: number; cy: number; side: Lado }, r: number): InterfaceStemPoint {
+function stemInner(iface: { cx: number; cy: number; side: UmlSide }, r: number): InterfaceStemPoint {
   switch (iface.side) {
     case 'top':    return { x: iface.cx, y: iface.cy + r };
     case 'bottom': return { x: iface.cx, y: iface.cy - r };
@@ -127,7 +127,7 @@ function stemInner(iface: { cx: number; cy: number; side: Lado }, r: number): In
 
 class IswdComponentDiagram extends DiagramElementBase {
   static override tag = 'iswd-component-diagram';
-  declare static events: ComponentDiagramEventos;
+  declare static events: ComponentDiagramEvents;
   static override css = css;
   static override observed = [...DiagramElementBase.observed, 'min-gap', 'theme'];
 
@@ -265,11 +265,11 @@ class IswdComponentDiagram extends DiagramElementBase {
     // un paquete anidado pegado al borde no puede tapar el rótulo del padre.
     const rotulosVp = svgEl('g', { class: 'cd-pkg-titles' }) as SVGGElement;
     for (const rawP of layout.packages) {
-      const p = rawP as LayoutPackage;
+      const p = rawP as PackageLayout;
       const g = svgEl('g', { class: 'cd-pkg' });
       if (p.id) g.dataset.pkgId = String(p.id);
       if (layout.boxStyle === 'vp') {
-        this.#paintVpPackage(g, p, vpDepthFill(p, layout.packages as LayoutPackage[], styleTheme), styleTheme, rotulosVp);
+        this.#paintVpPackage(g, p, vpDepthFill(p, layout.packages as PackageLayout[], styleTheme), styleTheme, rotulosVp);
         this.svg.appendChild(g);
         continue;
       }
@@ -592,7 +592,7 @@ class IswdComponentDiagram extends DiagramElementBase {
    */
   #paintCard(
     g: SVGGElement,
-    c: ComponentLayout['components'][number] & Caja & { id: string; name?: string; stereotype?: string; icon?: string },
+    c: ComponentLayout['components'][number] & Box & { id: string; name?: string; stereotype?: string; icon?: string },
     accent: string,
     theme: DiagramTheme,
     fontFamily: string,
@@ -653,7 +653,7 @@ class IswdComponentDiagram extends DiagramElementBase {
    * izquierda, borde negro de 1 px y rótulo centrado (o junto a la pestaña
    * si centrado taparía la vertical de un hijo directo).
    */
-  #paintVpPackage(g: SVGGElement, p: LayoutPackage, fallbackFill: string, styleTheme: unknown, rotulos: SVGGElement): void {
+  #paintVpPackage(g: SVGGElement, p: PackageLayout, fallbackFill: string, styleTheme: unknown, rotulos: SVGGElement): void {
     const key = (p as { palette?: string }).palette;
     const palettes = (styleTheme as { cluster?: { palettes?: Record<string, string> } } | null)?.cluster?.palettes;
     const fill = (key?.startsWith('#') ? key : key && palettes?.[key]) || fallbackFill;
@@ -694,7 +694,7 @@ class IswdComponentDiagram extends DiagramElementBase {
    */
   #paintVpComponent(
     g: SVGGElement,
-    c: ComponentLayout['components'][number] & Caja & { id: string; name?: string; stereotype?: string; icon?: string },
+    c: ComponentLayout['components'][number] & Box & { id: string; name?: string; stereotype?: string; icon?: string },
     fill: string,
   ): void {
     const FONT = 'Tahoma,Arial,sans-serif';
@@ -745,8 +745,8 @@ class IswdComponentDiagram extends DiagramElementBase {
   };
 
   /** Ficha del elemento bajo el puntero: componente, interfaz, paquete o enlace (con su `description`). */
-  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
-    const hit = this.buscarEnCamino(camino, ['cmpId', 'ifaceId', 'pkgId', 'edgeId']);
+  override describirElemento(camino: EventTarget[]): DiagramCard | null {
+    const hit = this.searchInPath(camino, ['cmpId', 'ifaceId', 'pkgId', 'edgeId']);
     if (!hit) return null;
     const crudo = indexarPorId(this.payload);
     const layout = this.layout as { components: Array<{ id: string; name?: string; label?: string }>; edges: Array<{ id: string; from: string; to: string; label?: string; kind?: string }>; interfaces: Array<{ id: string; component: string; name?: string; label?: string }>; packages: Array<{ id?: string; name?: string; label?: string }> } | null;
@@ -758,17 +758,17 @@ class IswdComponentDiagram extends DiagramElementBase {
       return {
         titulo: e.label?.trim() || `${nombreCmp(e.from)} → ${nombreCmp(e.to)}`,
         tipo: `Enlace${e.kind ? ` · ${e.kind}` : ''}`,
-        descripcion: descripcionDe(bruto ?? aristaCruda(this.payload, e.from, e.to)),
+        descripcion: descriptionOf(bruto ?? aristaCruda(this.payload, e.from, e.to)),
         secciones: [{ titulo: 'Entre', filas: [`${nombreCmp(e.from)} → ${nombreCmp(e.to)}`] }],
       };
     }
     if (hit.clave === 'pkgId') {
       const miembros = layout?.components.filter((c) => (crudo.get(c.id)?.package ?? crudo.get(c.id)?.pkg) === hit.id).map((c) => nombreCmp(c.id)) ?? [];
-      return { titulo: String(bruto?.name ?? bruto?.label ?? hit.id), tipo: 'Paquete', descripcion: descripcionDe(bruto), secciones: [{ titulo: 'Componentes', filas: miembros }] };
+      return { titulo: String(bruto?.name ?? bruto?.label ?? hit.id), tipo: 'Paquete', descripcion: descriptionOf(bruto), secciones: [{ titulo: 'Componentes', filas: miembros }] };
     }
     if (hit.clave === 'ifaceId') {
       const i = layout?.interfaces.find((x) => x.id === hit.id);
-      return { titulo: String(i?.name ?? i?.label ?? bruto?.name ?? hit.id), tipo: 'Interfaz', descripcion: descripcionDe(bruto), secciones: i ? [{ titulo: 'Expuesta por', filas: [nombreCmp(i.component)] }] : [] };
+      return { titulo: String(i?.name ?? i?.label ?? bruto?.name ?? hit.id), tipo: 'Interfaz', descripcion: descriptionOf(bruto), secciones: i ? [{ titulo: 'Expuesta por', filas: [nombreCmp(i.component)] }] : [] };
     }
     const items = Array.isArray(bruto?.items) ? (bruto!.items as unknown[]).map((it) => typeof it === 'string' ? it : String((it as { label?: string; path?: string })?.label ?? (it as { path?: string })?.path ?? '')) : [];
     const salen = layout?.edges.filter((e) => e.from === hit.id) ?? [];
@@ -776,7 +776,7 @@ class IswdComponentDiagram extends DiagramElementBase {
     return {
       titulo: nombreCmp(hit.id),
       tipo: bruto?.stereotype ? `Componente · ${String(bruto.stereotype)}` : 'Componente',
-      descripcion: descripcionDe(bruto),
+      descripcion: descriptionOf(bruto),
       secciones: [
         { titulo: 'Items', filas: items },
         { titulo: 'Recibe de', filas: entran.map((e) => nombreCmp(e.from) + (e.label ? ` — ${e.label}` : '')) },

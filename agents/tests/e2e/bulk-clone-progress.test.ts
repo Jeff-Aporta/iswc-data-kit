@@ -12,20 +12,20 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, pageShas } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/bulk-clone-progress/index.html';
 
 /** Los SHA pineados (el del kit y el del motor de DER) salen del import map de la propia pagina. */
 const pagina = await Deno.readTextFile(raizRepo + RUTA).catch(() => '');
-const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
+const { kit: SHA_KIT, der: SHA_DER } = pageShas(pagina);
 /** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
 const SHA_UI = await shaDelPluginUi(SHA_KIT);
 const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
-const hayNavegador = await hayNavegadorDePruebas();
+const hayNavegador = await hasTestBrowser();
 
 /** Sirve el repo en un puerto libre (la pagina pide el kit al CDN). */
 async function servir(): Promise<{ base: string; apagar: () => Promise<void> }> {
@@ -73,13 +73,13 @@ const CANCELAR = () => {
   const sombra = el?.shadowRoot ?? null;
   const fila = [...(sombra?.querySelectorAll('.fila') ?? [])].find((f) => f.getAttribute('data-estado') === 'en-proceso');
   const botones = [...(fila?.querySelectorAll('.accion') ?? [])];
-  const boton = botones[1] as HTMLElement | undefined;
-  boton?.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
-  return Boolean(boton);
+  const buttonControl = botones[1] as HTMLElement | undefined;
+  buttonControl?.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+  return Boolean(buttonControl);
 };
 
 /** Sirve el CDN desde los clones locales (en su SHA pineado) y abre la pagina. */
-async function abrir(guion?: (page: import('playwright').Page) => Promise<void>): Promise<{ ok: boolean; motivo: string; estado: ReturnType<typeof ESTADO>; errores: string[] }> {
+async function open(guion?: (page: import('playwright').Page) => Promise<void>): Promise<{ ok: boolean; motivo: string; estado: ReturnType<typeof ESTADO>; errores: string[] }> {
   const browser = await lanzarChromium();
   const errores: string[] = [];
   try {
@@ -106,7 +106,7 @@ async function abrir(guion?: (page: import('playwright').Page) => Promise<void>)
       await ctx.close();
     }
   } finally {
-    await cerrarChromium(browser);
+    await closeChromium(browser);
   }
 }
 
@@ -117,7 +117,7 @@ export default definirPruebas([
     timeoutMs: 240_000,
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
-      const { ok, motivo, estado, errores } = await abrir();
+      const { ok, motivo, estado, errores } = await open();
       if (!ok) { saltar(motivo); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('las clonaciones estan en la base de datos del navegador', estado.sembrado === 5, String(estado.sembrado));
@@ -135,7 +135,7 @@ export default definirPruebas([
     timeoutMs: 240_000,
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
-      const { ok, motivo, estado, errores } = await abrir();
+      const { ok, motivo, estado, errores } = await open();
       if (!ok) { saltar(motivo); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const estados = estado.filas.map((f) => f.estadoTexto);
@@ -157,7 +157,7 @@ export default definirPruebas([
         await page.evaluate(CANCELAR);
         await page.waitForTimeout(600);
       };
-      const { ok, motivo, estado, errores } = await abrir(guion);
+      const { ok, motivo, estado, errores } = await open(guion);
       if (!ok) { saltar(motivo); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const avisos = estado.eventos.filter((e) => e.tipo === 'cancel');

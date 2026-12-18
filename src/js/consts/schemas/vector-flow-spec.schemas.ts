@@ -17,11 +17,11 @@ const ZTipoVector = z.enum([
   // puente `-(O=` de un controller
   'puente',
 ]);
-export type TTipoVector = z.infer<typeof ZTipoVector>;
+export type TVectorType = z.infer<typeof ZTipoVector>;
 
 /** Tipos de columna con reglas por defecto (`custom`: solo lo que diga `accepts`). */
 const ZTipoColumna = z.enum(['clientes', 'componentes', 'flujo', 'controllers', 'modelos', 'tablas', 'custom']);
-export type TTipoColumna = z.infer<typeof ZTipoColumna>;
+export type TColumnType = z.infer<typeof ZTipoColumna>;
 
 /** Un grupo dentro de una columna (región con título). */
 const ZGrupoVector = z.object({
@@ -55,7 +55,7 @@ const ZColumnaVector = z.object({
   align: z.literal('center').optional(),
   nodes: z.array(ZNodoVector).default([]),
 });
-export type TColumnaVector = z.infer<typeof ZColumnaVector>;
+export type TVectorColumn = z.infer<typeof ZColumnaVector>;
 
 const ZAristaVector = z.object({ from: z.string().min(1), to: z.string().min(1), id: z.string().optional(),
   /** Descripción opcional (markdown o html, sanitizada): sale en el tooltip y en el modal táctil. */

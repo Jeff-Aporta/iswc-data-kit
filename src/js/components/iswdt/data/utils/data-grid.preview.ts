@@ -1,7 +1,7 @@
 // @contexto INDICE.md · src/components/data/README.md
 import { paint } from '@jeff-aporta/iswc-base/core/code.min.mjs';
-import type { ColumnDef, Row } from '../schemas/grid-types.schemas';
-import type { DataGridElement } from "../schemas/data-grid.preview.schemas";
+import type { ColumnDef, Row } from '../schemas/grid-types.schemas.ts';
+import type { DataGridElement } from "../schemas/data-grid.preview.schemas.ts";
 
 /** El componente `iswc-data-grid` visto desde fuera: HTMLElement con API extendida. */
 

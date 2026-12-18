@@ -3,7 +3,7 @@ import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-elem
 import css from 'iswc:css';
 // La tabla dinamica vive en el data-grid: el puente solo la usa.
 import './data-grid.js';
-import type { PivotTableEventos } from './schemas/pivot-table.schemas.js';
+import type { PivotTableEvents } from './schemas/pivot-table.schemas.js';
 
 type Row = Record<string, unknown>;
 
@@ -34,7 +34,7 @@ const ATRIBUTOS: readonly string[] = ['rows', 'cols', 'measure', 'agg', 'format'
   class IswcPivotTable extends IswcElement {
     static override tag = 'iswc-pivot-table';
     static override css = css;
-    declare static events: PivotTableEventos;
+    declare static events: PivotTableEvents;
 
     #grid: HTMLElement | null = null;
 

@@ -5,7 +5,7 @@
 import { z } from "zod";
 
 const TraceNivelSchema = z.enum(["debug", "info", "warn", "error"]);
-export type TraceNivel = z.infer<typeof TraceNivelSchema>;
+export type TraceLevel = z.infer<typeof TraceNivelSchema>;
 
 /** La respuesta de un webhook: el estado HTTP, su cuerpo (si lo devolvió) y cuánto tardó. */
 const TraceResultadoSchema = z.object({
@@ -13,7 +13,7 @@ const TraceResultadoSchema = z.object({
   cuerpo: z.json().optional(),
   ms: z.number().int().nonnegative().optional(),
 });
-export type TraceResultado = z.infer<typeof TraceResultadoSchema>;
+export type TraceResult = z.infer<typeof TraceResultadoSchema>;
 
 /** Un paso del proceso: `ms` desde el inicio, nivel, etapa, mensaje y, si los hay, su duración y sus datos. */
 const TraceEventoSchema = z.object({
@@ -34,10 +34,10 @@ const TraceEventoSchema = z.object({
   /** La respuesta que volvió. */
   resultado: TraceResultadoSchema.optional(),
 });
-export type TraceEvento = z.infer<typeof TraceEventoSchema>;
+export type TraceEvent = z.infer<typeof TraceEventoSchema>;
 
 const TraceFiltroSchema = z.enum(["todo", "info", "warn", "error"]);
-export type TraceFiltro = z.infer<typeof TraceFiltroSchema>;
+export type TraceFilter = z.infer<typeof TraceFiltroSchema>;
 
 /** Textos visibles; cada clave reemplaza la de por defecto. */
 const TraceTextosSchema = z.object({
@@ -61,7 +61,7 @@ const TraceTextosSchema = z.object({
   webhook: z.string(),
   vacio: z.string(),
 });
-export type TraceTextos = z.infer<typeof TraceTextosSchema>;
+export type TraceTexts = z.infer<typeof TraceTextosSchema>;
 
 export const TraceLogPropsSchema = z.object({
   eventos: z.array(TraceEventoSchema),
@@ -77,4 +77,4 @@ export const TraceLogPropsSchema = z.object({
 export type TraceLogProps = z.infer<typeof TraceLogPropsSchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type TraceLogEventos = { 'iswc-trace-copy': { json: string } };
+export type TraceLogEvents = { 'iswc-trace-copy': { json: string } };

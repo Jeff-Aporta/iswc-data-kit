@@ -14,7 +14,7 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -28,7 +28,7 @@ async function servir(carpeta: string): Promise<{ base: string; apagar: () => Pr
   return { base: `http://127.0.0.1:${puerto}/`, apagar: async () => { ac.abort(); await srv.finished; } };
 }
 
-const hayEdge = await hayNavegadorDePruebas();
+const hayEdge = await hasTestBrowser();
 
 /** Timeout de estas pruebas: Edge real y la carga del kit desde el CDN. */
 const TIMEOUT_E2E = 240_000;
@@ -40,7 +40,7 @@ async function abrirDemo(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const errores: string[] = [];
   page.on('pageerror', (e) => errores.push(String(e).slice(0, 200)));
   const servidor = await servir(raizRepo);
-  await page.goto(servidor.base + 'view/demo/vistas/index.html', { waitUntil: 'domcontentloaded' });
+  await page.goto(servidor.base + 'view/demo/views/index.html', { waitUntil: 'domcontentloaded' });
   // El kit se pide por CDN: sin red el tag nunca se define.
   const definido = await page
     .waitForFunction(() => !!customElements.get('iswd-diagram-lightbox'), null, { timeout: 60_000 })
@@ -111,7 +111,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -155,7 +155,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -195,7 +195,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

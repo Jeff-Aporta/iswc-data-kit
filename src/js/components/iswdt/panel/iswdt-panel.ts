@@ -19,8 +19,8 @@
  * CSS parts: panel, cabecera, titulo, kpis, tabla, meta.
  */
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { Componente } from '../../../base/componente.js';
-import { PanelDatosSchema, type PanelDatos, type PanelProps } from '../../../consts/schemas/panel.schemas.js';
+import { Component } from '../../../base/component.js';
+import { DataPanelSchema, type DataPanel, type PanelProps } from '../../../consts/schemas/panel.schemas.js';
 import css from 'iswc:css';
 
 /** Los componentes de la LIB que compone el panel: se piden al loader al conectar. */
@@ -29,7 +29,7 @@ const DEPS = ['iswc-stat-group', 'iswc-data-grid', 'iswc-meta-list'] as const;
 /** Cuánto se espera a los hijos antes de darlos por perdidos (no llegan: se avisa, no se rompe). */
 const ESPERA_MS = 3000;
 
-class IswdtPanel extends Componente<PanelProps> {
+class IswdtPanel extends Component<PanelProps> {
   static override tag = 'iswdt-panel';
   static override css = css;
   /** Los hijos que el loader trae al conectar. */
@@ -49,16 +49,16 @@ class IswdtPanel extends Componente<PanelProps> {
   }
 
   /** Los datos: la prop `datos` o, si no hay, el `<script type="application/json">` hijo. */
-  #datos(): PanelDatos | null {
+  #datos(): DataPanel | null {
     const bruto: unknown = this.props.datos;
     if (bruto && typeof bruto === 'object') {
-      const r = PanelDatosSchema.safeParse(bruto);
+      const r = DataPanelSchema.safeParse(bruto);
       return r.success ? r.data : null;
     }
     const fuente = this.querySelector('script[type="application/json"]');
     if (!fuente) return null;
     try {
-      const r = PanelDatosSchema.safeParse(JSON.parse(fuente.textContent ?? '{}'));
+      const r = DataPanelSchema.safeParse(JSON.parse(fuente.textContent ?? '{}'));
       return r.success ? r.data : null;
     } catch {
       return null;

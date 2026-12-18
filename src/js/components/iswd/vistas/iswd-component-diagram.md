@@ -424,5 +424,5 @@ defecto** y se apagan por atributo o por payload.
   visible en el lienzo y `data-error` en el contenedor. Las referencias `{ path, query }` del payload se resuelven
   relativas al propio archivo. En un `.md`: ```` ```iswc-flowchart src=./diagramas/ruta-x.json ```` con cuerpo vacío.
 
-Guardián: `agents/tests/e2e/diagramas-animacion-ficha-src.test.ts` (Edge, incluye emulación táctil con `hasTouch`).
+Guardián: `agents/tests/e2e/diagram-animation-card-src.test.ts` (Edge, incluye emulación táctil con `hasTouch`).
 Código: `diagrams/utils/diagram-motion.ts` (tortuga), `diagram-ficha.ts` (hover, modal, sanitizado), `diagram-element-base.ts` (`src`).

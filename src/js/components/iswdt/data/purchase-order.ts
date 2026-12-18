@@ -4,8 +4,8 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { LineaOrden, OrdenCompra, Proveedor, PurchaseOrderEventos } from './schemas/purchase-order.schemas.js';
-import { ESTADOS_ORDEN, LineaOrdenSchema, OrdenesCompraSchema, ProveedoresSchema } from './schemas/purchase-order.schemas.js';
+import type { OrderLine, PurchaseOrder, Supplier, PurchaseOrderEvents } from './schemas/purchase-order.schemas.js';
+import { ORDER_STATES, OrderLineSchema, PurchaseOrdersSchema, ProveedoresSchema } from './schemas/purchase-order.schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -85,7 +85,7 @@ class IswcPurchaseOrder extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-button', 'iswc-icon'];
-  declare static events: PurchaseOrderEventos;
+  declare static events: PurchaseOrderEvents;
 
   /** Los proveedores (JSON). */
   @prop() accessor proveedores = '';
@@ -96,11 +96,11 @@ class IswcPurchaseOrder extends IswcReactive {
   /** La fecha de la orden (AAAA-MM-DD). */
   @prop() accessor fecha = '';
   /** El estado de la orden. */
-  @prop({ enum: ESTADOS_ORDEN }) accessor estadoOrden: (typeof ESTADOS_ORDEN)[number] = 'borrador';
+  @prop({ enum: ORDER_STATES }) accessor estadoOrden: (typeof ORDER_STATES)[number] = 'borrador';
   /** El simbolo de la moneda del total. */
   @prop() accessor moneda = '$';
   /** Las lineas de la orden que se esta armando. */
-  @state() accessor lineas: LineaOrden[] = [];
+  @state() accessor lineas: OrderLine[] = [];
   /** El insumo de la linea nueva. */
   @state() accessor insumo = '';
   /** La cantidad de la linea nueva. */
@@ -120,13 +120,13 @@ class IswcPurchaseOrder extends IswcReactive {
   #secuencia = 0;
   /** Cache de los proveedores ya parseados. */
   #claveProveedores = '';
-  #proveedoresCache: Proveedor[] = [];
+  #proveedoresCache: Supplier[] = [];
   /** Cache de las ordenes ya parseadas. */
   #claveOrdenes = '';
-  #ordenesCache: OrdenCompra[] = [];
+  #ordenesCache: PurchaseOrder[] = [];
 
   /** Los proveedores ya parseados (una lista mala se trata como lista vacia). */
-  get proveedoresDatos(): Proveedor[] {
+  get proveedoresDatos(): Supplier[] {
     if (this.#claveProveedores === this.proveedores) return this.#proveedoresCache;
     this.#claveProveedores = this.proveedores;
     this.#proveedoresCache = this.#parseaProveedores(this.proveedores);
@@ -134,7 +134,7 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** Las ordenes ya parseadas (una lista mala se trata como lista vacia). */
-  get ordenesDatos(): OrdenCompra[] {
+  get ordenesDatos(): PurchaseOrder[] {
     if (this.#claveOrdenes === this.ordenes) return this.#ordenesCache;
     this.#claveOrdenes = this.ordenes;
     this.#ordenesCache = this.#parseaOrdenes(this.ordenes);
@@ -142,7 +142,7 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** Las lineas de la orden que se esta armando (una copia: la lista es del componente). */
-  get lineasOrden(): LineaOrden[] {
+  get lineasOrden(): OrderLine[] {
     return this.lineas.map((linea) => ({ ...linea }));
   }
 
@@ -152,7 +152,7 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** La orden abierta (la que se ve en detalle). */
-  get ordenAbierta(): OrdenCompra | null {
+  get ordenAbierta(): PurchaseOrder | null {
     return this.ordenesDatos.find((orden) => orden.id === this.abierta) ?? null;
   }
 
@@ -202,7 +202,7 @@ class IswcPurchaseOrder extends IswcReactive {
             value=${this.estadoOrden}
             @iswc-change=${this.#alCambiarEstado}
           >
-            ${repetir(ESTADOS_ORDEN, (e) => e, (e) => html`<iswc-option value=${e}>${e}</iswc-option>`)}
+            ${repetir(ORDER_STATES, (e) => e, (e) => html`<iswc-option value=${e}>${e}</iswc-option>`)}
           </iswc-select>
         </div>
         <p class="vacio" part="vacio" ?hidden=${proveedores.length > 0}>${this.t('purchaseOrderEmptySuppliers')}</p>
@@ -315,7 +315,7 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** Una linea de la orden que se esta armando. */
-  #linea(linea: LineaOrden): ReturnType<typeof html> {
+  #linea(linea: OrderLine): ReturnType<typeof html> {
     return html`<tr class="linea" part="linea">
       <td class="celda-insumo" part="celda-insumo">${linea.insumo}</td>
       <td class="celda-cantidad" part="celda-cantidad">${this.#numero(linea.cantidad)} ${linea.unidad}</td>
@@ -336,7 +336,7 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** Una orden guardada (una fila de la lista). */
-  #orden(orden: OrdenCompra): ReturnType<typeof html> {
+  #orden(orden: PurchaseOrder): ReturnType<typeof html> {
     const abierta = this.abierta === orden.id;
     return html`<tr class="orden-fila" part="orden-fila" aria-selected=${abierta ? 'true' : 'false'}>
       <td class="celda-fecha" part="celda-fecha">${orden.fecha}</td>
@@ -366,7 +366,7 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** Parsea el JSON de los proveedores (una lista mala se trata como lista vacia). */
-  #parseaProveedores(texto: string): Proveedor[] {
+  #parseaProveedores(texto: string): Supplier[] {
     if (!texto) return [];
     try {
       const bruto: unknown = JSON.parse(texto);
@@ -378,11 +378,11 @@ class IswcPurchaseOrder extends IswcReactive {
   }
 
   /** Parsea el JSON de las ordenes (una lista mala se trata como lista vacia). */
-  #parseaOrdenes(texto: string): OrdenCompra[] {
+  #parseaOrdenes(texto: string): PurchaseOrder[] {
     if (!texto) return [];
     try {
       const bruto: unknown = JSON.parse(texto);
-      const parseo = OrdenesCompraSchema.safeParse(bruto);
+      const parseo = PurchaseOrdersSchema.safeParse(bruto);
       return parseo.success ? parseo.data : [];
     } catch {
       return [];
@@ -410,7 +410,7 @@ class IswcPurchaseOrder extends IswcReactive {
   #alCambiarEstado = (evento: Event): void => {
     const valor = String((evento as CustomEvent<{ value?: string }>).detail?.value ?? '');
     if (!valor) return;
-    this.estadoOrden = (ESTADOS_ORDEN as readonly string[]).includes(valor) ? (valor as (typeof ESTADOS_ORDEN)[number]) : 'borrador';
+    this.estadoOrden = (ORDER_STATES as readonly string[]).includes(valor) ? (valor as (typeof ORDER_STATES)[number]) : 'borrador';
     this.error = '';
   };
 
@@ -455,14 +455,14 @@ class IswcPurchaseOrder extends IswcReactive {
       return;
     }
     this.#secuencia += 1;
-    const linea: LineaOrden = {
+    const linea: OrderLine = {
       id: `l${String(this.#secuencia)}`,
       insumo: this.insumo.trim(),
       cantidad: this.cantidad,
       precio: this.precio,
       unidad: this.unidad.trim(),
     };
-    const parseo = LineaOrdenSchema.safeParse(linea);
+    const parseo = OrderLineSchema.safeParse(linea);
     if (!parseo.success) {
       this.error = this.t('purchaseOrderNoItem');
       emit(this, 'iswc-purchase-order-error', { motivo: this.error });
@@ -486,7 +486,7 @@ class IswcPurchaseOrder extends IswcReactive {
   };
 
   /** Abre una orden de la lista (y avisa). */
-  #abrirOrden(orden: OrdenCompra): void {
+  #abrirOrden(orden: PurchaseOrder): void {
     this.abierta = this.abierta === orden.id ? '' : orden.id;
     this.#anuncia(this.t('purchaseOrderOpened', orden.id));
     emit(this, 'iswc-purchase-order-select', { id: orden.id, orden });
@@ -502,7 +502,7 @@ class IswcPurchaseOrder extends IswcReactive {
     }
     const proveedor = this.proveedoresDatos.find((p) => p.id === this.proveedor);
     const total = this.total;
-    const orden: OrdenCompra = {
+    const orden: PurchaseOrder = {
       id: `oc-${String(Date.now().toString(36))}`,
       proveedor_id: this.proveedor,
       proveedor: proveedor?.nombre ?? this.proveedor,

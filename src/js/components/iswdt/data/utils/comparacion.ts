@@ -17,10 +17,10 @@ export type Comparacion = { trend: string; direccion: string; previousValue: str
 export const SIN_COMPARACION: Comparacion = { trend: '', direccion: '', previousValue: '', previousLabel: '' };
 
 /** Los dos periodos que se comparan: el actual y el anterior. */
-export type PeriodoComparado = { actual: string; anterior: string } | null;
+export type ComparedPeriod = { actual: string; anterior: string } | null;
 
 /** Cómo se compara: `auto` solo con los indicadores que tienen periodo anterior, `periodo` lo exige, `ninguna` no compara. */
-export type ModoComparacion = 'auto' | 'periodo' | 'ninguna';
+export type ComparisonMode = 'auto' | 'periodo' | 'ninguna';
 
 /**
  * La variación de un indicador contra el periodo anterior.
@@ -29,7 +29,7 @@ export type ModoComparacion = 'auto' | 'periodo' | 'ninguna';
  * - `periodo`: además muestra el valor del periodo anterior aunque no haya variación.
  * - `ninguna`: no compara (pero respeta la variación que traiga el propio indicador).
  */
-export const comparacionDe = (k: IndicadorComparable, modo: ModoComparacion, periodo: PeriodoComparado, locale: string): Comparacion => {
+export const comparacionDe = (k: IndicadorComparable, modo: ComparisonMode, periodo: ComparedPeriod, locale: string): Comparacion => {
   const trendPropio = k.trend ? k.trend : '';
   const direccionPropia = k.trendDirection ? k.trendDirection : '';
   if (modo === 'ninguna') return { ...SIN_COMPARACION, trend: trendPropio, direccion: direccionPropia };

@@ -270,7 +270,7 @@ Funciones SCSS reutilizables (kit base, `@use 'mixins' as *`): `tono-mix($tono, 
 
 ## Flujo de etapas (tiempos, grupos, rechazos, detalle)
 
-Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/demo/pedidos/` (restaurante).
+Especificación WHAT: `agents/specs/tablero-pedidos.md`. Demo completa: `view/demo/orders/` (restaurante).
 
 - Etapas: `flow` en el tablero (ids en orden) o el orden de las columnas; cada columna con `stage`, `sla` (s), `warn` (fracción, default 0.75), `reminder` (s, recordatorio periódico si hay tarjetas), `next-label`.
 - `next-button` muestra en cada tarjeta el botón de pasar a la siguiente etapa; `rejectable` el de rechazar; `move-dialog` pide nota y adjuntos en cada paso.
@@ -338,9 +338,9 @@ El tablero trae el mecanismo; **las reglas son de la app** (qué se puede cancel
 - Eventos: `iswc-kanban-cancel` `{ card, by, reason, at }` es **cancelable** (con `preventDefault()` la app
   impide la cancelación) y `iswc-kanban-cancelled` `{ card, host, by, reason, at }` avisa cuando ya ocurrió.
 
-Demo de pedidos (`view/demo/pedidos/`): se puede cancelar un plato mientras **no fue atendido** o si lleva **menos
+Demo de pedidos (`view/demo/orders/`): se puede cancelar un plato mientras **no fue atendido** o si lleva **menos
 de 2 minutos en preparación**; después, el botón sale deshabilitado con el motivo. Las reglas viven en
-`view/demo/pedidos/reglas.js` (sin DOM) y las prueba `agents/tests/componentes/pedidos-cancelacion.test.ts`.
+`view/demo/orders/rules.js` (sin DOM) y las prueba `agents/tests/components/orders-cancellation.test.ts`.
 
 ## El modo del tablero: un solo flujo para dos oficios
 

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import type { Browser, Page } from 'playwright';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
 import { CLON_DER, enrutarCdn, hayClones } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -22,7 +22,7 @@ const RUTA = 'view/export-bar/index.html';
 /** Los clones locales (kit, motor de DER y controles): con ellos la prueba funciona sin red. */
 const hayClonesUtiles = hayClones && !!CLON_DER;
 
-const hayNavegador = await hayNavegadorDePruebas();
+const hayNavegador = await hasTestBrowser();
 
 /** Sirve el repo en un puerto libre (la pagina pide el kit al CDN). */
 async function servir(): Promise<{ base: string; apagar: () => Promise<void> }> {
@@ -92,7 +92,7 @@ async function abrirPagina(): Promise<{ browser: Browser; page: Page; errores: s
   const definido = await page.evaluate(() => Boolean(customElements.get('iswc-export-bar')));
   if (!definido) {
     await ctx.close();
-    await cerrarChromium(browser);
+    await closeChromium(browser);
     await servidor.apagar();
     return { browser, page, errores, motivo: 'el kit no se pudo cargar (sin red hacia el CDN)' };
   }

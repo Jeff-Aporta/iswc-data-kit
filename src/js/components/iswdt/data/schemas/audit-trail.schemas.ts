@@ -16,7 +16,7 @@ export const AuditCambioSchema = z.object({
 export type AuditCambio = z.infer<typeof AuditCambioSchema>;
 
 /** Un movimiento auditado: quien lo hizo, cuando, que toco y desde que local. */
-export const AuditMovimientoSchema = z.looseObject({
+export const AuditMovementSchema = z.looseObject({
   /** El identificador del movimiento (lo usa el componente para abrirlo y cerrarlo). */
   id: z.string().default(""),
   /** La fecha y la hora en ISO (`2026-12-01T10:00:00.000Z`). */
@@ -32,13 +32,13 @@ export const AuditMovimientoSchema = z.looseObject({
   /** Los cambios de cada campo (lo que se ve al desplegar el movimiento). */
   cambios: z.array(AuditCambioSchema).default([]),
 });
-export type AuditMovimiento = z.infer<typeof AuditMovimientoSchema>;
+export type AuditMovement = z.infer<typeof AuditMovementSchema>;
 
 export const AuditTrailPropsSchema = z.object({
   /** El rotulo de la traza (el texto visible). */
   titulo: z.string(),
   /** Los movimientos auditados (los lee la app del DER del navegador y los pasa aqui). */
-  movimientos: z.array(AuditMovimientoSchema),
+  movimientos: z.array(AuditMovementSchema),
   /** Los locales por los que se puede filtrar (si no, los que traen los movimientos). */
   locales: z.array(z.string()),
   /** El local del filtro (vacio: todos). */
@@ -51,4 +51,4 @@ export const AuditTrailPropsSchema = z.object({
 export type AuditTrailProps = z.infer<typeof AuditTrailPropsSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type AuditTrailEventos = { /** Cada cambio de filtro (con cuantos movimientos quedan a la vista). */ "iswc-audit-trail-filtro": { local: string; usuario: string; accion: string; visibles: number; }; /** El movimiento que se abre o se cierra (con el movimiento entero). */ "iswc-audit-trail-movimiento": { id: string; movimiento: AuditMovimiento; abierto: boolean; }; };
+export type AuditTrailEvents = { /** Cada cambio de filtro (con cuantos movimientos quedan a la vista). */ "iswc-audit-trail-filtro": { local: string; usuario: string; accion: string; visibles: number; }; /** El movimiento que se abre o se cierra (con el movimiento entero). */ "iswc-audit-trail-movimiento": { id: string; movimiento: AuditMovement; abierto: boolean; }; };

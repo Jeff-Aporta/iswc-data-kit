@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-for (const vista of ['vistas', 'editores']) {
+for (const vista of ['views', 'editors']) {
   const dir = join('view', vista, 'components');
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
     const ruta = join(dir, f);

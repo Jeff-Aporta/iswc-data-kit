@@ -12,20 +12,20 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, pageShas } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/receiving-sheet/index.html';
 
 /** Los SHA pineados: los saca del import map de la propia pagina. */
 const pagina = await Deno.readTextFile(raizRepo + RUTA).catch(() => '');
-const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
+const { kit: SHA_KIT, der: SHA_DER } = pageShas(pagina);
 /** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
 const SHA_UI = await shaDelPluginUi(SHA_KIT);
 const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
-const hayNavegador = await hayNavegadorDePruebas();
+const hayNavegador = await hasTestBrowser();
 
 /** Sirve el repo en un puerto libre (la pagina pide el kit al CDN). */
 async function servir(): Promise<{ base: string; apagar: () => Promise<void> }> {
@@ -63,7 +63,7 @@ const ESTADO = () => {
 };
 
 /** Abre la pagina de prueba (con el CDN servido desde los clones locales, si los hay). */
-async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
+async function openView(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errores: string[] = [];
@@ -82,7 +82,7 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
 }
 
 /** Reparte una cantidad de una linea en una bodega (como si el usuario la escribiera y pulsara «Asignar»). */
-const repartir = async (page: Awaited<ReturnType<typeof abrirVista>>['page'], indice: number, bodegaId: string, cantidad: string): Promise<boolean> => {
+const repartir = async (page: Awaited<ReturnType<typeof openView>>['page'], indice: number, bodegaId: string, cantidad: string): Promise<boolean> => {
   return page.evaluate(({ indice, bodegaId, cantidad }) => {
     const el = document.getElementById('ingreso') as (HTMLElement & {
       shadowRoot: ShadowRoot | null;
@@ -97,9 +97,9 @@ const repartir = async (page: Awaited<ReturnType<typeof abrirVista>>['page'], in
     if (!lineaId) return false;
     el.bodegaElegida = { ...(el.bodegaElegida ?? {}), [lineaId]: bodegaId };
     el.cantidadElegida = { ...(el.cantidadElegida ?? {}), [lineaId]: cantidad };
-    const boton = fila?.querySelector('.asignar') as HTMLElement | null;
-    if (!boton) return false;
-    boton.click();
+    const buttonControl = fila?.querySelector('.asignar') as HTMLElement | null;
+    if (!buttonControl) return false;
+    buttonControl.click();
     return true;
   }, { indice, bodegaId, cantidad });
 };
@@ -113,7 +113,7 @@ export default definirPruebas([
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -127,7 +127,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -139,7 +139,7 @@ export default definirPruebas([
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -164,7 +164,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -176,7 +176,7 @@ export default definirPruebas([
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -194,8 +194,8 @@ export default definirPruebas([
           await page.waitForTimeout(300);
           await page.evaluate(() => {
             const el = document.getElementById('ingreso') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
-            const boton = el?.shadowRoot?.querySelector('.registrar') as HTMLElement | null;
-            boton?.click();
+            const buttonControl = el?.shadowRoot?.querySelector('.registrar') as HTMLElement | null;
+            buttonControl?.click();
           });
           await page.waitForFunction(() => ((globalThis as { pruebaReceivingSheet?: { ingresos?: unknown[] } }).pruebaReceivingSheet?.ingresos?.length ?? 0) > 0, null, { timeout: 30_000 });
           // El stock se guarda despues: se espera a que la base de datos tenga la existencia nueva.
@@ -221,7 +221,7 @@ export default definirPruebas([
           await ctx.close();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

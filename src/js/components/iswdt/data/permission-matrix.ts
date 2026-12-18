@@ -4,7 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Assignment, CellState, Permission, PermissionMatrixEventos, Role } from './schemas/permission-matrix.schemas.js';
+import type { Assignment, CellState, Permission, PermissionMatrixEvents, Role } from './schemas/permission-matrix.schemas.js';
 import { cellKey, grantedCount, parseAssignments, parsePermissions, parseRoles, stateFor } from './utils/permission-matrix.js';
 import css from 'iswc:css';
 
@@ -51,23 +51,23 @@ class IswcPermissionMatrix extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-switch'];
-  declare static events: PermissionMatrixEventos;
+  declare static events: PermissionMatrixEvents;
 
-  /** The roles (JSON): one per row. */
+  /** Los roles (JSON): uno por fila. */
   @prop() accessor roles = '';
-  /** The permissions (JSON): one per column. */
+  /** Los permisos (JSON): uno por columna. */
   @prop() accessor permissions = '';
-  /** The assignments (JSON): the state of every cell. */
+  /** Las asignaciones (JSON): el estado de cada celda. */
   @prop() accessor assignments = '';
-  /** Whether the cells can be changed. */
+  /** Si las celdas se pueden cambiar. */
   @prop({ type: 'bool' }) accessor editable = false;
-  /** Who is making the change (it travels in the notice). */
+  /** Quien hace el cambio (viaja en el aviso). */
   @prop() accessor actor = '';
-  /** The heading of the matrix. */
+  /** El encabezado de la matriz. */
   @prop() accessor heading = '';
-  /** The local changes: they win over the assignments that come from the app. */
+  /** Los cambios locales: ganan a las asignaciones que llegan de la app. */
   @state() accessor overrides: Record<string, CellState> = {};
-  /** What is announced to the screen readers. */
+  /** Lo que se anuncia a los lectores de pantalla. */
   @state() accessor announcement = '';
 
   override connectedCallback(): void {
@@ -80,7 +80,7 @@ class IswcPermissionMatrix extends IswcReactive {
     super.disconnectedCallback();
   }
 
-  /** The data changed: the local changes that no longer apply are dropped. */
+  /** Los datos cambiaron: se descartan los cambios locales que ya no aplican. */
   @watch(['roles', 'permissions', 'assignments'])
   onDataChanged(): void {
     this.#pruneOverrides();
@@ -126,7 +126,7 @@ class IswcPermissionMatrix extends IswcReactive {
     </div>`;
   }
 
-  /** The header of the groups: one column for every group of permissions (only if they have a group). */
+  /** La cabecera de los grupos: una columna por cada grupo de permisos (solo si tienen grupo). */
   #groupRow(permissions: Permission[]): ReturnType<typeof html> | '' {
     if (!permissions.some((p) => p.group)) return '';
     const celdas: ReturnType<typeof html>[] = [];
@@ -148,7 +148,7 @@ class IswcPermissionMatrix extends IswcReactive {
     return html`<tr class="group-row" part="group-row"><th class="group-corner" part="group-corner"></th>${celdas}</tr>`;
   }
 
-  /** A row of the matrix: the role and one cell per permission. */
+  /** Una fila de la matriz: el rol y una celda por permiso. */
   #roleRow(role: Role, permissions: Permission[], assignments: Assignment[]): ReturnType<typeof html> {
     const granted = grantedCount(assignments, this.overrides, role.id, permissions);
     return html`<tr class="role-row" part="role-row" data-role=${role.id}>
@@ -160,7 +160,7 @@ class IswcPermissionMatrix extends IswcReactive {
     </tr>`;
   }
 
-  /** A cell of the matrix: the switch of that permission for that role. */
+  /** Una celda de la matriz: el interruptor de ese permiso para ese rol. */
   #cell(role: Role, permission: Permission, assignments: Assignment[]): ReturnType<typeof html> {
     const state = stateFor(assignments, this.overrides, role.id, permission.id);
     const bloqueado = permission.locked || !this.editable;
@@ -176,7 +176,7 @@ class IswcPermissionMatrix extends IswcReactive {
     </td>`;
   }
 
-  /** The user changed a cell: the change is kept and the app is told about it. */
+  /** El usuario cambio una celda: se guarda el cambio y se avisa a la app. */
   #onToggle(role: Role, permission: Permission, evento: Event): void {
     if (!this.editable || permission.locked) return;
     const detail = (evento as CustomEvent<{ checked?: boolean }>).detail;
@@ -197,7 +197,7 @@ class IswcPermissionMatrix extends IswcReactive {
     });
   }
 
-  /** The arrows move the focus between the cells of the matrix. */
+  /** Las flechas mueven el foco entre las celdas de la matriz. */
   #onKeyDown = (evento: KeyboardEvent): void => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(evento.key)) return;
     const origen = evento.composedPath().find((nodo) => nodo instanceof HTMLElement && nodo.classList.contains('toggle'));
@@ -216,7 +216,7 @@ class IswcPermissionMatrix extends IswcReactive {
     celdas[destino]?.focus();
   };
 
-  /** Drops the local changes that the app already applied or that no longer have a cell. */
+  /** Descarta los cambios locales que la app ya aplico o que ya no tienen celda. */
   #pruneOverrides(): void {
     const roles = parseRoles(this.roles);
     const permissions = parsePermissions(this.permissions);

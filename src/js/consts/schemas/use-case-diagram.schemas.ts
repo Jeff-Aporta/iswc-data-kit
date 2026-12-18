@@ -22,4 +22,4 @@ const LinkNodeEntrySchema = z.object({
 export type LinkNodeEntry = z.infer<typeof LinkNodeEntrySchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type UseCaseDiagramEventos = { 'iswc-render': DiagramRenderDetail; 'iswc-toggle-group': DiagramToggleDetail; 'iswc-open-viewer': DiagramViewerDetail };
+export type UseCaseDiagramEvents = { 'iswc-render': DiagramRenderDetail; 'iswc-toggle-group': DiagramToggleDetail; 'iswc-open-viewer': DiagramViewerDetail };

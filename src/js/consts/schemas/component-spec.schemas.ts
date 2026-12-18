@@ -7,12 +7,12 @@
  */
 import { z } from "zod";
 import {
-  ComponenteSchema,
-  InterfazUmlSchema,
-  LadoSchema,
-  OpcionesEmpaqueSchema,
+  ComponentSchema,
+  UmlInterfaceSchema,
+  UmlSideSchema,
+  PackageOptionsSchema,
   PaqueteSchema,
-  PuntoSchema,
+  PointSchema,
 } from './diagram-uml.schemas.js';
 
 const HttpEndpointSchema = z.object({
@@ -48,22 +48,22 @@ export type LayoutMode = z.infer<typeof LayoutModeSchema>;
 const ComponentSpecResultSchema = z.object({
   title: z.string().optional(),
   subtitle: z.string().optional(),
-  layout: OpcionesEmpaqueSchema,
+  layout: PackageOptionsSchema,
   packages: z.array(PaqueteSchema),
-  components: z.array(ComponenteSchema),
-  interfaces: z.array(InterfazUmlSchema),
+  components: z.array(ComponentSchema),
+  interfaces: z.array(UmlInterfaceSchema),
   edges: z.array(SpecEdgeSchema),
 });
 export type ComponentSpecResult = z.infer<typeof ComponentSpecResultSchema>;
 
 const WireResultSchema = z.object({
-  components: z.array(ComponenteSchema),
-  interfaces: z.array(InterfazUmlSchema),
+  components: z.array(ComponentSchema),
+  interfaces: z.array(UmlInterfaceSchema),
   edges: z.array(SpecEdgeSchema),
 });
 export type WireResult = z.infer<typeof WireResultSchema>;
 
-const LayoutComponentSchema = z.intersection(ComponenteSchema, z.object({
+const LayoutComponentSchema = z.intersection(ComponentSchema, z.object({
   stereoY: z.number().optional(),
   labelY: z.number().optional(),
   itemsY: z.number().optional(),
@@ -83,12 +83,12 @@ const LayoutComponentSchema = z.intersection(ComponenteSchema, z.object({
 }));
 export type LayoutComponent = z.infer<typeof LayoutComponentSchema>;
 
-const LayoutInterfaceSchema = z.intersection(InterfazUmlSchema, z.object({
+const LayoutInterfaceSchema = z.intersection(UmlInterfaceSchema, z.object({
   hue: z.number().optional(),
   cx: z.number(),
   cy: z.number(),
 }));
-export type LayoutInterface = z.infer<typeof LayoutInterfaceSchema>;
+export type InterfaceLayout = z.infer<typeof LayoutInterfaceSchema>;
 
 const LayoutEdgeSchema = z.intersection(SpecEdgeSchema, z.object({
   /** Invierte el sentido de la animación de flujo de esta arista (ver _shared/diagram-flow). */
@@ -100,12 +100,12 @@ const LayoutEdgeSchema = z.intersection(SpecEdgeSchema, z.object({
   path: z.string(),
   color: z.string().optional(),
   hue: z.number().optional(),
-  _fromPt: PuntoSchema.nullish(),
-  _toPt: PuntoSchema.nullish(),
-  _fromSide: LadoSchema.optional(),
-  _toSide: LadoSchema.optional(),
+  _fromPt: PointSchema.nullish(),
+  _toPt: PointSchema.nullish(),
+  _fromSide: UmlSideSchema.optional(),
+  _toSide: UmlSideSchema.optional(),
 }));
-export type LayoutEdge = z.infer<typeof LayoutEdgeSchema>;
+export type EdgeLayout = z.infer<typeof LayoutEdgeSchema>;
 
 const ComponentLayoutSchema = z.object({
   width: z.number(),

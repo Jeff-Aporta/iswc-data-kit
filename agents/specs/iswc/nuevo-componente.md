@@ -76,8 +76,8 @@ define(IswdtX);
 
 ## 4. Props con Zod
 
-1. Schema en `src/js/consts/schemas/componentes.schemas.ts`: `export const IswdtXPropsSchema = z.object({...})` y su `type … = z.infer<…>`.
-2. Registro en `src/js/base/props-registro.ts`: `registrarClaves('iswdt-x', IswdtXPropsSchema)`.
+1. Schema en `src/js/consts/schemas/components.schemas.ts`: `export const IswdtXPropsSchema = z.object({...})` y su `type … = z.infer<…>`.
+2. Registro en `src/js/base/props-registry.ts`: `registrarClaves('iswdt-x', IswdtXPropsSchema)`.
 3. Datos de fuera (API, URL, almacenamiento): `safeParse`, nunca `as`.
 
 ## 5. Registro (una vez)
@@ -90,5 +90,5 @@ define(IswdtX);
 
 ## 6. Cierre
 
-Pruebas WHAT de su comportamiento (`agents/tests/componentes/` o `agents/tests/vistas/`, formato común) y
+Pruebas WHAT de su comportamiento (`agents/tests/components/` o `agents/tests/vistas/`, formato común) y
 `deno task test:all` en verde. Actualiza la spec (`W2H.md`).

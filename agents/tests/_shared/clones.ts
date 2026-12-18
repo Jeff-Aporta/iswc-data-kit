@@ -15,11 +15,11 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** Dónde puede estar el clon local de cada repo del ecosistema. */
-export const CANDIDATOS = [fileURLToPath(new URL('../../../../', import.meta.url)), '/root/work/transversales/iswc-full/base/', '/root/work/transversales/'];
+export const CANDIDATES = [fileURLToPath(new URL('../../../../', import.meta.url)), '/root/work/transversales/iswc-full/base/', '/root/work/transversales/'];
 
 /** El primer clon local que existe (con la carpeta al final). */
 export const primerClone = (sufijo: string): string | null => {
-  for (const raiz of CANDIDATOS) {
+  for (const raiz of CANDIDATES) {
     const dir = raiz + sufijo;
     if (existsSync(dir)) return dir;
   }
@@ -58,14 +58,14 @@ export async function servirDe(repo: string | null, sha: string, ruta: string): 
 }
 
 /** El tipo de contenido de un fichero (el CDN lo sirve así). */
-export const tipoDe = (ruta: string): string => {
+export const typeOf = (ruta: string): string => {
   if (ruta.endsWith('.css')) return 'text/css';
   if (ruta.endsWith('.json')) return 'application/json';
   return 'text/javascript';
 };
 
 /** Los SHA pineados de una página (el del kit y el del motor de DER). */
-export const shasDeLaPagina = (texto: string): { kit: string; der: string } => ({
+export const pageShas = (texto: string): { kit: string; der: string } => ({
   kit: texto.match(/is-webcomponents@([0-9a-f]{40})\//)?.[1] ?? '',
   der: texto.match(/DER@([0-9a-f]{40})\//)?.[1] ?? '',
 });
@@ -116,6 +116,6 @@ export async function enrutarCdn(pagina: { route: (patron: string, manejador: (r
       await ruta.abort();
       return;
     }
-    await ruta.fulfill({ body: cuerpo, contentType: tipoDe(rutaLocal) });
+    await ruta.fulfill({ body: cuerpo, contentType: typeOf(rutaLocal) });
   });
 }

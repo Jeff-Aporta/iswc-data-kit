@@ -14,9 +14,9 @@ Este repo es un **plugin** del kit `iswc-base`: publica componentes `iswd-*` que
 
 | Vista | Qué es | Página | Componentes |
 | --- | --- | --- | --- |
-| `vistas` | los que **dibujan**: cada diagrama es un tag que recibe el JSON y pinta un SVG | [`view/vistas/index.html`](../../view/vistas/index.html) | 17 diagramas + `iswd-diagram-lightbox` |
-| `editores` | los que además **dejan editar** con el ratón | [`view/editores/index.html`](../../view/editores/index.html) | `iswd-er-editor` |
-| `estudio` | la app que **abre un diagrama por enlace** (`?kind=` y `json=` en base64url), en modo visor o editor | [`view/estudio/index.html`](../../view/estudio/index.html) | — (monta los de las otras dos) |
+| `vistas` | los que **dibujan**: cada diagrama es un tag que recibe el JSON y pinta un SVG | [`view/views/index.html`](../../view/views/index.html) | 17 diagramas + `iswd-diagram-lightbox` |
+| `editores` | los que además **dejan editar** con el ratón | [`view/editors/index.html`](../../view/editors/index.html) | `iswd-er-editor` |
+| `estudio` | la app que **abre un diagrama por enlace** (`?kind=` y `json=` en base64url), en modo visor o editor | [`view/studio/index.html`](../../view/studio/index.html) | — (monta los de las otras dos) |
 | `panel` | el shell de los componentes de datos (indicadores, tabla y metadatos) | [`view/panel/index.html`](../../view/panel/index.html) | `iswdt-panel` |
 
 ## Las páginas de prueba (QA)
@@ -44,7 +44,7 @@ sus estados y variantes, con los datos sembrados por el motor de navegador de DE
    galería (`view/demo/manifest.json`).
 3. Los tags se declaran **una sola vez**, en `src/js/kit-tags.ts` (`VIEW_TAGS.vistas` y
    `VIEW_TAGS.editores`), y el build los publica en `dist/cdn/view/<vista>/components/`.
-4. El estudio (`view/estudio/`) es el que **monta** los componentes: el visor los pinta, el editor los
+4. El estudio (`view/studio/`) es el que **monta** los componentes: el visor los pinta, el editor los
    deja cambiar y el JSON en vivo se puede compartir por enlace.
 
 ## Dónde está cada cosa

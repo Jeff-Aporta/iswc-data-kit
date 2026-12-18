@@ -6,7 +6,7 @@ import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 import { niceTicks, svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { HeatmapCfg } from "./schemas/heatmap.schemas.js";
 import css from 'iswc:css';
-import type { HeatmapEventos } from './schemas/heatmap.schemas.js';
+import type { HeatmapEvents } from './schemas/heatmap.schemas.js';
 
 /** Config leída del slot JSON. */
 
@@ -49,7 +49,7 @@ import type { HeatmapEventos } from './schemas/heatmap.schemas.js';
 
   class IswcHeatmap extends withStyleAttrs(IswcElement) {
     static override tag = 'iswc-heatmap';
-    declare static events: HeatmapEventos;
+    declare static events: HeatmapEvents;
     static override css = css;
 
     static override observed = [...OBSERVED, 'text-color', 'grid-color'];

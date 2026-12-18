@@ -4,8 +4,8 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { formato, registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Unidad, UnitConverterEventos } from './schemas/unit-converter.schemas.js';
-import { UnidadesSchema } from './schemas/unit-converter.schemas.js';
+import type { Unit, UnitConverterEvents } from './schemas/unit-converter.schemas.js';
+import { UnitsSchema } from './schemas/unit-converter.schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -55,7 +55,7 @@ class IswcUnitConverter extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-button', 'iswc-icon'];
-  declare static events: UnitConverterEventos;
+  declare static events: UnitConverterEvents;
 
   /** Las unidades del insumo (JSON). */
   @prop() accessor units = '';
@@ -74,7 +74,7 @@ class IswcUnitConverter extends IswcReactive {
 
   /** Cache de las unidades ya parseadas (la lista solo se vuelve a leer si cambia el atributo). */
   #claveUnidades = '';
-  #unidadesCache: Unidad[] = [];
+  #unidadesCache: Unit[] = [];
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -182,7 +182,7 @@ class IswcUnitConverter extends IswcReactive {
   }
 
   /** Las unidades del insumo (las valida el esquema; una lista mala se trata como lista vacía). */
-  #unidades(): Unidad[] {
+  #unidades(): Unit[] {
     if (this.#claveUnidades === this.units) return this.#unidadesCache;
     this.#claveUnidades = this.units;
     this.#unidadesCache = this.#parsea(this.units);
@@ -190,11 +190,11 @@ class IswcUnitConverter extends IswcReactive {
   }
 
   /** Parsea el JSON de las unidades (o devuelve lista vacía si no es válido). */
-  #parsea(texto: string): Unidad[] {
+  #parsea(texto: string): Unit[] {
     if (!texto) return [];
     try {
       const bruto: unknown = JSON.parse(texto);
-      const parseo = UnidadesSchema.safeParse(bruto);
+      const parseo = UnitsSchema.safeParse(bruto);
       return parseo.success ? parseo.data : [];
     } catch {
       return [];
@@ -202,7 +202,7 @@ class IswcUnitConverter extends IswcReactive {
   }
 
   /** La unidad de un id (o `null` si no existe). */
-  #unidad(id: string): Unidad | null {
+  #unidad(id: string): Unit | null {
     if (!id) return null;
     return this.#unidades().find((u) => u.id === id) ?? null;
   }

@@ -48,12 +48,12 @@ export const APP_TAGS: readonly string[] = ['iswc-ag-grid', 'iswc-audit-trail', 
 export const VIEW_TAGS: Record<string, readonly string[]> = {
   panel: ['iswdt-panel', 'iswc-stat-group', 'iswc-data-grid', 'iswc-meta-list'],
   transfer: ['iswc-transfer'],
-  vistas: ['iswd-flowchart', 'iswd-sequence-diagram', 'iswd-diagram-lightbox', 'iswd-class-diagram', 'iswd-state-diagram', 'iswd-er-diagram', 'iswd-block-diagram', 'iswd-component-diagram', 'iswd-mindmap', 'iswd-gantt', 'iswd-timeline', 'iswd-org-chart', 'iswd-sankey-diagram', 'iswd-quadrant-chart', 'iswd-venn-diagram', 'iswd-use-case-diagram', 'iswd-swimlane-diagram', 'iswd-journey-map'],
-  editores: ['iswd-er-editor'],
+  views: ['iswd-flowchart', 'iswd-sequence-diagram', 'iswd-diagram-lightbox', 'iswd-class-diagram', 'iswd-state-diagram', 'iswd-er-diagram', 'iswd-block-diagram', 'iswd-component-diagram', 'iswd-mindmap', 'iswd-gantt', 'iswd-timeline', 'iswd-org-chart', 'iswd-sankey-diagram', 'iswd-quadrant-chart', 'iswd-venn-diagram', 'iswd-use-case-diagram', 'iswd-swimlane-diagram', 'iswd-journey-map'],
+  editors: ['iswd-er-editor'],
 };
 
 export type AppTag = string;
-export type Vista = string;
+export type View = string;
 
 /** Los tags de una vista del plugin (lista vacia si la vista no existe). */
 const tagsDeVista = (vista: string): readonly string[] => VIEW_TAGS[vista] ?? [];
@@ -64,7 +64,7 @@ const tagsDeVista = (vista: string): readonly string[] => VIEW_TAGS[vista] ?? []
  * La `ruta` es RELATIVA AL REPO (`view/panel/index.html`): el manifiesto (`plugin.json`) la publica y el
  * gateway del kit la enruta (ruta publica → vista → tags). Los `tags` son los que la vista necesita.
  */
-export const VISTAS: Record<string, { titulo: string; ruta: string; tags: readonly string[]; layout?: string }> = {
+export const VIEWS: Record<string, { titulo: string; ruta: string; tags: readonly string[]; layout?: string }> = {
   panel: {
     titulo: 'Panel de datos (indicadores, tabla y metadatos)',
     ruta: 'view/panel/index.html',
@@ -73,18 +73,18 @@ export const VISTAS: Record<string, { titulo: string; ruta: string; tags: readon
   },
   estudio: {
     titulo: 'Estudio de datos',
-    ruta: 'view/estudio/index.html',
+    ruta: 'view/studio/index.html',
     tags: ['iswc-stat', 'iswc-chart'],
   },
   editores: {
     titulo: 'Editores de diagramas',
-    ruta: 'view/editores/index.html',
-    tags: [...tagsDeVista('editores')],
+    ruta: 'view/editors/index.html',
+    tags: [...tagsDeVista('editors')],
   },
   vistas: {
     titulo: 'Vistas de diagramas',
-    ruta: 'view/vistas/index.html',
-    tags: [...tagsDeVista('vistas')],
+    ruta: 'view/views/index.html',
+    tags: [...tagsDeVista('views')],
   },
   transfer: {
     titulo: 'Prueba de iswc-transfer (filtros y traspaso entre locales)',
@@ -102,7 +102,7 @@ export const LAYOUTS: Record<string, { titulo: string; tags: readonly string[] }
 };
 
 /** RUTAS públicas que abre el plugin: ruta → nombre de la vista que sirve. */
-export const RUTAS_PUBLICAS: Record<string, string> = {
+export const PUBLIC_ROUTES: Record<string, string> = {
   '/panel': 'panel',
   '/estudio': 'estudio',
   '/editores': 'editores',
@@ -115,7 +115,7 @@ export const RUTAS_PUBLICAS: Record<string, string> = {
  * `js/components/<prefijo>/<dominio>/…` (los transversales, los de las vistas y los de las páginas).
  * Lo escribe `migrar-a-plugin`.
  */
-export const RUTAS: Record<string, string> = {
+export const ROUTES: Record<string, string> = {
   'iswc-ag-grid': 'js/components/iswdt/data/ag-grid',
   'iswc-audit-trail': 'js/components/iswdt/data/audit-trail',
   'iswc-data-grid': 'js/components/iswdt/data/data-grid',
@@ -182,17 +182,60 @@ export const RUTAS: Record<string, string> = {
 };
 
 /** Carpeta publicada (relativa a `dist/cdn/`) de un componente propio; `null` si no es del plugin. */
-export function rutaComponente(tag: string): string | null {
-  return RUTAS[tag] ?? null;
+export function componentRoute(tag: string): string | null {
+  return ROUTES[tag] ?? null;
 }
 
 /** tag → ruta del módulo relativa a `dist/cdn/` (sin extensión: el build la pone). */
-export function mapaRutas(): Record<string, string> {
-  return { ...RUTAS };
+export function routeMap(): Record<string, string> {
+  return { ...ROUTES };
 }
 
 /** Tags que el plugin pide al arrancar (transversales + todas las vistas). */
 export const tagsArranque = (): string[] => [...APP_TAGS, ...Object.values(VIEW_TAGS).flat()];
 
 /** Tags de las VISTAS de diagramas (`iswd-*`): el interruptor de estilo del shell solo manda sobre ellos. */
-export const tagsDiagramas = (): string[] => Object.entries(VIEW_TAGS).filter(([vista]) => vista !== 'panel' && vista !== 'transfer').flatMap(([, tags]) => [...tags]);
+export const diagramTags = (): string[] => Object.entries(VIEW_TAGS).filter(([vista]) => vista !== 'panel' && vista !== 'transfer').flatMap(([, tags]) => [...tags]);
+
+/* ── Alias de compatibilidad (migración de idioma, 11-dic-2026) ──────────────────
+ *
+ * Estos nombres viejos se siguen exportando para que no se rompa ningun consumidor
+ * (el kit se publica por CDN y el `plugin.json` se lee desde otras apps). Viven DOS
+ * olas y se retiran en la ola de limpieza (Ola 6 del plan de idioma). No usar en codigo nuevo.
+ */
+
+/**
+ * @deprecated Renombrado a `VIEWS` (migración de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en código nuevo.
+ */
+export const VISTAS = VIEWS;
+
+/**
+ * @deprecated Renombrado a `PUBLIC_ROUTES` (migración de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en código nuevo.
+ */
+export const RUTAS_PUBLICAS = PUBLIC_ROUTES;
+
+/**
+ * @deprecated Renombrado a `ROUTES` (migración de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en código nuevo.
+ */
+export const RUTAS = ROUTES;
+
+/**
+ * @deprecated Renombrado a `componentRoute` (migración de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en código nuevo.
+ */
+export const rutaComponente = componentRoute;
+
+/**
+ * @deprecated Renombrado a `routeMap` (migración de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en código nuevo.
+ */
+export const mapaRutas = routeMap;
+
+/**
+ * @deprecated Renombrado a `View` (migración de idioma, 11-dic-2026).
+ * Se retira tras la Ola 5. No usar en código nuevo.
+ */
+export type Vista = View;

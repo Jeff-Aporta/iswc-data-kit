@@ -1,21 +1,21 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
-import { descripcionDe, indexarPorId, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
-import { svgArrowHead, pathPoints, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { animarRielEn, flujoActivo } from '../../../diagrams/utils/core/diagram-layout.js';
+import { descriptionOf, indexarPorId, type DiagramCard } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { svgArrowHead, pathPoints, styledEdgePath } from '../../../diagrams/utils/core/diagram-edges.js';
 import {
   computeSequenceLayout,
   resolveSequenceSpec,
   sequenceMessageTooltipText,
-} from '../../../diagrams/utils/sequence-spec.js';
+} from '../../../diagrams/utils/specs/sequence-spec.js';
 import type { SequenceLayout, SequenceLayoutAltBox, SequenceLayoutMessage, SequenceResolvedSpec, SequenceLayoutFragment, SequenceNestedSpec, SequenceMessageSpec } from '../../../consts/schemas/sequence-spec.schemas.js';
-import { captureNodeEmbed, embedStage, embedSvgElement } from '../../../diagrams/utils/diagram-view.js';
+import { captureNodeEmbed, embedStage, embedSvgElement } from '../../../diagrams/utils/core/diagram-view.js';
 import type { EmbedCapture, EmbedSize } from '../../../consts/schemas/diagram-view.schemas.js';
-import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/diagram-styles.js';
-import { injectThemeCss, lineColor, paletteColor, pickThemeMode, resolveErTheme, sequencePaint, themeToDiagramTheme } from '../../../diagrams/utils/theme.js';
+import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/core/diagram-styles.js';
+import { injectThemeCss, lineColor, paletteColor, pickThemeMode, resolveErTheme, sequencePaint, themeToDiagramTheme } from '../../../diagrams/utils/core/theme.js';
 import type { ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
-import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import type { EdgeStyle } from '../../../consts/schemas/diagram-model.schemas.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
@@ -24,12 +24,12 @@ import { svgIconBadge, hasIconJsonSugar } from '@jeff-aporta/iswc-base/core/tk-t
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { tkHueToHex, contrastFontColor, pastelColor } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
-import { wrapText, buildTspans, defaultMeasureTextWidth } from '../../../diagrams/utils/diagram-labels.js';
+import { wrapText, buildTspans, defaultMeasureTextWidth } from '../../../diagrams/utils/core/diagram-labels.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { TurtleState, MsgNode, LifelineNode, ActorNode, PartBox } from "../../../consts/schemas/sequence-diagram.schemas.js";
 import css from 'iswc:css';
-import type { SequenceDiagramEventos } from '../../../consts/schemas/sequence-diagram.schemas.js';
+import type { SequenceDiagramEvents } from '../../../consts/schemas/sequence-diagram.schemas.js';
 
 /**
  * <iswd-sequence-diagram> — diagrama de secuencia en SVG, sin Mermaid.
@@ -96,7 +96,7 @@ function foreignHtml(
 /** Región de participantes calculada por el layout. */
 class IswdSequenceDiagram extends DiagramElementBase {
   static override tag = 'iswd-sequence-diagram';
-  declare static events: SequenceDiagramEventos;
+  declare static events: SequenceDiagramEvents;
   static override css = css;
   #theme: DiagramTheme | null = null;
   /** Tema del estilo (`diagram-style="paradigm"` → tema `sequence`), ya fusionado con el modo. */
@@ -1017,8 +1017,8 @@ class IswdSequenceDiagram extends DiagramElementBase {
   }
 
   /** Ficha del elemento bajo el puntero: mensaje, actor o grupo (con su `description`). */
-  override describirElemento(camino: EventTarget[]): FichaDiagrama | null {
-    const hit = this.buscarEnCamino(camino, ['msgId', 'actorId', 'groupId']);
+  override describirElemento(camino: EventTarget[]): DiagramCard | null {
+    const hit = this.searchInPath(camino, ['msgId', 'actorId', 'groupId']);
     if (!hit) return null;
     const crudo = indexarPorId(this.payload);
     const spec = this.spec as { messages?: Array<{ id: string; from: string; to: string; label: string; step?: number }> } | null;
@@ -1031,16 +1031,16 @@ class IswdSequenceDiagram extends DiagramElementBase {
       const a = layout?.actors?.find((y) => y.id === hit.id);
       const filas = (spec?.messages ?? []).filter((m) => m.from === hit.id || m.to === hit.id)
         .map((m) => `${this.#msgNodes.get(m.id)?.m.stepLabel ?? m.step ?? ''}. ${m.label}`);
-      return { titulo: a?.label ?? hit.id, tipo: 'Actor', descripcion: descripcionDe(crudo.get(hit.id)), secciones: [{ titulo: 'Participa en', filas }] };
+      return { titulo: a?.label ?? hit.id, tipo: 'Actor', descripcion: descriptionOf(crudo.get(hit.id)), secciones: [{ titulo: 'Participa en', filas }] };
     }
     if (hit.clave === 'groupId') {
       const g = crudo.get(hit.id);
-      return { titulo: String(g?.name ?? g?.label ?? hit.id), tipo: 'Grupo', descripcion: descripcionDe(g) };
+      return { titulo: String(g?.name ?? g?.label ?? hit.id), tipo: 'Grupo', descripcion: descriptionOf(g) };
     }
     const m = this.#msgNodes.get(hit.id)?.m;
     if (!m) return null;
     const bruto = crudo.get(hit.id);
-    const texto = sequenceMessageTooltipText(m) ?? descripcionDe(bruto);
+    const texto = sequenceMessageTooltipText(m) ?? descriptionOf(bruto);
     return {
       titulo: m.label,
       tipo: `Mensaje ${m.stepLabel ?? m.step}`,

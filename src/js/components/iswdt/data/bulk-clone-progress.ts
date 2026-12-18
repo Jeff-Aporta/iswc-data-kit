@@ -4,7 +4,7 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { BulkCloneProgressEventos, Clonacion, EstadoClonacion, TipoClonacion } from './schemas/bulk-clone-progress.schemas.js';
+import type { BulkCloneProgressEvents, Clonacion, CloneState, CloneType } from './schemas/bulk-clone-progress.schemas.js';
 import { ClonacionesSchema } from './schemas/bulk-clone-progress.schemas.js';
 import css from 'iswc:css';
 
@@ -44,14 +44,14 @@ registrarTerminos('es', {
 });
 
 /** Los tipos de datos que se clonan (el texto de cada uno). */
-const TEXTOS_TIPO: Record<TipoClonacion, string> = {
+const TEXTOS_TIPO: Record<CloneType, string> = {
   productos: 'bulkCloneTypeProducts',
   proveedores: 'bulkCloneTypeSuppliers',
   ingredientes: 'bulkCloneTypeIngredients',
 };
 
 /** Los estados de una clonación (el texto de cada uno). */
-const TEXTOS_ESTADO: Record<EstadoClonacion, string> = {
+const TEXTOS_ESTADO: Record<CloneState, string> = {
   pendiente: 'bulkCloneStatePending',
   'en-proceso': 'bulkCloneStateRunning',
   completada: 'bulkCloneStateDone',
@@ -78,7 +78,7 @@ class IswcBulkCloneProgress extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-button'];
-  declare static events: BulkCloneProgressEventos;
+  declare static events: BulkCloneProgressEvents;
 
   /** Las clonaciones (la que va en curso y el historial), en JSON. */
   @prop() accessor clonaciones = '';

@@ -8,7 +8,7 @@ import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.m
 import { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import type { TypedChartFactory, ChartDataPoint, ChartDataset, ChartConfig, LegendEntry, HitRecord, ResolvedOptions, ChartCtx, DrawMarks } from "./schemas/chart.schemas.js";
 import css from 'iswc:css';
-import type { ChartEventos, VisorContenido, VisorLightbox } from './schemas/chart.schemas.js';
+import type { ChartEvents, ContentViewer, VisorLightbox } from './schemas/chart.schemas.js';
 
 /**
  * <iswc-chart> — motor de charts en SVG, sin dependencias.
@@ -75,7 +75,7 @@ function isNumericXY(datasets: ChartDataset[]): boolean {
 
 class IswcChart extends withStyleAttrs(IswcElement) {
   static override tag = 'iswc-chart';
-  declare static events: ChartEventos;
+  declare static events: ChartEvents;
   /** Los charts tipados heredan esta hoja: sus .scss solo importan chart.css. */
   static override css = css;
 
@@ -557,7 +557,7 @@ class IswcChart extends withStyleAttrs(IswcElement) {
       this.#ownLightbox = propio;
     }
     // El tipo debe viajar en el payload: el visor es un <iswc-chart> genérico.
-    const visor = lb.querySelector<VisorContenido>('iswc-chart');
+    const visor = lb.querySelector<ContentViewer>('iswc-chart');
     if (visor) visor.payload = { ...(this.#config || {}), type: this.type };
     lb.open = true;
   }

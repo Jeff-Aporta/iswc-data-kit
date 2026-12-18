@@ -20,9 +20,9 @@ cualquier app carga con `iswcLoader.loadPlugin` (el contrato es `dist/cdn/plugin
 
 | Vista | Qué es |
 |---|---|
-| [`view/vistas/`](../../view/vistas/README.md) | los componentes que **dibujan**: 17 diagramas y el visor `iswd-diagram-lightbox` |
-| [`view/editores/`](../../view/editores/README.md) | los que además **dejan editar**: `iswd-er-editor` |
-| [`view/estudio/`](../../view/estudio/README.md) | la app que **abre un diagrama por enlace** (`?kind=` y `json=` en base64url), en modo visor o editor |
+| [`view/views/`](../../view/views/README.md) | los componentes que **dibujan**: 17 diagramas y el visor `iswd-diagram-lightbox` |
+| [`view/editors/`](../../view/editors/README.md) | los que además **dejan editar**: `iswd-er-editor` |
+| [`view/studio/`](../../view/studio/README.md) | la app que **abre un diagrama por enlace** (`?kind=` y `json=` en base64url), en modo visor o editor |
 
 Detalle: [las tres vistas](../020-Vistas/010-Vistas-y-estudio.md).
 

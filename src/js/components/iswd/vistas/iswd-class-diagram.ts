@@ -1,24 +1,24 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
-import { styledEdgePath, edgeStrokeHex, edgeChipFill, edgeChipText } from '../../../diagrams/utils/diagram-edges.js';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
-import { resolveClassSpec, computeClassLayout, sentidoFlujoClase } from '../../../diagrams/utils/class-spec.js';
-import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
+import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
+import { styledEdgePath, edgeStrokeHex, edgeChipFill, edgeChipText } from '../../../diagrams/utils/core/diagram-edges.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { posicionarTooltip } from '../../../diagrams/utils/core/diagram-ficha.js';
+import { resolveClassSpec, computeClassLayout, sentidoFlujoClase } from '../../../diagrams/utils/specs/class-spec.js';
+import { animarRielEn, flujoActivo } from '../../../diagrams/utils/core/diagram-layout.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { svgIconBadge } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { DiagramGroup, DiagramTheme } from "../../../consts/schemas/diagram-base.schemas.js";
 import type { ClassMemberLayout } from "../../../consts/schemas/diagram-class.schemas.js";
 import type { ClassLayout, ClassLayoutEdge, ClassLayoutNode, ClassLayoutSection } from "../../../consts/schemas/diagram-class.schemas.js";
-import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/diagram-styles.js';
+import { hostStyleName, styleThemeFor } from '../../../diagrams/utils/core/diagram-styles.js';
 import type { ErThemeJson } from '../../../consts/schemas/theme.schemas.js';
 import css from 'iswc:css';
-import type { ClassDiagramEventos } from '../../../consts/schemas/class-diagram.schemas.js';
+import type { ClassDiagramEvents } from '../../../consts/schemas/class-diagram.schemas.js';
 
 /**
  * <iswd-class-diagram> — diagrama de clases UML en SVG, sin Mermaid.
@@ -93,7 +93,7 @@ function pintarMiembros(
 
 class IswdClassDiagram extends DiagramElementBase {
   static override tag = 'iswd-class-diagram';
-  declare static events: ClassDiagramEventos;
+  declare static events: ClassDiagramEvents;
   static override css = css;
   static override tooltipPropio = true;
   #theme: DiagramTheme | null = null;

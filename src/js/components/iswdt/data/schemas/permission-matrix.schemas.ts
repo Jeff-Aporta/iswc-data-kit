@@ -50,4 +50,4 @@ export const PermissionsSchema = z.array(PermissionSchema);
 export const AssignmentsSchema = z.array(AssignmentSchema);
 
 /** Eventos del componente: `declare static events` en la clase. */
-export type PermissionMatrixEventos = { /** Cambio de una celda: la app lo guarda en su base de datos y lo audita. */ "iswc-permission-matrix-change": { role_id: string; role: string; permission_id: string; permission: string; previous: CellState; state: CellState; actor: string; date: string; }; };
+export type PermissionMatrixEvents = { /** Cambio de una celda: la app lo guarda en su base de datos y lo audita. */ "iswc-permission-matrix-change": { role_id: string; role: string; permission_id: string; permission: string; previous: CellState; state: CellState; actor: string; date: string; }; };

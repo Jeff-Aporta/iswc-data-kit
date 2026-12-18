@@ -7,7 +7,7 @@
  */
 import { z } from "zod";
 import type { DiagramRenderDetail, DiagramViewerDetail } from './diagram-base.schemas.js';
-import { CajaSchema, PaqueteSchema, PuntoSchema } from './diagram-uml.schemas.js';
+import { BoxSchema, PaqueteSchema, PointSchema } from './diagram-uml.schemas.js';
 
 const InterfaceStemPointSchema = z.object({
   x: z.number(),
@@ -16,12 +16,12 @@ const InterfaceStemPointSchema = z.object({
 export type InterfaceStemPoint = z.infer<typeof InterfaceStemPointSchema>;
 
 const LayoutPackageSchema = z.intersection(PaqueteSchema, z.object({
-  titleBox: CajaSchema.optional(),
+  titleBox: BoxSchema.optional(),
 }));
-export type LayoutPackage = z.infer<typeof LayoutPackageSchema>;
+export type PackageLayout = z.infer<typeof LayoutPackageSchema>;
 
-const AnchorPointSchema = PuntoSchema;
+const AnchorPointSchema = PointSchema;
 export type AnchorPoint = z.infer<typeof AnchorPointSchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type ComponentDiagramEventos = { 'iswc-render': DiagramRenderDetail; 'iswc-open-viewer': DiagramViewerDetail };
+export type ComponentDiagramEvents = { 'iswc-render': DiagramRenderDetail; 'iswc-open-viewer': DiagramViewerDetail };

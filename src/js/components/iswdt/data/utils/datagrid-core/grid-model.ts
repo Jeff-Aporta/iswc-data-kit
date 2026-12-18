@@ -30,8 +30,8 @@ import { filterRows } from './pipeline-filtering.js';
 import { sortRows, cycleSort } from './pipeline-sorting.js';
 import { aggregateGroup, buildDisplayRows, collectGroupIds } from './pipeline-grouping.js';
 import { Density, DEFAULT_PAGE_SIZE } from './types.js';
-import type { ColumnDef, ColumnFilter, ColumnState, DensityName, DisplayRow, FilterModel, GridApi, GridListener, GridOptions, GridState, PinSideName, RowData, RowNode, RowTransaction, SortModel, TransactionResult, TransformadorModelo } from "../../schemas/datagrid-types.schemas";
-import type { EvaluadoresFiltro, FiltroExterno } from '../../schemas/datagrid-types.schemas';
+import type { ColumnDef, ColumnFilter, ColumnState, DensityName, DisplayRow, FilterModel, GridApi, GridListener, GridOptions, GridState, PinSideName, RowData, RowNode, RowTransaction, SortModel, TransactionResult, TransformadorModelo } from "../../schemas/datagrid-types.schemas.ts";
+import type { FilterEvaluators, ExternalFilter } from '../../schemas/datagrid-types.schemas.ts';
 
 
 /**
@@ -75,8 +75,8 @@ export function createGridModel(options: GridOptions) {
   let ordenadas: RowNode[] = [];
   let display: DisplayRow[] = [];
   let transformadores: TransformadorModelo[] = [];
-  let evaluadores: EvaluadoresFiltro = new Map();
-  let externo: FiltroExterno | null = null;
+  let evaluadores: FilterEvaluators = new Map();
+  let externo: ExternalFilter | null = null;
   let porId = new Map<string, RowNode>();
   let secuencia = 0;
 
@@ -378,11 +378,11 @@ export function createGridModel(options: GridOptions) {
       ensuciar('filtrar');
       notify();
     },
-    setFilterEvaluators(mapa: EvaluadoresFiltro) {
+    setFilterEvaluators(mapa: FilterEvaluators) {
       evaluadores = mapa;
       ensuciar('filtrar');
     },
-    setExternalFilter(fn: FiltroExterno | null) {
+    setExternalFilter(fn: ExternalFilter | null) {
       externo = fn;
       ensuciar('filtrar');
       notify('filter');

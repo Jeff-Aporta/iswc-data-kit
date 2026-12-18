@@ -30,7 +30,7 @@ const RUTAS_EDGE = [
   '/usr/bin/microsoft-edge',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
 ];
-const rutaEdge = (): string | undefined => RUTAS_EDGE.find((r) => {
+const edgeRoute = (): string | undefined => RUTAS_EDGE.find((r) => {
   try {
     return Deno.statSync(r).isFile;
   } catch {
@@ -72,7 +72,7 @@ const esEspejoLocal = async (): Promise<boolean> => {
 /**
  * Abre la ruta (relativa a la raíz de la app) y espera a que el arranque marque `data-app-ready`.
  */
-export async function abrir(ruta = 'index.html') {
+export async function open(ruta = 'index.html') {
   const base = Deno.env.get('E2E_BASE_URL') ?? 'http://127.0.0.1:8851/';
   const args = (await esEspejoLocal()) ? ['--ignore-certificate-errors'] : [];
   let ultimoError: unknown = null;
@@ -97,7 +97,7 @@ async function abrirUna(ruta: string, base: string, args: string[]): Promise<{ p
   let abierto: Browser | null = null;
   try {
     // Regla del repo: siempre Edge (el del sistema), nunca el Chrome del usuario.
-    const executablePath = rutaEdge();
+    const executablePath = edgeRoute();
     abierto = await chromium.launch({
       headless: Deno.env.get('E2E_HEADLESS') !== 'false',
       ...(executablePath ? { executablePath } : { channel: 'msedge' }),
@@ -141,7 +141,7 @@ export async function esperar(page: Page, cond: () => boolean, timeoutMs = 10_00
  * Atraviesa shadow roots: `ruta` = selectores encadenados (cada uno dentro del shadow del anterior).
  * `que`: 'text' (textContent recortado) | 'existe' | 'click' (dispara click en el elemento).
  */
-export function enSombra(page: Page, ruta: string[], que: 'text' | 'existe' | 'click' = 'existe'): Promise<string | boolean | null> {
+export function inShadow(page: Page, ruta: string[], que: 'text' | 'existe' | 'click' = 'existe'): Promise<string | boolean | null> {
   return page.evaluate(({ ruta, que }) => {
     let nodo: Element | null = null;
     let raiz: ParentNode = document;

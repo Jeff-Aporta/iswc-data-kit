@@ -17,4 +17,4 @@ const StepEntrySchema = z.object({
 export type StepEntry = z.infer<typeof StepEntrySchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type JourneyMapEventos = { 'iswc-render': DiagramRenderDetail; 'iswc-toggle-phase': { id: string | undefined }; 'iswc-open-viewer': DiagramViewerDetail };
+export type JourneyMapEvents = { 'iswc-render': DiagramRenderDetail; 'iswc-toggle-phase': { id: string | undefined }; 'iswc-open-viewer': DiagramViewerDetail };

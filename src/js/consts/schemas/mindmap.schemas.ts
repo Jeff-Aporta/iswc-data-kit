@@ -22,4 +22,4 @@ const EdgeEntrySchema = z.object({
 export type EdgeEntry = z.infer<typeof EdgeEntrySchema>;
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type MindmapEventos = { 'iswc-render': DiagramRenderDetail; 'iswc-open-viewer': DiagramViewerDetail };
+export type MindmapEvents = { 'iswc-render': DiagramRenderDetail; 'iswc-open-viewer': DiagramViewerDetail };

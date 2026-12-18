@@ -1,16 +1,16 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { resolveTimelineSpec, computeTimelineLayout } from '../../../diagrams/utils/timeline-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { resolveTimelineSpec, computeTimelineLayout } from '../../../diagrams/utils/specs/timeline-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { TimelineLayout } from "../../../consts/schemas/timeline-spec.schemas.js";
 import type { EventEntry } from "../../../consts/schemas/timeline.schemas.js";
 import css from 'iswc:css';
-import type { TimelineEventos } from '../../../consts/schemas/timeline.schemas.js';
+import type { TimelineEvents } from '../../../consts/schemas/timeline.schemas.js';
 
 /**
  * <iswd-timeline> — línea de tiempo de hitos en SVG, sin Mermaid.
@@ -32,7 +32,7 @@ import type { TimelineEventos } from '../../../consts/schemas/timeline.schemas.j
 
 class IswdTimeline extends DiagramElementBase {
   static override tag = 'iswd-timeline';
-  declare static events: TimelineEventos;
+  declare static events: TimelineEvents;
   static override css = css;
   #hiddenGroups = new Set<string>();
   #eventNodes = new Map<string, EventEntry>();

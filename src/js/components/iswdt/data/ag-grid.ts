@@ -102,18 +102,18 @@ import { Density, SelectionMode, DEFAULT_PAGE_SIZE } from './utils/datagrid-core
 import { selectAll as selectAllCore, clearSelection as clearSelectionCore } from './utils/datagrid-core/selection.js';
 import { rowsToCsv } from './utils/datagrid-core/csv-export.js';
 import { createGridModel } from './utils/datagrid-core/grid-model.js';
-import { PLUGINS } from './utils/ag-grid/plugins.js';
-import { lectores } from './utils/ag-grid/celdas-valores.js';
-import { crearNucleo } from './utils/ag-grid/nucleo-ag-host.js';
-import { ModalesGrid } from './utils/ag-grid/grid-modales.js';
-import type { ExportadorGrid } from './utils/ag-grid/grid-modales.schemas';
-import type { Nucleo } from './utils/ag-grid/nucleo-ag-host.schemas.js';
-import { ATRIBUTOS, aplanarDefs, autogenerarDefs, ordenInicial, valorAtributo } from './utils/ag-grid/nucleo-opciones.js';
-import type { ColDefAg, Capa, Desinstalar, OpcionesGrid, Zona } from './utils/ag-grid/contrato.schemas.js';
+import { PLUGINS } from './utils/ag-grid/core/plugins.js';
+import { lectores } from './utils/ag-grid/cells/cells-values.js';
+import { createCore } from './utils/ag-grid/core/core-ag-host.js';
+import { GridModals } from './utils/ag-grid/core/grid-modals.js';
+import type { ExportadorGrid } from './utils/ag-grid/core/grid-modals.schemas.ts';
+import type { Core } from './utils/ag-grid/core/core-ag-host.schemas.js';
+import { ATRIBUTOS, aplanarDefs, autogenerarDefs, initialSort, attributeValue } from './utils/ag-grid/core/core-options.js';
+import type { ColDefAg, Layer, Desinstalar, GridOptions, Zone } from './utils/ag-grid/core/contract.schemas.js';
 import type { ColumnDef, RowData, SortDirName, PinSideName, DensityName, GridState, GridApi, ColumnFilter, SelectionModeName, TextFilterOp } from './schemas/datagrid-types.schemas.js';
 import type { StateSavedDetail, PageChangeDetail } from "./schemas/ag-grid.schemas.js";
 import css from 'iswc:css';
-import type { AgGridEventos } from './schemas/ag-grid.schemas.js';
+import type { AgGridEvents } from './schemas/ag-grid.schemas.js';
 
 const TEMPLATE = document.createElement('template');
 TEMPLATE.innerHTML = /* html */ `
@@ -230,7 +230,7 @@ function numeroLocal(n: number): string {
 
 export class IswcAgGrid extends IswcElement {
   static override tag = 'iswc-ag-grid';
-  declare static events: AgGridEventos;
+  declare static events: AgGridEvents;
   static override css = css;
   static override deps = ['iswc-icon', 'iswc-button', 'iswc-dialog', 'iswc-checkbox', 'iswc-check-icon-button'];
 
@@ -262,7 +262,7 @@ export class IswcAgGrid extends IswcElement {
   #page = 0;
   #currentSelectionMode: SelectionModeName = SelectionMode.NONE;
   /** Los modales (columnas, filtros y exportar). */
-  #modales: ModalesGrid | null = null;
+  #modales: GridModals | null = null;
   #viewport!: HTMLElement;
   #countEl!: HTMLElement;
   #pagerInfo!: HTMLElement;
@@ -271,7 +271,7 @@ export class IswcAgGrid extends IswcElement {
   #groupChips!: HTMLElement;
   #ro!: ResizeObserver;
   #unsubscribe: (() => void) | null = null;
-  #nucleo!: Nucleo;
+  #nucleo!: Core;
   #limpiezas: Desinstalar[] = [];
   #fachada: Record<string, unknown> | null = null;
   #leerCelda: { valor: (col: never, node: never) => unknown; texto: (col: never, node: never) => string } | null = null;
@@ -279,7 +279,7 @@ export class IswcAgGrid extends IswcElement {
   constructor() {
     super();
     this.#cacheRefs();
-    this.#crearNucleo();
+    this.#createCore();
     this.#bindStaticEvents();
   }
 
@@ -293,12 +293,12 @@ export class IswcAgGrid extends IswcElement {
     this.#groupChips = root.querySelector<HTMLElement>('.mim-dg__group-chips')!;
   }
 
-  #crearNucleo(): void {
+  #createCore(): void {
     const root = this.shadowRoot!;
     const uno = (s: string): HTMLElement => root.querySelector<HTMLElement>(s)!;
-    const capa = (n: Capa): HTMLElement => uno(`[data-capa="${n}"]`);
-    const zonas: Record<Zona, HTMLElement> = { cabecera: uno('.mim-dg__zona-cabecera'), principal: uno('.mim-dg__main'), pie: uno('.mim-dg__footer'), estado: uno('.mim-dg__zona-estado') };
-    this.#nucleo = crearNucleo(this, root, {
+    const capa = (n: Layer): HTMLElement => uno(`[data-capa="${n}"]`);
+    const zonas: Record<Zone, HTMLElement> = { cabecera: uno('.mim-dg__zona-cabecera'), principal: uno('.mim-dg__main'), pie: uno('.mim-dg__footer'), estado: uno('.mim-dg__zona-estado') };
+    this.#nucleo = createCore(this, root, {
       viewport: this.#viewport,
       cuerpo: uno('.mim-dg__body'),
       zonaArriba: uno('.mim-dg__pinned-top'),
@@ -310,7 +310,7 @@ export class IswcAgGrid extends IswcElement {
       capas: { rango: capa('rango'), edicion: capa('edicion'), arrastre: capa('arrastre') },
       zonas,
     }, { modelo: () => this.#api, modoSeleccion: () => this.#modoSeleccion() });
-    this.#limpiezas = this.#nucleo.instalar(PLUGINS);
+    this.#limpiezas = this.#nucleo.install(PLUGINS);
     const { h } = this.#nucleo;
     const leer = lectores(h);
     this.#nucleo.fijarLectores(leer.valor, leer.texto);
@@ -327,10 +327,10 @@ export class IswcAgGrid extends IswcElement {
   }
 
   /** Los modales del grid (se crean cuando ya hay api). */
-  #modalesGrid(): ModalesGrid | null {
+  #modalesGrid(): GridModals | null {
     if (!this.#api) return null;
     if (!this.#modales) {
-      this.#modales = new ModalesGrid({
+      this.#modales = new GridModals({
         api: () => this.#api,
         root: this.shadowRoot!,
         texto: (clave, porDefecto) => this.#nucleo.h.texto(clave, porDefecto),
@@ -479,7 +479,7 @@ export class IswcAgGrid extends IswcElement {
   override async onAttributeChanged(name: string, _oldVal: string | null, newVal: string | null): Promise<void> {
     if (name in ATRIBUTOS) {
       const opcion = ATRIBUTOS[name]!;
-      this.#nucleo.h.fijarOpcion(opcion, valorAtributo(opcion, newVal));
+      this.#nucleo.h.fijarOpcion(opcion, attributeValue(opcion, newVal));
       return;
     }
     if (name === 'rows' || name === 'columns' || name === 'get-row-id') {
@@ -520,7 +520,7 @@ export class IswcAgGrid extends IswcElement {
 
   #syncOpcionesAtributo(): void {
     for (const [attr, opcion] of Object.entries(ATRIBUTOS)) {
-      if (this.hasAttribute(attr)) this.#nucleo.opciones.set(opcion, valorAtributo(opcion, this.getAttribute(attr)));
+      if (this.hasAttribute(attr)) this.#nucleo.opciones.set(opcion, attributeValue(opcion, this.getAttribute(attr)));
     }
   }
 
@@ -682,7 +682,7 @@ export class IswcAgGrid extends IswcElement {
       quickFilter: String(this.#nucleo.opciones.get('quickFilterText') ?? ''),
       groupDefaultExpanded: this.#nucleo.opciones.get('groupDefaultExpanded') as number | undefined,
     });
-    const orden = ordenInicial(defs as unknown as ColDefAg[]);
+    const orden = initialSort(defs as unknown as ColDefAg[]);
     if (orden.length) this.#api.setSortModel(orden);
     this.#nucleo.alCrearModelo();
     this.#nucleo.emitir('newColumnsLoaded', {});
@@ -822,8 +822,8 @@ export class IswcAgGrid extends IswcElement {
   set columnDefs(v: ColumnDef[]) { this.api.setColumns(v); }
   get defaultColDef(): unknown { return this.#nucleo.opciones.get('defaultColDef'); }
   set defaultColDef(v: unknown) { this.#nucleo.h.fijarOpcion('defaultColDef', v); }
-  get gridOptions(): OpcionesGrid { return Object.fromEntries(this.#nucleo.opciones); }
-  set gridOptions(o: OpcionesGrid) {
+  get gridOptions(): GridOptions { return Object.fromEntries(this.#nucleo.opciones); }
+  set gridOptions(o: GridOptions) {
     for (const [k, v] of Object.entries(o ?? {})) this.#nucleo.h.fijarOpcion(k, v);
   }
 

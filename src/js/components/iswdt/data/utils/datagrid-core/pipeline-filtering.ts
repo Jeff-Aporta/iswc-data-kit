@@ -15,7 +15,7 @@
  */
 
 import { cellText, getCellValue } from './value-formatter.js';
-import type { ColumnFilter, ColumnState, DateFilter, EvaluadoresFiltro, FiltroExterno, FilterModel, NumberFilter, RowNode, SetFilter, TextFilter } from "../../schemas/datagrid-types.schemas";
+import type { ColumnFilter, ColumnState, DateFilter, FilterEvaluators, ExternalFilter, FilterModel, NumberFilter, RowNode, SetFilter, TextFilter } from "../../schemas/datagrid-types.schemas.ts";
 
 function toNum(v: unknown): number | null {
   if (v == null || v === '') return null;
@@ -101,7 +101,7 @@ function matchDate(value: unknown, f: DateFilter) {
  * @param {ColumnFilter} f
  * @returns {boolean}
  */
-function matchOne(col: ColumnState, node: RowNode, f: ColumnFilter, evaluadores?: EvaluadoresFiltro): boolean {
+function matchOne(col: ColumnState, node: RowNode, f: ColumnFilter, evaluadores?: FilterEvaluators): boolean {
   const propio = evaluadores?.get(f.type);
   if (propio) return propio(f, getCellValue(col, node), cellText(col, node), node, col);
   if (f.type === 'combined') {
@@ -144,7 +144,7 @@ function conjuntoDe(f: SetFilter): Set<string> {
  * @param {Map<string, ColumnState>} colById
  * @returns {RowNode[]}
  */
-export function filterRows(rows: RowNode[], filterModel: FilterModel, quickFilter: string, columns: ColumnState[], colById: Map<string, ColumnState>, evaluadores?: EvaluadoresFiltro, externo?: FiltroExterno | null) {
+export function filterRows(rows: RowNode[], filterModel: FilterModel, quickFilter: string, columns: ColumnState[], colById: Map<string, ColumnState>, evaluadores?: FilterEvaluators, externo?: ExternalFilter | null) {
   const entries = Object.entries(filterModel);
   const q = quickFilter.trim().toLowerCase();
   if (!entries.length && !q && !externo) return rows;

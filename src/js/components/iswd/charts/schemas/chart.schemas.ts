@@ -97,7 +97,7 @@ export type DrawMarks = { (ctx: ChartCtx): void; /** Rango real del eje cuando e
 export type ChartCtx = { svg: HTMLElement; group: SVGGElement; plot: { x: number; y: number; width: number; height: number }; width: number; height: number; data: { labels: string[]; datasets: ChartDataset[] }; sliceMask: boolean[] | null; colors: string[]; fills: string[]; text: string; grid: string; surface: string; unit?: number; style: { barRadius: number; barGap: number; lineWidth: number; pointRadius: number; sliceGap: number }; opts: ResolvedOptions; fmt: (n: number) => string; addHit: (hit: HitRecord) => void; scaleLinear: (domain: [number, number], range: [number, number]) => (v: number) => number; scaleBand: (count: number, range: [number, number], gapRatio?: number) => { step: number; bandwidth: number; start: (i: number) => number }; niceTicks: (min: number, max: number, count?: number) => number[]; drawMarks?: DrawMarks | null; radial?: { cx: number; cy: number; rMax: number; innerRatio: number }; numeric?: boolean; xScale?: (v: number) => number; yScale?: (v: number) => number; band?: { step: number; bandwidth: number; start: (v: number) => number }; vScale?: (v: number) => number; vDomain?: [number, number]; horizontal?: boolean; pt?: (x: number, y: number) => { x: number; y: number }; }
 
 /** Eventos del componente (HOW-6): `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type ChartEventos = { 'iswc-render': { svg: SVGElement }; 'iswc-turtle-state': { playing: boolean; idx: number; total: number; replay: number }; 'iswc-open-viewer': { payload: unknown } };
+export type ChartEvents = { 'iswc-render': { svg: SVGElement }; 'iswc-turtle-state': { playing: boolean; idx: number; total: number; replay: number }; 'iswc-open-viewer': { payload: unknown } };
 
 declare global {
   // Factory expuesto por <iswc-chart> para que los wrappers tipados (bar, pie, line, …) se
@@ -110,4 +110,4 @@ declare global {
 export type VisorLightbox = HTMLElement & { /** Abre el visor. */ open: boolean; }
 
 /** El `<iswc-chart>` / `<iswc-treemap>` montado dentro del visor: recibe el payload del origen. */
-export type VisorContenido = HTMLElement & { payload?: ChartConfig | unknown; }
+export type ContentViewer = HTMLElement & { payload?: ChartConfig | unknown; }

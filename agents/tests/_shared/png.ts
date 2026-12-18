@@ -6,11 +6,11 @@
 // category: "how"
 import { Buffer } from 'node:buffer';
 import { inflateSync } from 'node:zlib';
-import type { Imagen } from "./schemas.ts";
+import type { Image } from "./schemas.ts";
 
 
 /** Píxeles RGBA de un PNG de 8 bits por canal, tipo de color 2 (RGB) o 6 (RGBA), sin entrelazado. */
-function decodificarPng(png: Uint8Array): Imagen {
+function decodificarPng(png: Uint8Array): Image {
   const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const w = dv.getUint32(16);
   const h = dv.getUint32(20);
@@ -63,7 +63,7 @@ function decodificarPng(png: Uint8Array): Imagen {
 }
 
 /** Píxeles que difieren en más de `tolerancia` (por canal) entre dos PNG del mismo tamaño, y la mayor diferencia. */
-export function diferenciaPng(a: Uint8Array, b: Uint8Array, tolerancia: number): { distintos: number; maxima: number; total: number } {
+export function pngDiff(a: Uint8Array, b: Uint8Array, tolerancia: number): { distintos: number; maxima: number; total: number } {
   const A = decodificarPng(a);
   const B = decodificarPng(b);
   if (A.w !== B.w || A.h !== B.h) throw new Error(`PNG de tamaños distintos: ${A.w}x${A.h} y ${B.w}x${B.h}`);

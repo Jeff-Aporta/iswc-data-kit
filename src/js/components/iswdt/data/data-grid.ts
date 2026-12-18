@@ -42,7 +42,7 @@ import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
 void Promise.all(['iswc-dropdown-item', 'iswc-input', 'iswc-select', 'iswc-option', 'iswc-checkbox', 'iswc-pagination', 'iswc-button', 'iswc-icon'].map((t) => pedirTag(t)));
 import css from 'iswc:css';
-import type { DataGridEventos } from './schemas/data-grid.schemas.js';
+import type { DataGridEvents } from './schemas/data-grid.schemas.js';
 
 /* (Los tipos que dependen de `IswcDataGrid` viven dentro del IIFE para evitar el
    problema de ordenación de declaraciones: las clases NO son hoisted como
@@ -298,7 +298,7 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
 
   class IswcDataGrid extends withStyleAttrs(IswcElement) {
     static override tag = 'iswc-data-grid';
-    declare static events: DataGridEventos;
+    declare static events: DataGridEvents;
     static override css = css;
     static override deps = ['iswc-button'];
 

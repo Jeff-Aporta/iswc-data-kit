@@ -21,13 +21,13 @@ const escribir = argv.includes('--escribir');
 const simular = argv.includes('--simular');
 
 if (!repo || !existsSync(repo)) {
-  console.log(JSON.stringify({ ok: false, codigo: 2, motivo: 'repo no encontrado o sin --repo' }, null, 2));
+  console.log(JSON.stringify({ ok: false, code: 2, motivo: 'repo no encontrado o sin --repo' }, null, 2));
   process.exit(2);
 }
 
 const denoJson = join(repo, 'deno.json');
 const generador = join(repo, 'agents', 'scripts', 'gen-import-map.mjs');
-const out = { ok: true, codigo: 0, repo, entradas: 0, mapea_a_ts: false, errores_check: 0, avisos: [] };
+const out = { ok: true, code: 0, repo, entradas: 0, mapea_a_ts: false, errores_check: 0, avisos: [] };
 
 /** Corre un comando en el repo y devuelve su salida (o '' si falla). */
 function correr(cmd, args, opts = {}) {
@@ -45,7 +45,7 @@ if (existsSync(generador)) {
   if (m) out.entradas = Number(m[1]);
   if (simular) out.avisos.push('simular: no se ha escrito deno.json');
 } else {
-  out.avisos.push('el repo no tiene scripts/gen-import-map.mjs: el import map se revisa a mano');
+  out.avisos.push('el repo no tiene agents/scripts/gen-import-map.mjs: el import map se revisa a mano');
 }
 
 // 2. El import map mapea el kit a fuentes .ts (con tipos), no a .min.mjs.
@@ -61,7 +61,7 @@ try {
   if (!out.mapea_a_ts && delKit.length) out.avisos.push('ningun modulo del kit apunta a una fuente .ts: el typecheck vera el kit sin tipos');
 } catch (e) {
   out.ok = false;
-  out.codigo = 2;
+  out.code = 2;
   out.motivo = `deno.json no se puede leer: ${e.message}`;
   console.log(JSON.stringify(out, null, 2));
   process.exit(2);
@@ -73,9 +73,9 @@ const errores = (check.match(/Found (\d+) errors?/g) ?? []).map((s) => Number(s.
 out.errores_check = errores.length ? Math.max(...errores) : (check.includes('error:') ? 1 : 0);
 if (out.errores_check > 0) {
   out.ok = false;
-  out.codigo = 1;
+  out.code = 1;
   out.motivo = `deno task check: ${out.errores_check} error(es)`;
 }
 
 console.log(JSON.stringify(out, null, 2));
-process.exit(out.codigo);
+process.exit(out.code);

@@ -4,12 +4,12 @@ import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { resolveTreemapSpec, computeTreemapLayout } from './utils/treemap-spec.js';
 import type { TreemapSpec, TreemapLayout } from "./schemas/treemap-spec.schemas.js";
 import { tkHueToCss } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import { fontOn, temaTreemap } from './utils/chart-palette.js';
+import { fontOn, treemapTheme } from './utils/chart-palette.js';
 import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import css from 'iswc:css';
-import type { TreemapEventos } from './schemas/treemap.schemas.js';
-import type { VisorContenido, VisorLightbox } from './schemas/chart.schemas.js';
+import type { TreemapEvents } from './schemas/treemap.schemas.js';
+import type { ContentViewer, VisorLightbox } from './schemas/chart.schemas.js';
 
 /**
  * <iswc-treemap> — treemap anidado en SVG (algoritmo squarified), sin librerías.
@@ -37,7 +37,7 @@ function fmtValue(v: number) {
 
 class IswcTreemap extends IswcElement {
   static override tag = 'iswc-treemap';
-  declare static events: TreemapEventos;
+  declare static events: TreemapEvents;
   static override css = css;
   static override observed = ['color', 'open-on-click'];
 
@@ -158,7 +158,7 @@ class IswcTreemap extends IswcElement {
     delete this.#wrap.dataset.empty;
 
     const dark = readTheme(findThemeContainer(this)) !== 'light';
-    const theme = temaTreemap(this, dark);
+    const theme = treemapTheme(this, dark);
     this.#wrap.dataset.theme = dark ? 'dark' : 'light';
     const availW = this.#wrap.clientWidth || 0;
     const layout = computeTreemapLayout(spec, {
@@ -170,7 +170,7 @@ class IswcTreemap extends IswcElement {
     this.#wrap.classList.toggle('iswc-viewer', this.isViewer);
   }
 
-  #buildSvg(layout: TreemapLayout, theme: ReturnType<typeof temaTreemap>): void {
+  #buildSvg(layout: TreemapLayout, theme: ReturnType<typeof treemapTheme>): void {
     const W = layout.width;
     const H = layout.height;
     this.#svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -203,7 +203,7 @@ class IswcTreemap extends IswcElement {
     emit(this, 'iswc-render', { layout, svg: this.#svg });
   }
 
-  #buildNodes(layout: TreemapLayout, theme: ReturnType<typeof temaTreemap>): void {
+  #buildNodes(layout: TreemapLayout, theme: ReturnType<typeof treemapTheme>): void {
     // Orden pre-order: el rect del padre se pinta primero y los hijos lo tapan,
     // dejando visible solo la franja superior como rótulo del contenedor.
     for (const n of layout.nodes) {
@@ -274,7 +274,7 @@ class IswcTreemap extends IswcElement {
       lb = newLb;
       this.#ownLightbox = newLb;
     }
-    const visor = lb.querySelector<VisorContenido>('iswc-treemap');
+    const visor = lb.querySelector<ContentViewer>('iswc-treemap');
     if (visor) visor.payload = this.#payload;
     lb.open = true;
   }

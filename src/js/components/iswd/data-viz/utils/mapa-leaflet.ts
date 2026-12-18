@@ -22,17 +22,17 @@ function temaOscuro(): boolean {
 }
 
 /** [lat, lon] */
-export type Punto = [number, number];
+export type Point = [number, number];
 /** Instrucción de la ruta (giro, calle) con su punto. */
-export type Paso = { text: string; at: Punto; distance: number };
+export type RouteStep = { text: string; at: Point; distance: number };
 /** Ruta calculada: puntos, metros, segundos y pasos. `exacta` = vino de OSRM (no línea recta). */
-export type Ruta = { coords: Punto[]; distance: number; duration: number; steps: Paso[]; exacta: boolean };
+export type Route = { coords: Point[]; distance: number; duration: number; steps: RouteStep[]; exacta: boolean };
 
 /**
  * Plantilla de enlace externo por defecto de una acción de marcador: abre la posición en Google Maps.
  * `{lat}` y `{lng}` se sustituyen por las coordenadas del punto de la acción.
  */
-export const ENLACE_MAPS_POR_DEFECTO = 'https://www.google.com/maps/search/?api=1&query={lat},{lng}';
+export const DEFAULT_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query={lat},{lng}';
 
 /**
  * Acción de un marcador (una entrada del menú de información).
@@ -45,7 +45,7 @@ export const ENLACE_MAPS_POR_DEFECTO = 'https://www.google.com/maps/search/?api=
  *   rel        rel del enlace ('noopener noreferrer' por defecto).
  *   onSelect   acción de código: si está, el componente NO abre el enlace (la app lo hace).
  */
-export type AccionMarcador = { label: string; icon?: string; point?: Punto; href?: string; target?: string; rel?: string; onSelect?: (punto: Punto) => void; };
+export type MarkerAction = { label: string; icon?: string; point?: Point; href?: string; target?: string; rel?: string; onSelect?: (punto: Point) => void; };
 
 /**
  * Opciones de un marcador: HTML propio (emoji, svg) o el pin por defecto, y su ficha de información.
@@ -56,10 +56,10 @@ export type AccionMarcador = { label: string; icon?: string; point?: Punto; href
  *   actions    acciones del menú de info (se abren con el botón de información).
  *   link       plantilla del enlace externo por defecto de las acciones.
  */
-export type OpcionesMarcador = { html?: string; label?: string; size?: number; rotate?: boolean; role?: string; updatedAt?: number; tooltip?: string; actions?: AccionMarcador[]; link?: string; };
+export type MarkerOptions = { html?: string; label?: string; size?: number; rotate?: boolean; role?: string; updatedAt?: number; tooltip?: string; actions?: MarkerAction[]; link?: string; };
 
 /** ¿El marcador lleva ficha de información (la del kit) o basta la etiqueta de Leaflet? */
-export function tieneInfo(o: OpcionesMarcador): boolean {
+export function tieneInfo(o: MarkerOptions): boolean {
   return !!(o.actions?.length || o.updatedAt || o.role || o.tooltip);
 }
 /** Control de una animación en curso. */
@@ -84,7 +84,7 @@ function cargarLeaflet(): Promise<L> {
 }
 
 /** Distancia en metros entre dos puntos (haversine). */
-export function metros(a: Punto, b: Punto): number {
+export function metros(a: Point, b: Point): number {
   const R = 6371000;
   const rad = Math.PI / 180;
   const dLat = (b[0] - a[0]) * rad;
@@ -94,7 +94,7 @@ export function metros(a: Punto, b: Punto): number {
 }
 
 /** Rumbo en grados (0 = norte, sentido horario). */
-function rumbo(a: Punto, b: Punto): number {
+function rumbo(a: Point, b: Point): number {
   const rad = Math.PI / 180;
   const y = Math.sin((b[1] - a[1]) * rad) * Math.cos(b[0] * rad);
   const x = Math.cos(a[0] * rad) * Math.sin(b[0] * rad) - Math.sin(a[0] * rad) * Math.cos(b[0] * rad) * Math.cos((b[1] - a[1]) * rad);
@@ -117,7 +117,7 @@ export class MapaLeaflet {
   #L: L = null;
   #mapa: L = null;
   #marcas = new Map<string, L>();
-  #opciones = new Map<string, OpcionesMarcador>();
+  #opciones = new Map<string, MarkerOptions>();
   #capas: L[] = [];
   #teselas: L = null;
   #oscuro = false;
@@ -125,7 +125,7 @@ export class MapaLeaflet {
   #alPulsar: ((id: string) => void) | null = null;
   readonly listo: Promise<void>;
 
-  constructor(raiz: ShadowRoot, contenedor: HTMLElement, centro: Punto, zoom: number, alPulsar?: (id: string) => void) {
+  constructor(raiz: ShadowRoot, contenedor: HTMLElement, centro: Point, zoom: number, alPulsar?: (id: string) => void) {
     this.#alPulsar = alPulsar ?? null;
     // La hoja de Leaflet va dentro del shadow: fuera no alcanzaría al mapa.
     const hoja = document.createElement('link');
@@ -164,10 +164,10 @@ export class MapaLeaflet {
   }
 
   /** Centra el mapa. */
-  async centrar(p: Punto, zoom?: number) { await this.listo; this.#mapa.setView(p, zoom ?? this.#mapa.getZoom()); }
+  async centrar(p: Point, zoom?: number) { await this.listo; this.#mapa.setView(p, zoom ?? this.#mapa.getZoom()); }
 
   /** Agrega o mueve un marcador. Con `html` usa ese contenido (emoji, svg, ícono). */
-  async marcador(id: string, p: Punto, o: OpcionesMarcador = {}) {
+  async marcador(id: string, p: Point, o: MarkerOptions = {}) {
     await this.listo;
     const L = this.#L;
     const tam = o.size ?? 34;
@@ -193,7 +193,7 @@ export class MapaLeaflet {
   }
 
   /** Posición actual del marcador (null si no existe). */
-  posicion(id: string): Punto | null {
+  posicion(id: string): Point | null {
     const m = this.#marcas.get(id);
     if (!m) return null;
     const ll = m.getLatLng();
@@ -201,12 +201,12 @@ export class MapaLeaflet {
   }
 
   /** Opciones acumuladas del marcador. */
-  opciones(id: string): OpcionesMarcador | undefined {
+  opciones(id: string): MarkerOptions | undefined {
     return this.#opciones.get(id);
   }
 
   /** Actualiza datos de la ficha de un marcador sin recrearlo (p. ej. la última posición conocida). */
-  actualizar(id: string, o: Partial<OpcionesMarcador>): void {
+  actualizar(id: string, o: Partial<MarkerOptions>): void {
     const prev = this.#opciones.get(id);
     if (!prev) return;
     this.#opciones.set(id, { ...prev, ...o });
@@ -230,16 +230,16 @@ export class MapaLeaflet {
   }
 
   /** Ruta por calles más corta en tiempo (OSRM); sin red, línea recta a 25 km/h. La dibuja y encuadra. */
-  async ruta(desde: Punto, hasta: Punto, color = '#3b82f6'): Promise<Ruta> {
+  async ruta(desde: Point, hasta: Point, color = '#3b82f6'): Promise<Route> {
     await this.listo;
-    let r: Ruta;
+    let r: Route;
     try {
       const url = `${OSRM}${desde[1]},${desde[0]};${hasta[1]},${hasta[0]}?overview=full&geometries=geojson&steps=true`;
       const j = await (await fetch(url)).json();
       const ruta = j.routes?.[0];
       if (!ruta) throw new Error('sin ruta');
-      const steps: Paso[] = ruta.legs.flatMap((l: { steps: { name?: string; distance: number; maneuver: { type: string; modifier?: string; location: [number, number] } }[] }) => l.steps.map((st) => ({ text: textoPaso(st), at: [st.maneuver.location[1], st.maneuver.location[0]] as Punto, distance: st.distance })));
-      r = { coords: ruta.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]] as Punto), distance: ruta.distance, duration: ruta.duration, steps, exacta: true };
+      const steps: RouteStep[] = ruta.legs.flatMap((l: { steps: { name?: string; distance: number; maneuver: { type: string; modifier?: string; location: [number, number] } }[] }) => l.steps.map((st) => ({ text: textoPaso(st), at: [st.maneuver.location[1], st.maneuver.location[0]] as Point, distance: st.distance })));
+      r = { coords: ruta.geometry.coordinates.map((c: [number, number]) => [c[1], c[0]] as Point), distance: ruta.distance, duration: ruta.duration, steps, exacta: true };
     } catch {
       const d = metros(desde, hasta);
       r = { coords: [desde, hasta], distance: d, duration: d / (25000 / 3600), steps: [{ text: 'Ruta directa (sin servicio de rutas)', at: desde, distance: d }], exacta: false };
@@ -257,7 +257,7 @@ export class MapaLeaflet {
    * Mueve el marcador `id` por la ruta en `ms` milisegundos, girándolo según el rumbo. `alPaso` avisa cada
    * instrucción al pasar por ella; `alAvance` da la fracción recorrida.
    */
-  animar(id: string, ruta: Ruta, ms: number, alPaso?: (p: Paso, i: number) => void, alAvance?: (f: number) => void): Recorrido {
+  animar(id: string, ruta: Route, ms: number, alPaso?: (p: RouteStep, i: number) => void, alAvance?: (f: number) => void): Recorrido {
     const m = this.#marcas.get(id);
     const pts = ruta.coords;
     const acum = [0];

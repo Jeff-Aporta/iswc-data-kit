@@ -8,21 +8,21 @@
 import { z } from '../../base/zod.js';
 
 /** `attr:x` escribe el atributo · `prop:x` la propiedad JS · `props:x` mezcla `{ x }` en `.props`. */
-export const ControlDemoSchema = z.object({
+export const DemoControlSchema = z.object({
   control: z.enum(['select', 'text', 'boolean', 'number']),
   prop: z.string().regex(/^(?:(?:attr|prop|props):)?[\w-]+$/),
   label: z.string(),
   default: z.unknown().optional(),
   options: z.array(z.unknown()).optional(),
 }).passthrough();
-export type ControlDemo = z.infer<typeof ControlDemoSchema>;
+export type DemoControl = z.infer<typeof DemoControlSchema>;
 
 export const BloqueDemoSchema = z.object({
   kind: z.enum(['demo', 'html', 'callout', 'code', 'table', 'lede']).optional(),
   html: z.union([z.string(), z.array(z.string())]).optional(),
   target: z.string().optional(),
   props: z.record(z.string(), z.unknown()).optional(),
-  controls: z.array(ControlDemoSchema).optional(),
+  controls: z.array(DemoControlSchema).optional(),
 }).passthrough();
 export type BloqueDemo = z.infer<typeof BloqueDemoSchema>;
 
@@ -39,7 +39,7 @@ export const ReusoDemoSchema = z.object({
 }).strict();
 export type ReusoDemo = z.infer<typeof ReusoDemoSchema>;
 
-export const DefinicionDemoSchema = z.object({
+export const DemoDefinitionSchema = z.object({
   $schema: z.literal('iswc-preview/v1'),
   tag: z.string().regex(/^[a-z][a-z0-9]*-[a-z0-9-]+$/),
   category: z.string(),
@@ -49,7 +49,7 @@ export const DefinicionDemoSchema = z.object({
   sections: z.array(z.object({ id: z.string(), title: z.string().optional(), blocks: z.array(BloqueDemoSchema) }).passthrough()).min(1),
   reuso: ReusoDemoSchema.optional(),
 }).passthrough();
-export type DefinicionDemo = z.infer<typeof DefinicionDemoSchema>;
+export type DemoDefinition = z.infer<typeof DemoDefinitionSchema>;
 
 /**
  * El índice de la galería: una línea por componente (`{ tag, file }`), con `file` relativo a
@@ -60,4 +60,4 @@ export type ManifestDemo = z.infer<typeof ManifestDemoSchema>;
 
 /** Lo que la galería usa del loader del kit. */
 export type LoaderGaleria = { load: (...t: string[]) => Promise<unknown>; selfBase: string };
-export type ConProps = HTMLElement & { props?: Record<string, unknown> };
+export type WithProps = HTMLElement & { props?: Record<string, unknown> };

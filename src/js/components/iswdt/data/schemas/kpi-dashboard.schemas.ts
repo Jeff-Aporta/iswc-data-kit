@@ -6,7 +6,7 @@ import { z } from "zod";
 import { DEFAULT_INTENT, INTENT_VALUES } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 /** El filtro activo de la vista: qué datos se están mirando. */
-export const KpiDashboardFiltroSchema = z.object({
+export const KpiDashboardFilterSchema = z.object({
   /** Identificador del filtro: los indicadores con otro `filtroId` no se pintan. */
   id: z.string().default(""),
   /** Nombre del filtro («Local», «Canal»…). */
@@ -14,16 +14,16 @@ export const KpiDashboardFiltroSchema = z.object({
   /** Valor activo del filtro («Centro», «Delivery»…). */
   valor: z.string().default(""),
 });
-export type KpiDashboardFiltro = z.infer<typeof KpiDashboardFiltroSchema>;
+export type KpiDashboardFilter = z.infer<typeof KpiDashboardFilterSchema>;
 
 /** Los dos periodos que se comparan: el actual y el anterior. */
-export const KpiDashboardPeriodoSchema = z.object({
+export const KpiDashboardPeriodSchema = z.object({
   /** Etiqueta del periodo actual («diciembre 2026»). */
   actual: z.string().default(""),
   /** Etiqueta del periodo anterior («noviembre 2026»). */
   anterior: z.string().default(""),
 });
-export type KpiDashboardPeriodo = z.infer<typeof KpiDashboardPeriodoSchema>;
+export type KpiDashboardPeriod = z.infer<typeof KpiDashboardPeriodSchema>;
 
 /** Un indicador del tablero: la cifra, su variación y la serie del gráfico. */
 export const KpiDashboardItemSchema = z.object({
@@ -67,9 +67,9 @@ export const KpiDashboardPropsSchema = z.object({
   /** `auto` compara solo los indicadores que tienen periodo anterior; `periodo` lo exige; `ninguna` no compara. */
   comparacion: z.enum(["auto", "periodo", "ninguna"]).default("auto"),
   /** Etiquetas de los dos periodos que se comparan. */
-  periodo: KpiDashboardPeriodoSchema.nullable().default(null),
+  periodo: KpiDashboardPeriodSchema.nullable().default(null),
   /** El filtro activo: el tablero solo pinta los indicadores de ese filtro. */
-  filtro: KpiDashboardFiltroSchema.nullable().default(null),
+  filtro: KpiDashboardFilterSchema.nullable().default(null),
   /** El gráfico de cada indicador: `sparkline` (línea), `bar` (barras) o `ninguno`. */
   grafico: z.enum(["sparkline", "bar", "ninguno"]).default("sparkline"),
   /** Título del tablero (encabezado). */
@@ -78,4 +78,4 @@ export const KpiDashboardPropsSchema = z.object({
 export type KpiDashboardProps = z.infer<typeof KpiDashboardPropsSchema>;
 
 /** Eventos del componente: `declare static events` en la clase; los documenta scripts/sondas/eventos.ts. */
-export type KpiDashboardEventos = { /** El filtro o el periodo cambiaron: quien muestra los datos los recarga. */ "iswc-kpi-dashboard-cambio": { filtro: KpiDashboardFiltro | null; periodo: KpiDashboardPeriodo | null; comparacion: KpiDashboardProps["comparacion"]; }; };
+export type KpiDashboardEvents = { /** El filtro o el periodo cambiaron: quien muestra los datos los recarga. */ "iswc-kpi-dashboard-cambio": { filtro: KpiDashboardFilter | null; periodo: KpiDashboardPeriod | null; comparacion: KpiDashboardProps["comparacion"]; }; };

@@ -1,19 +1,19 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { resolveUseCaseSpec, computeUseCaseLayout } from '../../../diagrams/utils/use-case-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { resolveUseCaseSpec, computeUseCaseLayout } from '../../../diagrams/utils/specs/use-case-spec.js';
 import type { UseCaseLayout, UseCaseLayoutActor, UseCaseResolvedSpec } from '../../../consts/schemas/use-case-spec.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
-import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/diagram-edges.js';
+import { edgeStrokeHex, edgeChipFill, edgeChipText, svgArrowHead } from '../../../diagrams/utils/core/diagram-edges.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { NodeNodeEntry, LinkNodeEntry } from "../../../consts/schemas/use-case-diagram.schemas.js";
 import css from 'iswc:css';
-import type { UseCaseDiagramEventos } from '../../../consts/schemas/use-case-diagram.schemas.js';
+import type { UseCaseDiagramEvents } from '../../../consts/schemas/use-case-diagram.schemas.js';
 
 /**
  * <iswd-use-case-diagram> — diagrama de casos de uso UML en SVG, sin Mermaid.
@@ -87,7 +87,7 @@ function generalizationHead(
 
 class IswdUseCaseDiagram extends DiagramElementBase {
   static override tag = 'iswd-use-case-diagram';
-  declare static events: UseCaseDiagramEventos;
+  declare static events: UseCaseDiagramEvents;
   static override css = css;
   #hiddenGroups: Set<string> = new Set<string>();
   #nodeNodes: Map<string, NodeNodeEntry> = new Map();

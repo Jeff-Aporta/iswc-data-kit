@@ -19,8 +19,8 @@
 import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
-import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { closeChromium, hasTestBrowser, lanzarChromium } from '../_shared/navegador.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, pageShas } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: el navegador real y la carga del kit. */
@@ -36,17 +36,17 @@ async function servir(carpeta: string): Promise<{ base: string; apagar: () => Pr
   return { base: `http://127.0.0.1:${puerto}/`, apagar: async () => { ac.abort(); await srv.finished; } };
 }
 
-const hayEdge = await hayNavegadorDePruebas();
+const hayEdge = await hasTestBrowser();
 
 /** El SHA pineado del kit y el del motor de DER: los saca del import map de la propia vista. */
 const pagina = await Deno.readTextFile(raizRepo + 'view/permission-matrix/index.html').catch(() => '');
-const { kit: SHA_KIT, der: SHA_DER } = shasDeLaPagina(pagina);
+const { kit: SHA_KIT, der: SHA_DER } = pageShas(pagina);
 /** El SHA del plugin de UI (los controles del kit): lo declara el registro de plugins del propio kit. */
 const SHA_UI = await shaDelPluginUi(SHA_KIT);
 const hayClonesUtiles = hayClones && !!CLON_DER && !!CLON_UI && SHA_KIT !== '' && SHA_DER !== '' && SHA_UI !== '';
 
 /** Abre la vista de la matriz de permisos (el plugin local y el kit por CDN o por el clon local). */
-async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
+async function openView(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   const errores: string[] = [];
@@ -89,7 +89,7 @@ const ESTADO = () => {
 };
 
 /** Cambia la celda de un rol y un permiso (como si el usuario pulsara el interruptor). */
-const cambiarCelda = async (page: Awaited<ReturnType<typeof abrirVista>>['page'], role: string, permiso: string): Promise<boolean> => {
+const cambiarCelda = async (page: Awaited<ReturnType<typeof openView>>['page'], role: string, permiso: string): Promise<boolean> => {
   return page.evaluate(({ role, permiso }) => {
     const el = document.getElementById('matriz') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
     const toggle = el?.shadowRoot?.querySelector(`.cell[data-role="${role}"][data-permission="${permiso}"] .toggle`) as HTMLElement | null;
@@ -109,7 +109,7 @@ export default definirPruebas([
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -138,7 +138,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -151,7 +151,7 @@ export default definirPruebas([
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -159,13 +159,13 @@ export default definirPruebas([
           expect('se pudo cambiar la celda', cambiada, 'no esta el interruptor de la celda');
           let estado = await page.evaluate(ESTADO) as ReturnType<typeof ESTADO>;
           for (let i = 0; i < 40; i++) {
-            const celda = estado.celdas.find((c) => c.role === 'cocina' && c.permiso === 'ventas');
-            if (celda?.encendido) break;
+            const cell = estado.celdas.find((c) => c.role === 'cocina' && c.permiso === 'ventas');
+            if (cell?.encendido) break;
             await page.waitForTimeout(100);
             estado = await page.evaluate(ESTADO) as ReturnType<typeof ESTADO>;
           }
-          const celda = estado.celdas.find((c) => c.role === 'cocina' && c.permiso === 'ventas');
-          expect('la celda queda encendida', !!celda?.encendido, JSON.stringify(celda));
+          const cell = estado.celdas.find((c) => c.role === 'cocina' && c.permiso === 'ventas');
+          expect('la celda queda encendida', !!cell?.encendido, JSON.stringify(cell));
           const enBase = await page.evaluate(async () => {
             const prueba = (globalThis as {
               pruebaPermissionMatrix?: {
@@ -191,7 +191,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },
@@ -204,7 +204,7 @@ export default definirPruebas([
       if (!hayClones) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       const browser = await lanzarChromium();
       try {
-        const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
+        const { ctx, page, servidor, errores, definido } = await openView(browser);
         try {
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
@@ -227,7 +227,7 @@ export default definirPruebas([
           await servidor.apagar();
         }
       } finally {
-        await cerrarChromium(browser);
+        await closeChromium(browser);
       }
     },
   },

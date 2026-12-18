@@ -1,6 +1,6 @@
 // @contexto INDICE.md · src/components/data/README.md
-import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas';
-import type { CsvOptions } from "../../schemas/datagrid-csv-export.schemas";
+import type { ColumnState, RowNode } from '../../schemas/datagrid-types.schemas.ts';
+import type { CsvOptions } from "../../schemas/datagrid-csv-export.schemas.ts";
 /**
  * datagrid-core/csv-export — Exportar filas a CSV.
  *

@@ -4,8 +4,8 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { formato, registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Escandallo, InsumoCatalogo, Linea, RecipeEditorEventos } from './schemas/recipe-editor.schemas.js';
-import { CatalogoInsumosSchema, LineasEscandalloSchema } from './schemas/recipe-editor.schemas.js';
+import type { Escandallo, InsumoCatalogo, Line, RecipeEditorEvents } from './schemas/recipe-editor.schemas.js';
+import { CatalogoInsumosSchema, RecipeLinesSchema } from './schemas/recipe-editor.schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -71,7 +71,7 @@ class IswcRecipeEditor extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-button', 'iswc-icon'];
-  declare static events: RecipeEditorEventos;
+  declare static events: RecipeEditorEvents;
 
   /** Las lineas del escandallo (JSON). */
   @prop() accessor items = '';
@@ -86,13 +86,13 @@ class IswcRecipeEditor extends IswcReactive {
   /** El simbolo de la moneda. */
   @prop() accessor moneda = '$';
   /** Las lineas que se editan (el estado vivo del escandallo). */
-  @state() accessor lineas: Linea[] = [];
+  @state() accessor lineas: Line[] = [];
   /** El insumo elegido en el desplegable de "agregar". */
   @state() accessor seleccion = '';
 
   /** Cache de las lineas ya parseadas (la lista solo se vuelve a leer si cambia el atributo). */
   #claveItems = '';
-  #lineasCache: Linea[] = [];
+  #lineasCache: Line[] = [];
   /** Cache del catalogo ya parseado (la lista solo se vuelve a leer si cambia el atributo). */
   #claveInsumos = '';
   #insumosCache: InsumoCatalogo[] = [];
@@ -194,10 +194,10 @@ class IswcRecipeEditor extends IswcReactive {
         </thead>
         <tbody>
           ${repetir(lineas, (linea) => linea.id, (linea) => html`<tr part="fila">
-            <td class="celda insumo" part="celda">${linea.nombre}</td>
-            <td class="celda" part="celda">
+            <td class="cell insumo" part="cell cell">${linea.nombre}</td>
+            <td class="cell" part="cell cell">
               <iswc-input
-                class="celda-campo"
+                class="cell-campo"
                 part="entrada"
                 type="number"
                 inputmode="decimal"
@@ -210,10 +210,10 @@ class IswcRecipeEditor extends IswcReactive {
                 @iswc-input=${this.#alEscribirCampo}
               ></iswc-input>
             </td>
-            <td class="celda unidad" part="celda">${linea.unidad}</td>
-            <td class="celda" part="celda">
+            <td class="cell unidad" part="cell cell">${linea.unidad}</td>
+            <td class="cell" part="cell cell">
               <iswc-input
-                class="celda-campo"
+                class="cell-campo"
                 part="entrada"
                 type="number"
                 inputmode="decimal"
@@ -226,8 +226,8 @@ class IswcRecipeEditor extends IswcReactive {
                 @iswc-input=${this.#alEscribirCampo}
               ></iswc-input>
             </td>
-            <td class="celda subtotal" part="subtotal">${this.#dinero(linea.cantidad * linea.costo_unitario)}</td>
-            <td class="celda accion" part="celda">
+            <td class="cell subtotal" part="subtotal">${this.#dinero(linea.cantidad * linea.costo_unitario)}</td>
+            <td class="cell accion" part="cell cell">
               <iswc-button
                 class="quitar"
                 part="quitar"
@@ -309,10 +309,10 @@ class IswcRecipeEditor extends IswcReactive {
   }
 
   /** Las lineas del escandallo (con su id siempre puesto: la lista repetida lo usa de clave). */
-  #lineas(): Linea[] {
+  #lineas(): Line[] {
     if (this.#claveItems === this.items) return this.#lineasCache;
     this.#claveItems = this.items;
-    const parseo = LineasEscandalloSchema.safeParse(this.#parsea(this.items));
+    const parseo = RecipeLinesSchema.safeParse(this.#parsea(this.items));
     const lineas = parseo.success ? parseo.data : [];
     this.#lineasCache = lineas.map((linea, indice) => ({
       ...linea,
@@ -406,7 +406,7 @@ class IswcRecipeEditor extends IswcReactive {
   #alAgregar = (): void => {
     const insumo = this.#catalogo().find((i) => i.id === this.seleccion);
     if (!insumo) return;
-    const linea: Linea = {
+    const linea: Line = {
       id: insumo.id,
       insumo_id: insumo.id,
       nombre: insumo.nombre,

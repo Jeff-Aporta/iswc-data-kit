@@ -1,17 +1,17 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
-import { resolveSankeySpec, computeSankeyLayout } from '../../../diagrams/utils/sankey-spec.js';
+import { DiagramElementBase } from '../../../diagrams/utils/core/diagram-element-base.js';
+import { resolveSankeySpec, computeSankeyLayout } from '../../../diagrams/utils/specs/sankey-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
-import { registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
+import { wrapText, buildTspans } from '../../../diagrams/utils/core/diagram-labels.js';
+import { registerDiagramKind } from '../../../diagrams/utils/core/diagram-model.js';
 import { svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import type { SankeyLayout } from "../../../consts/schemas/sankey-spec.schemas.js";
 import type { NodeEntry, LinkEntry } from "../../../consts/schemas/sankey-diagram.schemas.js";
 import css from 'iswc:css';
-import type { SankeyDiagramEventos } from '../../../consts/schemas/sankey-diagram.schemas.js';
+import type { SankeyDiagramEvents } from '../../../consts/schemas/sankey-diagram.schemas.js';
 
 /**
  * <iswd-sankey-diagram> — diagrama de Sankey en SVG, sin Mermaid.
@@ -34,7 +34,7 @@ const DEFAULT_HEIGHT = 320;
 
 class IswdSankeyDiagram extends DiagramElementBase {
   static override tag = 'iswd-sankey-diagram';
-  declare static events: SankeyDiagramEventos;
+  declare static events: SankeyDiagramEvents;
   static override css = css;
   static override observed = [...DiagramElementBase.observed, 'height'];
 

@@ -5,9 +5,9 @@
  * Son datos de MUESTRA, no datos reales: la vista sirve para auditar visual y funcionalmente los
  * componentes de la LIB (KPIs, tabla y metadatos) juntos.
  */
-import type { PanelDatosCrudos } from '../../../consts/schemas/panel.schemas.js';
+import type { RawDataPanel } from '../../../consts/schemas/panel.schemas.js';
 
-export const MUESTRA: PanelDatosCrudos = {
+export const MUESTRA: RawDataPanel = {
   titulo: 'Panel de ventas · Q4',
   kpis: [
     { id: 'ingresos', label: 'Ingresos', value: '1.249.000', helper: 'vs. trimestre anterior', trend: '+12,5 %', trendDirection: 'up', color: 'brand' },

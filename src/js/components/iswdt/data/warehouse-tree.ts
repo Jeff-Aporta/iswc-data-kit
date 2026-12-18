@@ -4,8 +4,8 @@ import { IswcReactive, prop, state, watch } from '@jeff-aporta/iswc-base/core/is
 import { html, repetir } from '@jeff-aporta/iswc-base/core/plantilla.min.mjs';
 import { registrarTerminos } from '@jeff-aporta/iswc-base/core/localize.min.mjs';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
-import type { Bodega, Stock, WarehouseTreeEventos } from './schemas/warehouse-tree.schemas.js';
-import { BodegasSchema, StockSchemaLista } from './schemas/warehouse-tree.schemas.js';
+import type { Bodega, Stock, WarehouseTreeEvents } from './schemas/warehouse-tree.schemas.js';
+import { BodegasSchema, StockListSchema } from './schemas/warehouse-tree.schemas.js';
 import css from 'iswc:css';
 
 // Los controles viven en la LIB iswc-ui (protocolo 17): se piden por tag al loader, no se importan por ruta.
@@ -74,7 +74,7 @@ class IswcWarehouseTree extends IswcReactive {
   static override css = css;
   static override shadowInit: ShadowRootInit | null = { mode: 'open', delegatesFocus: true };
   static override deps = ['iswc-button', 'iswc-badge', 'iswc-icon'];
-  declare static events: WarehouseTreeEventos;
+  declare static events: WarehouseTreeEvents;
 
   /** Las bodegas del arbol (JSON). */
   @prop() accessor warehouses = '';
@@ -340,7 +340,7 @@ class IswcWarehouseTree extends IswcReactive {
     if (!texto) return [];
     try {
       const bruto: unknown = JSON.parse(texto);
-      const parseo = StockSchemaLista.safeParse(bruto);
+      const parseo = StockListSchema.safeParse(bruto);
       return parseo.success ? parseo.data : [];
     } catch {
       return [];

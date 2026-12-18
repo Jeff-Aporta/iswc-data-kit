@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
-import type { IswcAgGridEl } from "../schemas/ag-grid.preview.schemas";
+import type { IswcAgGridEl } from "../schemas/ag-grid.preview.schemas.ts";
 
 const TICKERS = [['AAPL', 'Apple Inc.'], ['MSFT', 'Microsoft Corp.'], ['NVDA', 'NVIDIA Corp.'], ['TSLA', 'Tesla Inc.'], ['AMZN', 'Amazon.com'], ['GOOG', 'Alphabet'], ['META', 'Meta Platforms'], ['NFLX', 'Netflix']];
 
@@ -51,7 +51,7 @@ function montarTiempoReal(root: HTMLElement): void {
   const g = root.querySelector<HTMLElement>('#grid-tiempo-real') as Viva | null;
   if (!g) return;
   g.gridOptions = { defaultColDef: { resizable: true }, columnDefs: COLUMNAS_FINANCIERAS, rowData: cartera(40) };
-  let reloj = 0;
+  let clock = 0;
   let paso = 0;
   const tick = (): void => {
     const filas = g.api.getRows();
@@ -65,12 +65,12 @@ function montarTiempoReal(root: HTMLElement): void {
     g.api.applyTransaction({ update });
   };
   root.querySelector('#btnTick')?.addEventListener('click', () => {
-    if (reloj) {
-      clearInterval(reloj);
-      reloj = 0;
+    if (clock) {
+      clearInterval(clock);
+      clock = 0;
       return;
     }
-    reloj = window.setInterval(tick, 400);
+    clock = window.setInterval(tick, 400);
   });
   root.querySelector('#btn100k')?.addEventListener('click', () => g.api.setRows(cartera(100000)));
 }

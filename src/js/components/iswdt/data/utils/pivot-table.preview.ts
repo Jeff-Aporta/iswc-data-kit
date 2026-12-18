@@ -4,7 +4,7 @@
  * Se ejecuta en mount() tras pintar la definition JSON.
  */
 import type { PreviewMountContext } from '@jeff-aporta/iswc-base/previews/_kit/schemas.ts';
-import type { CellClickDetail } from "../schemas/pivot-table.preview.schemas";
+import type { CellClickDetail } from "../schemas/pivot-table.preview.schemas.ts";
 
 export async function mount(ctx: PreviewMountContext): Promise<void> {
   const root = ctx.main;
