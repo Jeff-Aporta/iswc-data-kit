@@ -64,6 +64,8 @@ const opts = {
     // El estudio de diagramas: visor y editor por enlace.
     { archivo: 'view/demo/estudio/view.html', ...PAGINAS_ESTUDIO },
     { archivo: 'view/demo/estudio/edit.html', ...PAGINAS_ESTUDIO },
+    // Visor por URL (?d=<deflate-raw+base64url de {tag,attrs,payload}> o ?src=): el iswd-* a pantalla completa.
+    { archivo: 'view/diagrama/index.html', kit: ['iswc-icon'], app: ['src/js/diagrams/utils/diagram-url.ts'] },
     // La pagina de prueba del componente (aislada, con sus datos sembrados por el motor de DER).
     { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('transfer'), MODULO_ARRANQUE] },
     // La pagina de prueba de la barra de filtros (los locales, los canales, los usuarios y los turnos, por DER).

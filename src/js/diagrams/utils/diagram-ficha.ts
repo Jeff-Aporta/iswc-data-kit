@@ -73,7 +73,9 @@ export function descripcionAHtml(src: string): string {
 }
 
 const ESTILOS = /* css */ `
-.dg-tooltip{position:fixed;inset:auto;inline-size:max-content;min-inline-size:min(16em,calc(100vw - 1em));max-inline-size:min(28em,calc(100vw - 1em));padding:.55em .8em;font-size:.85em;white-space:normal;overflow-wrap:anywhere;z-index:60}
+:where(.dg-tooltip[popover]){border:0;margin:0;overflow:visible}
+.dg-tooltip,.dg-tooltip[popover]{position:fixed!important;inset:auto;inline-size:max-content;min-inline-size:min(16em,calc(100vw - 1em));max-inline-size:min(28em,calc(100vw - 1em));padding:.55em .8em;font-size:.85em;white-space:normal;overflow-wrap:anywhere;z-index:60}
+.dg-tooltip[hidden]{display:none!important}
 .dg-tooltip__title{font-size:1em}
 .dg-tooltip__tipo{display:block;font-size:.72em;opacity:.65;text-transform:uppercase;letter-spacing:.04em}
 .dg-tooltip__desc p,.dg-ficha__desc p{margin:.3em 0}
@@ -109,11 +111,23 @@ function asegurarEstilos(h: AnfitrionFicha): void {
 }
 
 /**
+ * El tooltip vive en la capa superior (popover manual): ningún `overflow` ni `transform` de un ancestro
+ * (el contenedor del diagrama, una pestaña, el pan/zoom) lo recorta ni le cambia el origen.
+ */
+function subirACapaSuperior(tip: HTMLElement): void {
+  const t = tip as HTMLElement & { showPopover?: () => void };
+  if (typeof t.showPopover !== 'function') return;
+  if (!tip.hasAttribute('popover')) tip.setAttribute('popover', 'manual');
+  if (!tip.matches(':popover-open')) { try { t.showPopover(); } catch { /* desconectado */ } }
+}
+
+/**
  * Coloca un tooltip `position: fixed` junto al puntero SIEMPRE dentro del viewport (a la derecha/abajo si
  * cabe; si no, al otro lado). Mide el origen real del bloque contenedor (un ancestro con `transform`
  * lo cambiaría) y compensa.
  */
 export function posicionarTooltip(tip: HTMLElement, cx: number, cy: number, margen = 8): void {
+  subirACapaSuperior(tip);
   tip.style.left = '0px';
   tip.style.top = '0px';
   const o = tip.getBoundingClientRect();

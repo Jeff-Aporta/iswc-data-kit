@@ -338,6 +338,15 @@ Editor: `demos/diagramas/app/edit.html?kind=sequence&json=<base64url>`.
 
 `json` es el documento completo en base64url. Editar no reescribe ese parámetro: Compartir arma un enlace nuevo con el JSON resultante.
 
+## SVG, visor por URL y modo estático (comunes a todos los diagramas)
+
+- `render="svg"`: pinta una vez (perezoso, en cola, con caché por hash) y queda como `<img>` dentro de un enlace al
+  visor interactivo (`view/diagrama/?d=…`). Para docs con muchos diagramas.
+- `toSvg()`, `svgUrl()`, `viewerUrl()` y Ctrl/Cmd+clic o clic medio (abre el SVG en una pestaña nueva).
+- La animación se pausa fuera de pantalla y en paneles/pestañas ocultos; el elemento con hover siempre a opacidad 1.
+
+Detalle y formato de `d`: [diagram-url.md](../../../diagrams/utils/diagram-url.md).
+
 ## Animación, hover, táctil y `src` (comunes a todos los diagramas)
 
 Los diagramas del kit comparten estas capacidades desde `DiagramElementBase`. Todas van **encendidas por
@@ -357,7 +366,7 @@ defecto** y se apagan por atributo o por payload.
 - **`description`** (opcional, markdown o html, sanitizada: sin scripts, sin `on*`, sin `javascript:`) en los
   elementos del payload: entidades, atributos, relaciones, grupos, carriles/columnas, nodos, componentes, items,
   paquetes, enlaces, actores y mensajes. Se renderiza con el md-lite del kit base y se muestra bajo el título.
-- **Tooltip**: ancho de 16 a 28 em (ajustado al viewport), siempre dentro de la pantalla; el modal usa `iswc-dialog`
+- **Tooltip**: ancho de 16 a 28 em (ajustado al viewport), en la capa superior (`popover`), volteado a la izquierda/arriba del cursor si no cabe: siempre completo dentro de la pantalla; el modal usa `iswc-dialog`
   del kit si está definido y, si no, `<dialog>` nativo (Esc, foco atrapado, botón de cerrar).
 - **`src`**: acepta el payload directo o el envoltorio editable `{ slug, tag, attrs, payload }` (aplica sus `attrs`
   si el host no los trae; si trae otro `tag`, es un error). Un fallo (HTTP, JSON inválido, otro tipo) deja un error
