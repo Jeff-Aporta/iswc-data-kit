@@ -8,12 +8,14 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 > Una LIB no tiene shell propio: se consume desde otra app (`iswcLoader.loadPlugin` o importando su registrador
 > `dist/cdn/<prefijo>Loader.min.mjs`). Sus componentes se declaran en `src/js/kit-tags.ts` (`APP_TAGS` + `RUTAS`).
 
+> **Diseño:** todo cambio visual cumple los lineamientos canónicos del kit: [agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/diseno.md) (color solo derivado de la paleta, texto por superficie con `bg2font`, Panda, `prefers-reduced-motion`, `ratio` en imágenes, paletas como plugin, 375 px y OG).
+
 <!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
 ## Runbooks
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
+- [comanda-kanban-qa](agents/runbooks/comanda-kanban-qa.md) — Mejorar un componente del kit de datos (iswc-*) con su página de QA en view/<tag>/index.html y su e2e en Chromium/Edge headless, sirviendo el kit, el plugin de UI y el motor de DER desde sus clones locales cuando no hay red hacia el CDN.
 - [gate-verde-iswc](agents/runbooks/gate-verde-iswc.md) — Dejar el gate de una app ISWC en verde cuando el typecheck ve el kit sin tipos (import map) y cuando las cajas negras de navegador fallan por no haber Edge.
-- [comanda-kanban-qa](agents/runbooks/comanda-kanban-qa.md) — Mejorar un componente del kit con su página de QA (view/<tag>/index.html, datos por DER) y su e2e headless (también sin red: el CDN se sirve desde los clones locales en su SHA pineado).
 - [plugin-vistas-rutas](agents/runbooks/plugin-vistas-rutas.md) — Publicar en el plugin.json de una app ISWC sus vistas, su layout y sus rutas (el gateway del kit las enruta), y dejar el SHA del plugin pineado en el registro del kit.
 
 ## Especificaciones
@@ -61,8 +63,8 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [010-Que-es](docs/absorbidos/iswc-diagrams/docs/010-General/010-Que-es.md) — Qué es iswc-diagrams
 - [README](docs/absorbidos/iswc-diagrams/docs/README.md) — iswc-diagrams · Documentación
 - [auditoria-ui](docs/auditoria-ui.md) — Fecha:** 2025-11-29
-- [informe](docs/capturas/auditoria-2026-11-29/antes/informe.md) — - **tactilesPequenos**: a Jeff-Aporta/iswc-diagrams 108x30 · iswc-check-icon-button#btn[Cambiar a tema claro] 19x19 · button 19x21 · a Abrir visor 78x20 · a A
-- [informe](docs/capturas/auditoria-2026-11-29/despues/informe.md) — - **tactilesPequenos**: iswc-check-icon-button#btn[Cambiar a tema claro] 29x29 · button 29x29 · a Abrir visor 78x20 · a Abrir editor 85x20
+- [README](docs/capturas/README.md) — Las capturas antes/despues de la auditoria del 29-nov-2026 se archivaron en la rama `capturas` del repo: el arbol se habia pasado del limite de 50 MB de jsDelivr y el repo ya no se podia publicar por CDN.
+- [informe](docs/capturas/ajuste-2026-12-13/informe.md) — - permission-matrix-390-dark.webp: pagina 390/390 · matriz 823/356
 - [README](src/js/components/iswd/charts/README.md) — Graficos de canvas: series, ejes y tooltips dibujados a mano.
 - [bar-chart](src/js/components/iswd/charts/bar-chart.md) — tag: iswc-bar-chart
 - [bubble-chart](src/js/components/iswd/charts/bubble-chart.md) — tag: iswc-bubble-chart
@@ -105,8 +107,10 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [README](src/js/components/iswdt/data/README.md) — Datos: tablas, rejillas, tableros y hojas de calculo.
 - [ag-grid](src/js/components/iswdt/data/ag-grid.md) — tag: iswc-ag-grid
 - [ag-grid.paridad](src/js/components/iswdt/data/ag-grid.paridad.md) — Spec de paridad, escrita con palabras propias a partir del comportamiento
+- [audit-trail](src/js/components/iswdt/data/audit-trail.md) — tag: iswc-audit-trail
 - [bulk-clone-progress](src/js/components/iswdt/data/bulk-clone-progress.md) — tag: iswc-bulk-clone-progress
 - [data-grid](src/js/components/iswdt/data/data-grid.md) — tag: iswc-data-grid
+- [export-bar](src/js/components/iswdt/data/export-bar.md) — tag: iswc-export-bar
 - [gauge](src/js/components/iswdt/data/gauge.md) — tag: iswc-gauge
 - [kanban-card](src/js/components/iswdt/data/kanban-card.md) — tag: iswc-kanban-card
 - [kanban-column](src/js/components/iswdt/data/kanban-column.md) — tag: iswc-kanban-column
@@ -115,45 +119,45 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [meta-list](src/js/components/iswdt/data/meta-list.md) — tag: iswc-meta-list
 - [permission-matrix](src/js/components/iswdt/data/permission-matrix.md) — tag: iswc-permission-matrix
 - [pivot-table](src/js/components/iswdt/data/pivot-table.md) — tag: iswc-pivot-table
+- [purchase-order](src/js/components/iswdt/data/purchase-order.md) — tag: iswc-purchase-order
+- [receiving-sheet](src/js/components/iswdt/data/receiving-sheet.md) — tag: iswc-receiving-sheet
+- [recipe-editor](src/js/components/iswdt/data/recipe-editor.md) — tag: iswc-recipe-editor
+- [report-filters](src/js/components/iswdt/data/report-filters.md) — tag: iswc-report-filters
 - [spreadsheet](src/js/components/iswdt/data/spreadsheet.md) — tag: iswc-spreadsheet
 - [stat-group](src/js/components/iswdt/data/stat-group.md) — tag: iswc-stat-group
 - [stat](src/js/components/iswdt/data/stat.md) — tag: iswc-stat
-- [trace-log](src/js/components/iswdt/data/trace-log.md) — tag: iswc-trace-log
-- [recipe-editor](src/js/components/iswdt/data/recipe-editor.md) — tag: iswc-recipe-editor
-- [receiving-sheet](src/js/components/iswdt/data/receiving-sheet.md) — tag: iswc-receiving-sheet
-- [report-filters](src/js/components/iswdt/data/report-filters.md) — tag: iswc-report-filters
 - [stock-count](src/js/components/iswdt/data/stock-count.md) — tag: iswc-stock-count
-- [export-bar](src/js/components/iswdt/data/export-bar.md) — tag: iswc-export-bar
-- [audit-trail](src/js/components/iswdt/data/audit-trail.md) — tag: iswc-audit-trail
 - [stock-level](src/js/components/iswdt/data/stock-level.md) — tag: iswc-stock-level
+- [trace-log](src/js/components/iswdt/data/trace-log.md) — tag: iswc-trace-log
 - [transfer-item](src/js/components/iswdt/data/transfer-item.md) — tag: iswc-transfer-item
 - [transfer](src/js/components/iswdt/data/transfer.md) — tag: iswc-transfer
 - [unit-converter](src/js/components/iswdt/data/unit-converter.md) — tag: iswc-unit-converter
-- [purchase-order](src/js/components/iswdt/data/purchase-order.md) — tag: iswc-purchase-order
 - [warehouse-tree](src/js/components/iswdt/data/warehouse-tree.md) — tag: iswc-warehouse-tree
 - [iswdt-panel](src/js/components/iswdt/panel/iswdt-panel.md) — Shell de la vista `panel`: indicadores, tabla y metadatos con los componentes de la LIB.
 - [README](src/js/demo/README.md) — demo · lo que la galería añade al shell del kit
 - [README](src/js/diagrams/README.md) — Diagramas: flujo, clases, estados, ER, Gantt y demas, en SVG.
 - [diagram-flow](src/js/diagrams/utils/diagram-flow.md) — Estándar de **todos** los diagramas del kit: cada riel muestra hacia dónde va lo que transporta.
 - [diagram-studio](src/js/diagrams/utils/diagram-studio.md) — tag: iswc-diagram-studio
-- [diagram-url](src/js/diagrams/utils/diagram-url.md) — Diagramas como archivo y enlace: visor por URL (`?d=`), `render="svg"`, `toSvg`/`svgUrl`/`viewerUrl`.
+- [diagram-url](src/js/diagrams/utils/diagram-url.md) — tag: iswd-diagram-url
 - [vector-flow](src/js/diagrams/utils/vector-flow.md) — Un **vector de diagramas**: cada columna es un sub-diagrama restringido a los tipos de entidad que
+- [README](view/README.md) — Cada carpeta de `view/` es una página aislada de la LIB `iswc-data-kit`: mismo kit, mismo pin y mismo bootstrap
+- [README](view/audit-trail/README.md) — Vista aislada (QA) de la **trazabilidad de los movimientos** (fase 3 del plan de crafting, ola 12, componente `iswc-audit-trail`).
+- [README](view/bulk-clone-progress/README.md) — - El panel de la clonación en curso: la ruta (del local de origen al de destino), el tipo de datos que se
 - [README](view/editores/README.md) — view/editores — los componentes que dibujan y dejan editar
 - [README](view/estudio/README.md) — view/estudio — el visor y el editor de diagramas
-- [README](view/README.md) — view — las vistas de la LIB y las páginas de prueba de cada componente
+- [README](view/export-bar/README.md) — Vista aislada (QA) de la **barra que exporta el conjunto filtrado a CSV y a Excel** (fase 3 del plan de crafting, ola 9, componente `iswc-export-bar`).
+- [README](view/kanban/README.md) — Vista aislada (QA) de la **variante de comanda** del tablero: los ítems de la tarjeta con su nota de
+- [README](view/kpi-dashboard/README.md) — Página de prueba de `<iswc-kpi-dashboard>`: la fila de indicadores con la variación contra el periodo anterior y el gráfico de cada uno.
 - [README](view/panel/README.md) — Vista propia de la LIB `iswc-datos`: los componentes de datos (indicadores, tabla y metadatos)
-- [README](view/transfer/README.md) — Página de prueba del traspaso: los filtros por turno y por tipo de movimiento
-- [README](view/kanban/README.md) — Vista propia de la LIB `iswc-datos`: la comanda (los ítems con su nota y el bloqueo por grupo)
-- [README](view/trace-log/README.md) — Vista `trace-log` — la bitácora de webhooks: la carga útil que se envió y su resultado
-- [README](view/report-filters/README.md) — Vista `report-filters` — la barra de filtros de los reportes: el rango, el local, el canal, el usuario y el turno
-- [README](view/recipe-editor/README.md) — Vista `recipe-editor` — el escandallo de la receta: los insumos, el rendimiento, el costo y el margen
-- [README](view/unit-converter/README.md) — Vista `unit-converter` — el convertidor de unidades: las unidades del insumo y el rendimiento de la receta
-- [README](view/stock-count/README.md) — Vista `stock-count` — la toma de inventario: el conteo por insumo, la diferencia y el ajuste
-- [README](view/export-bar/README.md) — Vista `export-bar` — la barra que exporta el conjunto filtrado a CSV y a Excel, con el estado de la descarga
-- [README](view/audit-trail/README.md) — Vista `audit-trail` — la trazabilidad de los movimientos: quién los hizo, cuándo, qué cambió y desde qué local
-- [README](view/stock-level/README.md) — Vista `stock-level` — el nivel de stock de un insumo: la cantidad, el mínimo, el aviso y la unidad de medida
-- [README](view/bulk-clone-progress/README.md) — Vista `bulk-clone-progress` — el progreso de la clonación masiva entre locales con su historial
-- [README](view/receiving-sheet/README.md) — Vista `receiving-sheet` — el ingreso de mercadería: el reparto de las líneas de la factura entre bodegas y el stock que queda en cada una
+- [README](view/permission-matrix/README.md) — Página de prueba de `<iswc-permission-matrix>`: la matriz de roles por permiso, la celda editable y el cambio guardado y auditado.
+- [README](view/receiving-sheet/README.md) — Vista aislada (QA) del **ingreso de factura o de mercadería**: el reparto de las líneas entre bodegas y la
+- [README](view/recipe-editor/README.md) — Página aislada (QA) del **editor de recetas** (fase 3 del plan de crafting, ola 6, componente
+- [README](view/report-filters/README.md) — Vista aislada (QA) de la **barra de filtros de los reportes**: el rango, el local, el canal, el usuario y el turno
+- [README](view/stock-count/README.md) — Vista aislada (QA) de la **toma de inventario**: el conteo por insumo, la diferencia y el ajuste
+- [README](view/stock-level/README.md) — Vista aislada (QA) del **nivel de stock de un insumo**: la cantidad, el mínimo, el aviso y la unidad de medida
+- [README](view/trace-log/README.md) — Vista aislada (QA) de la **bitácora de webhooks**: la carga útil que se envió y el resultado que volvió
+- [README](view/transfer/README.md) — Pagina de prueba del componente `<iswc-transfer>`: el traspaso con sus filtros (por turno y por tipo
+- [README](view/unit-converter/README.md) — Página aislada (QA) del **convertidor de unidades** (fase 3 del plan de crafting, ola 6, componente
 - [README](view/vistas/README.md) — view/vistas — los componentes que dibujan diagramas
 
 ## Documentación

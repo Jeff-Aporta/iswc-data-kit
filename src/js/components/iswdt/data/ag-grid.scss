@@ -236,6 +236,7 @@
   background-size: 50% 100%;
   background-repeat: no-repeat;
   animation: mim-dg-carga 1.2s linear infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 @keyframes mim-dg-carga { from { background-position: -50% 0; } to { background-position: 150% 0; } }
 .mim-dg__group-row { background: color-mix(in srgb, var(--iswc-grid-accent) 6%, var(--iswc-grid-bg)); cursor: pointer; &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 12%, var(--iswc-grid-bg)); }; }
