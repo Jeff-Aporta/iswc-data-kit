@@ -11,16 +11,16 @@ preview: ./diagram-view-app.json
 
 ## Propósito
 
-Página que abre cualquier diagrama por enlace, sin editarlo: `demos/diagramas/app/view.html?kind=<kind>&json=<base64url>`.
+Página que abre cualquier diagrama por enlace, sin editarlo: `view/demo/estudio/view.html?kind=<kind>&json=<base64url>` o, con el JSON por dirección, `?kind=<kind>&src=<url del json>`. Publicada en CDN: `dist/cdn/view/demo/estudio/view.html`.
 
 ## Importación
 
-Es una página: no se importa. Se abre por enlace en `demos/diagramas/app/view.html`.
+Es una página: no se importa. Se abre por enlace en `view/demo/estudio/view.html` (y en `dist/cdn/view/demo/estudio/view.html` por CDN).
 
 ## Ejemplo mínimo
 
 ```html
-<a href="demos/diagramas/app/view.html?kind=flowchart">Abrir diagrama</a>
+<a href="view/demo/estudio/view.html?kind=flowchart&src=ejemplo-flowchart.json">Abrir diagrama</a>
 ```
 
 ## Cuándo usarlo
@@ -38,12 +38,13 @@ Es una página: no se importa. Se abre por enlace en `demos/diagramas/app/view.h
 | --- | --- |
 | `kind` | Tipo de diagrama: `flowchart`, `sequence`, `class`, `state`, `er`, `block`, `component`, `mindmap`, `gantt`, `timeline`, `org-chart`, `sankey`, `quadrant`, `venn`, `usecase`, `swimlane`, `journey`. |
 | `json` | Documento del diagrama en base64url. |
+| `src` | URL del JSON del diagrama (el visor hace `fetch`). Tiene prioridad sobre `json`. Debe ser del mismo origen o de `cdn.jsdelivr.net`, `raw.githubusercontent.com` o `jeff-aporta.github.io` (https). |
 
 No es un custom element: la entrada documenta la página y su contrato de URL. No tiene `.ts` ni `.scss` propios; el código vive en `utils/diagram-studio.ts`.
 
 ## Comportamiento
 
-Lee `kind` y `json` de la URL y pinta el diagrama de solo lectura.
+Lee `kind` y `json` de la URL y pinta el diagrama de solo lectura. Con `src`, valida `kind` (lista blanca de los 17 tipos; uno desconocido es error, no se cae al primero) y el origen de `src`, descarga el JSON (debe ser un objeto) y lo monta. Si algo falla muestra un mensaje legible (`.studio-error`, `role=alert`) y no monta ningún componente. La lógica pura vive en `utils/diagram-src.ts`.
 
 ## Accesibilidad
 
@@ -52,9 +53,10 @@ Hereda la accesibilidad del tag de diagrama que muestra. Al incrustarla en un `i
 ## Reglas para LLM
 
 - No es un custom element: no escribas `<iswd-diagram-view-app>`.
-- `json` va en base64url.
+- `json` va en base64url; `src` va como URL (codifícala con `encodeURIComponent`).
 
 ## Fuentes
 
 - [`./utils/diagram-studio.ts`](./utils/diagram-studio.ts)
+- [`../../../diagrams/utils/diagram-src.ts`](../../../diagrams/utils/diagram-src.ts)
 - [`diagram-view-app.json`](./diagram-view-app.json)

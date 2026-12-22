@@ -1,0 +1,32 @@
+{
+  "flowchart": {
+    "title": "Ejemplo por src",
+    "direction": "LR",
+    "nodes": [
+      {
+        "id": "a",
+        "label": "Inicio",
+        "shape": "stadium"
+      },
+      {
+        "id": "b",
+        "label": "Paso"
+      },
+      {
+        "id": "c",
+        "label": "Fin",
+        "shape": "stadium"
+      }
+    ],
+    "edges": [
+      {
+        "from": "a",
+        "to": "b"
+      },
+      {
+        "from": "b",
+        "to": "c"
+      }
+    ]
+  }
+}
