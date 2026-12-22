@@ -215,8 +215,8 @@ function zodPorUrlAbsoluta(): void {
  */
 function inyectarPieTema(): void {
   const plantilla = readFileSync(join(raiz, 'src', 'partials', 'pie-tema.html'), 'utf8').trim();
-  const inicio = '<!-- pie-tema: inicio';
-  const fin = '<!-- pie-tema: fin -->';
+  const inicio = '<template data-iswc="pie-tema:inicio"></template>';
+  const fin = '<template data-iswc="pie-tema:fin"></template>';
   const paginas: string[] = [];
   const recorrer = (dir: string): void => {
     if (!existsSync(dir)) return;

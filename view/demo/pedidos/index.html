@@ -6,7 +6,6 @@
 <title>Pedidos de restaurante · tablero de flujo ISWC</title>
 <meta name="description" content="Demo del tablero de flujo iswc-kanban: etapas con tiempos, alertas, notas, rechazos, agrupación del pedido y entrega con mapa en Armenia (Quindío).">
 <meta name="robots" content="noindex">
-<!-- La base de datos de la demo: el motor de navegador de DER (IndexedDB, con respaldo en localStorage), por CDN y con el SHA pinado. -->
 <script type="importmap">
 {
   "imports": {
@@ -38,8 +37,6 @@
 
   <main>
     <iswc-kanban id="tablero" toolbar next-button rejectable cancelable variant="accent" layout="row" select-all-key="a">
-      <!-- El criterio de cada paso lo declara la columna que lo recibe: `step-dialog`.
-           Rutinario (confirm): solo «Continuar / Cancelar». Con evidencia (evidence): notas y adjuntos, siempre opcionales. -->
       <iswc-kanban-column stage="pendiente" title="Pendiente" accent="#3b82f6" sla="30" reminder="12" next-label="Atendido" step-dialog="confirm"></iswc-kanban-column>
       <iswc-kanban-column stage="preparacion" title="En preparación" ungroup accent="#f59e0b" sla="60" warn="0.7" overdue-repeat="90" next-label="Listo" step-dialog="confirm"></iswc-kanban-column>
       <iswc-kanban-column stage="listo" title="Listo" accent="#14b8a6" sla="30" next-label="Al repartidor" step-dialog="confirm"></iswc-kanban-column>
@@ -50,13 +47,12 @@
   </main>
 
   <script type="module" src="pedidos.js"></script>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
+<template data-iswc="pie-tema:inicio"></template>
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -70,13 +66,12 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>

@@ -5,9 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-unit-converter · unidades y rendimiento</title>
 <meta name="robots" content="noindex">
-<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
-<!-- iswc:precarga:inicio -->
+<template data-iswc="precarga:inicio"></template>
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
 <meta name="iswc-precargado" content="bf4028d1d8f538a32ad7b5b30e16e8fb465c581b">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/_chunks/chunk-2FSIB75Y.mjs">
@@ -36,7 +35,7 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/palettes.min.css"></noscript>
 <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b/dist/cdn/core/loader.min.mjs"></script>
 <script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=x7ynxz"></script>
-<!-- iswc:precarga:fin -->
+<template data-iswc="precarga:fin"></template>
 <style>
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg); color: var(--iswc-text); font-family: var(--iswc-sans); }
   main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
@@ -53,15 +52,12 @@
   ]
 </script>
 <script type="module">
-  // El componente de la vista (el convertidor de unidades): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, 'iswc-unit-converter');
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pineado (las unidades de medida, los insumos y las recetas).
   import { crearMotorNavegador } from '@der/navegador';
 
   const UNIDADES = {
@@ -165,20 +161,16 @@
   const items = await motor.listar('receta_items');
   globalThis.pruebaUnitConverter = { motor, unidades, insumos, recetas, items, conversiones: [] };
 
-  /** Las unidades de un insumo, en el JSON que espera el componente. */
   const unidadesDe = (insumoId) => JSON.stringify(
     unidades
       .filter((u) => u.insumo_id === insumoId)
       .map((u) => ({ id: u.id, nombre: u.nombre, abreviatura: u.abreviatura, factor: u.factor })),
   );
 
-  /** El item de una receta (la cantidad de un insumo). */
   const itemDe = (recetaId, insumoId) => items.find((i) => i.receta_id === recetaId && i.insumo_id === insumoId) ?? null;
 
-  /** La receta (su rendimiento). */
   const recetaDe = (recetaId) => recetas.find((r) => r.id === recetaId) ?? null;
 
-  /** Un convertidor con sus datos. */
   const conversor = (id, atributos) => {
     const el = document.createElement('iswc-unit-converter');
     el.id = id;
@@ -186,7 +178,6 @@
     return el;
   };
 
-  // 1) El caso del encargo: la harina de la receta del pan (500 g) convertida a kilos, con el rendimiento (12).
   const itemHarina = itemDe('pan', 'harina');
   const recetaPan = recetaDe('pan');
   const principal = conversor('uc-principal', {
@@ -198,7 +189,6 @@
     'rendimiento-label': 'porciones',
   });
 
-  // 2) Un insumo líquido: los mililitros de leche del batido convertidos a litros, con su rendimiento.
   const itemLeche = itemDe('batido', 'leche');
   const recetaBatido = recetaDe('batido');
   const liquido = conversor('uc-liquido', {
@@ -210,7 +200,6 @@
     'rendimiento-label': 'servicios',
   });
 
-  // 3) Sin receta: los huevos del batido convertidos a cajas (el componente no muestra rendimiento).
   const itemHuevos = itemDe('batido', 'huevos');
   const cajas = conversor('uc-cajas', {
     units: unidadesDe('huevos'),
@@ -219,7 +208,6 @@
     to: 'caja',
   });
 
-  // 4) El estado invalido: un insumo sin unidades de medida.
   const sinUnidades = conversor('uc-sin-unidades', {
     units: unidadesDe('sal'),
     value: '20',
@@ -227,8 +215,6 @@
     to: 'kg',
   });
 
-  // El registro de lo que avisa el componente (la prueba mira aquí): los escuchas se ponen ANTES de
-  // conectarlo, para no perderse el aviso de la conversion inicial.
   const log = document.getElementById('log');
   for (const el of [principal, liquido, cajas, sinUnidades]) {
     el.addEventListener('iswc-unit-convert', (ev) => {
@@ -242,7 +228,6 @@
   document.getElementById('c-cajas').appendChild(cajas);
   document.getElementById('c-sin-unidades').appendChild(sinUnidades);
 
-  // El watchdog: si algo falla al sembrar, la pagina se marca igual (el watchdog del kit son 6 s).
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   setTimeout(listo, 6000);
   listo();
@@ -278,13 +263,12 @@
       <div id="log"></div>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
+<template data-iswc="pie-tema:inicio"></template>
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -298,13 +282,12 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>
