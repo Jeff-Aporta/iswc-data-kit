@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b dist/cdn/vendor-distributions/shared/tools/servidor-e2e.ts
+// @vendor is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5 dist/cdn/vendor-distributions/shared/tools/servidor-e2e.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-12-13T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/tools/servidor-e2e.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md

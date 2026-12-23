@@ -1,11 +1,11 @@
-<!-- Copia de skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@bf4028d1d8f538a32ad7b5b30e16e8fb465c581b. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: /iswc-base:migrate
 tags: [iswc-base, skills]
 aliases: [migrate]
 ---
 
-<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main skills/iswc-base/tools/migrate.md -->
+<!-- @vendor 2026-10-13T14:13:48.240Z Jeff-Aporta/is-webcomponents@main agents/skills/iswc-base/tools/migrate.md -->
 # `/iswc-base:migrate`
 
 Convertir un frontend con framework (React, MUI, Svelte, Vue, Angular, etc.)
@@ -30,8 +30,8 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
 1. **Inventario de UI.** Listar cada componente de framework usado
    (`<Button>`, `<Dialog>`, `<DataGrid>`, `<Select>`, iconos, toasts, etc.)
    y su rol. No tocar lógica de negocio todavía.
-2. **Mapear cada uno a `is-*`.** Usar [[transversales/iswc-full/base/is-webcomponents/skills/iswc-base/reference|../reference.md]]
-   (mapa intención → componente) y [[transversales/iswc-full/base/is-webcomponents/skills/iswc-base/catalog|../catalog.md]]
+2. **Mapear cada uno a `is-*`.** Usar [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/reference|../reference.md]]
+   (mapa intención → componente) y [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/catalog|../catalog.md]]
    (inventario por categoría). Si no hay tag exacto, buscar el más cercano;
    solo si de verdad no existe, dejarlo para un wrapper de dominio mínimo.
 3. **Reemplazar los componentes de framework** uno a uno por el tag `is-*`
@@ -42,14 +42,14 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
    (traduce) → tags `is-*` (pintan). Nada de UI genérica reimplementada
    en el wrapper de dominio.
 5. **Bootstrap CDN o local.** Sustituir el entrypoint del framework por el
-   bootstrap de [[transversales/iswc-full/base/is-webcomponents/skills/iswc-base/tools/build|build.md]] (CDN) o por copia local vía
-   [[transversales/iswc-full/base/is-webcomponents/skills/iswc-base/tools/local|local.md]] si la app necesita funcionar sin red.
+   bootstrap de [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/build|build.md]] (CDN) o por copia local vía
+   [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/local|local.md]] si la app necesita funcionar sin red.
 6. **Eliminar dependencias de framework** del gestor de paquetes de la app
    consumidora una vez migrados todos los componentes: quitar React/MUI/
    Svelte/Vue/etc., el bundler asociado (Vite/webpack/CRA…) y sus configs,
    si ya no queda ningún archivo que los use.
 7. **No reinventar el kit.** Si durante la migración parece que falta un
-   componente, verificar primero en `specs/componentes.md` y en el LLM.md
+   componente, verificar primero en `agents/specs/componentes.md` y en el LLM.md
    de la categoría antes de asumir que hay que crearlo.
 
 ## Checklist de salida
@@ -63,5 +63,5 @@ mapean a qué tag `is-*`, cómo quedó el bootstrap, qué se eliminó del
 
 ## Ver también
 
-- [[transversales/iswc-full/base/is-webcomponents/skills/iswc-base/tools/build|build.md]] — cómo estructurar el HTML/bootstrap resultante.
-- [[transversales/iswc-full/base/is-webcomponents/skills/iswc-base/tools/local|local.md]] — si la app migrada necesita servir el kit sin CDN.
+- [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/build|build.md]] — cómo estructurar el HTML/bootstrap resultante.
+- [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/local|local.md]] — si la app migrada necesita servir el kit sin CDN.
