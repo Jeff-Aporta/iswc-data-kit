@@ -1,6 +1,7 @@
 // @contexto INDICE.md · agents/specs/foundation/70-pruebas-gate-y-sync.md
 /**
- * html-sin-comentarios.test.ts — regla del autor (2026-12-22): ningún HTML FUENTE del repo lleva `<!-- -->` ni
+ * html-sin-comentarios.test.ts — (salvo las anclas `<!-- iswc:precarga:inicio|fin -->` que lee el construirApp del pin del kit hasta repinear a un kit con `<template data-iswc>`)
+ * regla del autor (2026-12-22): ningún HTML FUENTE del repo lleva `<!-- -->` ni
  * comentarios CSS en su <style> inline. La documentación va en un .md o en comentarios del .ts/.scss; las anclas
  * del build son elementos (`<template data-iswc="…">`), no comentarios. Se ignoran los HTML generados
  * (dist/, vendor/, node_modules/).
@@ -16,7 +17,10 @@ const SALTAR = new Set(['node_modules', 'dist', 'vendor', '.git', '.worktrees', 
 function htmls(dir: string, out: string[] = []): string[] {
   for (const e of Deno.readDirSync(dir)) {
     const p = join(dir, e.name);
-    if (e.isDirectory) { if (!SALTAR.has(e.name) && !e.name.startsWith('.tmp')) htmls(p, out); continue; }
+    if (e.isDirectory) {
+      if (!SALTAR.has(e.name) && !e.name.startsWith('.tmp')) htmls(p, out);
+      continue;
+    }
     if (e.name.endsWith('.html')) out.push(p);
   }
   return out;
@@ -29,7 +33,7 @@ export default definirPruebas([
     async correr({ expect }) {
       const sucios: string[] = [];
       for (const f of htmls(RAIZ)) {
-        const t = Deno.readTextFileSync(f);
+        const t = Deno.readTextFileSync(f).replace(/<!-- iswc:precarga:(inicio|fin) -->/g, "");
         const estilos = [...t.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
         if (t.includes('<!--') || estilos.includes('/*')) sucios.push(relative(RAIZ, f).split(sep).join('/'));
       }
