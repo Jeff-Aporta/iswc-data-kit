@@ -44,7 +44,7 @@ No es un custom element: la entrada documenta la página y su contrato de URL. N
 
 ## Comportamiento
 
-Lee `kind` y `json` de la URL y pinta el diagrama de solo lectura. Con `src`, valida `kind` (lista blanca de los 17 tipos; uno desconocido es error, no se cae al primero) y el origen de `src`, descarga el JSON (debe ser un objeto) y lo monta. Si algo falla muestra un mensaje legible (`.studio-error`, `role=alert`) y no monta ningún componente. La lógica pura vive en `utils/diagram-src.ts`.
+Lee `kind` y `json` de la URL y pinta el diagrama de solo lectura. Con `src`, valida `kind` (lista blanca de los 17 tipos; uno desconocido es error, no se cae al primero) y el origen de `src`, descarga el JSON (debe ser un objeto o una lista, como la de org-chart) y lo monta. Si algo falla muestra un mensaje legible (`.studio-error`, `role=alert`) y no monta ningún componente. La lógica pura vive en `utils/diagram-src.ts`.
 
 ## Accesibilidad
 

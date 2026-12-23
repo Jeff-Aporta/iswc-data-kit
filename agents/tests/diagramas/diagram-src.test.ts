@@ -36,7 +36,8 @@ test('tipo desconocido, origen ajeno, http remoto o esquema raro se rechazan con
 test('cargarDocumento exige un objeto JSON y da errores legibles', async () => {
   const resp = (cuerpo: string, status = 200) => (() => Promise.resolve(new Response(cuerpo, { status }))) as unknown as typeof fetch;
   assert.deepEqual(await cargarDocumento('x', resp('{"a":1}')), { a: 1 });
-  await assert.rejects(cargarDocumento('x', resp('[]')), /objeto/);
+  assert.deepEqual(await cargarDocumento('x', resp('[{"id":1}]')), [{ id: 1 }]);
+  await assert.rejects(cargarDocumento('x', resp('5')), /objeto/);
   await assert.rejects(cargarDocumento('x', resp('{mal')), /JSON válido/);
   await assert.rejects(cargarDocumento('x', resp('', 404)), /404/);
   await assert.rejects(cargarDocumento('x', (() => Promise.reject(new Error('red'))) as unknown as typeof fetch), /descargar/);

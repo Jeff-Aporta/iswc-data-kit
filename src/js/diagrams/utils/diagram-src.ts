@@ -47,7 +47,7 @@ export function validarEntrada(
 }
 
 /** Descarga el JSON del diagrama. Lanza un `Error` con mensaje legible si no se puede o no es un objeto. */
-export async function cargarDocumento(src: string, descargar: typeof fetch = fetch): Promise<Record<string, unknown>> {
+export async function cargarDocumento(src: string, descargar: typeof fetch = fetch): Promise<Record<string, unknown> | unknown[]> {
   let res: Response;
   try {
     res = await descargar(src, { credentials: 'omit' });
@@ -61,8 +61,8 @@ export async function cargarDocumento(src: string, descargar: typeof fetch = fet
   } catch {
     throw new Error('El archivo de src no es JSON válido.');
   }
-  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) {
-    throw new Error('El JSON del diagrama debe ser un objeto.');
+  if (!doc || typeof doc !== 'object') {
+    throw new Error('El JSON del diagrama debe ser un objeto o una lista.');
   }
-  return doc as Record<string, unknown>;
+  return doc as Record<string, unknown> | unknown[];
 }
