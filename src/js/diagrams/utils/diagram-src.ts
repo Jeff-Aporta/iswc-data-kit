@@ -12,9 +12,7 @@ export const ORIGENES_SRC: readonly string[] = [
   'https://jeff-aporta.github.io',
 ];
 
-export type EntradaVisor =
-  | { ok: true; kind: string; src: string }
-  | { ok: false; error: string };
+export type EntradaVisor = { ok: true; kind: string; src: string } | { ok: false; error: string };
 
 /** Valida `kind` (lista blanca) y `src` (https de la lista blanca o mismo origen) de la dirección del visor. */
 export function validarEntrada(
