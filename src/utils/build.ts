@@ -296,6 +296,17 @@ function aliasLoaders(): void {
 `);
 }
 
+/** Publica el visor de diagramas por enlace en `dist/cdn/` (se llama al final: la página ya trae sus `?v=` sellados). */
+function publicarVisor(): void {
+  // El visor de diagramas por enlace (`?kind=&src=`) se publica en `dist/cdn/view/demo/estudio/view.html` para abrirlo por CDN:
+  // la página se copia con sus rutas a `dist/cdn/` reescritas (de `../../../dist/cdn/` a `../../../`).
+  const visor = join(raiz, 'view/demo/estudio/view.html');
+  if (existsSync(visor)) {
+    mkdirSync(join(raiz, 'dist/cdn/view/demo/estudio'), { recursive: true });
+    writeFileSync(join(raiz, 'dist/cdn/view/demo/estudio/view.html'), readFileSync(visor, 'utf8').replaceAll('../../../dist/cdn/', '../../../'));
+  }
+}
+
 sellarManifiesto();
 inyectarPieTema();
 await construirApp(opts);
@@ -303,6 +314,7 @@ recursos();
 aliasLoaders();
 zodPorUrlAbsoluta();
 baseDeIconos();
+publicarVisor();
 if (Deno.args.includes('--watch')) {
   await vigilarApp(opts, async () => {
     const r = await new Deno.Command(Deno.execPath(), { args: ['task', 'build:scss'], cwd: raiz }).output();

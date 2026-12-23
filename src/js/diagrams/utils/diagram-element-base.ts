@@ -435,7 +435,9 @@ export class DiagramElementBase extends IswcElement {
                 this.#wrap!.removeAttribute('data-static');
                 await this.queueRender();
                 return svgAutocontenido(this.#svg!, this.shadowRoot);
-              } finally { this.#pintandoEstatico = false; }
+              } finally {
+                this.#pintandoEstatico = false;
+              }
             });
             void guardarSvgCache(llave, svg);
           }

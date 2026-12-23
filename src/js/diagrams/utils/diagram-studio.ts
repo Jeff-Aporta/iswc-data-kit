@@ -6,6 +6,7 @@
  * Edit mode: iswc-split-panel + iswc-tab-group + iswc-code + iswc-share-button.
  */
 
+import { cargarDocumento, validarEntrada } from './diagram-src.ts';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import type { DiagramKind, Host, CodeEl, ShareEl } from "../../consts/schemas/diagram-studio.schemas.js";
 export const DIAGRAM_KINDS: readonly DiagramKind[] = [
@@ -183,7 +184,23 @@ export async function bootDiagramStudio(mode: 'view' | 'edit'): Promise<void> {
   let live: unknown = {};
   let statusText = '';
   const encoded = params.get('json');
-  if (encoded) {
+  const entrada = validarEntrada(params, location.href, DIAGRAM_KINDS.map((k) => k.kind));
+  if (entrada) {
+    let error = entrada.ok ? '' : entrada.error;
+    if (entrada.ok) {
+      try { live = await cargarDocumento(entrada.src); }
+      catch (e) { error = e instanceof Error ? e.message : String(e); }
+    }
+    if (error) {
+      const aviso = document.createElement('p');
+      aviso.className = 'studio-error';
+      aviso.setAttribute('role', 'alert');
+      aviso.textContent = error;
+      root.replaceChildren(aviso);
+      root.dataset.error = '';
+      return;
+    }
+  } else if (encoded) {
     try { live = decodeJsonParam(encoded); }
     catch {
       statusText = 'El parámetro json no es un documento válido. Se usa el ejemplo del componente.';
