@@ -92,7 +92,9 @@ export default definirPruebas([
           expect('queda dentro del viewport por la izquierda', (tip.l as number) >= 0, JSON.stringify(tip));
           expect('se voltea a la izquierda del cursor', (tip.r as number) <= pt.x, JSON.stringify({ tip, pt }));
           expect('vive en la capa superior (no lo recorta el contenedor)', tip.popover === true, JSON.stringify(tip));
-        } finally { await ctx.close(); }
+        } finally {
+            await ctx.close();
+        }
       } finally {
         await srv.apagar();
         await cerrarChromium(browser);
@@ -123,7 +125,9 @@ export default definirPruebas([
             expect(`${o.txt}: el nodo bajo el cursor a opacidad 1`, op.min === 1, JSON.stringify(op));
             expect(`${o.txt}: los demás se atenúan`, op.atenuados > 0, JSON.stringify(op));
           }
-        } finally { await ctx.close(); }
+        } finally {
+            await ctx.close();
+        }
       } finally {
         await srv.apagar();
         await cerrarChromium(browser);
@@ -161,7 +165,9 @@ export default definirPruebas([
           await page.evaluate(`document.getElementById('panel').hidden = false; document.getElementById('h').scrollIntoView()`);
           const pinto = await page.waitForFunction(PINTADO('h'), null, { timeout: 30_000 }).then(() => true).catch(() => false);
           expect('al mostrarse el panel, se pinta', pinto, 'no se pintó al mostrarse');
-        } finally { await ctx.close(); }
+        } finally {
+            await ctx.close();
+        }
       } finally {
         await srv.apagar();
         await cerrarChromium(browser);
@@ -199,7 +205,9 @@ export default definirPruebas([
           expect('su raíz es <svg>', raiz === 'svg', raiz);
           const lightbox = await page.evaluate(`!!document.querySelector('iswd-diagram-lightbox[open]')`);
           expect('el Ctrl+clic no dispara el open-on-click', lightbox === false, String(lightbox));
-        } finally { await ctx.close(); }
+        } finally {
+            await ctx.close();
+        }
       } finally {
         await srv.apagar();
         await cerrarChromium(browser);
@@ -242,7 +250,9 @@ export default definirPruebas([
           await page.waitForFunction(() => document.documentElement.hasAttribute('data-visor-error'), null, { timeout: 30_000 });
           const e2 = await page.evaluate(() => document.querySelector('.visor-diagrama__error')?.textContent ?? '');
           expect('un d corrupto da un error visible', /no decodifica/.test(e2), e2);
-        } finally { await ctx.close(); }
+        } finally {
+            await ctx.close();
+        }
       } finally {
         await srv.apagar();
         await cerrarChromium(browser);
@@ -279,7 +289,9 @@ export default definirPruebas([
           await visor.waitForFunction(() => document.documentElement.hasAttribute('data-visor-listo') || document.documentElement.hasAttribute('data-visor-error'), null, { timeout: 60_000 });
           const listo = await visor.evaluate(() => document.documentElement.getAttribute('data-visor-listo'));
           expect('el clic abre el visor interactivo', listo === 'iswd-flowchart', String(listo));
-        } finally { await ctx.close(); }
+        } finally {
+            await ctx.close();
+        }
       } finally {
         await srv.apagar();
         await cerrarChromium(browser);

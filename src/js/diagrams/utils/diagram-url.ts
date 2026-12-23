@@ -196,7 +196,9 @@ export async function leerSvgCache(llave: string): Promise<string | null> {
     if (!globalThis.caches) return null;
     const r = await (await caches.open(CACHE)).match(urlCache(llave));
     return r ? await r.text() : null;
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 }
 
 export async function guardarSvgCache(llave: string, svg: string): Promise<void> {
