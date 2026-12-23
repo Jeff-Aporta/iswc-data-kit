@@ -32,7 +32,7 @@ const item = (valor: string, turno: string, tipo: string, seleccionado = false):
   return el;
 };
 
-const ITEMS = [
+const ITEMS = (): Element[] => [
   item('m1', 't1', 'egreso'),
   item('m2', 't1', 'ingreso'),
   item('m3', 't2', 'egreso'),
@@ -41,7 +41,7 @@ const ITEMS = [
 ];
 
 /** Monta un traspaso con sus items (ya dentro: el componente los lee al pintarse). */
-async function montar(atributos: Record<string, string>, items: Element[] = ITEMS) {
+async function montar(atributos: Record<string, string>, items: Element[] = ITEMS()) {
   const el = dom.window.document.createElement('iswc-transfer');
   for (const [nombre, valor] of Object.entries(atributos)) el.setAttribute(nombre, valor);
   for (const it of items) el.appendChild(it);
