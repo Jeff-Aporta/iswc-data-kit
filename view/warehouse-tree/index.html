@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-warehouse-tree · bodegas, existencias y traspaso</title>
 <meta name="robots" content="noindex">
-<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
 <!-- iswc:precarga:inicio -->
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
@@ -49,19 +48,16 @@
 </style>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 <script type="module">
-  // Los componentes de la vista (el traspaso): el loader del kit los trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS, VIEW_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, ...VIEW_TAGS.transfer);
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pinado (los movimientos de caja, con su turno y su tipo).
   import { crearMotorNavegador } from '@der/navegador';
 
   const MOVIMIENTOS = {
@@ -87,7 +83,6 @@
     { id: 'm6', nombre: 'Retiro a bóveda', turno: 'Noche', tipo: 'Egreso', monto: 80000 },
   ];
 
-  // Los locales y las existencias: el traspaso entre locales (origen y destino en locales distintos).
   const LOCALES = {
     plural: 'locales',
     singular: 'local',
@@ -139,7 +134,6 @@
   const filasExistencias = await motor.listar('existencias');
   globalThis.pruebaTransfer = { motor, filas, filasLocales, filasExistencias, envios: [] };
 
-  /** Un item del traspaso: el movimiento de caja, con su turno y su tipo. */
   const item = (fila, seleccionado) => {
     const el = document.createElement('iswc-transfer-item');
     el.setAttribute('value', fila.id);
@@ -150,7 +144,6 @@
     return el;
   };
 
-  /** El traspaso con sus items (se arma antes de conectarlo: el componente los lee al pintarse). */
   const traspaso = (id, atributos, items) => {
     const el = document.createElement('iswc-transfer');
     el.id = id;
@@ -159,7 +152,6 @@
     return el;
   };
 
-  // 1) El caso del encargo: el traspaso se filtra por turno y por tipo de movimiento.
   const principal = traspaso('tr-filtros', {
     'source-title': 'Movimientos de caja',
     'target-title': 'Turno cerrado',
@@ -168,7 +160,6 @@
     searchable: '',
   }, filas.map((f) => item(f, f.id === 'm5')));
 
-  // 2) Los estados: el tope del destino y un item que no se puede mover.
   const tope = traspaso('tr-tope', {
     'source-title': 'Por revisar',
     'target-title': 'Turno (máx 2)',
@@ -180,14 +171,12 @@
     return el;
   }));
 
-  // 3) La variante sin chrome (sin botones ni cabeceras).
   const simple = traspaso('tr-simple', {
     'without-buttons': '',
     'without-headings': '',
     variant: 'plain',
   }, filas.slice(0, 3).map((f, i) => item(f, i === 0)));
 
-  /** Un item del traspaso entre locales: la existencia, con el local donde esta. */
   const itemExistencia = (fila, asignado) => {
     const el = document.createElement('iswc-transfer-item');
     el.setAttribute('value', fila.id);
@@ -197,7 +186,6 @@
     return el;
   };
 
-  // 4) El caso de este encargo: el traspaso entre locales (origen y destino en locales distintos).
   const entreLocales = traspaso('tr-locales', {
     'source-title': 'Existencias en el origen',
     'target-title': 'Existencias en el destino',
@@ -213,7 +201,6 @@
   document.getElementById('c-simple').appendChild(simple);
   document.getElementById('c-locales').appendChild(entreLocales);
 
-  // El registro de lo que avisa el componente (la prueba mira aquí).
   const log = document.getElementById('log');
   for (const el of [principal, tope, simple, entreLocales]) {
     el.addEventListener('iswc-transfer-change', (ev) => {
@@ -231,7 +218,6 @@
     });
   }
 
-  // El watchdog: si algo falla al sembrar, la pagina se marca igual (el watchdog del kit son 6 s).
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   setTimeout(listo, 6000);
   listo();
@@ -264,13 +250,11 @@
       <div id="log"></div>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -284,14 +268,38 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>
 
@@ -305,15 +313,12 @@
   #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
 </style>
 <script type="module">
-  // El componente de la vista (el arbol de bodegas): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, 'iswc-warehouse-tree');
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pineado (las bodegas y las existencias).
   import { crearMotorNavegador } from '@der/navegador';
 
   const BODEGAS = {
@@ -374,7 +379,6 @@
 
   const registro = { motor, bodegas: [], stock: [], traspasos: [], errores: [] };
 
-  /** Vuelve a pintar el componente con lo que hay en la base de datos. */
   const pintar = async () => {
     const bodegas = await motor.listar('bodegas');
     const stock = await motor.listar('stock');
@@ -392,12 +396,10 @@
     log.textContent = `${texto}\n${log.textContent}`.slice(0, 4000);
   };
 
-  // El componente avisa de la bodega elegida: se anota.
   arbol.addEventListener('iswc-warehouse-select', (evento) => {
     anotar(`iswc-warehouse-select ${evento.detail.id} ${evento.detail.nombre}`);
   });
 
-  // El componente avisa de un traspaso: se mueve en la base de datos (el componente no guarda nada).
   arbol.addEventListener('iswc-warehouse-transfer', async (evento) => {
     const { origen, destino, insumo_id, cantidad } = evento.detail;
     registro.traspasos.push(evento.detail);
@@ -421,7 +423,6 @@
     await pintar();
   });
 
-  // El componente avisa de un traspaso que no se puede hacer: se anota el motivo.
   arbol.addEventListener('iswc-warehouse-error', (evento) => {
     registro.errores.push(evento.detail.motivo);
     anotar(`iswc-warehouse-error ${evento.detail.motivo}`);
@@ -435,7 +436,6 @@
   globalThis.pruebaWarehouseTree = registro;
   document.getElementById('c-arbol').appendChild(arbol);
 
-  // El watchdog: si algo falla al sembrar, la pagina se marca igual (el watchdog del kit son 6 s).
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   setTimeout(listo, 6000);
   listo();

@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-recipe-editor · escandallo, costo y margen</title>
 <meta name="robots" content="noindex">
-<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
 <!-- iswc:precarga:inicio -->
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
@@ -49,23 +48,19 @@
 </style>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 <script type="module">
-  // El watchdog va ANTES del primer await: si el CDN no responde, la pagina se marca igual (la e2e ve que el kit no cargo).
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   setTimeout(listo, 8000);
 
-  // El componente de la vista (el escandallo): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, 'iswc-recipe-editor');
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pineado (los insumos, las recetas y los items de cada receta).
   const INSUMOS = {
     plural: 'insumos',
     singular: 'insumo',
@@ -130,7 +125,6 @@
     { id: 'ri5', receta_id: 'menu', insumo_id: 'filete', unidad: 'u', cantidad: 1, costo_unitario: 12 },
   ];
 
-  // El motor se importa EN DINAMICO: si el CDN no responde, la pagina sigue viva (sin datos sembrados).
   let motor = null;
   try {
     const { crearMotorNavegador } = await import('@der/navegador');
@@ -158,7 +152,6 @@
   const registro = { cambios: [], guardados: [], errores: [] };
   globalThis.pruebaRecipeEditor = { motor, insumos, recetas, items, ...registro };
 
-  /** Las lineas del escandallo de una receta (con su costo unitario). */
   const lineasDe = (recetaId) => items
     .filter((i) => i.receta_id === recetaId)
     .map((i) => ({
@@ -170,7 +163,6 @@
       costo_unitario: i.costo_unitario,
     }));
 
-  /** El catalogo de insumos (lo que se puede agregar al escandallo). */
   const catalogo = () => insumos.map((ins) => ({
     id: ins.id,
     nombre: ins.nombre,
@@ -178,7 +170,6 @@
     costo_unitario: ins.costo_unitario,
   }));
 
-  /** Un editor con su receta. */
   const editor = (id, recetaId, atributos = {}) => {
     const receta = recetas.find((r) => r.id === recetaId) ?? null;
     const el = document.createElement('iswc-recipe-editor');
@@ -197,7 +188,6 @@
       registro.guardados.push({ id, receta: recetaId, ...ev.detail });
       if (!motor) return;
       try {
-        // El rendimiento y el precio de venta son de la receta; las lineas son sus items.
         await motor.actualizar('recetas', recetaId, {
           rendimiento: ev.detail.rendimiento,
           precio_venta: ev.detail.precioVenta,
@@ -224,16 +214,12 @@
 
   const log = document.getElementById('log');
 
-  // 1) El caso del encargo: el escandallo del pan (harina y sal), su rendimiento (12) y su precio de venta.
   const principal = editor('re-principal', 'pan');
 
-  // 2) Una receta sin precio de venta: el componente avisa de que no hay margen.
   const sinPrecio = editor('re-sin-precio', 'batido', { 'precio-venta': '0' });
 
-  // 3) Una receta que se vende por debajo del costo: el margen es negativo.
   const negativo = editor('re-negativo', 'menu');
 
-  // 4) Una receta sin insumos: el escandallo vacio.
   const vacio = editor('re-vacio', 'vacia');
 
   document.getElementById('c-principal').appendChild(principal);
@@ -274,13 +260,11 @@
       <div id="log"></div>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -294,13 +278,37 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>

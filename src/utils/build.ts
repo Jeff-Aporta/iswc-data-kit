@@ -64,6 +64,8 @@ const opts = {
     // El estudio de diagramas: visor y editor por enlace.
     { archivo: 'view/demo/estudio/view.html', ...PAGINAS_ESTUDIO },
     { archivo: 'view/demo/estudio/edit.html', ...PAGINAS_ESTUDIO },
+    // Visor por URL (?d=<deflate-raw+base64url de {tag,attrs,payload}> o ?src=): el iswd-* a pantalla completa.
+    { archivo: 'view/diagrama/index.html', kit: ['iswc-icon'], app: ['src/js/diagrams/utils/diagram-url.ts'] },
     // La pagina de prueba del componente (aislada, con sus datos sembrados por el motor de DER).
     { archivo: 'view/transfer/index.html', kit: [...SHELL_CRITICO], app: [...tagsVista('transfer'), MODULO_ARRANQUE] },
     // La pagina de prueba de la barra de filtros (los locales, los canales, los usuarios y los turnos, por DER).
@@ -213,8 +215,8 @@ function zodPorUrlAbsoluta(): void {
  */
 function inyectarPieTema(): void {
   const plantilla = readFileSync(join(raiz, 'src', 'partials', 'pie-tema.html'), 'utf8').trim();
-  const inicio = '<!-- pie-tema: inicio';
-  const fin = '<!-- pie-tema: fin -->';
+  const inicio = '<template data-iswc="pie-tema:inicio"></template>';
+  const fin = '<template data-iswc="pie-tema:fin"></template>';
   const paginas: string[] = [];
   const recorrer = (dir: string): void => {
     if (!existsSync(dir)) return;
@@ -294,6 +296,17 @@ function aliasLoaders(): void {
 `);
 }
 
+/** Publica el visor de diagramas por enlace en `dist/cdn/` (se llama al final: la página ya trae sus `?v=` sellados). */
+function publicarVisor(): void {
+  // El visor de diagramas por enlace (`?kind=&src=`) se publica en `dist/cdn/view/demo/estudio/view.html` para abrirlo por CDN:
+  // la página se copia con sus rutas a `dist/cdn/` reescritas (de `../../../dist/cdn/` a `../../../`).
+  const visor = join(raiz, 'view/demo/estudio/view.html');
+  if (existsSync(visor)) {
+    mkdirSync(join(raiz, 'dist/cdn/view/demo/estudio'), { recursive: true });
+    writeFileSync(join(raiz, 'dist/cdn/view/demo/estudio/view.html'), readFileSync(visor, 'utf8').replaceAll('../../../dist/cdn/', '../../../'));
+  }
+}
+
 sellarManifiesto();
 inyectarPieTema();
 await construirApp(opts);
@@ -301,6 +314,7 @@ recursos();
 aliasLoaders();
 zodPorUrlAbsoluta();
 baseDeIconos();
+publicarVisor();
 if (Deno.args.includes('--watch')) {
   await vigilarApp(opts, async () => {
     const r = await new Deno.Command(Deno.execPath(), { args: ['task', 'build:scss'], cwd: raiz }).output();

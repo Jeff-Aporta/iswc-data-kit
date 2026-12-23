@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-stock-level · el nivel de stock de un insumo</title>
 <meta name="robots" content="noindex">
-<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
 <!-- iswc:precarga:inicio -->
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
@@ -45,24 +44,19 @@
 </style>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 <script type="module">
-  // El watchdog: si el kit o el DER no cargan (esta maquina sin red hacia el CDN), la pagina se marca igual.
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(listo, 8000);
 
-  // El componente de la vista (el nivel de stock): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, ...APP_TAGS);
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pinado (los niveles de stock de los insumos). El import es dinamico: si el CDN
-  // no responde, la pagina se marca igual (no es un fallo del componente).
   let crearMotorNavegador = null;
   try {
     ({ crearMotorNavegador } = await import('@der/navegador'));
@@ -86,7 +80,6 @@
     },
   };
 
-  // Los cinco casos: por debajo del minimo, en alerta, correcto, sin existencias y sin minimo ni aviso.
   const SEMILLA = [
     { id: 's1', insumo: 'Harina', cantidad: 3, minimo: 5, alerta: 10, unidad: 'kg', decimales: 0 },
     { id: 's2', insumo: 'Azúcar', cantidad: 12.5, minimo: 5, alerta: 20, unidad: 'kg', decimales: 1 },
@@ -105,7 +98,6 @@
   }
   globalThis.pruebaStockLevel = { motor, filas, cambios: [] };
 
-  /** El componente de un nivel: sus atributos salen de la fila de la base de datos. */
   const nivel = (fila) => {
     const el = document.createElement('iswc-stock-level');
     el.id = `sl-${fila.id}`;
@@ -115,7 +107,6 @@
     el.setAttribute('alerta', String(fila.alerta ?? 0));
     el.setAttribute('unidad', fila.unidad ?? '');
     el.setAttribute('decimales', String(fila.decimales ?? 0));
-    // El aviso se escucha al crear el componente: asi tambien se recoge la primera emision.
     el.addEventListener('iswc-stock-level-change', (ev) => {
       globalThis.pruebaStockLevel.cambios.push({ id: el.id, detalle: ev.detail });
       const registro = document.getElementById('log');
@@ -124,11 +115,9 @@
     return el;
   };
 
-  // 1) Todos los estados a la vez: los cinco niveles de la base de datos.
   const todos = document.getElementById('c-todos');
   for (const fila of filas) todos.appendChild(nivel(fila));
 
-  // 2) Un nivel con decimales y otro sin minimo ni aviso (la barra sin marcas).
   const sueltos = document.getElementById('c-sueltos');
   for (const id of ['s2', 's5']) {
     const fila = filas.find((f) => f.id === id);
@@ -156,13 +145,11 @@
       <div id="log"></div>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -176,13 +163,37 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>

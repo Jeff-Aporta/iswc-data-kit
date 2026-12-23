@@ -6,7 +6,6 @@
 <title>Estudio de diagramas (vista `estudio`) · demo</title>
 <meta name="robots" content="noindex">
 <script src="../../../dist/cdn/boot.js?v=ww0618"></script>
-<!-- La precarga (import map, modulepreload y el registrador) la escribe `deno task build` entre las marcas: no editar a mano. -->
 <!-- iswc:precarga:inicio -->
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
 <meta name="iswc-precargado" content="9c60537221ee77c69cea876345bb2d0516ddf8e5">
@@ -91,11 +90,10 @@
 </style>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 <script type="module">
-  // Mismo arranque que la vista: marca `data-app-ready` al terminar (watchdog de 6 s).
   const L = globalThis.iswcLoader;
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(listo, 6000);
@@ -116,6 +114,7 @@
     <p>El estudio abre cualquier diagrama por enlace: el tipo (<code>kind</code>) y el documento
     (<code>json</code>, en base64url) van en la dirección. Cada fila de abajo lleva su documento de ejemplo.</p>
     <p><a href="view.html">Visor</a> · <a href="edit.html">Editor</a></p>
+    <p><a href="view.html?kind=flowchart&amp;src=ejemplo-flowchart.json" target="_blank" rel="noopener">Visor con el JSON por URL (src)</a></p>
   </section>
   <section>
     <h3>Flujo &mdash; <code>iswd-flowchart</code></h3>
@@ -185,13 +184,11 @@
     <h3>Recorrido &mdash; <code>iswd-journey-map</code></h3>
     <p><a href="view.html?kind=journey&amp;json=eyJqb3VybmV5Ijp7InRpdGxlIjoiUmVjb3JyaWRvIGRlIHVuYSBub3RhIGRlIHZveiIsInBoYXNlcyI6W3siaWQiOiJlbnRyYWRhIiwibmFtZSI6IkVudHJhZGEiLCJodWUiOjIxMH0seyJpZCI6InByb2Nlc28iLCJuYW1lIjoiUHJvY2VzbyIsImh1ZSI6MTYwfSx7ImlkIjoic2FsaWRhIiwibmFtZSI6IlNhbGlkYSIsImh1ZSI6Mzh9XSwic3RlcHMiOlt7ImlkIjoiZ3JhYmEiLCJwaGFzZSI6ImVudHJhZGEiLCJsYWJlbCI6IkdyYWJhIGxhIG5vdGEiLCJzY29yZSI6NSwiYWN0b3IiOiJVc3VhcmlvIn0seyJpZCI6InN1YmUiLCJwaGFzZSI6ImVudHJhZGEiLCJsYWJlbCI6IlN1YmUgZWwgYXVkaW8iLCJzY29yZSI6NCwiYWN0b3IiOiJBcHAifSx7ImlkIjoidHJhbnNjcmliZSIsInBoYXNlIjoicHJvY2VzbyIsImxhYmVsIjoiVHJhbnNjcmliZSIsInNjb3JlIjozLCJhY3RvciI6IlNlcnZpY2lvIn0seyJpZCI6ImNsYXNpZmljYSIsInBoYXNlIjoicHJvY2VzbyIsImxhYmVsIjoiQ2xhc2lmaWNhIiwic2NvcmUiOjIsImFjdG9yIjoiU2VydmljaW8ifSx7ImlkIjoicmVzcG9uZGUiLCJwaGFzZSI6InNhbGlkYSIsImxhYmVsIjoiUmVzcG9uZGUiLCJzY29yZSI6NCwiYWN0b3IiOiJBc2lzdGVudGUifV19fQ" target="_blank" rel="noopener">Abrir el visor</a></p>
   </section>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -205,13 +202,37 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>

@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-export-bar · la barra que exporta a CSV y a Excel</title>
 <meta name="robots" content="noindex">
-<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
 <!-- iswc:precarga:inicio -->
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
@@ -48,24 +47,19 @@
 </style>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 <script type="module">
-  // El watchdog: si el kit o el DER no cargan (esta maquina sin red hacia el CDN), la pagina se marca igual.
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(listo, 8000);
 
-  // El componente de la vista (la barra de exportacion): el loader del kit lo trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, ...APP_TAGS);
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pinado (las ventas del reporte). El import es dinamico: si el CDN no responde,
-  // la pagina se marca igual (no es un fallo del componente).
   let crearMotorNavegador = null;
   try {
     ({ crearMotorNavegador } = await import('@der/navegador'));
@@ -87,7 +81,6 @@
     },
   };
 
-  // Las ventas del reporte: el conjunto sembrado (despues se filtra por canal).
   const SEMILLA = [
     { id: 'v1', cliente: 'Ana Torres', canal: 'pos', total: 120.5, fecha: '2026-12-01' },
     { id: 'v2', cliente: 'Luis Bongarí', canal: 'web', total: 80, fecha: '2026-12-02' },
@@ -104,11 +97,9 @@
     if (!guardadas.length) for (const fila of SEMILLA) await motor.insertar('ventas', fila);
     todas.push(...(await motor.listar('ventas')));
   }
-  // El conjunto filtrado: las ventas del punto de venta (la consulta la hace el motor de DER).
   const filtradas = motor ? await motor.consultar('ventas', { where: { canal: 'pos' } }) : [];
   globalThis.pruebaExportBar = { motor, todas, filtradas, eventos: [] };
 
-  /** Una barra de exportacion con su conjunto filtrado. */
   const barra = (id, filas, props) => {
     const el = document.createElement('iswc-export-bar');
     el.id = id;
@@ -127,17 +118,14 @@
     return el;
   };
 
-  // 1) El conjunto filtrado (las ventas del punto de venta) con el filtro a la vista.
   document.getElementById('c-filtrado').appendChild(
     barra('eb-filtrado', filtradas, { titulo: 'Ventas', nombre: 'ventas-pos', columnas: 'id,cliente,total', filtros: 'canal: punto de venta · últimos 30 días' }),
   );
 
-  // 2) El conjunto completo (sin filtro): exporta las cinco ventas y todas sus columnas.
   document.getElementById('c-completo').appendChild(
     barra('eb-completo', todas, { titulo: 'Ventas (todas)', nombre: 'ventas' }),
   );
 
-  // 3) Sin filas: la barra avisa que no hay nada que exportar.
   document.getElementById('c-vacio').appendChild(
     barra('eb-vacio', [], { titulo: 'Ventas (sin datos)', nombre: 'ventas-vacias' }),
   );
@@ -168,13 +156,11 @@
       <div id="log"></div>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -188,13 +174,37 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>

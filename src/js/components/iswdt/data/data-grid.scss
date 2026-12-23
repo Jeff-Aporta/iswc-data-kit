@@ -80,7 +80,9 @@
 
 .tool { white-space: nowrap; flex: 0 0 auto; font-size: 0.9em; &[hidden] { display: none; } }
 
-.badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 1em; background: var(--iswc-grid-accent); color: #fff; font-size: 0.75em; line-height: 1.4; text-align: center; }
+/* El texto del badge va sobre el color de la marca: `--iswc-on-brand` es blanco o negro segun lo claro que
+   sea ese color (bg2font), para que se lea en las 25 paletas y en los dos modos. */
+.badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 1em; background: var(--iswc-grid-accent); color: var(--iswc-on-brand); font-size: 0.75em; line-height: 1.4; text-align: center; }
 
 /* ── Viewport ─────────────────────────────────────────────────────────── */
 
@@ -358,7 +360,9 @@
    estilo tabla a la derecha. Escala con font-size del grid y usa currentColor suave. */
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25em 1em; min-block-size: 2.75em; padding: 0.15em 0.75em; border-block-start: 1px solid var(--iswc-grid-border); background: var(--iswc-grid-header-bg, var(--iswc-grid-bg)); font-size: 0.85em; color: var(--iswc-text-soft, inherit); &[hidden] { display: none; }; }
 .foot-left { display: flex; gap: 0.75em; align-items: center; }
-.sel-count { color: var(--iswc-grid-accent); font-weight: 600; }
+/* El conteo va en el color de la marca, pero el que SI se lee sobre la superficie: `--iswc-brand-text` se
+   oscurece en claro y se aclara en oscuro (lo define el kit). */
+.sel-count { color: var(--iswc-brand-text, var(--iswc-grid-accent)); font-weight: 600; }
 .pager { flex: 1 1 auto; inline-size: auto; &[hidden] { display: none; }; }
 .footer { container-type: inline-size; }
 /* Angosto: el conteo cede su lugar a la paginación (el rango ya dice el total). */

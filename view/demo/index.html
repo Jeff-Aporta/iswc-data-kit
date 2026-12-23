@@ -169,7 +169,7 @@
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/preview/doc-demo-host.min.mjs">
   <script type="application/json" data-iswc-plugin>
     [
-      {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-doc-demo","iswc-palette-selector","iswc-theme-toggle"]}
+      {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-doc-demo","iswc-palette-selector","iswc-theme-toggle"]}
     ]
   </script>
   <script type="module">
@@ -181,15 +181,11 @@
     await import('../../dist/cdn/iswdtLoader.min.mjs?v=0wfkii');
     // 3. El catálogo de la lib (el manifiesto de las fichas).
     const manifest = new URL('manifest.json', location.href);
-    // Los tags del plugin cargan EN PARALELO (cada uno se activa al llegar): la galería se monta sin esperar a todos.
     fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('iswdt:', e));
     await customElements.whenDefined('iswc-doc-demo');
     await document.querySelector('iswc-doc-demo').whenReady();
-    // 4. Opción del plugin en el shell del kit: el interruptor de estilo de los diagramas (paradigm = el de Visual
-    //    Paradigm, o el estilo por defecto). El estado viaja en `?s=` y se aplica a todos los iswd-* de la ficha.
     const { montarEstiloDiagramas } = await import('../../dist/cdn/js/demo/estilo-diagrama.min.mjs?v=pirgzk');
     await montarEstiloDiagramas();
-    // 5. La galería compartida con el catálogo del kit.
     const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
     await montarGaleria({ manifest, categorias: { diagrams: 'Diagramas', editores: 'Editores', 'data-viz': 'Gráficos' } });
     await L.observar();
@@ -204,8 +200,6 @@
     storage-key-nav="iswdt-gallery-nav"
   ></iswc-doc-demo>
 
-  <!-- Las vistas se presentan AQUÍ, en el playground: cada vista tiene su
-       página aislada en `view/demo/<v>/` y su vista en `view/<v>/`. -->
   <section id="vistas" aria-labelledby="vistas-titulo">
     <h2 id="vistas-titulo">Vistas</h2>
     <ul>
@@ -231,13 +225,11 @@
       </li>
     </ul>
   </section>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -251,13 +243,37 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>

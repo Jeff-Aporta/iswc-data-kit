@@ -198,7 +198,6 @@ function aEm(u: number): string {
         <div class="summary-rows" part="summary-rows" hidden role="rowgroup"></div>
       </div>
 
-      <!-- La tabla dinamica (el modo pivot): su propio contenedor, fuera del viewport del grid. -->
       <div class="pivot-wrap" part="pivot" tabindex="0" hidden></div>
 
       <div class="overlay" part="overlay" hidden></div>

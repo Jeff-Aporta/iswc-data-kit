@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-bulk-clone-progress · la clonación masiva entre locales</title>
 <meta name="robots" content="noindex">
-<!-- Página de prueba del componente (aislada): mismo kit, mismo pin y mismo bootstrap que la LIB. -->
 <script src="../../dist/cdn/boot.js?v=ww0618"></script>
 <!-- iswc:precarga:inicio -->
 <script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
@@ -48,23 +47,19 @@
 </style>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"2257d8787621ae52d32013181e65a3b1368a90a4","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"da910632bc62f97b111fa4e35b8b107caaa01319","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 <script type="module">
-  // El watchdog va PRIMERO: si el CDN no responde, la pagina se marca igual (el e2e se salta con el motivo).
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   const watchdog = setTimeout(listo, 8000);
 
-  // Los componentes de la vista (la clonación masiva): el loader del kit los trae por tag.
   const L = globalThis.iswcLoader;
   const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
   await L.load(...KIT_TAGS, 'iswc-bulk-clone-progress');
   await L.observar();
 
-  // La base de datos de la prueba: el motor de navegador de DER (IndexedDB, con `localStorage` como respaldo),
-  // importado por CDN con el SHA pineado (el alias `@der/navegador` lo pone el import map del build).
   const registro = { clonaciones: [], eventos: [] };
   globalThis.pruebaBulkClone = registro;
 
@@ -117,7 +112,6 @@
   const progreso = document.createElement('iswc-bulk-clone-progress');
   progreso.id = 'progreso';
 
-  /** Vuelve a pintar el componente con lo que hay en la base de datos. */
   const pintar = async () => {
     if (!motor) return;
     const clonaciones = await motor.listar('clonaciones');
@@ -136,7 +130,6 @@
     }))));
   };
 
-  // El componente avisa de la clonacion elegida: se muestra en el panel de progreso.
   progreso.addEventListener('iswc-bulk-clone-progress-select', async (evento) => {
     const detalle = evento.detail;
     registro.eventos.push({ tipo: 'select', detalle });
@@ -144,7 +137,6 @@
     progreso.setAttribute('actual', detalle.id);
   });
 
-  // El componente avisa de la clonacion a cancelar: su estado cambia en la base de datos.
   progreso.addEventListener('iswc-bulk-clone-progress-cancel', async (evento) => {
     const detalle = evento.detail;
     registro.eventos.push({ tipo: 'cancel', detalle });
@@ -155,7 +147,6 @@
     }
   });
 
-  // El componente avisa de la clonacion a reintentar: vuelve a empezar en la base de datos.
   progreso.addEventListener('iswc-bulk-clone-progress-retry', async (evento) => {
     const detalle = evento.detail;
     registro.eventos.push({ tipo: 'retry', detalle });
@@ -169,7 +160,6 @@
   await pintar();
   document.getElementById('c-progreso').appendChild(progreso);
 
-  // La variante vacía (sin clonaciones): el mismo componente, sin datos.
   const vacio = document.createElement('iswc-bulk-clone-progress');
   vacio.id = 'vacio';
   vacio.setAttribute('clonaciones', '[]');
@@ -197,13 +187,11 @@
       <div id="log"></div>
     </section>
   </main>
-<!-- pie-tema: inicio (plantilla ÚNICA del pie; la inyecta `deno task build` en TODAS las páginas de `view/`, vistas y `view/demo/`) -->
 <footer class="pie-tema">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
 <style>
-  /* El pie: solo tokens del kit (cambia con la paleta y con el modo) y medidas en em. */
   .pie-tema {
     display: flex;
     flex-wrap: wrap;
@@ -217,13 +205,37 @@
     color: var(--iswc-text);
     font-family: var(--iswc-sans);
   }
-  /* Los controles del pie llevan el color de marca: así se ve (y se nota) el cambio de paleta. */
   .pie-tema iswc-palette-selector,
   .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }
 </style>
-<!-- pie-tema: fin -->
+<template data-iswc="pie-tema:inicio"></template>
+<footer class="pie-tema">
+  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
+  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
+</footer>
+<style>
+  .pie-tema {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding: .75rem 1rem;
+    border-top: 1px solid var(--iswc-border);
+    background: var(--iswc-bg-elev);
+    color: var(--iswc-text);
+    font-family: var(--iswc-sans);
+  }
+  .pie-tema iswc-palette-selector,
+  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  @media (max-width: 30rem) {
+    .pie-tema { justify-content: center; }
+  }
+</style>
+<template data-iswc="pie-tema:fin"></template>
 </body>
 </html>
