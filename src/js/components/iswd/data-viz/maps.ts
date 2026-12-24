@@ -46,6 +46,7 @@ function hace(ms: number): string {
  *   zoom          zoom inicial 1..n para vista controlada por JS
  *   engine        svg | tile | leaflet (Leaflet + teselas OSM + rutas OSRM; API abajo)
  *   center        "lat,lon" inicial en modo leaflet
+ *   pickable      deja elegir un punto con un clic o arrastrando el pin (modo leaflet; emite iswc-pick)
  *
  * API del modo leaflet (promesas; esperan a que cargue Leaflet)
  *   addMarker(id, [lat, lon], { html, label, size })  agrega o mueve un marcador (html = emoji, svg…)
@@ -53,6 +54,7 @@ function hace(ms: number): string {
  *   route([lat, lon], [lat, lon], color?)          ruta más rápida por calles → { coords, distance, duration, steps }
  *   travel(id, ruta, ms, alPaso?, alAvance?)       recorre la ruta girando el marcador según el rumbo
  *   center([lat, lon], zoom?)
+ *   pick([lat, lon], zoom?)                        pone el punto elegido (sin emitir evento)
  *   interactive   boolean — false desactiva pan/zoom (mostrar)
  *
  * Ficha de un marcador (al pulsarlo): tooltip del kit con el rol, «actualizado hace X» y un botón de
@@ -69,6 +71,7 @@ function hace(ms: number): string {
  *   iswc-viewport   detail: { minLon, minLat, maxLon, maxLat }
  *   iswc-marker-click  detail: { marker }  (en modo leaflet, `marker` es el id del marcador)
  *   iswc-marker-action detail: { id, label, url, point }
+ *   iswc-pick       detail: { lat, lon }  (con `pickable`)
  */
 (() => {
   const OBSERVED = ['viewbox', 'zoom', 'engine', 'interactive'];
@@ -146,6 +149,7 @@ function hace(ms: number): string {
         const [la, lo] = (this.getAttribute('center') || '4.5339,-75.6811').split(',').map(Number);
         this.#canvas.classList.add('leaflet');
         this.#leaflet = new MapaLeaflet(this.shadowRoot!, this.#canvas, [la || 0, lo || 0], Number(this.getAttribute('zoom')) || 14, (id) => this.#pulsarMarcador(id));
+        if (this.hasAttribute('pickable')) void this.#leaflet.permitirElegir(([lat, lon]) => emit(this, 'iswc-pick', { lat, lon }));
       }
       return this.#leaflet;
     }
@@ -160,6 +164,8 @@ function hace(ms: number): string {
     route(desde: Punto, hasta: Punto, color?: string): Promise<Ruta> { return this.#mapa().ruta(desde, hasta, color); }
     travel(id: string, ruta: Ruta, ms: number, alPaso?: (p: Paso, i: number) => void, alAvance?: (f: number) => void): Recorrido { return this.#mapa().animar(id, ruta, ms, alPaso, alAvance); }
     center(p: Punto, zoom?: number) { return this.#mapa().centrar(p, zoom); }
+    /** Pone el punto elegido y centra el mapa en el. */
+    pick(p: Punto, zoom?: number) { void this.#mapa().centrar(p, zoom); return this.#mapa().elegir(p); }
     /** Encuadra todos los marcadores y la ruta (motor leaflet). */
     fit(margin?: number) { return this.#mapa().encuadrar(margin); }
 

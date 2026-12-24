@@ -63,6 +63,7 @@ import './maps.js';
 | `zoom` | número | sin efecto | Declarado en `observedAttributes`, pero el código nunca lo lee: cambiarlo solo provoca un re-render. El zoom real se controla con `viewbox` o con la rueda. |
 | `engine` | `svg` \| `tile` | `svg` | Cualquier valor distinto de `tile` se trata como `svg`. |
 | `interactive` | booleano (presencia) | ausente | **Debe estar presente para habilitar pan y zoom**; sin él, rueda y arrastre no hacen nada (la cabecera del módulo dice lo contrario). |
+| `pickable` | boolean | — | Modo `leaflet`: deja elegir un punto con un clic o arrastrando el pin; emite `iswc-pick` con `{ lat, lon }`. `pick([lat, lon], zoom?)` lo pone desde código. |
 
 #### Atributos observados de `<iswc-map-marker>`
 

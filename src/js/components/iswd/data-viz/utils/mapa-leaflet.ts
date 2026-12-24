@@ -56,7 +56,7 @@ export type AccionMarcador = { label: string; icon?: string; point?: Punto; href
  *   actions    acciones del menú de info (se abren con el botón de información).
  *   link       plantilla del enlace externo por defecto de las acciones.
  */
-export type OpcionesMarcador = { html?: string; label?: string; size?: number; rotate?: boolean; role?: string; updatedAt?: number; tooltip?: string; actions?: AccionMarcador[]; link?: string; };
+export type OpcionesMarcador = { /** Pin del color de la marca, con la punta en el punto. */ pin?: boolean; html?: string; label?: string; size?: number; rotate?: boolean; role?: string; updatedAt?: number; tooltip?: string; actions?: AccionMarcador[]; link?: string; };
 
 /** ¿El marcador lleva ficha de información (la del kit) o basta la etiqueta de Leaflet? */
 export function tieneInfo(o: OpcionesMarcador): boolean {
@@ -112,6 +112,12 @@ function textoPaso(st: { name?: string; maneuver: { type: string; modifier?: str
   if (t === 'roundabout' || t === 'rotary') return 'Toma la glorieta' + calle;
   return (GIROS[st.maneuver.modifier || 'straight'] || 'Continúa') + calle;
 }
+
+/** Pin de mapa del color de la marca; la punta (abajo, en el centro) es el punto exacto. */
+const PIN = '<svg class="iswc-map-pin" viewBox="0 0 24 32" aria-hidden="true"><path d="M12 31C12 31 23 19.5 23 12A11 11 0 1 0 1 12C1 19.5 12 31 12 31Z"/><circle cx="12" cy="12" r="4.2"/></svg>';
+
+/** Id del marcador que se mueve al elegir un punto. */
+const ELEGIDO = 'elegido';
 
 export class MapaLeaflet {
   #L: L = null;
@@ -171,7 +177,9 @@ export class MapaLeaflet {
     await this.listo;
     const L = this.#L;
     const tam = o.size ?? 34;
-    const icono = o.html
+    const icono = o.pin
+      ? L.divIcon({ className: 'iswc-map-icono', html: PIN, iconSize: [30, 40], iconAnchor: [15, 40], tooltipAnchor: [0, -36] })
+      : o.html
       ? L.divIcon({ className: 'iswc-map-icono', html: `<div class="iswc-map-icono-in" style="font-size:${tam * 0.7}px;width:${tam}px;height:${tam}px">${o.html}</div>`, iconSize: [tam, tam], iconAnchor: [tam / 2, tam / 2] })
       : new L.Icon.Default({ imagePath: LEAFLET + 'images/' });
     // Las opciones se acumulan: actualizar un dato (updatedAt, acciones) no borra el resto.
@@ -183,7 +191,30 @@ export class MapaLeaflet {
     if (o.label && !tieneInfo(o)) m.bindTooltip(o.label);
     m.on('click', () => this.#alPulsar?.(id));
     this.#marcas.set(id, m);
+    if (id === ELEGIDO) this.#alArrastrar?.(m);
     this.#prepararElemento(m, id);
+  }
+
+  /** Pone (o mueve) el punto elegido: un pin que se puede arrastrar. */
+  async elegir(p: Punto): Promise<void> {
+    await this.marcador(ELEGIDO, p, { pin: true, label: 'Punto elegido' });
+    this.#marcas.get(ELEGIDO)?.dragging?.enable();
+  }
+
+  #alArrastrar: ((m: L) => void) | null = null;
+  /** Deja elegir un punto: con un clic en el mapa o arrastrando el pin. */
+  async permitirElegir(alElegir: (p: Punto) => void): Promise<void> {
+    await this.listo;
+    this.#L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(this.#mapa);
+    // Leaflet da vueltas al mundo: la longitud vuelve siempre a -180..180.
+    const aPunto = (ll: L): Punto => { const { lat, lng } = ll.wrap(); return [lat, lng]; };
+    this.#mapa.on('click', (e: L) => {
+      const p = aPunto(e.latlng);
+      void this.elegir(p).then(() => alElegir(p));
+    });
+    this.#alArrastrar = (m) => m.on('dragend', () => alElegir(aPunto(m.getLatLng())));
+    const puesto = this.#marcas.get(ELEGIDO);
+    if (puesto) this.#alArrastrar(puesto);
   }
 
   /** El elemento DOM del marcador (ancla de la ficha y destino del foco). */

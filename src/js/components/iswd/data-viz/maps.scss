@@ -75,6 +75,26 @@
   .mk-menu { margin-block-start: 0.15em; }
 
   .iswc-map-icono { background: none; border: 0; }
+  .iswc-map-pin {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: var(--iswc-brand);
+    stroke: var(--iswc-bg-elev);
+    stroke-width: 1.6;
+    filter: drop-shadow(0 0.1em 0.2em color-mix(in oklab, #000 45%, transparent));
+    circle { fill: var(--iswc-bg-elev); stroke: none; }
+  }
+  /* Botones de acercar y alejar con los colores del tema. */
+  .leaflet-bar {
+    border: 1px solid var(--iswc-border);
+    border-radius: var(--iswc-radius-sm);
+    overflow: hidden;
+    a, a:hover { background: var(--iswc-bg-elev); color: var(--iswc-text); border-color: var(--iswc-border); }
+    a:hover { background: color-mix(in srgb, var(--iswc-text) 10%, var(--iswc-bg-elev)); }
+    a:focus-visible { outline: 0.15em solid var(--iswc-brand); outline-offset: -0.15em; }
+  }
   .iswc-map-icono-in {
     display: grid;
     place-items: center;
