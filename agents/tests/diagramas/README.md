@@ -26,6 +26,9 @@ entienden, el SVG que dibujan y los estilos que comparten.
 - `agents/tests/e2e/diagramas-animacion-ficha-src.test.ts` — en Edge: animación por defecto (tortuga de puntos + flujo) en ER,
   flowchart, vectorFlow, secuencia y componentes; `animate="off"`/reduced-motion; SVG exportado animado como `<img>`; hover con
   `description`; pulsación larga táctil (modal); `src` (directo, envoltorio, error visible).
+- `agents/tests/e2e/visor-src-local.test.ts` — en Edge: el enlace «Interactivo» de una hoja de plugin de los docs servidos en
+  local abre el visor (`?kind=er&src=http://localhost:<puerto>/…json`) y dibuja el diagrama; un `src` de un origen ajeno se
+  sigue rechazando.
 
 ## Cajas negras de navegador
 

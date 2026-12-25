@@ -33,6 +33,27 @@ test('tipo desconocido, origen ajeno, http remoto o esquema raro se rechazan con
   }
 });
 
+test('un src de un origen de desarrollo local se acepta y un origen ajeno se sigue rechazando', () => {
+  for (const src of [
+    'http://localhost:4419/diagramas/plugin.json',
+    'http://127.0.0.1:4419/diagramas/plugin.json',
+    'http://docs.localhost:4419/diagramas/plugin.json',
+    'https://localhost:4419/diagramas/plugin.json',
+  ]) {
+    const r = validarEntrada(q(`kind=er&src=${src}`), PAGINA, KINDS);
+    assert.equal(r?.ok, true, src);
+  }
+  const ajeno = validarEntrada(q('kind=er&src=https://example.com/d.json'), PAGINA, KINDS);
+  assert.equal(ajeno?.ok, false);
+  assert.ok(ajeno && !ajeno.ok && ajeno.error.includes('no está permitido para src'));
+});
+
+test('un src local con un esquema que no es http se rechaza', () => {
+  const r = validarEntrada(q('kind=er&src=ftp://localhost:4419/d.json'), PAGINA, KINDS);
+  assert.equal(r?.ok, false);
+  assert.ok(r && !r.ok && r.error.length > 10);
+});
+
 test('cargarDocumento exige un objeto JSON y da errores legibles', async () => {
   const resp = (cuerpo: string, status = 200) => (() => Promise.resolve(new Response(cuerpo, { status }))) as unknown as typeof fetch;
   assert.deepEqual(await cargarDocumento('x', resp('{"a":1}')), { a: 1 });

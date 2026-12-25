@@ -38,13 +38,13 @@ Es una página: no se importa. Se abre por enlace en `view/demo/estudio/view.htm
 | --- | --- |
 | `kind` | Tipo de diagrama: `flowchart`, `sequence`, `class`, `state`, `er`, `block`, `component`, `mindmap`, `gantt`, `timeline`, `org-chart`, `sankey`, `quadrant`, `venn`, `usecase`, `swimlane`, `journey`. |
 | `json` | Documento del diagrama en base64url. |
-| `src` | URL del JSON del diagrama (el visor hace `fetch`). Tiene prioridad sobre `json`. Debe ser del mismo origen o de `cdn.jsdelivr.net`, `raw.githubusercontent.com` o `jeff-aporta.github.io` (https). |
+| `src` | URL del JSON del diagrama (el visor hace `fetch`). Tiene prioridad sobre `json`. Debe ser del mismo origen, de un origen de desarrollo local (`localhost`, `127.0.0.1` o `*.localhost`, con http o https) o de `cdn.jsdelivr.net`, `raw.githubusercontent.com` o `jeff-aporta.github.io` (https). |
 
 No es un custom element: la entrada documenta la página y su contrato de URL. No tiene `.ts` ni `.scss` propios; el código vive en `utils/diagram-studio.ts`.
 
 ## Comportamiento
 
-Lee `kind` y `json` de la URL y pinta el diagrama de solo lectura. Con `src`, valida `kind` (lista blanca de los 17 tipos; uno desconocido es error, no se cae al primero) y el origen de `src`, descarga el JSON (debe ser un objeto o una lista, como la de org-chart) y lo monta. Si algo falla muestra un mensaje legible (`.studio-error`, `role=alert`) y no monta ningún componente. La lógica pura vive en `utils/diagram-src.ts`.
+Lee `kind` y `json` de la URL y pinta el diagrama de solo lectura. Con `src`, valida `kind` (lista blanca de los 17 tipos; uno desconocido es error, no se cae al primero) y el origen de `src`, descarga el JSON (debe ser un objeto o una lista, como la de org-chart) y lo monta. Los orígenes de desarrollo local (`localhost`, `127.0.0.1` y `*.localhost`) se admiten para que el botón «Interactivo» de una hoja de los docs locales abra el diagrama; el resto de orígenes ajenos se siguen rechazando. Si algo falla muestra un mensaje legible (`.studio-error`, `role=alert`) y no monta ningún componente. La lógica pura vive en `utils/diagram-src.ts`.
 
 ## Accesibilidad
 
