@@ -12,9 +12,19 @@ export const ORIGENES_SRC: readonly string[] = [
   'https://jeff-aporta.github.io',
 ];
 
+/** Anfitriones de desarrollo local admitidos para `src` (los docs y los visores de la máquina). */
+export const ANFITRIONES_LOCALES: readonly string[] = ['localhost', '127.0.0.1'];
+
+/** ¿El `src` apunta a un origen de desarrollo local (`localhost`, `127.0.0.1` o un `*.localhost`)? */
+export function esOrigenLocal(url: URL): boolean {
+  const host = url.hostname.toLowerCase();
+  if (ANFITRIONES_LOCALES.includes(host)) return true;
+  return host.endsWith('.localhost');
+}
+
 export type EntradaVisor = { ok: true; kind: string; src: string } | { ok: false; error: string };
 
-/** Valida `kind` (lista blanca) y `src` (https de la lista blanca o mismo origen) de la dirección del visor. */
+/** Valida `kind` (lista blanca) y `src` (mismo origen, origen local de desarrollo o https de la lista blanca) de la dirección del visor. */
 export function validarEntrada(
   params: URLSearchParams,
   pageHref: string,
@@ -34,11 +44,15 @@ export function validarEntrada(
   }
   const pagina = new URL(pageHref);
   const mismoOrigen = url.origin === pagina.origin;
-  const permitido = ORIGENES_SRC.includes(url.origin);
+  const local = esOrigenLocal(url);
+  const permitido = ORIGENES_SRC.includes(url.origin) || local;
   if (!mismoOrigen && !permitido) {
     return { ok: false, error: `El origen ${url.origin} no está permitido para src.` };
   }
-  if (!mismoOrigen && url.protocol !== 'https:') {
+  if (local && url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return { ok: false, error: 'El src local debe usar http o https.' };
+  }
+  if (!mismoOrigen && !local && url.protocol !== 'https:') {
     return { ok: false, error: 'El src remoto debe usar https.' };
   }
   return { ok: true, kind, src: url.href };
