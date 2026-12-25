@@ -101,7 +101,7 @@
   <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/charts/treemap.min.mjs?v=8ulncw">
   <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/charts/waterfall-chart.min.mjs?v=caiqe4">
   <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/data-viz/heatmap.min.mjs?v=39q0pu">
-  <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/data-viz/maps.min.mjs?v=9lscug">
+  <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/data-viz/maps.min.mjs?v=txels4">
   <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/editores/iswd-er-editor.min.mjs?v=ak2q3m">
   <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-block-diagram.min.mjs?v=qzyg3x">
   <link rel="modulepreload" href="../../dist/cdn/js/components/iswd/vistas/iswd-class-diagram.min.mjs?v=jnhdsy">
@@ -162,7 +162,7 @@
   <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/palettes.min.css"></noscript>
   <script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/core/loader.min.mjs"></script>
-  <script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=qkf2lr"></script>
+  <script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=aktpho"></script>
   <!-- iswc:precarga:fin -->
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/core/loader.min.mjs">
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/preview/doc-demo-host.min.mjs">
@@ -175,7 +175,7 @@
     const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/';
     await import(kit + 'preview/doc-demo-host.min.mjs');
     const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
-    await import('../../dist/cdn/iswdtLoader.min.mjs?v=qkf2lr');
+    await import('../../dist/cdn/iswdtLoader.min.mjs?v=aktpho');
     const manifest = new URL('manifest.json', location.href);
     fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('iswdt:', e));
     await customElements.whenDefined('iswc-doc-demo');
