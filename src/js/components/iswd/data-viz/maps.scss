@@ -83,7 +83,7 @@
     fill: var(--iswc-brand);
     stroke: var(--iswc-bg-elev);
     stroke-width: 1.6;
-    filter: drop-shadow(0 0.1em 0.2em color-mix(in oklab, #000 45%, transparent));
+    filter: drop-shadow(0 0.1em 0.2em color-mix(in oklab, var(--iswc-text) 45%, transparent));
     circle { fill: var(--iswc-bg-elev); stroke: none; }
   }
   /* Botones de acercar y alejar con los colores del tema. */
