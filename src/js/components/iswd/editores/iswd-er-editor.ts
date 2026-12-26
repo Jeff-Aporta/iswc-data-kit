@@ -871,7 +871,7 @@ class IswdErEditor extends IswcElement {
       'color:var(--iswc-text, #e2e8f0)',
       'background:var(--iswc-bg-elev, #131a24)',
       'border:1px solid var(--iswc-accent, #2563eb)',
-      'border-radius:.3333em',
+      'border-radius:var(--iswc-radius-sm, .125em)',
       'z-index:10000',
       'padding:0 .5em',
       'box-shadow:0 .6667em 2em rgba(0,0,0,0.35)',

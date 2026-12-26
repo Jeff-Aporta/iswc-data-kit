@@ -157,7 +157,7 @@ export function openInlineEditor({ anchor, initial = {}, onSave, onCancel }: Ope
     background: var(--iswc-bg-elev, #1f2937);
     color: var(--iswc-text, #e2e8f0);
     border: 1px solid var(--iswc-border, rgba(255,255,255,0.2));
-    border-radius: .5em;
+    border-radius: var(--iswc-radius, .25em);
     padding: .6667em;
     box-shadow: 0 .6667em 2em rgba(0,0,0,0.35);
     display: flex;
@@ -175,7 +175,7 @@ export function openInlineEditor({ anchor, initial = {}, onSave, onCancel }: Ope
     background: transparent;
     color: inherit;
     border: 1px solid var(--iswc-border, rgba(255,255,255,0.2));
-    border-radius: .3333em;
+    border-radius: var(--iswc-radius-sm, .125em);
     padding: .3333em .5em;
     font: inherit;
   `;
@@ -187,7 +187,7 @@ export function openInlineEditor({ anchor, initial = {}, onSave, onCancel }: Ope
     height: 2.3333em;
     padding: 0;
     border: 1px solid var(--iswc-border, rgba(255,255,255,0.2));
-    border-radius: .3333em;
+    border-radius: var(--iswc-radius-sm, .125em);
     background: transparent;
     cursor: pointer;
   `;
@@ -240,7 +240,7 @@ function btnStyle(): string {
     width: 2em;
     height: 2em;
     border: 1px solid var(--iswc-border, rgba(255,255,255,0.2));
-    border-radius: .2857em;
+    border-radius: var(--iswc-radius-sm, .125em);
     background: transparent;
     color: inherit;
     cursor: pointer;
