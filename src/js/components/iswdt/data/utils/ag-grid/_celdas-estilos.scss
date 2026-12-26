@@ -3,8 +3,8 @@
 @use 'mixins' as *;
 
 :host {
-  --iswc-grid-up: color-mix(in srgb, var(--iswc-success) 82%, var(--iswc-text));
-  --iswc-grid-down: color-mix(in srgb, var(--iswc-danger) 82%, var(--iswc-text));
+  --iswc-grid-up: color-mix(in srgb, var(--iswc-success) 50%, var(--iswc-text));
+  --iswc-grid-down: color-mix(in srgb, var(--iswc-danger) 50%, var(--iswc-text));
   --iswc-grid-flat: color-mix(in srgb, var(--iswc-text) 55%, transparent);
   --iswc-grid-muted: color-mix(in srgb, var(--iswc-text) 62%, transparent);
   --iswc-grid-flash: color-mix(in srgb, var(--iswc-accent) 32%, transparent);
@@ -86,7 +86,7 @@
 
 /* Rating */
 .iswc-ag-rating { position: relative; display: inline-block; white-space: nowrap; letter-spacing: .05em; color: color-mix(in srgb, var(--iswc-text) 18%, transparent); }
-.iswc-ag-rating-lleno { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: hidden; color: var(--iswc-warning); }
+.iswc-ag-rating-lleno { position: absolute; inset-block-start: 0; inset-inline-start: 0; overflow: hidden; color: var(--iswc-warning-text); }
 
 /* Casilla */
 .iswc-ag-check { display: inline-grid; place-items: center; inline-size: 1.15em; block-size: 1.15em; border: .0625em solid color-mix(in srgb, var(--iswc-text) 35%, transparent); border-radius: var(--iswc-radius-sm); svg { inline-size: .9em; block-size: .9em; }; }

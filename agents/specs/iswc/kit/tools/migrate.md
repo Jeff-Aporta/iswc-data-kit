@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@70bc4b6d66fb0dbc62157b4373b7fdfb3ae93840. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/tools/migrate.md del kit Jeff-Aporta/is-webcomponents@2e31faec7ff4d7e1bc6ae01107628af6ee9a22b1. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: /iswc-base:migrate
 tags: [iswc-base, skills]

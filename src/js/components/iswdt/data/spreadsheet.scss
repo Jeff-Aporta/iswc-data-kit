@@ -182,7 +182,7 @@ table.grid {
 
     &.n { text-align: end; }
     &.b { text-align: center; }
-    &.err { color: var(--iswc-danger, var(--iswc-color-danger, #c62828)); }
+    &.err { color: var(--iswc-danger-text); }
     &.wr { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; line-height: 1.3; }
     &.merged { vertical-align: middle; }
     &.lnk .t { color: tinta(var(--iswc-accent)); text-decoration: underline; }
@@ -306,7 +306,7 @@ table.grid {
 
 .chart-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; min-block-size: 1.7em; padding-inline: 0.5em 0.2em; background: var(--sheet-head); font-weight: 600; cursor: move; }
 .chart-title { flex: 1 1 auto; min-block-size: 1em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.chart-x { display: inline-flex; padding: 0.1em; border: 0; background: transparent; color: var(--iswc-text-soft); font: inherit; cursor: pointer; &:hover { color: var(--iswc-danger, #c62828); }; }
+.chart-x { display: inline-flex; padding: 0.1em; border: 0; background: transparent; color: var(--iswc-text-soft); font: inherit; cursor: pointer; &:hover { color: var(--iswc-danger-text); }; }
 .chart-size { position: absolute; inset-inline-end: 0; inset-block-end: 0; inline-size: 0.8em; block-size: 0.8em; background: linear-gradient(135deg, transparent 50%, var(--iswc-accent) 50%); cursor: nwse-resize; }
 .guide { position: absolute; z-index: 9; background: var(--iswc-accent); pointer-events: none; &.v { inline-size: 0.1em; block-size: 100%; } &.h { block-size: 0.1em; inline-size: 100%; }; }
 
@@ -359,7 +359,7 @@ table.grid {
 }
 
 .st-fill { flex: 1 1 auto; }
-.rec { color: var(--iswc-danger, #c62828); font-weight: 600; }
+.rec { color: var(--iswc-danger-text); font-weight: 600; }
 
 /* ---- Flotantes ---- */
 .assist, .note {

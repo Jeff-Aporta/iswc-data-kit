@@ -299,7 +299,7 @@ export function renderGrid(doc: SpreadsheetDoc, sheet: Sheet, axes: { rows: Axis
       }
       let inner = `<span class="t"${css.text ? ` style="${esc(css.text)}"` : ''}>${esc(shown.text)}</span>`;
       if (fx?.bar) inner = `<i class="bar" style="inline-size:${fx.bar.pct.toFixed(1)}%;background:${safeColor(fx.bar.color)}"></i>${inner}`;
-      if (fx?.icon) inner = `<iswc-icon class="ci" icon="${esc(fx.icon)}" style="color:${safeColor(fx.iconColor)}"></iswc-icon>${inner}`;
+      if (fx?.icon) inner = `<iswc-icon class="ci" icon="${esc(fx.icon)}" style="color:color-mix(in oklab, ${safeColor(fx.iconColor)} 60%, var(--iswc-text))"></iswc-icon>${inner}`;
       if (cell?.c) { cls += ' has-note'; inner += '<i class="cm"></i>'; }
       if (filter && r === filter.r1 && c >= filter.c1 && c <= filter.c2) inner += `<button class="fb${filter.active.has(c) ? ' on' : ''}" data-filter="${c}" aria-label="Filtrar columna" tabindex="-1"><iswc-icon icon="${filter.active.has(c) ? 'mdi:filter' : 'mdi:menu-down'}"></iswc-icon></button>`;
       const id = cellName(anchorR, anchorC);

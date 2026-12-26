@@ -51,8 +51,8 @@
   color: var(--iswc-text-soft);
 }
 
-:host(:state(preparando)) .estado { color: var(--iswc-warning); }
+:host(:state(preparando)) .estado { color: var(--iswc-warning-text); }
 
-:host(:state(listo)) .estado { color: var(--iswc-success); }
+:host(:state(listo)) .estado { color: var(--iswc-success-text); }
 
-:host(:state(error)) .estado { color: var(--iswc-danger); }
+:host(:state(error)) .estado { color: var(--iswc-danger-text); }

@@ -43,7 +43,7 @@
 
 .iswc-ag-avanzado { @include superficie(var(--iswc-grid-header-bg, var(--iswc-bg-soft))); display: flex; align-items: center; flex-wrap: wrap; gap: 0.375em; padding: 0.375em 0.5em; background: var(--iswc-grid-header-bg, var(--iswc-bg-soft)); border-block-end: 1px solid var(--iswc-grid-border, var(--iswc-border)); }
 .iswc-ag-avanzado > .iswc-ag-control { flex: 1 1 12em; }
-.iswc-ag-avanzado__error { flex-basis: 100%; color: var(--iswc-danger); font-size: 0.75em; }
+.iswc-ag-avanzado__error { flex-basis: 100%; color: var(--iswc-danger-text); font-size: 0.75em; }
 .iswc-ag-constructor { display: flex; flex-direction: column; gap: 0.5em; inline-size: 34em; max-inline-size: 100%; color: var(--iswc-text); }
 .iswc-ag-constructor__titulo { padding: 0.625em 0.75em 0; font-weight: 600; font-size: 0.875em; }
 .iswc-ag-constructor__grupo { display: flex; flex-direction: column; gap: 0.375em; margin-inline: 0.625em; padding-inline-start: 0.625em; border-inline-start: 0.125em solid var(--iswc-accent); }

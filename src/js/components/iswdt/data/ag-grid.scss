@@ -166,7 +166,7 @@
   padding: 0;
   &:hover {
     background: color-mix(in srgb, var(--iswc-danger) 22%, transparent);
-    color: var(--iswc-danger);
+    color: var(--iswc-danger-text);
   }
 }
 
@@ -340,7 +340,7 @@
   padding: 0.15em 0.55em;
   border-radius: 999em;
   background: color-mix(in srgb, var(--c, var(--iswc-accent)) 18%, transparent);
-  color: var(--c, var(--iswc-accent));
+  color: tinta(var(--c, var(--iswc-accent)));
   font-weight: 700;
   font-size: 0.75em;
   line-height: 1.2;
