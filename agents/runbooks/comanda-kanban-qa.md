@@ -198,9 +198,8 @@ entorno `E2E_FILES` filtra por fichero, pero a traves del envoltorio `turno-pesa
 `--solo`. Sin `--solo` la bateria entera tarda 15-16 min (los rojos environmentales se reintentan con 60 s de
 espera cada uno).
 
-**El push en un nodo con el proxy cortando GitHub**: si `git push` falla con «CONNECT tunnel failed, 403», la
-salida directa funciona: `git -c http.proxy= -c https.proxy= push origin HEAD:main` (el proxy del entorno solo
-deja pasar lo que la politica permite; GitHub por HTTPS no pasa, pero sin proxy si).
+**El push en un nodo con el proxy cortando GitHub**: si `git push` falla con «CONNECT tunnel failed, 403», el proxy no
+tiene permitido ese dominio y **no se esquiva**: se deja el commit local, se informa del dominio bloqueado y se para.
 
 ### Paso 6 - Limpieza
 
