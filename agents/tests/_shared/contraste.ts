@@ -1,6 +1,6 @@
 // @contexto INDICE.md · agents/specs/foundation/70-pruebas-gate-y-sync.md
 // contraste.ts — mide en el navegador el contraste de cada texto con el fondo REAL que tiene debajo: compone las capas
-// translúcidas y toma los dos extremos de un degradado. Lo deshabilitado y lo oculto no se mide.
+// translúcidas y toma los dos extremos de un degradado. En un SVG cuenta el `fill` y las formas que quedan bajo la letra. Lo deshabilitado y lo oculto no se mide.
 import type { Page } from 'playwright';
 
 /** Los textos medidos a la vista y los que no contrastan. */
@@ -48,9 +48,38 @@ export function audit(p: Page): Promise<{ measured: number; bad: string[] }> {
       memo.set(node, own);
       return own;
     };
+    // Letra dibujada: detrás tiene las formas anteriores que contienen su centro, sobre el fondo CSS del SVG.
+    const behindDrawn = (el: SVGElement): { back: number[][]; alpha: number } => {
+      let top = el.ownerSVGElement!;
+      while (top.ownerSVGElement) top = top.ownerSVGElement;
+      const opacityOf = (node: Element): number => {
+        let value = 1;
+        for (let at: Element | null = node; at && at !== top; at = at.parentElement) value *= Number(getComputedStyle(at).opacity);
+        return value;
+      };
+      const box = el.getBoundingClientRect();
+      const ground = behind(top);
+      let back = ground.back;
+      for (const shape of top.querySelectorAll<SVGGeometryElement>('rect, circle, ellipse, path, polygon')) {
+        if (!(shape.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) || shape.closest('defs, clipPath, mask, marker, pattern, symbol')) continue;
+        const style = getComputedStyle(shape);
+        const matrix = shape.getScreenCTM();
+        if (style.fill === 'none' || style.display === 'none' || style.visibility === 'hidden' || !matrix) continue;
+        if (!shape.isPointInFill(new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(matrix.inverse()))) continue;
+        const alpha = Number(style.fillOpacity) * opacityOf(shape);
+        const gradient = /url\("?#([^")]+)/.exec(style.fill)?.[1];
+        const stops = gradient ? [...(top.getElementById(gradient)?.querySelectorAll('stop') ?? [])].map((stop) => getComputedStyle(stop)) : [];
+        back = back.map((base, end) => {
+          const stop = stops.at(end ? -1 : 0);
+          return stop ? paint(stop.stopColor, base, alpha * Number(stop.stopOpacity)) : gradient ? base : paint(style.fill, base, alpha);
+        });
+      }
+      return { back, alpha: ground.alpha * opacityOf(el) * Number(getComputedStyle(el).fillOpacity) };
+    };
     const ratio = (el: Element): number => {
-      const { back, alpha } = behind(el);
-      const color = getComputedStyle(el).color;
+      const drawn = el instanceof SVGElement && el.ownerSVGElement;
+      const { back, alpha } = drawn ? behindDrawn(el as SVGElement) : behind(el);
+      const color = drawn ? getComputedStyle(el).fill : getComputedStyle(el).color;
       return Math.min(...back.map((base) => {
         const [a, b] = [luminance(paint(color, base, alpha)), luminance(base)];
         return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);

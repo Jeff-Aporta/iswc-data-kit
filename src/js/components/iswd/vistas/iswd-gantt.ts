@@ -234,14 +234,14 @@ class IswdGantt extends DiagramElementBase {
         overflow,
       });
       // El text padre solo da contexto para el fill/font; las tspans definen
-      // la posicion real (gutterX + padding, centrado vertical en la fila).
+      // la posicion real (gutterX es el borde derecho de la columna; centrado vertical en la fila).
       const label = svgEl('text', {
         fill: theme.text,
         'font-size': '11', 'font-family': 'Tahoma,Arial,sans-serif',
       });
       const ltspans: TSpanSpec[] = buildTspans(
         lresult.lines,
-        layout.gutterX - 8, r.y, layout.gutterW - 4, r.h,
+        layout.gutterX - layout.gutterW, r.y, layout.gutterW - 10, r.h,
         'end', 11, 1.2,
       );
       for (const span of ltspans) {

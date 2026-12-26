@@ -6,7 +6,10 @@
  *                 claro, oscuro y sus dos versiones Panda, con el filtro de la rejilla y el menú de la hoja abiertos
  *   W-E2E-CTX-02  el visor arranca en claro aunque el sistema prefiera oscuro, recuerda lo elegido y trae UN pie
  *   W-E2E-CTX-03  el ER del visor dibuja una línea por cada relación del JSON
+ *   W-E2E-CTX-04  las demos de los diagramas y gráficos: su letra se lee sobre la forma que tiene debajo en los cuatro casos,
+ *                 y en el Gantt los nombres no caen encima de las barras
  */
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Browser, Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
@@ -41,6 +44,14 @@ const MARKUP = `
   <iswd-org-chart style="height: 18em"><script type="application/json">${JSON.stringify(ORG)}</script></iswd-org-chart>
   <iswc-chart type="bar" label="Ingresos y gastos"><script type="application/json">${JSON.stringify({ data: CHART })}</script></iswc-chart>
   <iswc-gauge value="67" label="Conversión" unit="%"></iswc-gauge>`;
+
+/** Tags con letra dibujada en SVG: se miden sus demos reales, las de `iswc-preview/v1`. */
+const DRAWN = ['charts/doughnut-chart', 'charts/pie-chart', 'charts/treemap', 'data-viz/heatmap', ...['block', 'class', 'component', 'er', 'sequence', 'state', 'swimlane', 'use-case', 'venn'].map((name) => `vistas/iswd-${name}-diagram`), 'vistas/iswd-flowchart', 'vistas/iswd-gantt', 'vistas/iswd-mindmap'];
+const drawnDemos = (): { tag: string; html: string }[] => DRAWN.map((file) => {
+  const preview = JSON.parse(readFileSync(new URL(`../../../src/js/components/iswd/${file}.json`, import.meta.url), 'utf8')) as { tag: string; sections: { blocks?: { kind: string; html?: string | string[] }[] }[] };
+  const demos = preview.sections.flatMap((section) => section.blocks ?? []).filter((block) => block.kind === 'demo');
+  return { tag: preview.tag, html: demos.map((block) => [block.html ?? ''].flat().join('\n')).join('\n') };
+});
 
 async function withPage(options: { colorScheme?: 'dark' | 'light' }, run: (page: Page, base: string) => Promise<void>): Promise<void> {
   const browser: Browser = await lanzarChromium();
@@ -148,6 +159,39 @@ export default definirPruebas([
             .filter((path) => path.getTotalLength() > 20 && getComputedStyle(path).stroke !== 'none' && Number(getComputedStyle(path).opacity) > 0).length;
         });
         expect(`se ven las 2 relaciones (${drawn} trazos)`, drawn >= 2);
+      });
+    },
+  },
+  {
+    nombre: 'W-E2E-CTX-04 la letra de los diagramas se lee sobre la forma que tiene debajo',
+    categoria: 'what',
+    timeoutMs: 300_000,
+    async correr({ expect, saltar }) {
+      if (!hasBrowser) return saltar('sin Edge en esta maquina');
+      await withPage({}, async (page, base) => {
+        await page.goto(`${base}view/trace-log/`, { waitUntil: 'load' });
+        await page.waitForSelector('html[data-app-ready]', { state: 'attached', timeout: 60_000 });
+        const failures: string[] = [];
+        for (const { tag, html } of drawnDemos()) {
+          await page.evaluate(async ({ tag, html }) => {
+            document.body.innerHTML = html;
+            await (globalThis as unknown as { iswcLoader: { load(...tags: string[]): Promise<unknown> } }).iswcLoader.load(tag);
+          }, { tag, html });
+          for (const theme of ['light', 'dark']) {
+            for (const panda of [false, true]) {
+              await page.evaluate(({ theme, panda }) => {
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.toggleAttribute('data-panda', panda);
+              }, { theme, panda });
+              await page.waitForTimeout(700);
+              const mode = `${theme}${panda ? ' panda' : ''}`;
+              const { measured, bad } = await audit(page);
+              expect(`${tag} en ${mode}: hay letra que medir (${measured})`, measured > 0);
+              failures.push(...bad.filter((line) => line.startsWith(tag)).map((line) => `${mode}: ${line}`));
+            }
+          }
+        }
+        expect(`0 letras sin contraste (${failures.length})`, failures.length === 0, failures.slice(0, 40).join(' | '));
       });
     },
   },

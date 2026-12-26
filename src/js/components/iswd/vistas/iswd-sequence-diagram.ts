@@ -1,6 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { inkOver } from '../../../diagrams/utils/diagram-palette.js';
 import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
 import { descripcionDe, indexarPorId, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
 import { svgArrowHead, pathPoints, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
@@ -22,7 +23,7 @@ import type { PathTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs
 import { TK_DIAGRAM_RADIUS_PX } from '@jeff-aporta/iswc-base/core/diagram-grid.min.mjs';
 import { svgIconBadge, hasIconJsonSugar } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
-import { tkHueToHex, contrastFontColor, pastelColor } from '@jeff-aporta/iswc-base/core/color.min.mjs';
+import { tkHueToHex, contrastFontColor, flattenColors, pastelColor } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import { wrapText, buildTspans, defaultMeasureTextWidth } from '../../../diagrams/utils/diagram-labels.js';
 import type { TSpanSpec } from '../../../consts/schemas/diagram-labels.schemas.js';
@@ -471,6 +472,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
         g.appendChild(svgIconBadge(a.icon, { cx: iconCx, cy: a.y, size: 24, color: tint, bg: 'circle', bgColor: pastelColor(tint, 0.9), bgAlpha: 0.9 }));
       }
 
+      const actorInk = inkOver(theme, theme.text, paint?.actorFill ?? 'transparent');
       if (a.label.includes('{{')) {
         g.appendChild(foreignHtml(
           labelLeft, a.y - 10, labelRight - labelLeft, 20,
@@ -479,12 +481,12 @@ class IswdSequenceDiagram extends DiagramElementBase {
           {
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: '100%', height: '100%', fontSize: '11px', fontWeight: '600',
-            fontFamily: this.#font, color: theme.text, lineHeight: '1',
+            fontFamily: this.#font, color: actorInk, lineHeight: '1',
           },
         ));
       } else {
         const t = svgEl('text', {
-          x: labelCx, y: a.y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: theme.text,
+          x: labelCx, y: a.y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: actorInk,
           'font-size': '11', 'font-weight': '600', 'font-family': this.#font,
         });
         t.textContent = a.label;
@@ -585,6 +587,11 @@ class IswdSequenceDiagram extends DiagramElementBase {
     return Math.ceil(this.#medir(texto, size, this.#font, negrita));
   }
 
+  /** Letra sobre un relleno del diagrama, contando su opacidad y el fondo del sitio. */
+  #inkOn(fill: string): string {
+    return contrastFontColor(flattenColors(this.#theme?.surface ?? '#ffffff', fill));
+  }
+
   /**
    * Etiqueta de modo (`sync`/`async`) en la esquina superior DERECHA de un
    * agrupador: pestaña negra espejo de la del título (mismo formato).
@@ -598,7 +605,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
       fill, stroke: fill, class: 'seq-mode-tag',
     }));
     const t = svgEl('text', {
-      x: x + 12, y: y + th / 2 + 0.5, 'dominant-baseline': 'middle', fill: contrastFontColor(fill),
+      x: x + 12, y: y + th / 2 + 0.5, 'dominant-baseline': 'middle', fill: this.#inkOn(fill),
       'font-size': '10', 'font-weight': '700', 'font-family': this.#font,
     });
     t.textContent = modo;
@@ -616,7 +623,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
     }));
     const n = svgEl('text', {
       x: x + 8, y: y + th / 2 + 0.5, 'dominant-baseline': 'middle',
-      fill: contrastFontColor(fill), 'fill-opacity': 0.8, 'font-size': '9', 'font-style': 'italic', 'font-family': this.#font,
+      fill: this.#inkOn(fill), 'font-size': '9', 'font-style': 'italic', 'font-family': this.#font,
     });
     n.textContent = texto;
     g.appendChild(n);
@@ -632,7 +639,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
       d: `M${x},${y} H${x + tw} V${y + th - 6} L${x + tw - 6},${y + th} H${x} Z`,
       fill, stroke: fill,
     }));
-    const ink = contrastFontColor(fill);
+    const ink = this.#inkOn(fill);
     g.appendChild(svgIconBadge(icon, { cx: x + 12, cy: y + th / 2, size: 14, color: ink, bg: 'none' }));
     const t = svgEl('text', {
       x: x + 22, y: y + th / 2 + 0.5, 'dominant-baseline': 'middle', fill: ink,
@@ -643,7 +650,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
     if (note) {
       const n = svgEl('text', {
         x: x + 22 + titleW + 10, y: y + th / 2 + 0.5, 'dominant-baseline': 'middle',
-        fill: ink, 'fill-opacity': 0.8, 'font-size': '9', 'font-style': 'italic', 'font-family': this.#font,
+        fill: ink, 'font-size': '9', 'font-style': 'italic', 'font-family': this.#font,
       });
       n.textContent = `[${note}]`;
       g.appendChild(n);
@@ -710,18 +717,19 @@ class IswdSequenceDiagram extends DiagramElementBase {
       const box = m.nestedBox;
       const eb = m.nestedEmbedBox;
       if (!m.nested || !box || !eb) continue;
+      const nestedFill = m.nested.bg ?? paint?.labelFill ?? (this.isDarkTheme ? '#0d1b2a' : '#FFFFFF');
       const g = svgEl('g', { class: 'seq-nested' });
       g.dataset.msgId = m.id;
       g.appendChild(svgEl('rect', {
         x: box.x, y: box.y, width: box.w, height: box.h, rx: 4,
-        fill: m.nested.bg ?? paint?.labelFill ?? (this.isDarkTheme ? '#0d1b2a' : '#FFFFFF'),
+        fill: nestedFill,
         stroke: paint?.actorBorder ?? theme.border, 'stroke-width': 1, class: 'seq-nested__box',
       }));
       if (m.nested.title && m.nestedTitleBox) {
         const tb = m.nestedTitleBox;
         const t = svgEl('text', {
           x: tb.x + tb.w / 2, y: tb.y + tb.h / 2 + 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
-          fill: theme.text, 'font-size': '11', 'font-weight': '600', 'font-family': this.#font, class: 'seq-nested__title',
+          fill: inkOver(theme, theme.text, nestedFill), 'font-size': '11', 'font-weight': '600', 'font-family': this.#font, class: 'seq-nested__title',
         });
         t.textContent = m.nested.title;
         g.appendChild(t);
@@ -806,7 +814,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
         : svgEl('circle', { cx: start.x, cy: start.y, r: 8, fill: color });
       dotG.appendChild(dot);
       const stepText = svgEl('text', {
-        x: start.x, y: start.y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: contrastFontColor(color),
+        x: start.x, y: start.y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: this.#inkOn(color),
         'font-size': '9', 'font-weight': '700', 'font-family': this.#font,
       });
       stepText.textContent = indice;
@@ -816,10 +824,10 @@ class IswdSequenceDiagram extends DiagramElementBase {
       if (m.label) {
         // Chip semiopaco: enmascara las lifelines bajo el texto.
         if (paint) {
-          // Nota como insignia: fondo pastel del color de la arista, sin borde.
+          // Nota como insignia: fondo pastel opaco del color de la arista, sin borde (tapa la lifeline y fija su letra).
           g.appendChild(svgEl('rect', {
             x: m.labelX, y: m.labelY, width: m.labelW, height: m.labelH, rx: 3,
-            fill: pastelColor(color, 0.84), 'fill-opacity': 0.85,
+            fill: pastelColor(color, 0.84),
           }));
         } else {
           g.appendChild(svgEl('rect', {
@@ -875,7 +883,7 @@ class IswdSequenceDiagram extends DiagramElementBase {
   #buildMessageLabel(m: SequenceLayoutMessage, theme: DiagramTheme, color?: string): SVGElement | null {
     if (!m.label) return null;
     // Con estilo, el texto de la nota lleva el color de su arista.
-    const ink = this.#paint && color ? color : (this.#paint?.labelText ?? theme.muted);
+    const ink = inkOver(theme, this.#paint && color ? color : (this.#paint?.labelText ?? theme.muted), this.#paint ? pastelColor(color ?? '#ffffff', 0.84) : theme.chipFill);
     if (m.label.includes('{{')) {
       return foreignHtml(
         m.labelX, m.labelY, m.labelW, m.labelH,

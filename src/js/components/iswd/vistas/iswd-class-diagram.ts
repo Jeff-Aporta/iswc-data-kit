@@ -7,7 +7,7 @@ import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveClassSpec, computeClassLayout, sentidoFlujoClase } from '../../../diagrams/utils/class-spec.js';
 import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
 import { PathTurtle as SequenceTurtle } from '@jeff-aporta/iswc-base/core/path-turtle.min.mjs';
-import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
+import { contrastFontColor, tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { svgIconBadge } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
 import { inlineMdWeb, applySvgTextContent } from '@jeff-aporta/iswc-base/core/tk-inline-md.min.mjs';
 import { wrapText, buildTspans } from '../../../diagrams/utils/diagram-labels.js';
@@ -37,13 +37,7 @@ import type { ClassDiagramEventos } from '../../../consts/schemas/class-diagram.
  */
 
 /** Tinta legible sobre `hex`: oscura sobre claros, blanca sobre oscuros. */
-function inkOn(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#FFFFFF';
-  const n = parseInt(m[1]!, 16);
-  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
-  return lum > 150 ? '#1F2937' : '#FFFFFF';
-}
+const inkOn = (hex: string): string => contrastFontColor(hex, '#ffffff', '#1f2937');
 
 /** Color del glifo de visibilidad UML (+ público, - privado, # protegido, ~ paquete). */
 const VISIBILIDAD: Record<string, string> = { '+': '#16A34A', '-': '#DC2626', '#': '#D97706', '~': '#2563EB' };

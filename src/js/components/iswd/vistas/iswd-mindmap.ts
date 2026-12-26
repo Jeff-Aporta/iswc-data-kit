@@ -1,6 +1,7 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { inkOver } from '../../../diagrams/utils/diagram-palette.js';
 import { posicionarTooltip } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveMindmapSpec, computeMindmapLayout } from '../../../diagrams/utils/mindmap-spec.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
@@ -166,7 +167,7 @@ class IswdMindmap extends DiagramElementBase {
         }));
       }
 
-      const textFill = n.kind === 'root' ? theme.dotText : theme.text;
+      const textFill = n.kind === 'root' ? inkOver(theme, theme.dotText, color) : theme.text;
       if (n.label.includes('{{') || /[*`\[]/.test(n.label)) {
         const fo = svgEl('foreignObject', {
           x: textLeft, y: n.y, width: Math.max(textRight - textLeft, 8), height: n.h, overflow: 'visible',

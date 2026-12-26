@@ -3,6 +3,7 @@ import { emit, emitCancelable, define } from '@jeff-aporta/iswc-base/core/iswc-e
 import { edgeStyleFor, registerDiagramKind } from '../../../diagrams/utils/diagram-model.js';
 import { styledEdgePath, edgeStrokeHex, edgeChipFromStroke } from '../../../diagrams/utils/diagram-edges.js';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { inkOver } from '../../../diagrams/utils/diagram-palette.js';
 import { animarRielEn, flujoActivo } from '../../../diagrams/utils/diagram-layout.js';
 import { cuerpoPayload, descripcionDe, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveErSpec, computeErLayout, entityBoxPath, ER_HEADER_H, ER_ROW_H, ER_KEY_ICON_IDS } from '../../../diagrams/utils/er-spec.js';
@@ -291,6 +292,7 @@ class IswdErDiagram extends DiagramElementBase {
         titleFill = color;
       }
 
+      titleFill = inkOver(theme, titleFill, fill);
       g.appendChild(svgEl('rect', {
         x: c.x, y: c.y, width: c.w, height: c.h, rx,
         fill,
@@ -473,6 +475,9 @@ class IswdErDiagram extends DiagramElementBase {
         x: e.x + 1, y: e.y + 1, width: e.w - 2, height: ER_HEADER_H - 1, rx: Math.min(6, radius),
         fill: headerFill, class: 'er-entity__header',
       }));
+      const headerInk = inkOver(theme, theme.text, fill, headerFill);
+      const rowInk = inkOver(theme, theme.text, fill);
+      const typeInk = inkOver(theme, theme.muted, fill);
 
       // Separadores iswc (header / filas) — misma lógica que der.svg.
       if (paint?.separator) {
@@ -495,7 +500,7 @@ class IswdErDiagram extends DiagramElementBase {
       const nameT = svgEl('text', {
         x: e.x + e.w / 2, y: e.y + ER_HEADER_H / 2, 'text-anchor': 'middle',
         'dominant-baseline': 'middle',
-        fill: theme.text, 'font-size': '11', 'font-weight': '700',
+        fill: headerInk, 'font-size': '11', 'font-weight': '700',
         'font-family': fontFamily, class: 'er-entity__name',
       });
       // Wrap del nombre de la entidad si es largo.
@@ -547,7 +552,7 @@ class IswdErDiagram extends DiagramElementBase {
           leftX += iconSize + 8;
         }
         const nameEl = svgEl('text', {
-          x: leftX, y: ry, fill: theme.text, 'font-size': '10.5',
+          x: leftX, y: ry, fill: rowInk, 'font-size': '10.5',
           'font-family': fontFamily,
           class: 'er-entity__attr-name',
         });
@@ -559,7 +564,7 @@ class IswdErDiagram extends DiagramElementBase {
 
         if (a.type) {
           const typeEl = svgEl('text', {
-            x: e.x + e.w - 10, y: ry, 'text-anchor': 'end', fill: theme.muted,
+            x: e.x + e.w - 10, y: ry, 'text-anchor': 'end', fill: typeInk,
             'font-size': '9.5', 'font-family': monoFamily,
             class: 'er-entity__attr-type',
           });

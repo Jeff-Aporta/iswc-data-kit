@@ -62,7 +62,8 @@
  */
 
 import { findThemeContainer, readTheme } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
-import { paletteTheme } from './diagram-palette.js';
+import { colorContrast } from '@jeff-aporta/iswc-base/core/color.min.mjs';
+import { paletteTheme, surfaceColor } from './diagram-palette.js';
 import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
 import { hostStyleName, loadStylesDiagram } from './diagram-styles.js';
 import { svgIconsReady } from '@jeff-aporta/iswc-base/core/tk-text.min.mjs';
@@ -202,7 +203,7 @@ export class DiagramElementBase extends IswcElement {
       this.#jsonMo = new MutationObserver(() => this.#readJsonSlot());
       this.#jsonMo.observe(this, { childList: true, characterData: true, subtree: true });
       this.#themeObs = new MutationObserver(() => this.queueRender());
-      this.#themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
+      this.#themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette', 'data-panda'] });
       this.#iniciarSrc();
       this.queueRender();
       return;
@@ -422,7 +423,7 @@ export class DiagramElementBase extends IswcElement {
           this.#wrap!.setAttribute('data-static-pending', '');
           await this.#esperarVisible();
           const desc = this.descriptor;
-          const tema = `${this.isDarkTheme ? 'dark' : 'light'}|${document.documentElement.getAttribute('data-palette') ?? ''}`;
+          const tema = `${this.isDarkTheme ? 'dark' : 'light'}|${document.documentElement.getAttribute('data-palette') ?? ''}|${surfaceColor(this) ?? ''}`;
           const llave = await llaveSvg({ ...desc, tema });
           if (llave === this.#llaveMostrada && this.#wrap!.hasAttribute('data-static')) { this.#wrap!.removeAttribute('data-static-pending'); continue; }
           let svg = await leerSvgCache(llave);
@@ -488,8 +489,10 @@ export class DiagramElementBase extends IswcElement {
   onDiagramConnected(): void {}
   onDiagramDisconnected(): void {}
 
-  /** true cuando el tema activo es oscuro (`data-theme`, no clase legacy). */
+  /** true cuando el sitio donde se pinta es oscuro: manda su fondo (Panda invierte la página) y, sin él, `data-theme`. */
   get isDarkTheme(): boolean {
+    const surface = surfaceColor(this);
+    if (surface) return colorContrast(surface, '#ffffff') > colorContrast(surface, '#000000');
     const container = findThemeContainer(this);
     return readTheme(container) !== 'light';
   }

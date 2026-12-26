@@ -19,6 +19,8 @@ const DiagramThemeSchema = z.object({
   chipFill: z.string(),
   chipFillSoft: z.string(),
   dotText: z.string(),
+  /** Fondo opaco del sitio donde se pinta el diagrama. */
+  surface: z.string().optional(),
 });
 export type DiagramTheme = z.infer<typeof DiagramThemeSchema>;
 

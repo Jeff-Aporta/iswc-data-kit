@@ -39,9 +39,10 @@ export function getStatusColor(_el: Element, status: Status): string {
   return `var(--iswc-${status}-text)`;
 }
 
-/** bg2font en CSS: texto blanco o negro sobre `color`, también cuando `color` es un var(). */
+/** Texto blanco o negro sobre `color` (también si es un var()): el que más contrasta por luminancia, siempre 4.5:1 o más. */
 export function fontOn(color: string): string {
-  return `oklch(from ${color} clamp(0, calc((var(--iswc-bg2font-umbral, 0.65) - l) * 100000), 1) 0 0)`;
+  const pole = 'clamp(0, calc((0.179 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 100000), 1)';
+  return `color(from ${color} srgb-linear ${pole} ${pole} ${pole})`;
 }
 
 let lienzo: CanvasRenderingContext2D | null = null;

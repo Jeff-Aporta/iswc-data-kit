@@ -1,11 +1,12 @@
 // @contexto INDICE.md · skills/iswc-foundation/SKILL.md
 import { emit, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { DiagramElementBase } from '../../../diagrams/utils/diagram-element-base.js';
+import { inkOver } from '../../../diagrams/utils/diagram-palette.js';
 import { animarRielEn, flujoActivo, pulsoRadar } from '../../../diagrams/utils/diagram-layout.js';
 import { aristaCruda, descripcionDe, indexarPorId, type FichaDiagrama } from '../../../diagrams/utils/diagram-ficha.js';
 import { resolveComponentSpec, computeComponentLayout, packageShapePath, LOLLI_R, HTTP_METHOD_BADGE, CARD_TEXT_X, CARD_STEREO_DY } from '../../../diagrams/utils/component-spec.js';
 import type { ComponentLayout } from '../../../consts/schemas/component-spec.schemas.js';
-import { tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
+import { contrastFontColor, tkHueToHex } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import { edgeStrokeHex, edgeChipFill, edgeChipText, hexMixWhite, RECEIVER_COLOR, svgArrowHead, pathEndDirection, styledEdgePath } from '../../../diagrams/utils/diagram-edges.js';
 import type { DiagramTheme } from '../../../consts/schemas/diagram-base.schemas.js';
 import type { Caja, Lado, Paquete } from '../../../consts/schemas/diagram-uml.schemas.js';
@@ -92,14 +93,8 @@ function cardInitials(name: string): string {
   return (w[0]! + (upper ?? w[1] ?? '')).toUpperCase();
 }
 
-/** Tinta legible sobre `hex`: negro sobre claros, blanco sobre oscuros. */
-function inkOn(hex: string): string {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!m) return '#FFFFFF';
-  const n = parseInt(m[1]!, 16);
-  const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
-  return lum > 150 ? '#1F2937' : '#FFFFFF';
-}
+/** Tinta legible sobre `hex`: oscura sobre claros, blanca sobre oscuros. */
+const inkOn = (hex: string): string => contrastFontColor(hex, '#ffffff', '#1f2937');
 
 /** Arco C. `side` nombra abertura: right abre a +X, bottom abre a +Y (hacia el O). */
 function requiredSocketPath(cx: number, cy: number, r: number, side: Lado): string {
@@ -296,6 +291,7 @@ class IswdComponentDiagram extends DiagramElementBase {
         dash = '2 5';
         titleFill = color;
       }
+      titleFill = inkOver(theme, titleFill, !(cd?.noPackageTab ?? Boolean(styleTheme)) && p.titleBox && (cd ? cd.titleBackground : !styleTheme) ? '#FFFFFF' : fill);
       g.appendChild(svgEl('path', {
         d: packageShapePath(p, { noTab: cd?.noPackageTab ?? Boolean(styleTheme) }),
         fill,
@@ -510,23 +506,23 @@ class IswdComponentDiagram extends DiagramElementBase {
       const fill = ownColor
         ? (lilac ? ownColor : hexMixWhite(ownColor, 0.88))
         : (paint?.fill ?? theme.chipFill);
+      const headerFill = ownColor
+        ? (lilac ? ownColor : hexMixWhite(ownColor, 0.78))
+        : (paint?.headerFill
+          ?? (c.hue != null ? `hsla(${c.hue},65%,55%,0.22)` : theme.chipFill));
       const rx = paint?.radius ?? 6;
       g.appendChild(svgEl('rect', {
         x: c.x, y: c.y, width: c.w, height: c.h, rx,
         fill, stroke, 'stroke-width': paint?.borderWidth ?? 1.3,
       }));
       if (c.stereotype) {
-        const headerFill = ownColor
-          ? (lilac ? ownColor : hexMixWhite(ownColor, 0.78))
-          : (paint?.headerFill
-            ?? (c.hue != null ? `hsla(${c.hue},65%,55%,0.22)` : theme.chipFill));
         g.appendChild(svgEl('rect', {
           x: c.x + 1, y: c.y + 1, width: c.w - 2, height: 15, rx: Math.max(0, rx - 1),
           fill: headerFill,
         }));
         const stereo = svgEl('text', {
           x: c.x + c.w / 2, y: c.y + 12, 'text-anchor': 'middle',
-          fill: theme.muted, 'font-size': '9.5', 'font-style': 'italic',
+          fill: inkOver(theme, theme.muted, fill, headerFill), 'font-size': '9.5', 'font-style': 'italic',
           'font-family': fontFamily,
         });
         stereo.textContent = `«${c.stereotype}»`;
@@ -534,7 +530,7 @@ class IswdComponentDiagram extends DiagramElementBase {
       }
       const t = svgEl('text', {
         x: c.x + c.w / 2, y: c.labelY ?? c.y + c.h / 2 + 4, 'text-anchor': 'middle',
-        fill: theme.text, 'font-size': '11', 'font-weight': '700',
+        fill: inkOver(theme, theme.text, fill), 'font-size': '11', 'font-weight': '700',
         'font-family': fontFamily,
       });
       const lineas: string[] = c.lines ?? (c.name ? [c.name] : []);
@@ -626,7 +622,7 @@ class IswdComponentDiagram extends DiagramElementBase {
     const tx = c.x + CARD_TEXT_X;
     const t = svgEl('text', {
       x: tx, y: c.labelY ?? cy + 4, 'text-anchor': 'start',
-      fill: theme.text, 'font-size': '11', 'font-weight': '700',
+      fill: inkOver(theme, theme.text, '#FFFFFF'), 'font-size': '11', 'font-weight': '700',
       'font-family': fontFamily,
     });
     const lineas: string[] = c.lines ?? (c.name ? [c.name] : []);
@@ -640,7 +636,7 @@ class IswdComponentDiagram extends DiagramElementBase {
     if (c.stereotype) {
       const st = svgEl('text', {
         x: tx, y: (c.labelY ?? cy) + (lineas.length - 1) * lineHeight + CARD_STEREO_DY,
-        'text-anchor': 'start', fill: theme.muted, 'font-size': '9.5', 'font-style': 'italic',
+        'text-anchor': 'start', fill: inkOver(theme, theme.muted, '#FFFFFF'), 'font-size': '9.5', 'font-style': 'italic',
         'font-family': fontFamily,
       });
       st.textContent = c.stereotype;

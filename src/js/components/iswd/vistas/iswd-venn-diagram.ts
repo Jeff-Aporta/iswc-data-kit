@@ -195,7 +195,7 @@ class IswdVennDiagram extends DiagramElementBase {
       }
       if (r.value != null) {
         const v = svgEl('text', {
-          x: r.x, y: r.y + (text ? 14 : 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: theme.muted,
+          x: r.x, y: r.y + (text ? 14 : 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: theme.text,
           'font-size': '10', 'font-family': 'Consolas,Menlo,monospace',
           class: 'vn-region__value',
         });

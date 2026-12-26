@@ -9,6 +9,7 @@
 //   import { json2css, resolveErTheme } from '…/diagrams/theme.min.mjs'
 //   fetch('…/diagrams/themes/paradigm.json')  // fuente editable
 
+import { legibleInk } from '@jeff-aporta/iswc-base/core/color.min.mjs';
 import type { DiagramTheme } from '../../consts/schemas/diagram-base.schemas.js';
 import type { ErThemeJson } from "../../consts/schemas/theme.schemas.js";
 
@@ -148,9 +149,11 @@ export function themeToDiagramTheme(theme: ErThemeJson, fallback?: DiagramTheme)
   };
   const d: Partial<DiagramTheme> = theme.diagramTheme ?? {};
   const canvas = theme.canvas ?? {};
+  // Lo escrito sobre el lienzo se lee contra el fondo del sitio; sobre una caja, `inkOver` lo recalcula.
+  const onSurface = (ink: string): string => base.surface ? legibleInk(ink, base.surface) : ink;
   return {
-    text: d.text ?? canvas.text ?? base.text,
-    muted: d.muted ?? canvas.muted ?? base.muted,
+    text: onSurface(d.text ?? canvas.text ?? base.text),
+    muted: onSurface(d.muted ?? canvas.muted ?? base.muted),
     grid: d.grid ?? base.grid,
     panel: d.panel ?? base.panel,
     border: d.border ?? base.border,
@@ -160,6 +163,7 @@ export function themeToDiagramTheme(theme: ErThemeJson, fallback?: DiagramTheme)
     chipFill: d.chipFill ?? theme.entity?.fill ?? base.chipFill,
     chipFillSoft: d.chipFillSoft ?? base.chipFillSoft,
     dotText: d.dotText ?? base.dotText,
+    ...(base.surface ? { surface: base.surface } : {}),
   };
 }
 
