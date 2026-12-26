@@ -40,7 +40,6 @@
   border-radius: var(--iswc-radius);
   cursor: pointer;
   font: inherit;
-  color: inherit;
   box-shadow: 0 .0625em 0 rgb(255 255 255 / 4%) inset, 0 .375em .875em rgba(0,0,0,.18);
   transition: border-color 120ms ease, transform 100ms ease;
   box-sizing: border-box;
@@ -51,7 +50,7 @@
   width: 3.125em; height: 3.125em;
   border-radius: 50%;
   background: color-mix(in srgb, var(--iswc-accent) 25%, transparent);
-  color: var(--iswc-accent);
+  color: tinta(var(--iswc-accent));
   display: grid; place-items: center;
   font-size: .8em;
   font-weight: 700;
@@ -61,7 +60,7 @@
   flex: 0 0 auto;
 }
 
-.photo--fallback { background: linear-gradient(135deg, var(--iswc-accent), color-mix(in srgb, var(--iswc-accent) 50%, transparent)); color: var(--iswc-on-accent); }
+.photo--fallback { @include relleno(var(--iswc-accent)); }
 .meta { display: flex; flex-direction: column; min-width: 0; }
 .name { font-weight: 600; font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -90,7 +89,7 @@
   display: grid; place-items: center;
   font-size: .85em;
   line-height: 1;
-  &:hover { background: var(--iswc-accent); color: var(--iswc-on-accent); }
+  &:hover { @include relleno(var(--iswc-accent)); }
 }
 
 .edge { stroke: var(--iswc-text-soft); stroke-width: 1.25; opacity: .55; }

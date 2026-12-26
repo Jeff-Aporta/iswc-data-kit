@@ -57,7 +57,7 @@
   <code>src/js/kit-tags.ts</code>.</p>
 </main>
 <template data-iswc="pie-tema:inicio"></template>
-<footer class="pie-tema">
+<footer class="pie-tema" data-iswc-surface="paper">
   <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
   <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
 </footer>
@@ -76,7 +76,7 @@
     font-family: var(--iswc-sans);
   }
   .pie-tema iswc-palette-selector,
-  .pie-tema iswc-theme-toggle { color: color-mix(in srgb, var(--iswc-color-brand) 60%, var(--iswc-text)); }
+  .pie-tema iswc-theme-toggle { color: var(--iswc-brand-text); }
   @media (max-width: 30rem) {
     .pie-tema { justify-content: center; }
   }

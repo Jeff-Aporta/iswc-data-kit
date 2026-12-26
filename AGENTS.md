@@ -9,6 +9,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 > `dist/cdn/<prefijo>Loader.min.mjs`). Sus componentes se declaran en `src/js/kit-tags.ts` (`APP_TAGS` + `RUTAS`).
 
 > **Diseño:** todo cambio visual cumple los lineamientos canónicos del kit: [agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/main/agents/specs/diseno.md) (color solo derivado de la paleta, texto por superficie con `bg2font`, Panda, `prefers-reduced-motion`, `ratio` en imágenes, paletas como plugin, 375 px y OG).
+> **Letra y fondos:** quien pinta un fondo del tema lleva `@include superficie(<fondo>)` o `papel`; un color propio se escribe con `tinta($color)` y se usa de fondo con `@include relleno($color)`. En una pieza con variantes transparentes, el papel lo pone solo la variante que pinta (`tokens.hoja`). Lo vigilan `W-DSUP-01` (hojas) y `W-E2E-CTX-01` (medido en el navegador).
 
 <!-- INICIO ÍNDICE GENERADO POR migrar-agents.mjs -->
 ## Runbooks

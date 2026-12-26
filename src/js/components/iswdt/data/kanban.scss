@@ -149,7 +149,7 @@
 :host([variant="soft"]) .col-head { border-block-end-color: color-mix(in srgb, var(--accent) 25%, transparent); }
 :host([variant="filled-outlined"]) .column { background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid var(--accent); }
 :host([variant="filled"]) .column { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); border-color: transparent; border-block-start: 0; }
-:host([variant="filled"]) .col-head { background: var(--accent); color: oklch(from var(--accent) clamp(0, calc((0.65 - l) * 100000), 1) 0 0); border-block-end: 0; border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:host([variant="filled"]) .col-head { @include relleno(var(--accent)); border-block-end: 0; border-start-start-radius: inherit; border-start-end-radius: inherit; }
 :host([variant="filled"]) .badge { background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; }
 
 /* ── Tarjetas: siguen la variante de su columna/tablero (data-variant lo pone la columna) ──

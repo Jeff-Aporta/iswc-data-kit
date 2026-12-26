@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/PROMPT.md del kit Jeff-Aporta/is-webcomponents@e0c959e219d9537a88a1e781ee5810442c65b085. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/PROMPT.md del kit Jeff-Aporta/is-webcomponents@b1157468355750c3d5896cb75fcc7359c8ae6caa. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: ISWC (Instrucciones para LLM)
 tags: [iswc-base, skills]
@@ -54,9 +54,9 @@ Cuando el usuario pida una de estas intenciones, sigue la skill de la herramient
 
 | Comando | Skill | Uso |
 | --- | --- | --- |
-| `/iswc-base:build` | [tools/build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/tools/build.md) | Fundar o extender apps con `is-*` |
-| `/iswc-base:migrate` | [tools/migrate.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/tools/migrate.md) | Migrar un front (React/MUI/Svelte/…) a vanilla + `is-*` |
-| `/iswc-base:local` | [tools/local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/tools/local.md) | Vendorizar JS/CSS locales (preferido) y actualizar SHA |
+| `/iswc-base:build` | [tools/build.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/iswc-base/tools/build.md) | Fundar o extender apps con `is-*` |
+| `/iswc-base:migrate` | [tools/migrate.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/iswc-base/tools/migrate.md) | Migrar un front (React/MUI/Svelte/…) a vanilla + `is-*` |
+| `/iswc-base:local` | [tools/local.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/iswc-base/tools/local.md) | Vendorizar JS/CSS locales (preferido) y actualizar SHA |
 
 Instalación de skills (preferir repo GitHub):
 
@@ -203,7 +203,7 @@ El repositorio contiene:
 
 Cuando exista una discrepancia entre una respuesta del LLM y el repositorio, prevalece siempre el repositorio.
 
-**Diseño**: todo lo visual cumple los lineamientos canónicos ([agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/diseno.md)): color solo derivado de la paleta (`oklch(from …)`, `color-mix()`; nada de hex), texto por superficie con `bg2font` (`data-iswc-surface`), Panda solo invierte la página, `prefers-reduced-motion` apaga lo decorativo, `ratio` en imágenes, paletas propias como plugin, 375 px sin scroll horizontal y OG completo.
+**Diseño**: todo lo visual cumple los lineamientos canónicos ([agents/specs/diseno.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/specs/diseno.md)): color solo derivado de la paleta (`oklch(from …)`, `color-mix()`; nada de hex), texto por superficie con `bg2font` (`data-iswc-surface`), Panda solo invierte la página, `prefers-reduced-motion` apaga lo decorativo, `ratio` en imágenes, paletas propias como plugin, 375 px sin scroll horizontal y OG completo.
 
 ---
 
@@ -213,15 +213,15 @@ Preferir enlaces **GitHub** (mejor instalación de skills). Raw como secundario 
 
 ## 1. Instalación CDN
 
-https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/is-cdn-install/SKILL.md
+https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/is-cdn-install/SKILL.md
 
 ## 2. Guía general
 
-https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/SKILL.md
+https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/iswc-base/SKILL.md
 
 ## 3. Prompt completo (este archivo)
 
-https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/PROMPT.md
+https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/iswc-base/PROMPT.md
 
 ## 4. Guía CDN publicada (jsDelivr)
 
@@ -229,7 +229,7 @@ https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/dist/cdn/skills/is
 
 ## 5. índice global
 
-https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/componentes.md
+https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/specs/componentes.md
 
 ## 6. LLM.md de la categoría correspondiente
 
@@ -241,7 +241,7 @@ Leer siempre el archivo `.md` del componente antes de utilizarlo.
 
 ## 8. Herramientas
 
-- https://github.com/Jeff-Aporta/is-webcomponents/tree/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/tools
+- https://github.com/Jeff-Aporta/is-webcomponents/tree/b1157468355750c3d5896cb75fcc7359c8ae6caa/agents/skills/iswc-base/tools
 
 ---
 

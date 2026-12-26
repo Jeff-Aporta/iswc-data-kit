@@ -9,6 +9,7 @@
    los sobreescriben sobre el host. Sin px salvo bordes de 1px. */
 
 :host {
+  @include papel;
   display: block;
   block-size: 34em;
   min-block-size: 14em;
@@ -115,7 +116,7 @@
   /* Activo (lo pinta el JS con `iswc-active`) y hover comparten highlight. */
   &:is(.iswc-active, :hover) {
     background: color-mix(in srgb, var(--iswc-accent) 16%, transparent);
-    color: var(--iswc-accent);
+    color: tinta(var(--iswc-accent));
   }
 }
 
@@ -125,7 +126,7 @@
   display: inline-flex; align-items: center; color: var(--iswc-text-soft); font: inherit; font-size: 0.85em; cursor: pointer;
   &::part(button) { inline-size: 2.6em; block-size: 1.7em; min-block-size: 0; min-inline-size: 0; padding: 0; border-radius: 999em; background: transparent; border-color: transparent; }
   &:hover, &:focus-visible {
-    color: var(--iswc-accent);
+    color: tinta(var(--iswc-accent));
     &::part(button) { background: color-mix(in srgb, var(--iswc-accent) 16%, transparent); }
   }
 }
@@ -171,7 +172,7 @@
 
 .mim-dg__group-chip-arrow { opacity: 0.45; font-size: 0.85em; }
 .mim-dg__group-panel-actions { margin-inline-start: auto; display: inline-flex; gap: .143em; }
-.mim-dg__group-panel-btn { inline-size: 1.6em; block-size: 1.6em; &:hover { background: color-mix(in srgb, var(--iswc-accent) 16%, transparent); color: var(--iswc-accent); } }
+.mim-dg__group-panel-btn { inline-size: 1.6em; block-size: 1.6em; &:hover { background: color-mix(in srgb, var(--iswc-accent) 16%, transparent); color: tinta(var(--iswc-accent)); } }
 
 /* ── Main + viewport ──────────────────────────────────────────────────── */
 
@@ -271,8 +272,8 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.mim-dg__sort-icon { flex: 0 0 auto; color: var(--iswc-grid-accent); font-size: .95em; }
-.mim-dg__sort-order { display: inline-grid; place-items: center; min-inline-size: 1.1em; block-size: 1.1em; border-radius: 999em; background: color-mix(in srgb, var(--iswc-grid-accent) 22%, transparent); color: var(--iswc-grid-accent); font-size: .75em; font-weight: 700; }
+.mim-dg__sort-icon { flex: 0 0 auto; color: tinta(var(--iswc-grid-accent)); font-size: .95em; }
+.mim-dg__sort-order { display: inline-grid; place-items: center; min-inline-size: 1.1em; block-size: 1.1em; border-radius: 999em; background: color-mix(in srgb, var(--iswc-grid-accent) 22%, transparent); color: tinta(var(--iswc-grid-accent)); font-size: .75em; font-weight: 700; }
 .mim-dg__head-btn {
   appearance: none;
   flex: 0 0 auto;
@@ -288,9 +289,9 @@
   color: var(--iswc-text-soft);
   font: inherit;
   cursor: pointer;
-  &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 16%, transparent); color: var(--iswc-grid-accent); }
+  &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 16%, transparent); color: tinta(var(--iswc-grid-accent)); }
   &.iswc-active { display: inline-grid; }
-  &.iswc-active { color: var(--iswc-grid-accent); }
+  &.iswc-active { color: tinta(var(--iswc-grid-accent)); }
 }
 .mim-dg__resizer { position: absolute; inset-block: 25%; inset-inline-end: 0; inline-size: .45em; border-inline-end: 1px solid var(--iswc-grid-border); cursor: col-resize; z-index: 2; &:is(:hover, :active) { border-inline-end: .14em solid var(--iswc-grid-accent); }; }
 .mim-dg__cell--right { justify-content: flex-end; font-variant-numeric: tabular-nums; text-align: end; }
@@ -378,13 +379,13 @@
   overscroll-behavior: contain;
 }
 
-.mim-dg-link { color: var(--iswc-grid-accent); text-decoration: none; &:hover { text-decoration: underline; } }
+.mim-dg-link { color: tinta(var(--iswc-grid-accent)); text-decoration: none; &:hover { text-decoration: underline; } }
 .mim-dg-bool { display: inline-block; inline-size: .9em; block-size: .9em; border-radius: var(--iswc-radius-sm); background: var(--iswc-success); text-align: center; font-size: .8em; color: var(--iswc-on-brand, #fff); line-height: 1.1; }
 .mim-dg-bool--off { background: var(--iswc-border-soft); }
 .mim-dg__action {
   appearance: none; display: inline-grid; place-items: center; inline-size: 1.7em; block-size: 1.7em;
   padding: 0; border: 0; border-radius: var(--iswc-radius-sm); background: transparent; color: var(--iswc-text-soft); cursor: pointer;
-  &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 16%, transparent); color: var(--iswc-grid-accent); }
+  &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 16%, transparent); color: tinta(var(--iswc-grid-accent)); }
 }
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
@@ -398,11 +399,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.mim-dg__count-sel { color: var(--iswc-accent); font-weight: 600; }
+.mim-dg__count-sel { color: tinta(var(--iswc-accent)); font-weight: 600; }
 .mim-dg__page-size { display: inline-flex; align-items: center; gap: 0.35em; }
 /* El iswc-select ya trae su caja: sin borde ni fondo propios (eran una segunda caja alrededor). */
 .mim-dg__page-size-select { font: inherit; inline-size: 5em; }
-.mim-dg__pager-btn { --iswc-button-padding-inline: 0; inline-size: 2em; block-size: 2em; border: 1px solid var(--iswc-grid-border); border-radius: 999em; &::part(button) { display: flex; align-items: center; justify-content: center; gap: 0; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; padding: 0; line-height: 0; } iswc-icon { display: block; font-size: 1.15em; } &:hover:not(:disabled) { background: color-mix(in srgb, var(--iswc-accent) 16%, transparent); color: var(--iswc-accent); } &:disabled { opacity: 0.35; cursor: default; } }
+.mim-dg__pager-btn { --iswc-button-padding-inline: 0; inline-size: 2em; block-size: 2em; border: 1px solid var(--iswc-grid-border); border-radius: 999em; &::part(button) { display: flex; align-items: center; justify-content: center; gap: 0; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; padding: 0; line-height: 0; } iswc-icon { display: block; font-size: 1.15em; } &:hover:not(:disabled) { background: color-mix(in srgb, var(--iswc-accent) 16%, transparent); color: tinta(var(--iswc-accent)); } &:disabled { opacity: 0.35; cursor: default; } }
 .mim-dg__pager-info { min-inline-size: 3.5em; text-align: center; }
 .mim-dg__count { display: inline-flex; gap: 1.2em; b { color: var(--iswc-text); font-weight: 600; } }
 .mim-dg__count[hidden], .mim-dg__zona-estado:empty { display: none; }
@@ -477,7 +478,7 @@
 
   &:hover {
     opacity: 1;
-    color: var(--iswc-accent);
+    color: tinta(var(--iswc-accent));
   }
 
   &:active { cursor: grabbing; }
@@ -516,7 +517,7 @@
   cursor: pointer;
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--iswc-accent) 16%, transparent);
-    color: var(--iswc-accent);
+    color: tinta(var(--iswc-accent));
   }
   &:disabled { opacity: 0.35; cursor: default; }
 }
@@ -528,11 +529,9 @@
   padding: 0.25em 0.75em;
   font-size: 0.85em;
   font-weight: 600;
-  background: var(--iswc-accent);
-  color: var(--iswc-bg);
+  @include relleno(var(--iswc-accent));
   &:hover:not(:disabled) {
-    background: var(--iswc-accent);
-    color: var(--iswc-bg);
+    @include relleno(var(--iswc-accent));
     filter: brightness(1.08);
   }
 }
@@ -581,6 +580,6 @@
   cursor: pointer;
   &:hover, &:focus-visible {
     background: color-mix(in srgb, var(--iswc-accent) 16%, transparent);
-    color: var(--iswc-accent);
+    color: tinta(var(--iswc-accent));
   }
 }

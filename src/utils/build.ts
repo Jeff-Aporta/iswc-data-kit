@@ -10,8 +10,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@e0c959e219d9537a88a1e781ee5810442c65b085/dist/cdn/build/construir-app.ts';
-import { hashPorRuta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@e0c959e219d9537a88a1e781ee5810442c65b085/dist/cdn/build/hash.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b1157468355750c3d5896cb75fcc7359c8ae6caa/dist/cdn/build/construir-app.ts';
+import { hashPorRuta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b1157468355750c3d5896cb75fcc7359c8ae6caa/dist/cdn/build/hash.ts';
 import { APP_TAGS, KIT_TAGS, LAYOUTS, mapaRutas, PREFIJO, RUTAS_PUBLICAS, SHELL_CRITICO, tagsArranque, VIEW_TAGS, VISTAS } from '../js/kit-tags.ts';
 
 // Los tags de una vista (lista vacía si la vista no existe): `VIEW_TAGS` es un registro y su acceso puede fallar.

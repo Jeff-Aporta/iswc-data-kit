@@ -5,7 +5,9 @@
  * sigue el tema claro/oscuro de la página sin reglas propias. Los fallbacks
  * son los del tema oscuro, para cuando el host no carga `is-base`.
  */
+@use 'mixins' as *;
 :host {
+  @include papel;
   display: block;
   position: relative;
   width: 100%;
@@ -133,7 +135,7 @@
 .attr-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 3.6em auto; gap: .375em; align-items: center; }
 .attr-row input,
 .attr-row select { width: 100%; }
-.attr-row select.key-pk { border-color: var(--iswc-color-warning, #fbbf24); color: var(--iswc-color-warning, #fbbf24); }
+.attr-row select.key-pk { border-color: var(--iswc-color-warning, #fbbf24); color: tinta(var(--iswc-color-warning, #fbbf24)); }
 .attr-row select.key-fk { border-color: var(--_brand); color: var(--_brand); }
 .attr-row .attr-del { appearance: none; width: 1.9em; height: 1.9em; padding: 0; border: 1px solid transparent; border-radius: var(--_radius-sm); background: transparent; color: var(--_text-soft); font-size: 1em; line-height: 1; cursor: pointer; }
 .attr-row .attr-del:hover { background: var(--_danger-soft); color: var(--_danger); }

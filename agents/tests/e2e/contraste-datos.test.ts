@@ -28,14 +28,19 @@ const COLUMNS = [{ field: 'sku', header: 'SKU', filter: true, sortable: true }, 
 const ROWS = Array.from({ length: 12 }, (_, i) => ({ id: `r${i}`, sku: `A-${i}`, name: `Producto ${i}`, price: i * 1000 }));
 const SHEET = [['Producto', 'Cantidad', 'Total'], ['Pan', 4, '=B2*2'], ['Café', 7, '=B3*3']];
 
-const TAGS = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-spreadsheet', 'iswd-er-diagram', 'iswc-stat', 'iswc-kanban', 'iswc-kanban-column', 'iswc-kanban-card'];
+const ORG = [{ id: 'ceo', name: 'Carolina Méndez', title: 'Gerencia', parent: null }, { id: 'cto', name: 'Pedro Castaño', title: 'Tecnología', parent: 'ceo' }];
+const CHART = { labels: ['Ene', 'Feb', 'Mar'], datasets: [{ label: 'Ingresos', data: [12, 15, 14] }, { label: 'Gastos', data: [9, 11, 10] }] };
+const TAGS = ['iswc-ag-grid', 'iswc-data-grid', 'iswc-spreadsheet', 'iswd-er-diagram', 'iswc-stat', 'iswc-kanban', 'iswc-kanban-column', 'iswc-kanban-card', 'iswd-org-chart', 'iswc-chart', 'iswc-gauge'];
 const MARKUP = `
   <iswc-ag-grid id="ag" page-size="6" selectable style="height: 22em"><script type="application/json">${JSON.stringify(COLUMNS)}</script></iswc-ag-grid>
   <iswc-data-grid id="dg" style="height: 16em"></iswc-data-grid>
   <iswc-spreadsheet rows="8" cols="6" value='${JSON.stringify(SHEET)}'></iswc-spreadsheet>
   <iswd-er-diagram style="height: 24em"><script type="application/json">${JSON.stringify(ER)}</script></iswd-er-diagram>
   <iswc-stat label="Ventas" value="$ 1.200" trend="up" trend-value="12 %"></iswc-stat>
-  <iswc-kanban><iswc-kanban-column title="En cocina"><iswc-kanban-card heading="Mesa 4">Dos cafés</iswc-kanban-card></iswc-kanban-column></iswc-kanban>`;
+  <iswc-kanban><iswc-kanban-column title="En cocina"><iswc-kanban-card heading="Mesa 4">Dos cafés</iswc-kanban-card></iswc-kanban-column></iswc-kanban>
+  <iswd-org-chart style="height: 18em"><script type="application/json">${JSON.stringify(ORG)}</script></iswd-org-chart>
+  <iswc-chart type="bar" label="Ingresos y gastos"><script type="application/json">${JSON.stringify({ data: CHART })}</script></iswc-chart>
+  <iswc-gauge value="67" label="Conversión" unit="%"></iswc-gauge>`;
 
 async function withPage(options: { colorScheme?: 'dark' | 'light' }, run: (page: Page, base: string) => Promise<void>): Promise<void> {
   const browser: Browser = await lanzarChromium();
@@ -64,7 +69,7 @@ export default definirPruebas([
           const extra = document.createElement('div');
           extra.style.cssText = 'display: grid; gap: 1em; margin-block: 1em';
           extra.innerHTML = markup;
-          document.querySelector('main')!.append(extra);
+          (document.querySelector('.pie-tema') ?? document.body.lastElementChild)!.before(extra);
           await (globalThis as unknown as { iswcLoader: { load(...tags: string[]): Promise<unknown> } }).iswcLoader.load(...tags);
           Object.assign(document.querySelector('#ag')!, { rows, data: rows });
           Object.assign(document.querySelector('#dg')!, { columns, rows, data: rows });
@@ -85,16 +90,22 @@ export default definirPruebas([
             await page.locator('#ag .mim-dg__cell, #ag [role="gridcell"]').first().click({ button: 'right' });
             await page.waitForTimeout(400);
             const menu = await audit(page);
+            expect(`${mode}: el menú de la rejilla se abre (${rest.measured} → ${menu.measured})`, menu.measured > rest.measured);
             await page.keyboard.press('Escape');
-            await page.locator('iswc-spreadsheet [role="gridcell"], iswc-spreadsheet td').nth(2).click({ button: 'right' });
-            await page.waitForTimeout(400);
-            const sheetMenu = await audit(page);
+            // La hoja re-dibuja al cambiar de tema: si el clic cae en medio, se repite.
+            let sheetMenu = rest;
+            for (let turn = 0; turn < 4 && sheetMenu.measured <= rest.measured; turn += 1) {
+              await page.locator('iswc-spreadsheet [role="gridcell"], iswc-spreadsheet td').nth(2 + turn).click({ button: 'right' });
+              await page.waitForTimeout(500);
+              sheetMenu = await audit(page);
+            }
+            expect(`${mode}: el menú de la hoja se abre (${rest.measured} → ${sheetMenu.measured})`, sheetMenu.measured > rest.measured);
             await page.keyboard.press('Escape');
             failures.push(...[...rest.bad, ...menu.bad, ...sheetMenu.bad].map((line) => `${mode}: ${line}`));
           }
         }
         const unique = [...new Set(failures)];
-        expect(`0 textos sin contraste (${unique.length})`, unique.length === 0, unique.slice(0, 12).join(' | '));
+        expect(`0 textos sin contraste (${unique.length})`, unique.length === 0, unique.slice(0, 40).join(' | '));
       });
     },
   },

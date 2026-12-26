@@ -63,7 +63,7 @@
 .iswc-ag-lateral__pestanas[hidden] { display: none; }
 .iswc-ag-lateral__pestana { display: flex; align-items: center; gap: 0.375em; padding: 0.75em 0.375em; border: 0; border-inline-start: 0.125em solid transparent; background: none; color: var(--iswc-text-soft); font: inherit; font-size: 0.75em; writing-mode: vertical-lr; cursor: pointer; }
 .iswc-ag-lateral__pestana:hover { @include superficie(var(--iswc-grid-row-hover, var(--iswc-bg-soft))); color: var(--iswc-text); background: var(--iswc-grid-row-hover, var(--iswc-bg-soft)); }
-.iswc-ag-lateral__pestana[aria-selected="true"] { color: var(--iswc-accent); border-inline-start-color: var(--iswc-accent); }
+.iswc-ag-lateral__pestana[aria-selected="true"] { color: tinta(var(--iswc-accent)); border-inline-start-color: var(--iswc-accent); }
 .iswc-ag-lateral__pestana:focus-visible { outline: 0.125em solid var(--iswc-accent); outline-offset: -0.125em; }
 .iswc-ag-lateral__asa { display: none; position: absolute; inset-block: 0; inset-inline-start: -0.1875em; inline-size: 0.375em; z-index: 3; cursor: ew-resize; touch-action: none; }
 .iswc-ag-lateral--abierta .iswc-ag-lateral__asa { display: block; }
@@ -88,7 +88,7 @@
 .iswc-ag-filtros__lista { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; }
 .iswc-ag-filtros__item { border-block-end: 1px solid var(--iswc-grid-border, var(--iswc-border)); }
 .iswc-ag-filtros__nombre { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.iswc-ag-filtros__punto { color: var(--iswc-accent); }
+.iswc-ag-filtros__punto { color: tinta(var(--iswc-accent)); }
 .iswc-ag-filtros__cuerpo .iswc-ag-filtro { inline-size: 100%; }
 
 /* ── status bar y overlays ──────────────────────────────────────────── */

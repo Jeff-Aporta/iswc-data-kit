@@ -1,5 +1,6 @@
 /* ag-grid/celdas — Contenido de celda, flash y tooltip. Lo incluye ag-grid.scss.
    Todo en em: escala con el font-size de la grilla. Colores: tokens del kit. */
+@use 'mixins' as *;
 
 :host {
   --iswc-grid-up: color-mix(in srgb, var(--iswc-success) 82%, var(--iswc-text));
@@ -52,8 +53,7 @@
   font-size: .9em;
   font-weight: 700;
   letter-spacing: -.02em;
-  color: var(--iswc-on-brand, #fff);
-  background: var(--iswc-accent);
+  @include relleno(var(--iswc-accent));
 
   img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; background: #fff; }
 }
@@ -76,7 +76,7 @@
 
 /* Pill */
 .iswc-ag-pills { display: inline-flex; gap: .3em; flex-wrap: nowrap; overflow: hidden; }
-.iswc-ag-pill { display: inline-flex; align-items: center; gap: .35em; padding: .1em .6em; border-radius: 999em; font-size: .85em; font-weight: 500; line-height: 1.5; white-space: nowrap; color: var(--iswc-ag-tono); background: color-mix(in srgb, var(--iswc-ag-tono) 14%, transparent); }
+.iswc-ag-pill { display: inline-flex; align-items: center; gap: .35em; padding: .1em .6em; border-radius: 999em; font-size: .85em; font-weight: 500; line-height: 1.5; white-space: nowrap; color: tinta(var(--iswc-ag-tono)); background: color-mix(in srgb, var(--iswc-ag-tono) 14%, transparent); }
 .iswc-ag-pill-punto { inline-size: .45em; block-size: .45em; border-radius: 50%; background: currentColor; }
 
 /* Progreso */
@@ -90,11 +90,11 @@
 
 /* Casilla */
 .iswc-ag-check { display: inline-grid; place-items: center; inline-size: 1.15em; block-size: 1.15em; border: .0625em solid color-mix(in srgb, var(--iswc-text) 35%, transparent); border-radius: var(--iswc-radius-sm); svg { inline-size: .9em; block-size: .9em; }; }
-.iswc-ag-check-on { color: var(--iswc-on-brand, #fff); background: var(--iswc-accent); border-color: var(--iswc-accent); }
+.iswc-ag-check-on { @include relleno(var(--iswc-accent)); border-color: var(--iswc-accent); }
 .iswc-ag-check-editable { cursor: pointer; }
 
 /* Enlace */
-.iswc-ag-link { color: var(--iswc-accent); text-decoration: none;
+.iswc-ag-link { color: tinta(var(--iswc-accent)); text-decoration: none;
   &:hover { text-decoration: underline; }
 }
 
@@ -118,7 +118,7 @@
   &:focus-visible { outline: .125em solid var(--iswc-accent); outline-offset: .0625em; }
   &:disabled { opacity: .4; cursor: default; }
 }
-.iswc-ag-accion[class*='iswc-ag-tono-'] { color: var(--iswc-ag-tono); }
+.iswc-ag-accion[class*='iswc-ag-tono-'] { color: tinta(var(--iswc-ag-tono)); }
 
 /* Valor con cambio */
 .iswc-ag-cambio { display: inline-flex; align-items: center; gap: .6em; }

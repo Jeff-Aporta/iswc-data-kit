@@ -4,6 +4,7 @@
 
 /* iswc-spreadsheet — todo en em y tokens --iswc-*: escala con el font-size del contexto. */
 :host {
+  @include papel;
   @include texto-base();
   --sheet-line: color-mix(in srgb, var(--iswc-border) 70%, transparent);
   --sheet-head: color-mix(in srgb, var(--iswc-text) 5%, var(--iswc-bg-elev));
@@ -53,7 +54,6 @@ iswc-icon { display: inline-block; flex: none; inline-size: 1em; block-size: 1em
 .namebox, .fx-input {
   @include superficie(var(--iswc-bg));
   font: inherit;
-  color: inherit;
   background: var(--iswc-bg);
   border: thin solid var(--iswc-border-soft);
   border-radius: var(--iswc-radius-sm);
@@ -185,7 +185,7 @@ table.grid {
     &.err { color: var(--iswc-danger, var(--iswc-color-danger, #c62828)); }
     &.wr { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; line-height: 1.3; }
     &.merged { vertical-align: middle; }
-    &.lnk .t { color: var(--iswc-accent); text-decoration: underline; }
+    &.lnk .t { color: tinta(var(--iswc-accent)); text-decoration: underline; }
     &.ov { overflow: visible; z-index: 1; border-inline-end-color: transparent; }
     &.ovc { border-inline-end-color: transparent; }
 
@@ -262,7 +262,7 @@ table.grid {
     font: inherit;
     cursor: pointer;
 
-    &.on { color: var(--iswc-accent); border-color: var(--iswc-accent); }
+    &.on { color: tinta(var(--iswc-accent)); border-color: var(--iswc-accent); }
   }
 
   .dd { inset-inline-end: 0.1em; z-index: 3; }
@@ -337,7 +337,7 @@ table.grid {
   }
 }
 
-.tab-edit { @include superficie(var(--iswc-bg)); inline-size: 9em; font: inherit; color: inherit; background: var(--iswc-bg); border: thin solid var(--iswc-accent); padding-inline: 0.4em; }
+.tab-edit { @include superficie(var(--iswc-bg)); inline-size: 9em; font: inherit; background: var(--iswc-bg); border: thin solid var(--iswc-accent); padding-inline: 0.4em; }
 .tab-add { font-size: 0.95em; align-self: center; }
 .tab-fill { flex: 1 1 auto; }
 .mbtn { font-size: 0.85em; align-self: center; }
@@ -378,7 +378,7 @@ table.grid {
 .assist.list { max-block-size: 16em; min-inline-size: 18em; overflow-y: auto; }
 .assist.sig { padding: 0.35em 0.6em; }
 .sig-line { font-family: var(--iswc-font-mono, ui-monospace, monospace); }
-.sig-line .on { font-weight: 700; color: var(--iswc-accent); }
+.sig-line .on { font-weight: 700; color: tinta(var(--iswc-accent)); }
 .sig-desc { margin-block-start: 0.2em; color: var(--iswc-text-soft); }
 
 .sg {
@@ -436,7 +436,7 @@ table.grid {
 
 .fl-q { font-size: 0.9em; }
 .fl-list { display: flex; flex-direction: column; gap: 0.1em; max-block-size: 13em; overflow-y: auto; padding: 0.2em; font-size: 0.92em; }
-.fl-ok { color: var(--iswc-accent); font-weight: 600; }
+.fl-ok { color: tinta(var(--iswc-accent)); font-weight: 600; }
 
 /* ---- Diálogos ---- */
 .dlg { --width: 30em; }

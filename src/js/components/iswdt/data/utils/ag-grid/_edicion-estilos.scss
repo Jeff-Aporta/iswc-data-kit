@@ -25,7 +25,7 @@
 .iswc-ag-rico-lista { max-height: 16em; margin-top: 0.25em; overflow-y: auto; padding-block: var(--iswc-ag-rico-antes, 0) var(--iswc-ag-rico-despues, 0); }
 .iswc-ag-rico-opcion { box-sizing: border-box; height: 2em; padding-inline: 0.5em; overflow: hidden; line-height: 2em; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
 .iswc-ag-rico-opcion[data-activa] { background: var(--iswc-grid-row-hover, var(--iswc-bg-2)); }
-.iswc-ag-rico-opcion[aria-selected='true'] { font-weight: 600; color: var(--iswc-color-brand); }
+.iswc-ag-rico-opcion[aria-selected='true'] { font-weight: 600; color: tinta(var(--iswc-color-brand)); }
 .iswc-ag-cell-batch-edit { background: var(--iswc-grid-batch-bg, color-mix(in srgb, var(--iswc-color-brand) 14%, transparent)); }
 
 /* Rangos: por clase de celda, para que cruce columnas y filas fijadas. */

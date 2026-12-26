@@ -28,7 +28,7 @@ export function audit(p: Page): Promise<{ measured: number; bad: string[] }> {
     };
     const readable = (root: Document | ShadowRoot): Element[] =>
       [...root.querySelectorAll('*')].flatMap((el) => [
-        ...([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && !['SCRIPT', 'STYLE', 'TITLE', 'OPTION'].includes(el.tagName) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? [el] : []),
+        ...((el.localName === 'iswc-icon' && el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) || [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && !['SCRIPT', 'STYLE', 'TITLE', 'OPTION'].includes(el.tagName) && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? [el] : []),
         ...(el.shadowRoot ? readable(el.shadowRoot) : []),
       ]);
     // Lo que se ve detras de un elemento es lo de su padre con sus propias capas encima: se guarda por nodo.
@@ -58,15 +58,15 @@ export function audit(p: Page): Promise<{ measured: number; bad: string[] }> {
     };
     const all = readable(document).filter((el) => {
       const box = el.getBoundingClientRect();
-      return box.width > 1 && box.height > 1 && !chain(el).some((node) => node.matches(':disabled, [disabled], [aria-disabled="true"], [aria-hidden="true"]'));
+      return box.width > 1 && box.height > 1 && !chain(el).some((node) => node.matches(`:disabled, [disabled], [aria-disabled="true"]${el.localName === 'iswc-icon' ? '' : ', [aria-hidden="true"]'}`));
     });
     const bad = all.flatMap((el) => {
       const style = getComputedStyle(el);
       const size = parseFloat(style.fontSize);
-      const minimum = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
+      const minimum = el.localName === 'iswc-icon' || size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
       const value = ratio(el);
       const host = (el.getRootNode() as ShadowRoot).host?.localName ?? 'página';
-      return value < minimum ? [`${host} ${el.localName}.${el.className} «${el.textContent!.trim().slice(0, 24)}» ${value.toFixed(2)}`] : [];
+      return value < minimum ? [`${host} ${el.localName}.${el.className} «${(el.getAttribute('icon') ?? el.textContent!.trim()).slice(0, 24)}» ${value.toFixed(2)}`] : [];
     });
     return { measured: all.length, bad: [...new Set(bad)] };
   });

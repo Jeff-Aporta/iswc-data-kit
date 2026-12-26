@@ -82,7 +82,7 @@
 
 /* El texto del badge va sobre el color de la marca: `--iswc-on-brand` es blanco o negro segun lo claro que
    sea ese color (bg2font), para que se lea en las 25 paletas y en los dos modos. */
-.badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 999em; background: var(--iswc-grid-accent); color: var(--iswc-on-brand); font-size: 0.75em; line-height: 1.4; text-align: center; }
+.badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 999em; @include relleno(var(--iswc-grid-accent)); font-size: 0.75em; line-height: 1.4; text-align: center; }
 
 /* ── Viewport ─────────────────────────────────────────────────────────── */
 
@@ -430,7 +430,7 @@
 .filter-del { inline-size: 1.8em; block-size: 1.8em; padding: 0; justify-self: end; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.1em; line-height: 1; cursor: pointer; &:hover { background: var(--iswc-grid-row-hover); }; }
 .filter-value { min-inline-size: 0; }
 .filter-novalue { opacity: 0.5; }
-.act-btn--texto { inline-size: auto; padding-inline: 0.6em; border: 1px solid var(--iswc-grid-border); border-radius: var(--iswc-radius-sm); background: var(--iswc-control-bg); white-space: nowrap; &:hover { background: var(--iswc-grid-row-hover); color: var(--iswc-grid-accent); }; }
+.act-btn--texto { inline-size: auto; padding-inline: 0.6em; border: 1px solid var(--iswc-grid-border); border-radius: var(--iswc-radius-sm); background: var(--iswc-control-bg); white-space: nowrap; &:hover { background: var(--iswc-grid-row-hover); color: tinta(var(--iswc-grid-accent)); }; }
 .filter-panel { max-block-size: min(70vh, 34em); }
 
 /* ── La tabla dinamica (el modo `pivot`) ──────────────────────────────────
