@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 @use 'diagram-kit';
 
@@ -27,6 +28,7 @@
 .oc-tooltip { inset-block-start: 0; inset-inline-start: 0; }
 
 .card {
+  @include superficie(var(--iswc-bg-elev));
   display: grid;
   grid-template-columns: 2.5em 1fr auto;
   align-items: center;
@@ -77,6 +79,7 @@
 }
 
 .toggle {
+  @include superficie(var(--iswc-bg-elev));
   border: 1px solid var(--iswc-border);
   background: color-mix(in srgb, var(--iswc-bg-elev) 80%, transparent);
   color: var(--iswc-text);

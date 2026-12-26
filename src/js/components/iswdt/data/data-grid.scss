@@ -1,7 +1,6 @@
 @use 'kit' as *;
 @use 'mixins' as *;
 :host {
-  @include papel;
   --iswc-grid-border: var(--iswc-border);
   --iswc-grid-border-soft: var(--iswc-border-soft, var(--iswc-grid-border));
   --iswc-grid-bg: var(--iswc-bg-elev);
@@ -22,6 +21,7 @@
 }
 
 :host([hidden]) { @include oculto; }
+:host([variant="filled"]) { @include papel; }
 
 /* Variantes (mismo vocabulario que iswc-button), 10-dic-2026:
    plain (default) · transparente, sin marco: toma el fondo de su entorno. Encabezado, filas fijas y resumen
@@ -31,7 +31,7 @@
    --iswc-grid-surface fija el color de "entorno" del vidrio si el grid vive sobre una tarjeta de otro tono. */
 :host(:not([variant="filled"])) {
   --iswc-grid-bg: transparent;
-  --iswc-grid-header-bg: color-mix(in srgb, var(--iswc-grid-surface, var(--iswc-bg, Canvas)) 82%, transparent);
+  --iswc-grid-header-bg: color-mix(in srgb, var(--iswc-grid-surface, var(--iswc-surface-bg, var(--iswc-bg, Canvas))) 82%, transparent);
   .base { border-color: transparent; border-radius: 0; }
   :is(.head, .pinned-top, .pinned-bottom, .agg-row, .summary-rows) { backdrop-filter: blur(0.5em); -webkit-backdrop-filter: blur(0.5em); }
   .toolbar, .footer { background: transparent; }
@@ -82,7 +82,7 @@
 
 /* El texto del badge va sobre el color de la marca: `--iswc-on-brand` es blanco o negro segun lo claro que
    sea ese color (bg2font), para que se lea en las 25 paletas y en los dos modos. */
-.badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 1em; background: var(--iswc-grid-accent); color: var(--iswc-on-brand); font-size: 0.75em; line-height: 1.4; text-align: center; }
+.badge { min-inline-size: 1.1em; padding: 0 0.25em; border-radius: 999em; background: var(--iswc-grid-accent); color: var(--iswc-on-brand); font-size: 0.75em; line-height: 1.4; text-align: center; }
 
 /* ── Viewport ─────────────────────────────────────────────────────────── */
 
@@ -155,7 +155,7 @@
 
 .hlabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sort-mark { font-size: 0.7em; opacity: 0.8; }
-.sort-index { min-inline-size: 1.1em; border-radius: 1em; background: var(--iswc-grid-border); font-size: 0.7em; text-align: center; }
+.sort-index { min-inline-size: 1.1em; border-radius: 999em; background: var(--iswc-grid-border); font-size: 0.7em; text-align: center; }
 
 /* Botones redondos compactos del header: menú, acciones de fila, tree-toggle.
    Comparten la misma forma base. */
@@ -273,7 +273,7 @@
 .row-grip { cursor: grab; opacity: 0.6; }
 .group-label { overflow: hidden; text-overflow: ellipsis; }
 .group-count { opacity: 0.6; font-weight: 400; font-size: 0.9em; }
-.detail { box-sizing: border-box; padding: var(--iswc-grid-pad); border-block-end: 1px solid var(--iswc-grid-border); background: var(--iswc-bg, var(--iswc-grid-header-bg)); overflow: auto; position: sticky; inset-inline-start: 0; inline-size: 100%; max-inline-size: 100vw; }
+.detail { @include superficie(var(--iswc-bg, var(--iswc-grid-header-bg))); box-sizing: border-box; padding: var(--iswc-grid-pad); border-block-end: 1px solid var(--iswc-grid-border); background: var(--iswc-bg, var(--iswc-grid-header-bg)); overflow: auto; position: sticky; inset-inline-start: 0; inline-size: 100%; max-inline-size: 100vw; }
 
 :is(.pinned-top, .pinned-bottom, .agg-row, .summary-rows) {
   position: sticky;
@@ -378,8 +378,8 @@
   padding: 0.3em;
   border: 1px solid var(--iswc-grid-border);
   border-radius: var(--iswc-radius-sm);
-  background: var(--iswc-grid-bg);
-  color: var(--iswc-text, inherit);
+  @include papel;
+  background: var(--iswc-bg-elev);
   box-shadow: var(--iswc-shadow-md, 0 0.571em 1.71em rgb(0 0 0 / 18%));
   font-family: var(--iswc-sans, inherit);
   font-size: 0.85em;

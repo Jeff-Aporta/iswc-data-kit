@@ -1,7 +1,9 @@
+@use 'mixins' as *;
 // ag-grid/edicion — Estilos de edicion, rangos, relleno, arrastre y accesibilidad.
 // Solo em y tokens. Lo incluye ag-grid.scss.
 
 .iswc-ag-editor {
+  @include superficie(var(--iswc-grid-editor-bg, var(--iswc-bg)));
   position: absolute;
   z-index: 5;
   display: flex;
@@ -18,7 +20,7 @@
 .iswc-ag-editor--error { box-shadow: inset 0 0 0 0.125em var(--iswc-grid-editor-error, var(--iswc-danger, crimson)); }
 .iswc-ag-editor-numero { display: flex; align-items: center; gap: 0.125em; }
 .iswc-ag-editor-numero > iswc-input { flex: 1 1 auto; min-width: 0; }
-.iswc-ag-editor-paso { flex: 0 0 1.5em; height: 1.5em; padding: 0; border: none; border-radius: 0.25em; color: inherit; background: var(--iswc-bg-2, transparent); cursor: pointer; }
+.iswc-ag-editor-paso { flex: 0 0 1.5em; height: 1.5em; padding: 0; border: none; border-radius: var(--iswc-radius-sm); color: inherit; background: var(--iswc-bg-2, transparent); cursor: pointer; }
 .iswc-ag-rico { display: flex; flex-direction: column; min-width: 14em; }
 .iswc-ag-rico-lista { max-height: 16em; margin-top: 0.25em; overflow-y: auto; padding-block: var(--iswc-ag-rico-antes, 0) var(--iswc-ag-rico-despues, 0); }
 .iswc-ag-rico-opcion { box-sizing: border-box; height: 2em; padding-inline: 0.5em; overflow: hidden; line-height: 2em; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
@@ -44,10 +46,11 @@
 .iswc-ag-arrastre { display: inline-block; width: 0.75em; height: 1em; margin-inline-end: 0.375em; vertical-align: middle; background-image: radial-gradient(currentColor 0.0625em, transparent 0.07em); background-size: 0.3125em 0.3125em; opacity: 0.6; cursor: grab; touch-action: none; }
 
 .iswc-ag-arrastre-fantasma {
+  @include superficie(var(--iswc-bg));
   position: absolute;
   z-index: 20;
   padding: 0.25em 0.625em;
-  border-radius: 0.25em;
+  border-radius: var(--iswc-radius-sm);
   color: var(--iswc-text);
   background: var(--iswc-bg);
   box-shadow: 0 0.125em 0.5em color-mix(in srgb, currentColor 30%, transparent);

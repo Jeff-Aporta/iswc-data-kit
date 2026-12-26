@@ -1,28 +1,30 @@
+@use 'mixins' as *;
 html, body { height: 100%; margin: 0; }
 body {
+  @include superficie(var(--iswc-bg-page, var(--iswc-bg)));
   display: grid;
   grid-template-rows: auto auto 1fr;
   min-height: 100%;
-  background: var(--iswc-bg, #0c1118);
-  color: var(--iswc-text, #e2e8f0);
+  background: var(--iswc-surface-bg);
   font-family: var(--iswc-ui, ui-sans-serif, system-ui, sans-serif);
 }
 #studio { display: contents; }
 .studio-bar {
+  @include superficie(var(--iswc-bg-elev));
   display: flex;
   flex-wrap: wrap;
   gap: 0.5em;
   align-items: center;
   padding: 0.625em 0.875em;
   border-bottom: 1px solid var(--iswc-border, rgba(255,255,255,.12));
-  background: var(--iswc-bg-elev, #131a24);
+  background: var(--iswc-bg-elev);
 }
 .studio-kind {
   font: 0.8125em/1.4 inherit;
   color: inherit;
   background: transparent;
   border: 1px solid var(--iswc-border, rgba(255,255,255,.18));
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   padding: 0.375em 0.625em;
   min-width: 10rem;
 }
@@ -52,8 +54,9 @@ body {
 }
 .studio-pane--stage { padding: 0.625em; }
 .studio-pane--side {
+  @include superficie(var(--iswc-bg-soft));
   padding: 0.625em;
-  background: var(--iswc-bg-soft, #14181d);
+  background: var(--iswc-bg-soft);
 }
 .studio-stage {
   min-height: 0;
@@ -68,10 +71,11 @@ body {
 }
 /* Los visores (sin editor) reciben el mismo marco que el lienzo del editor. */
 .studio-stage > :not(iswc-er-editor) {
+  @include superficie(var(--iswc-bg-soft));
   box-sizing: border-box;
   border: 1px solid var(--iswc-border, rgba(255,255,255,.12));
-  border-radius: var(--iswc-radius, 0.625em);
-  background: var(--iswc-bg-soft, #14181d);
+  border-radius: var(--iswc-radius);
+  background: var(--iswc-bg-soft);
   overflow: auto;
 }
 .studio-pane--side iswc-tab-group {
@@ -89,7 +93,7 @@ body {
   height: 100%;
   min-height: 20rem;
   border: 1px solid var(--iswc-border, rgba(255,255,255,.12));
-  border-radius: var(--iswc-radius, 0.625em);
+  border-radius: var(--iswc-radius);
   overflow: hidden;
 }
 .studio-help {
@@ -109,7 +113,7 @@ body {
   max-width: 40em;
   padding: 1em 1.25em;
   border: 1px solid var(--iswc-danger, #f87171);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   color: var(--iswc-danger, #f87171);
   grid-row: 1 / -1;
 }

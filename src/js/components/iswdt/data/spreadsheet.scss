@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 @use 'utils/sticky';
 
@@ -11,7 +12,7 @@
   --sheet-edge: 0.14em;
 }
 
-.root { position: relative; display: flex; flex-direction: column; block-size: var(--iswc-spreadsheet-height, auto); border: thin solid var(--iswc-border); border-radius: var(--iswc-radius); background: var(--iswc-bg-elev); overflow: hidden; font-size: 0.875em; }
+.root { @include superficie(var(--iswc-bg-elev)); position: relative; display: flex; flex-direction: column; block-size: var(--iswc-spreadsheet-height, auto); border: thin solid var(--iswc-border); border-radius: var(--iswc-radius); background: var(--iswc-bg-elev); overflow: hidden; font-size: 0.875em; }
 [hidden] { @include oculto; }
 
 /* Medida propia: la rejilla no puede saltar mientras llega la hoja de iswc-icon. */
@@ -47,14 +48,15 @@ iswc-icon { display: inline-block; flex: none; inline-size: 1em; block-size: 1em
 }
 
 /* ---- Barra de fórmulas ---- */
-.fbar { display: flex; align-items: stretch; gap: 0.25em; padding: 0.2em 0.35em; border-block-end: thin solid var(--iswc-border); background: var(--iswc-bg-elev); }
+.fbar { @include superficie(var(--iswc-bg-elev)); display: flex; align-items: stretch; gap: 0.25em; padding: 0.2em 0.35em; border-block-end: thin solid var(--iswc-border); background: var(--iswc-bg-elev); }
 
 .namebox, .fx-input {
+  @include superficie(var(--iswc-bg));
   font: inherit;
   color: inherit;
   background: var(--iswc-bg);
   border: thin solid var(--iswc-border-soft);
-  border-radius: var(--iswc-radius-sm, var(--iswc-radius));
+  border-radius: var(--iswc-radius-sm);
   padding: 0.2em 0.45em;
   outline: 0;
 
@@ -69,7 +71,7 @@ iswc-icon { display: inline-block; flex: none; inline-size: 1em; block-size: 1em
 .fx-btn { font-size: 0.9em; }
 
 /* ---- Rejilla ---- */
-.viewport { position: relative; flex: 1 1 auto; min-block-size: 8em; max-block-size: var(--iswc-spreadsheet-viewport, 70vh); overflow: auto; font-size: 0.82em; background: var(--iswc-bg-elev); overscroll-behavior: contain; }
+.viewport { @include superficie(var(--iswc-bg-elev)); position: relative; flex: 1 1 auto; min-block-size: 8em; max-block-size: var(--iswc-spreadsheet-viewport, 70vh); overflow: auto; font-size: 0.82em; background: var(--iswc-bg-elev); overscroll-behavior: contain; }
 
 table.grid {
   table-layout: fixed;
@@ -188,6 +190,7 @@ table.grid {
     &.ovc { border-inline-end-color: transparent; }
 
     &.frz, &.frz-top {
+      @include superficie(var(--iswc-bg-elev));
       position: sticky;
       background-color: var(--iswc-bg-elev);
       z-index: 2;
@@ -243,6 +246,7 @@ table.grid {
   }
 
   .fb, .dd {
+    @include superficie(var(--iswc-bg));
     position: absolute;
     inset-block: 0.1em;
     inset-inline-end: 0.1em;
@@ -254,7 +258,7 @@ table.grid {
     color: var(--iswc-text-soft);
     background: var(--iswc-bg);
     border: thin solid var(--iswc-border);
-    border-radius: 0.2em;
+    border-radius: var(--iswc-radius-sm);
     font: inherit;
     cursor: pointer;
 
@@ -265,6 +269,7 @@ table.grid {
 }
 
 .cell-input {
+  @include superficie(var(--iswc-bg-elev));
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -286,6 +291,7 @@ table.grid {
 .objects { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 0; block-size: 0; z-index: 2; }
 
 .chart {
+  @include superficie(var(--iswc-bg-elev));
   position: absolute;
   display: flex;
   flex-direction: column;
@@ -323,6 +329,7 @@ table.grid {
   &:hover { background: color-mix(in srgb, var(--iswc-text) 6%, transparent); }
 
   &.on {
+    @include superficie(var(--iswc-bg-elev));
     background: var(--iswc-bg-elev);
     color: var(--iswc-text);
     font-weight: 600;
@@ -330,12 +337,13 @@ table.grid {
   }
 }
 
-.tab-edit { inline-size: 9em; font: inherit; color: inherit; background: var(--iswc-bg); border: thin solid var(--iswc-accent); padding-inline: 0.4em; }
+.tab-edit { @include superficie(var(--iswc-bg)); inline-size: 9em; font: inherit; color: inherit; background: var(--iswc-bg); border: thin solid var(--iswc-accent); padding-inline: 0.4em; }
 .tab-add { font-size: 0.95em; align-self: center; }
 .tab-fill { flex: 1 1 auto; }
 .mbtn { font-size: 0.85em; align-self: center; }
 
 .status {
+  @include superficie(var(--iswc-bg-elev));
   display: flex;
   align-items: center;
   gap: 1.1em;
@@ -355,6 +363,7 @@ table.grid {
 
 /* ---- Flotantes ---- */
 .assist, .note {
+  @include superficie(var(--iswc-bg-elev));
   position: absolute;
   z-index: 20;
   max-inline-size: 26em;
@@ -394,7 +403,7 @@ table.grid {
   &:hover, &.on { background: var(--sheet-sel); }
 }
 
-.note { padding: 0.35em 0.6em; white-space: pre-wrap; background: color-mix(in srgb, #ffe08a 45%, var(--iswc-bg-elev)); pointer-events: none; }
+.note { @include superficie(color-mix(in srgb, #ffe08a 45%, var(--iswc-bg-elev))); padding: 0.35em 0.6em; white-space: pre-wrap; background: color-mix(in srgb, #ffe08a 45%, var(--iswc-bg-elev)); pointer-events: none; }
 .toast { position: absolute; inset-inline-start: 50%; inset-block-end: 3.5em; z-index: 21; transform: translateX(-50%); max-inline-size: 80%; padding: 0.4em 0.9em; border-radius: var(--iswc-radius); background: var(--iswc-text); color: var(--iswc-bg); font-size: 0.85em; }
 
 /* ---- Menús ---- */
@@ -419,7 +428,7 @@ table.grid {
     @include reset-boton;
     text-align: start;
     cursor: pointer;
-    border-radius: 0.25em;
+    border-radius: var(--iswc-radius-sm);
 
     &:hover { background: var(--sheet-sel); }
   }
@@ -453,7 +462,7 @@ table.grid {
   gap: 0.4em;
   padding: 0.3em 0.45em;
   border: 0;
-  border-radius: 0.25em;
+  border-radius: var(--iswc-radius-sm);
   @include reset-boton;
   text-align: start;
   cursor: pointer;
@@ -464,7 +473,7 @@ table.grid {
 
 .mc-code { block-size: 16em; font-size: 0.9em; }
 .mc-out { margin: 0; min-block-size: 1.5em; max-block-size: 7em; overflow: auto; font-family: var(--iswc-font-mono, ui-monospace, monospace); font-size: 0.85em; color: var(--iswc-text-soft); white-space: pre-wrap; }
-.mc-help pre { max-block-size: 14em; overflow: auto; font-size: 0.82em; padding: 0.5em; background: var(--iswc-bg); border-radius: 0.3em; }
+.mc-help pre { @include superficie(var(--iswc-bg)); max-block-size: 14em; overflow: auto; font-size: 0.82em; padding: 0.5em; background: var(--iswc-bg); border-radius: var(--iswc-radius-sm); }
 
 @media (max-width: 40em) {
   .mc { grid-template-columns: 1fr; }

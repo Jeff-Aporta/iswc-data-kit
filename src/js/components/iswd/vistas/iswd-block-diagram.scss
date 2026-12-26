@@ -11,7 +11,7 @@
 
 .wrap {
   position: relative;
-  border-radius: 0.75em;
+  border-radius: var(--iswc-radius);
   overflow: hidden;
   background:
     radial-gradient(ellipse 60% 40% at 20% 0%, color-mix(in srgb, var(--iswc-accent) 6%, transparent), transparent 70%),

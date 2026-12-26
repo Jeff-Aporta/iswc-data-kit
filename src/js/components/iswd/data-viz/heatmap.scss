@@ -50,7 +50,7 @@
   }
   .legend-grad {
     flex: 1 1 auto;
-    border-radius: .25em;
+    border-radius: var(--iswc-radius-sm);
     border: 1px solid color-mix(in srgb, var(--iswc-text) 10%, transparent);
   }
   .legend-tick {

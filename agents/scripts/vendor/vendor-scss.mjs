@@ -68,6 +68,8 @@ for (const [origen, destino] of Object.entries(ARCHIVOS)) {
     texto = local;
     console.warn(`[vendor:scss] sin red: ${origen} <- clone local ${clone} (mismo SHA ${sha.slice(0, 12)})`);
   }
+  // En la cache los parciales son vecinos: el `@use` relativo del kit pasa al nombre vendorizado.
+  texto = texto.replace(/@use '(?:\.\.\/)+styles\/mixins'/g, "@use 'mixins'");
   mkdirSync(dirname(salida), { recursive: true });
   writeFileSync(salida, `// @vendor ${sello} ${repo}@${sha} ${origen}\n${texto}`);
   bajados++;

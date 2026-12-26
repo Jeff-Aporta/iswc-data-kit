@@ -1,4 +1,5 @@
 /* app.scss — SOLO lo que vive en light DOM (la página). Los componentes llevan su .scss hermano. */
+@use 'mixins' as *;
 @use "tokens" as t;
 
 /* La fuente la define la app, NO la paleta: vive en `:root` para que no caiga al cambiar de paleta
@@ -10,10 +11,10 @@
 
 html,
 body {
+  @include superficie(var(--iswc-bg-page, var(--iswc-bg)));
   margin: 0;
   min-height: 100%;
-  background: var(--iswc-bg);
-  color: var(--iswc-text);
+  background: var(--iswc-surface-bg);
   font-family: t.$fuente-cuerpo;
 }
 

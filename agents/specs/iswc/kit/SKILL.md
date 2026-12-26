@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/SKILL.md del kit Jeff-Aporta/is-webcomponents@9c60537221ee77c69cea876345bb2d0516ddf8e5. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/SKILL.md del kit Jeff-Aporta/is-webcomponents@e0c959e219d9537a88a1e781ee5810442c65b085. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 name: iswc-base
 description: Obliga a reusar el kit iswc-* (Jeff-Aporta/is-webcomponents) al fundar o extender apps de web components sin framework. Usar cuando hay CDN loader.min.mjs / is-base / palettes, tags iswc-button iswc-dialog iswc-data-grid iswc-chart iswc-icon, APIs IswcUi / md-hydrate / response-cache, apps tipo frontend-webcomponents / tk-*, migraciones desde React/MUI/Svelte, o cuando se pueda reinventar UI del catálogo.
@@ -19,8 +19,8 @@ Prompt completo, listo para copiar: [[transversales/iswc-full/base/is-webcompone
 
 **Antes de escribir HTML/CSS/JS**, lee en orden:
 
-0. [`INDICE.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/INDICE.md) — el índice de todos los documentos del kit (generado: `deno task indice`).
-1. [`is-cdn-install/SKILL.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/is-cdn-install/SKILL.md) — bootstrap, espejos, pin SHA, fallback.
+0. [`INDICE.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/INDICE.md) — el índice de todos los documentos del kit (generado: `deno task indice`).
+1. [`is-cdn-install/SKILL.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/is-cdn-install/SKILL.md) — bootstrap, espejos, pin SHA, fallback.
 2. Este archivo — arquitectura, reglas de reuso y el índice de cada componente.
 3. La guía del módulo, enlazada en el catálogo de abajo.
 
@@ -44,7 +44,7 @@ Playwright determinista, gate y sync. Una app nueva se crea con `create-iswc-app
 URL (sin descargar nada):
 
 ```bash
-deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs mi-app --prefijo=mia
+deno run -A --reload=https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/ https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/dist/cdn/skills/iswc-foundation/tools/create-iswc-app.mjs mi-app --prefijo=mia
 ```
 
 Deja el esqueleto completo con un hola mundo, el pin fijo, las specs y skills sembradas
@@ -75,11 +75,11 @@ Usa `raw.githubusercontent.com` solo para lectura como `text/plain` puro.
 
 | Recurso | GitHub | raw (texto plano) |
 | --- | --- | --- |
-| Prompt LLM | [PROMPT.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/iswc-base/PROMPT.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/iswc-base/PROMPT.md) |
-| Esta skill | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/iswc-base/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/iswc-base/SKILL.md) |
-| Skill instalación CDN | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/is-cdn-install/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/is-cdn-install/SKILL.md) |
-| Herramientas | [tools/](https://github.com/Jeff-Aporta/is-webcomponents/tree/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/iswc-base/tools) | — |
-| Catálogo de producto | [componentes.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/specs/componentes.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/specs/componentes.md) |
+| Prompt LLM | [PROMPT.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/PROMPT.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/PROMPT.md) |
+| Esta skill | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/SKILL.md) |
+| Skill instalación CDN | [SKILL.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/is-cdn-install/SKILL.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/is-cdn-install/SKILL.md) |
+| Herramientas | [tools/](https://github.com/Jeff-Aporta/is-webcomponents/tree/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-base/tools) | — |
+| Catálogo de producto | [componentes.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/componentes.md) | [raw](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/componentes.md) |
 
 Local: `dist/cdn/skills/<name>/SKILL.md` vía jsDelivr o Pages una vez la app ya arranca desde ahí.
 
@@ -87,6 +87,29 @@ Cada `.min.js` del CDN abre con un comentario que enlaza **la guía de ese compo
 
 Inventario completo (tags + APIs): [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/catalog|catalog.md]] · Mapa intención→componente: [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/reference|reference.md]] · Runtime sin tag: [[transversales/iswc-full/base/is-webcomponents/agents/skills/iswc-base/tools/runtime|tools/runtime.md]].
 App de referencia: apps consumidoras vanilla (`tk-*` sobre `iswc-*`), por ejemplo jagudeloe/frontend-webcomponents.
+
+<!-- catalogo-ecosistema:inicio -->
+## Catálogo del ecosistema: reutilizar por plugin, nunca redefinir
+
+Antes de crear **cualquier** componente, búscalo en el catálogo de TODO el ecosistema:
+[references/ecosistema.md](references/ecosistema.md). Trae el núcleo `iswc-*`, los plugins del kit (ui-kit, data-kit con los
+diagramas `iswd-*`, docs-kit) y los componentes de cada app que publica `dist/cdn/plugin.json` (`av-*`, `crm-*`,
+`m2-*`, `coco-*`, `cola-*`…). De cada tag da el repo, el prefijo, el SHA fijado, un resumen, la ficha `.md` y el bloque de carga.
+
+1. **Si ya existe, se reutiliza por el sistema de plugins, con su SHA fijado**: el bloque
+   `<script type="application/json" data-iswc-plugin>{usuario, repo, sha, tipo}</script>` o `iswcLoader.cargarPlugin(...)`.
+   Nunca se copia su código ni se crea un equivalente con otro prefijo (no se crea un `ame-link`, porque ya existe `av-link`).
+2. **Si no cubre el caso nuevo, se adapta en SU repo**: se vuelve genérico y transversal, se publica y las demás apps lo
+   consumen por plugin.
+3. **Crear, cambiar o borrar un componente obliga a actualizar el catálogo.** Lo hace solo el push: `avisar-vps.yml` →
+   `dsh-gh-pull` en el VPS → `agents/scripts/vigilante-plugins.ts` del kit sube el pin al HEAD, actualiza el registro
+   (`agents/scripts/plugins.json`) y regenera el catálogo. Una app nueva con `plugin.json` entra sola en su primer push.
+   A mano, en el kit: `deno task pin-update` y luego `deno task catalogo:ecosistema` (`deno task sync:pins` también lo regenera).
+4. El guardián `agents/tests/gobernanza/catalogo-ecosistema.test.ts` del kit falla si un tag publicado falta en el catálogo
+   o si este trae un SHA viejo.
+<!-- catalogo-ecosistema:fin -->
+
+Cómo operarlo paso a paso (regenerar, subir pines, auditar, reparar el vigilante): [runbook catalogo-ecosistema](../../runbooks/catalogo-ecosistema.md).
 
 ## Regla de reuso
 
@@ -119,6 +142,16 @@ propios, muchos de dominio; los **generales** se marcan en su `.json` `iswc-prev
 `"reuso": { "candidato": "iswc-base", "motivo": "…", "propuesta": "iswc-…" }` (schema
 `ReusoCandidatoSchema` en `src/previews/_kit/schemas.ts`) para evaluarlos
 periódicamente y subirlos al kit.
+
+## Reglas de diseño (canónicas)
+
+Todo cambio visual del kit, de sus plugins o de una app cumple los **lineamientos de diseño**:
+[[transversales/iswc-full/base/is-webcomponents/agents/specs/diseno|agents/specs/diseno.md]]. En corto: color solo
+derivado de la paleta (`oklch(from …)`, `color-mix()`; nada quemado), texto por superficie con `bg2font`
+(`data-iswc-surface`, `@include papel`), Panda solo invierte la página, `prefers-reduced-motion` apaga lo
+decorativo, `ratio` en imágenes, paletas propias como plugin, 375 px sin scroll horizontal y OG completo.
+Guardianes: `colores-derivados`, `surface-contrast`, `movimiento-reducido` (kit) y `W-COLOR-05`, `W-MOV-01`,
+`media-carga`, `movimiento-reducido` (iswc-ui-kit).
 
 ## Reglas del autor (16-dic-2026, fase 6): con detector en el gate
 
@@ -186,12 +219,12 @@ Cualquier app de foundation (que publica `dist/cdn/plugin.json`) se consume sin 
 ```js
 const crm = await iswcLoader.cargarPlugin({
   usuario: 'Jeff-Aporta', repo: 'crm', sha: '<SHA de 40 hex>',   // nunca main, rama ni SHA corto
-  tipo: 'todo',                 // 'componentes' | 'paletas' | 'herramientas' | 'todo'
+  tipo: 'todo',                 // 'componentes' | 'herramientas' | 'todo' (las paletas las pide la clave paletas: ["*"] | [...])
   paletaDefecto: 'peligro-1',   // opcional; solo manda si el usuario no eligió otra
   // ruta: 'front-crm/dist/cdn/',  // opcional; monorepo (por defecto 'dist/cdn/')
 });
 // manifiesto  https://cdn.jsdelivr.net/gh/<usuario>/<repo>@<sha>/dist/cdn/plugin.json
-// paletas     …/dist/cdn/palettes/<nombre>.json   → quedan en <iswc-palette-selector>
+// paletas     …/dist/cdn/palettes.json   (UN archivo) → quedan en <iswc-palette-selector>
 ```
 
 Caché por SHA, manifiesto validado con Zod (error con el campo que falla). Paletas: `fijarPaletaDefecto(v)` y `cambiarPaleta(v)` de `styles/palette-registry.js`. Publicar el manifiesto y las paletas desde una app: [[15-spa-y-paginas-sueltas|iswc-foundation ref. 15 §3.1–3.2]]. Contrato completo: `src/cdn/loader.md` § «Plugins externos».
@@ -277,7 +310,7 @@ Tras vaciar el shadow, vuelve a llamar `adoptCss` (los `<link>` se borran con el
 
 `IswcUi.css(shadow, cssText)` queda solo para prototipos sin archivo hermano.
 
-Docs: [helpers/ui.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/ui.md).
+Docs: [helpers/ui.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/ui.md).
 
 ## Prohibido / eliminado
 
@@ -292,7 +325,7 @@ Docs: [helpers/ui.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcompon
 2. Guía del módulo: `src/components/<carpeta>/<modulo>.md`.
 3. Si la API no está en la guía, no inventarla. La fuente solo confirma el contrato escrito.
 
-Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/`
+Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/`
 
 ## Convenciones al componer
 
@@ -323,7 +356,7 @@ Base raw: `https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c6053
 
 ## Kit: carta de leyes
 
-Antes de cambiar el repo del kit, leer [`agents/specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `agents/tests/*.test.mjs`.
+Antes de cambiar el repo del kit, leer [`agents/specs/lessons.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/lessons.md). Guardianes: `node tests/llm-contract.test.ts` y el resto de `agents/tests/*.test.mjs`.
 
 ## Checklist pre-entrega
 
@@ -345,7 +378,7 @@ Antes de cambiar el repo del kit, leer [`agents/specs/lessons.md`](https://raw.g
 - **Build de una app Deno (`.ts` → `.mjs` optimizado):** no se escribe ni se copia; `src/utils/build.ts` llama a
   `construirApp` del kit desde la URL del pin (`dist/cdn/build/construir-app.ts`): splitting con chunks propios,
   registrador, `deps.json`, `?v=` y bloque de precarga de cada HTML. Paso a paso en
-  [`iswc-foundation/references/02-deno-y-build.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/skills/iswc-foundation/references/02-deno-y-build.md);
+  [`iswc-foundation/references/02-deno-y-build.md`](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/skills/iswc-foundation/references/02-deno-y-build.md);
   contrato en `agents/specs/cdn.md` §Conversor `construirApp`.
 
 Resumen de fundación: HTML con bootstrap CDN, `data-theme` y `data-palette`, shell mínimo (`iswc-main`, `iswc-split-panel` o `iswc-drawer`), `<iswc-toast>` global, y capas de dominio que solo mapean datos a tags del kit. Un componente de dominio por concepto de negocio, y cero UI genérica duplicada.
@@ -359,21 +392,21 @@ Detalle operativo: [`tools/runtime.md`](tools/runtime.md).
 
 | API / módulo | CDN o ruta | Resumen | Guía |
 | --- | --- | --- | --- |
-| `iswcLoader` | `core/loader.min.mjs` | Entry CDN: loadCSS*, load/ensure/has, pin, configure, espejos jsDelivr -> githack -> Pages, sheets, registerApp, SHA quemado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/cdn/loader.md) |
-| `IswcUi / Ui` | `helpers/ui.min.mjs` | html, adoptCss, define, css, el: primitivas de apps dominio. No es CE. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/ui.md) |
-| `mdToHtml` | `helpers/md-lite.min.mjs` | Markdown -> HTML sin npm; fences codigo e iswc-* (y los diagramas del plugin `iswd-`). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/utils/md-lite.md) |
-| `resolveIswcFenceTag` | `helpers/md-iswc-fences.min.mjs` | Lang fence iswc-<kind> -> tag del diagrama del plugin (iswd-flowchart, iswd-er-diagram, ...). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/utils/md-iswc-fences.md) |
-| `hydrateMdEmbeds` | `helpers/md-hydrate.min.mjs` | Carga perezosa de los iswc-* que pusieron los renders por defecto del markdown. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/utils/md-hydrate.md) |
-| `md-editor-api` | `helpers/md-editor-api.min.mjs` | CRUD/normalizacion para iswc-md-editor (endpoints, fieldMap, token). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/utils/md-editor-api.md) |
-| `IswcResponseCache` | `helpers/response-cache.min.mjs` | SWR IndexedDB: vivo/leer/guardar/invalidar; no bloquea el pintado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/utils/response-cache.md) |
-| `ai/motores` | `lib/ai/motores.min.mjs` | IA en el navegador sin UI: ejecutar(herramienta, entrada); 13 motores runonweb fuera de los barriles. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/ai/ai.md) |
-| `ai/descarga` | `lib/ai/descarga.min.mjs` | conDescarga: regla única para bajar un modelo (hasta 20 MB toast; más, modal); pospuesta, medidor. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/ai/ai.md) |
-| `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/ai/ai.md) |
-| `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/ai/ai.md) |
-| `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/ai/ai.md) |
-| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/specs/urls-cortas/spec.md) |
-| `cargar-controllers` | `core/cargar-controllers.min.mjs` | cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/agents/specs/public-controllers/spec.md) |
-| `sync-pins` | `agents/scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/scripts/sync-pins.mjs) |
+| `iswcLoader` | `core/loader.min.mjs` | Entry CDN: loadCSS*, load/ensure/has, pin, configure, espejos jsDelivr -> githack -> Pages, sheets, registerApp, SHA quemado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/cdn/loader.md) |
+| `IswcUi / Ui` | `helpers/ui.min.mjs` | html, adoptCss, define, css, el: primitivas de apps dominio. No es CE. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/ui.md) |
+| `mdToHtml` | `helpers/md-lite.min.mjs` | Markdown -> HTML sin npm; fences codigo e iswc-* (y los diagramas del plugin `iswd-`). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/utils/md-lite.md) |
+| `resolveIswcFenceTag` | `helpers/md-iswc-fences.min.mjs` | Lang fence iswc-<kind> -> tag del diagrama del plugin (iswd-flowchart, iswd-er-diagram, ...). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/utils/md-iswc-fences.md) |
+| `hydrateMdEmbeds` | `helpers/md-hydrate.min.mjs` | Carga perezosa de los iswc-* que pusieron los renders por defecto del markdown. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/utils/md-hydrate.md) |
+| `md-editor-api` | `helpers/md-editor-api.min.mjs` | CRUD/normalizacion para iswc-md-editor (endpoints, fieldMap, token). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/utils/md-editor-api.md) |
+| `IswcResponseCache` | `helpers/response-cache.min.mjs` | SWR IndexedDB: vivo/leer/guardar/invalidar; no bloquea el pintado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/utils/response-cache.md) |
+| `ai/motores` | `lib/ai/motores.min.mjs` | IA en el navegador sin UI: ejecutar(herramienta, entrada); 13 motores runonweb fuera de los barriles. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/ai/ai.md) |
+| `ai/descarga` | `lib/ai/descarga.min.mjs` | conDescarga: regla única para bajar un modelo (hasta 20 MB toast; más, modal); pospuesta, medidor. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/ai/ai.md) |
+| `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/ai/ai.md) |
+| `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/ai/ai.md) |
+| `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/ai/ai.md) |
+| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/urls-cortas/spec.md) |
+| `cargar-controllers` | `core/cargar-controllers.min.mjs` | cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/agents/specs/public-controllers/spec.md) |
+| `sync-pins` | `agents/scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/scripts/sync-pins.mjs) |
 
 <!-- apis:fin -->
 
@@ -463,7 +496,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-icon>` | Iconos, identidad visual y reproducción de video. | [media/icon.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/media/icon.md) |
+| `<iswc-icon>` | Iconos, identidad visual y reproducción de video. | [media/icon.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/media/icon.md) |
 | `<iswc-avatar>` | Iconos, identidad visual y reproducción de video. | [media/avatar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/avatar.md) |
 | `<iswc-theme-img>` | Una sola imagen que muestra la variante dark o light según el contenedor de tema del kit (misma cascada que <iswc-theme-toggle>). | [media/theme-img.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/theme-img.md) |
 | `<iswc-figure>` | Figura de contenido: una imagen (con variante dark/light opcional), su pie y, si se pide, un enlace «abrir en una pestaña nueva». | [media/figure.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/figure.md) |
@@ -477,7 +510,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-barcode>` | Etiquetas de producto, tiquetes, remisiones: cualquier caso que necesite un | [media/barcode.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/barcode.md) |
 | `<iswc-barcode-scanner>` | Inventario, escanear un QR de producto. | [media/barcode-scanner.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/barcode-scanner.md) |
 | `<iswc-image-editor>` | Foto de perfil, logo de empresa, adjuntos que deban recortarse antes de | [media/image-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/image-editor.md) |
-| `<iswc-icon-explorer>` | Explorador de las familias e íconos de Iconify: buscar, filtrar por familia y copiar el nombre para <iswc-icon>. | [media/icon-explorer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/media/icon-explorer.md) |
+| `<iswc-icon-explorer>` | Explorador de las familias e íconos de Iconify: buscar, filtrar por familia y copiar el nombre para <iswc-icon>. | [media/icon-explorer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/media/icon-explorer.md) |
 | `<iswc-qrcode>` | Enlaces cortos, datos de contacto, referencias de pago: cualquier carga que | [media/qrcode.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/qrcode.md) |
 | `<iswc-media-assign>` | La imagen de cada producto (o de cada nodo de la jerarquía): la galería de imágenes, la vista previa del resultado y el guardado. | [media-assign.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/media-assign.md) |
 | `<iswc-ai-chat-panel>` | El panel de **pregunta y respuesta sobre los datos del negocio**: la persona pregunta en lenguaje natural y la respuesta trae el. | [ai-chat-panel.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/media/ai-chat-panel.md) |
@@ -505,28 +538,29 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-loading>` | Indicador de carga en línea: spinner y texto opcional. | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) |
 | `<iswc-empty-state>` | Lo que se ve cuando una lista o un panel no tiene datos, está cargando o falló: ícono, título, texto y una acción opcional. | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) |
 | `<iswc-palette-selector>` | Dejar que el usuario elija la paleta (y Panda) de la app o de un contenedor. | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) |
+| `<iswc-palette-adjust>` | Editor del perfil de una paleta (fondo, tarjetas y títulos: tono, ángulo, brillo y saturación) con vista previa en vivo y «Restablecer»; vive dentro de `<iswc-palette-selector>` o suelto. | [feedback/palette-adjust.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-adjust.md) |
 | `<iswc-offline-indicator>` | El estado de conexión de la app (en línea, caída o forzado) y el aviso del riesgo de perder información cuando no hay conexión. | [offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) |
 
 ### helpers
 
 | Tag | Resumen | Guía |
 | --- | --- | --- |
-| `<iswc-popover>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/popover.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/popover.md) |
-| `<iswc-ui>` | Primitivas de render para apps consumidoras del kit. | [helpers/ui.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/ui.md) |
-| `<iswc-lightbox>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [helpers/lightbox.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/lightbox.md) |
-| `<iswc-relative-time>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/relative-time.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/relative-time.md) |
-| `<iswc-format>` | Web Component genérico de formateo con Intl. | [helpers/format.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/format.md) |
-| `<iswc-observer>` | Web Component genérico que envuelve IntersectionObserver, MutationObserver y ResizeObserver vía type. | [helpers/observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/observer.md) |
-| `<iswc-wake-lock>` | Lectura, dashboard, receta paso a paso, vídeo. | [helpers/wake-lock.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/wake-lock.md) |
-| `<iswc-offscreen-canvas>` | Pintar 2D/3D pesado sin congelar el hilo de UI. | [helpers/offscreen-canvas.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/offscreen-canvas.md) |
-| `<iswc-format-date>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/format-date.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/format-date.md) |
-| `<iswc-format-number>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/format-number.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/format-number.md) |
-| `<iswc-format-bytes>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/format-bytes.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/format-bytes.md) |
-| `<iswc-intersection-observer>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/intersection-observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/intersection-observer.md) |
-| `<iswc-mutation-observer>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/mutation-observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/mutation-observer.md) |
-| `<iswc-resize-observer>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/resize-observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/resize-observer.md) |
-| `<iswc-md-render>` | - Mostrar un bloque MD embebido en una página o card. | [helpers/md-render.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/md-render.md) |
-| `<iswc-floating>` | Building block de posicionamiento anclado: coloca un panel respecto de un ancla resolviendo flip, shift, auto-size, flecha y hover bridge sobre _shared/position.js. | [helpers/floating.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/helpers/floating.md) |
+| `<iswc-popover>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/popover.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/popover.md) |
+| `<iswc-ui>` | Primitivas de render para apps consumidoras del kit. | [helpers/ui.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/ui.md) |
+| `<iswc-lightbox>` | Relaciones, flujos, estados, estructura o tiempo desde payloads declarativos. | [helpers/lightbox.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/lightbox.md) |
+| `<iswc-relative-time>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/relative-time.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/relative-time.md) |
+| `<iswc-format>` | Web Component genérico de formateo con Intl. | [helpers/format.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/format.md) |
+| `<iswc-observer>` | Web Component genérico que envuelve IntersectionObserver, MutationObserver y ResizeObserver vía type. | [helpers/observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/observer.md) |
+| `<iswc-wake-lock>` | Lectura, dashboard, receta paso a paso, vídeo. | [helpers/wake-lock.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/wake-lock.md) |
+| `<iswc-offscreen-canvas>` | Pintar 2D/3D pesado sin congelar el hilo de UI. | [helpers/offscreen-canvas.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/offscreen-canvas.md) |
+| `<iswc-format-date>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/format-date.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/format-date.md) |
+| `<iswc-format-number>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/format-number.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/format-number.md) |
+| `<iswc-format-bytes>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/format-bytes.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/format-bytes.md) |
+| `<iswc-intersection-observer>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/intersection-observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/intersection-observer.md) |
+| `<iswc-mutation-observer>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/mutation-observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/mutation-observer.md) |
+| `<iswc-resize-observer>` | Formato, observación y posicionamiento reutilizable sobre APIs nativas. | [helpers/resize-observer.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/resize-observer.md) |
+| `<iswc-md-render>` | - Mostrar un bloque MD embebido en una página o card. | [helpers/md-render.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/md-render.md) |
+| `<iswc-floating>` | Building block de posicionamiento anclado: coloca un panel respecto de un ancla resolviendo flip, shift, auto-size, flecha y hover bridge sobre _shared/position.js. | [helpers/floating.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/helpers/floating.md) |
 
 ### navigation
 
@@ -574,6 +608,8 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-date-range-picker>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-range-picker.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-range-picker.md) |
 | `<iswc-time-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-clock.md) |
 | `<iswc-time-range-dial>` | Franja horaria (inicio → fin) sobre un reloj circular de 24 h, con la duración en el centro. | [forms/time-range-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-range-dial.md) |
+| `<iswc-angle-dial>` | Un ángulo o una dirección (0 a 360°, o −180 a 180) que se gira arrastrando sobre un anillo o con el teclado; la pista admite un degradado cónico. | [forms/angle-dial.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/angle-dial.md) |
+| `<iswc-color-range>` | Rango lineal cuya superficie muestra el color de cada punto (el centro es el color original), con el sentido invertible; para ajustar brillo, saturación o tono. | [forms/color-range.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/color-range.md) |
 | `<iswc-digital-clock>` | Captura, selección y validación de valores compatibles con formularios. | [forms/digital-clock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/digital-clock.md) |
 | `<iswc-date-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/date-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/date-field.md) |
 | `<iswc-time-field>` | Captura, selección y validación de valores compatibles con formularios. | [forms/time-field.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/forms/time-field.md) |
@@ -754,10 +790,10 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 | `<iswc-preview-component>` | Shell de la galería. | [layout/preview-component.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/preview-component.md) |
 | `<iswc-doc-demo>` | Shell homogéneo de documentación y demos: barra, navegación, vista previa y drawer. | [layout/doc-demo.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/doc-demo.md) |
 | `<iswc-preview-controls>` | Panel de knobs del playground de la galería. | [layout/preview-controls.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/preview-controls.md) |
-| `<iswc-playground>` | Playground homogeneo (stage + knobs) para galeria y apps. | [preview/playground.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/preview/playground.md) |
-| `<iswc-slots-pg>` | Estándar W11: cualquier componente que tenga slots debe envolver su playground en <iswc-slots-pg tag="<iswc-x>"> con dos tabs: 1. | [preview/slots-pg.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/preview/slots-pg.md) |
-| `<iswc-examples-carousel>` | Carrusel de ejemplos predefinidos de un playground. | [preview/examples-carousel.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/preview/examples-carousel.md) |
-| `<iswc-demo-section>` | Sección homogénea de un demo: el título y el lede flotan a ancho completo y el resto del contenido va dentro de una card. | [preview/demo-section.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/9c60537221ee77c69cea876345bb2d0516ddf8e5/src/components/preview/demo-section.md) |
+| `<iswc-playground>` | Playground homogeneo (stage + knobs) para galeria y apps. | [preview/playground.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/preview/playground.md) |
+| `<iswc-slots-pg>` | Estándar W11: cualquier componente que tenga slots debe envolver su playground en <iswc-slots-pg tag="<iswc-x>"> con dos tabs: 1. | [preview/slots-pg.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/preview/slots-pg.md) |
+| `<iswc-examples-carousel>` | Carrusel de ejemplos predefinidos de un playground. | [preview/examples-carousel.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/preview/examples-carousel.md) |
+| `<iswc-demo-section>` | Sección homogénea de un demo: el título y el lede flotan a ancho completo y el resto del contenido va dentro de una card. | [preview/demo-section.md](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/e0c959e219d9537a88a1e781ee5810442c65b085/src/components/preview/demo-section.md) |
 
 ### docs
 
@@ -797,7 +833,7 @@ Cada `.min.js` enlaza la guía de su fila y esta skill.
 Que documentos hay que leer cuando el encargo es de este dominio. La lista sale de
 `agents/scripts/ecosistema.json` (la misma fuente que el indice): no se escribe a mano.
 
-- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
+- **En este repo**: [src/components/README.md](../../src/components/README.md) · [src/core/README.md](../../src/core/README.md) · [src/cdn/README.md](../../src/cdn/README.md) · [src/cdn/loader.md](../../src/cdn/loader.md) · [src/cdn/build/README.md](../../src/cdn/build/README.md) · [src/styles/README.md](../../src/styles/README.md) · [src/utils/README.md](../../src/utils/README.md) · [src/app/README.md](../../src/app/README.md) · [src/pages/README.md](../../src/pages/README.md) · [src/previews/README.md](../../src/previews/README.md) · [src/ai/README.md](../../src/ai/README.md) · [agents/skills/iswc-base/catalog.md](../../agents/skills/iswc-base/catalog.md) · [agents/skills/iswc-base/inventario.md](../../agents/skills/iswc-base/inventario.md) · [agents/skills/iswc-base/reference.md](../../agents/skills/iswc-base/reference.md) · [agents/skills/iswc-base/tools/build.md](../../agents/skills/iswc-base/tools/build.md) · [agents/skills/iswc-base/tools/local.md](../../agents/skills/iswc-base/tools/local.md) · [agents/skills/iswc-base/tools/migrate.md](../../agents/skills/iswc-base/tools/migrate.md) · [agents/skills/iswc-base/tools/runtime.md](../../agents/skills/iswc-base/tools/runtime.md) · [agents/specs/componentes.md](../../agents/specs/componentes.md) · [agents/specs/documentacion.md](../../agents/specs/documentacion.md) · [agents/specs/diseno.md](../../agents/specs/diseno.md) · [agents/specs/iconos.md](../../agents/specs/iconos.md) · [agents/specs/repo/spec.md](../../agents/specs/repo/spec.md)
 - **Las fichas de cada componente** (`src/components/<categoria>/<tag>.md`): las lista una a una el [catalogo](../../agents/skills/iswc-base/catalog.md).
 - Cubre el kit entero: el catalogo de componentes, el loader y el runtime.
 <!-- eco:fin -->

@@ -1,6 +1,7 @@
 // @contexto INDICE.md · src/js/components/iswd/charts/chart.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { withStyleAttrs, setStringAttr } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
+import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
+import { setStringAttr } from '@jeff-aporta/iswc-base/core/attrs-basics.min.mjs';
 
 import { scaleLinear, scaleBand, niceTicks, svgEl } from '@jeff-aporta/iswc-base/core/svg-chart-engine.min.mjs';
 import { getCategoricalColors, getFillColors, getStatusColor, resolveColor, withAlpha } from './utils/chart-palette.js';

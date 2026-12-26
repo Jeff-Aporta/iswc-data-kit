@@ -34,7 +34,7 @@
   align-items: center;
   gap: 0.25em;
   padding: 0.25em 0.375em;
-  border-radius: var(--iswc-radius-sm, 0.375em);
+  border-radius: var(--iswc-radius-sm);
   cursor: pointer;
   font-size: 0.875em;
 
@@ -60,7 +60,7 @@
   justify-content: center;
   inline-size: 1.25em;
   block-size: 1.25em;
-  border-radius: var(--iswc-radius-sm, 0.375em);
+  border-radius: var(--iswc-radius-sm);
   color: inherit;
 
   &[hidden] {
@@ -96,7 +96,7 @@
   align-items: center;
   gap: 0.5em;
   padding: 0.25em 0.375em;
-  border-radius: var(--iswc-radius-sm, 0.375em);
+  border-radius: var(--iswc-radius-sm);
   font-size: 0.875em;
 }
 

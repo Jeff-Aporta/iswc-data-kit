@@ -1,7 +1,8 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 /* <iswc-stock-level> — el nivel de stock de un insumo: cantidad, mínimo, aviso y unidad de medida. */
 :host {
-  --_radio: var(--iswc-stock-level-radius, 0.75em);
+  --_radio: var(--iswc-stock-level-radius, var(--iswc-radius));
   --_borde: var(--iswc-stock-level-border, var(--iswc-border));
   --_alto: var(--iswc-stock-level-bar-height, 0.5em);
   display: block;
@@ -13,6 +14,7 @@
 :host([hidden]) { @include oculto; }
 
 .nivel {
+  @include superficie(var(--iswc-bg-elev));
   display: grid;
   gap: 0.4em;
   padding: 0.75em;
@@ -35,9 +37,10 @@
 }
 
 .estado {
+  @include superficie(var(--iswc-bg-soft));
   font-size: 0.75em;
   padding: 0.125em 0.5em;
-  border-radius: var(--iswc-radius-sm, 0.25em);
+  border-radius: var(--iswc-radius-sm);
   background: var(--iswc-bg-soft);
   color: var(--iswc-text-soft);
 }
@@ -49,9 +52,10 @@
 }
 
 .barra {
+  @include superficie(var(--iswc-bg-soft));
   position: relative;
   block-size: var(--_alto);
-  border-radius: var(--iswc-radius-sm, 0.25em);
+  border-radius: var(--iswc-radius-sm);
   background: var(--iswc-bg-soft);
   overflow: hidden;
 }

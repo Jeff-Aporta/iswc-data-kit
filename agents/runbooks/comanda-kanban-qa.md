@@ -121,8 +121,8 @@ la e2e ve que el tag no esta definido → se salta con «el kit no se pudo carga
 **El indice de prueba**: la pagina se enlaza en **dos** sitios: la lista de `view/index.html` (la pagina indice de la
 LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
 
-**La pagina nueva necesita las marcas de precarga**: en el `<head>` van `<!-- iswc:precarga:inicio -->` y
-`<!-- iswc:precarga:fin -->` (el build rellena entre ellas el import map, los `modulepreload` y el registrador).
+**La pagina nueva necesita las marcas de precarga**: en el `<head>` van `<template data-iswc="precarga:inicio"></template>` y
+`<template data-iswc="precarga:fin"></template>` (el build rellena entre ellas el import map, los `modulepreload` y el registrador).
 Sin las dos marcas, el build para con «no tiene las marcas …» y no se genera nada.
 
 **Un componente que usa un tag del kit** (por ejemplo `iswc-progress-bar`): lo pide con `pedirTag` desde el

@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 /* iswc-maps */
 :host {
@@ -6,6 +7,7 @@
   --iswc-maps-meridian-color: color-mix(in srgb, var(--iswc-text) 18%, transparent);
 
   .root {
+    @include superficie(var(--iswc-bg-elev));
     position: relative;
     display: block;
     border: 1px solid var(--iswc-border);
@@ -14,6 +16,7 @@
     overflow: hidden;
   }
   .zoom-info {
+    @include superficie(var(--iswc-bg-elev));
     position: absolute;
     inset-block-end: .7692em;
     inset-inline-end: .7692em;
@@ -21,7 +24,7 @@
     color: var(--iswc-text-soft);
     background: color-mix(in srgb, var(--iswc-bg-elev) 80%, transparent);
     padding: .2308em .7692em;
-    border-radius: .3846em;
+    border-radius: var(--iswc-radius);
     pointer-events: none;
     z-index: 2;
   }
@@ -34,6 +37,7 @@
   }
   /* Motor leaflet: el lienzo es el mapa; el ícono propio gira con el rumbo. */
   .canvas.leaflet {
+    @include superficie(var(--iswc-bg-elev));
     cursor: auto;
     block-size: var(--iswc-maps-height, 28em);
     z-index: 0;
@@ -91,8 +95,8 @@
     border: 1px solid var(--iswc-border);
     border-radius: var(--iswc-radius-sm);
     overflow: hidden;
-    a, a:hover { background: var(--iswc-bg-elev); color: var(--iswc-text); border-color: var(--iswc-border); }
-    a:hover { background: color-mix(in srgb, var(--iswc-text) 10%, var(--iswc-bg-elev)); }
+    a, a:hover { @include superficie(var(--iswc-bg-elev)); background: var(--iswc-bg-elev); color: var(--iswc-text); border-color: var(--iswc-border); }
+    a:hover { @include superficie(color-mix(in srgb, var(--iswc-text) 10%, var(--iswc-bg-elev))); background: color-mix(in srgb, var(--iswc-text) 10%, var(--iswc-bg-elev)); }
     a:focus-visible { outline: 0.15em solid var(--iswc-brand); outline-offset: -0.15em; }
   }
   .iswc-map-icono-in {
@@ -109,6 +113,7 @@
     display: block;
   }
   .attribution {
+    @include superficie(var(--iswc-bg-elev));
     position: absolute;
     inset-block-end: 2.6923em;
     inset-inline-end: .7692em;
@@ -116,7 +121,7 @@
     color: var(--iswc-text-soft);
     background: color-mix(in srgb, var(--iswc-bg-elev) 80%, transparent);
     padding: .2308em .7692em;
-    border-radius: .3846em;
+    border-radius: var(--iswc-radius);
     z-index: 2;
   }
   svg.map {

@@ -1,7 +1,8 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 /* <iswc-kpi-dashboard> — la fila de indicadores con su variación y el gráfico de cada uno. */
 :host {
-  --_radio: var(--iswc-kpi-dashboard-radius, 0.75em);
+  --_radio: var(--iswc-kpi-dashboard-radius, var(--iswc-radius));
   --_borde: var(--iswc-kpi-dashboard-border, var(--iswc-border));
   --_gap: var(--iswc-kpi-dashboard-gap, 0.75em);
   display: block;
@@ -42,6 +43,7 @@
 
 /* La celda ES la tarjeta: la cifra con su variación arriba y el gráfico de la serie al pie, dentro del mismo borde. */
 .celda {
+  @include superficie(var(--iswc-bg-elev));
   display: flex;
   flex-direction: column;
   min-width: 0;

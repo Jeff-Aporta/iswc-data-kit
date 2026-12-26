@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 /* Estilos específicos del lightbox de diagramas, encima de la hoja de `iswc-lightbox` (el kit; la suma la hace el .ts). */
 
 .lb-bar__lead { flex: 1 1 auto; }
@@ -16,6 +17,7 @@
 .lb-code__hint { color: var(--iswc-text-soft); font-size: .9225em; }
 
 .lb-code__area {
+  @include superficie(var(--iswc-code-bg));
   width: 100%;
   min-height: 17.2202em;
   resize: vertical;

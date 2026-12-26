@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 
 :host {
@@ -19,11 +20,12 @@
 
 /* El panel de la clonacion en curso: la ruta, el tipo, la barra y las cifras. */
 .panel {
+  @include superficie(var(--iswc-bg-soft));
   display: grid;
   gap: 0.375em;
   padding: 0.75em;
   border: 0.0625em solid var(--iswc-border);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   background: var(--iswc-bg-soft);
 }
 
@@ -59,27 +61,27 @@
   font-weight: 600;
   width: fit-content;
   padding: 0.125em 0.5em;
-  border-radius: 62.4375em;
+  border-radius: 999em;
   border: 0.0625em solid var(--iswc-border);
 }
 
 .actual-estado[data-estado='en-proceso'] {
-  color: var(--iswc-color-info);
+  color: var(--iswc-info-text);
   border-color: var(--iswc-color-info);
 }
 
 .actual-estado[data-estado='completada'] {
-  color: var(--iswc-color-success);
+  color: var(--iswc-success-text);
   border-color: var(--iswc-color-success);
 }
 
 .actual-estado[data-estado='error'] {
-  color: var(--iswc-color-danger);
+  color: var(--iswc-danger-text);
   border-color: var(--iswc-color-danger);
 }
 
 .actual-estado[data-estado='cancelada'] {
-  color: var(--iswc-color-warning);
+  color: var(--iswc-warning-text);
   border-color: var(--iswc-color-warning);
 }
 
@@ -121,19 +123,19 @@
 
 /* El estado de cada fila del historial. */
 .celda-estado[data-estado='en-proceso'] {
-  color: var(--iswc-color-info);
+  color: var(--iswc-info-text);
 }
 
 .celda-estado[data-estado='completada'] {
-  color: var(--iswc-color-success);
+  color: var(--iswc-success-text);
 }
 
 .celda-estado[data-estado='error'] {
-  color: var(--iswc-color-danger);
+  color: var(--iswc-danger-text);
 }
 
 .celda-estado[data-estado='cancelada'] {
-  color: var(--iswc-color-warning);
+  color: var(--iswc-warning-text);
 }
 
 .celda-estado[data-estado='pendiente'] {

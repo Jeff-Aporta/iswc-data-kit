@@ -5,13 +5,13 @@
   /* El color es un contrato: el mixin del nucleo publica --iswc-stat-color/-color-text/-color-soft
      y sus variantes salen del atributo `color` del host. */
   @include variantes(iswc-stat);
-  @include papel;
   display: block;
   min-width: 0;
   /* El valor escala con el ancho de la tarjeta: nada se sale de su caja. */
   container-type: inline-size;
 }
 
+:host(:not(:is([variant="plain"], [variant="outlined"], [variant="soft"], [variant="filled-outlined"]))) .stat { @include tokens.hoja; }
 .stat {
   /* Llena el alto del host: en una rejilla todas las tarjetas de la fila quedan iguales. */
   box-sizing: border-box;
@@ -19,7 +19,7 @@
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--border);
-  border-radius: 0.75em;
+  border-radius: var(--iswc-radius);
   padding: 1.25em;
   display: flex;
   flex-direction: column;
@@ -44,7 +44,7 @@
 .label { min-width: 0; overflow-wrap: anywhere; font-size: 0.85em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
 
 
-.icon { display: inline-flex; flex: none; /* una etiqueta larga no lo aplasta en píldora */ align-items: center; justify-content: center; inline-size: 2em; block-size: 2em; border-radius: 0.5em; background: var(--iswc-stat-color-soft); color: var(--iswc-stat-color-text); font-size: 1.1em; }
+.icon { display: inline-flex; flex: none; /* una etiqueta larga no lo aplasta en píldora */ align-items: center; justify-content: center; inline-size: 2em; block-size: 2em; border-radius: var(--iswc-radius); background: var(--iswc-stat-color-soft); color: var(--iswc-stat-color-text); font-size: 1.1em; }
 
 
 .value {

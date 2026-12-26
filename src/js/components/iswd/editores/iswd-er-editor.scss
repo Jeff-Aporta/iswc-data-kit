@@ -28,8 +28,8 @@
   --_control-bg: var(--iswc-control-bg, #21262d);
   --_control-hover: var(--iswc-control-bg-hover, #30363d);
   --_control-border: var(--iswc-control-border, #59636e);
-  --_radius: var(--iswc-radius, 0.625em);
-  --_radius-sm: var(--iswc-radius-sm, 0.375em);
+  --_radius: var(--iswc-radius);
+  --_radius-sm: var(--iswc-radius-sm);
   --_shadow: var(--iswc-shadow, 0 .5em 1.5em rgb(0 0 0 / 25%));
 }
 
@@ -74,7 +74,7 @@
   padding: .1875em;
   background: color-mix(in srgb, var(--_elev) 94%, transparent);
   border: 1px solid var(--_border);
-  border-radius: calc(var(--_radius-sm) + .25em);
+  border-radius: var(--_radius);
   box-shadow: var(--_shadow);
   backdrop-filter: blur(.5em);
 }
@@ -175,5 +175,5 @@
   border: 1px solid var(--_border-soft);
   pointer-events: none;
 }
-.hint kbd { font: inherit; font-family: var(--iswc-mono, ui-monospace, Menlo, Consolas, monospace); padding: 0 .3571em; border-radius: .3571em; background: var(--_control-bg); border: 1px solid var(--_border); }
+.hint kbd { font: inherit; font-family: var(--iswc-mono, ui-monospace, Menlo, Consolas, monospace); padding: 0 .3571em; border-radius: var(--iswc-radius-sm); background: var(--_control-bg); border: 1px solid var(--_border); }
 textarea[data-json-readout] { display: none; }

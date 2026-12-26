@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'utils/ag-grid/celdas-estilos' as celdas;
 @use 'utils/ag-grid/filtros-estilos' as filtros;
 @use 'utils/ag-grid/edicion-estilos' as edicion;
@@ -86,6 +87,7 @@
   /* Es la zona de soltar para agrupar (se arrastra una columna del header hasta aquí): el punteado solo aparece
      mientras se arrastra encima; en reposo es un campo de búsqueda normal, de una sola caja. */
   &.iswc-over {
+    @include superficie(color-mix(in srgb, var(--iswc-accent) 12%, var(--iswc-bg-soft)));
     border-style: dashed;
     border-color: var(--iswc-accent);
     background: color-mix(in srgb, var(--iswc-accent) 12%, var(--iswc-bg-soft));
@@ -93,7 +95,7 @@
 }
 
 .mim-dg__quick-input { flex: 1 1 auto; font: inherit; color: var(--iswc-text); padding: 0.3em 0; inline-size: 100%; min-inline-size: 0; }
-.mim-dg__density { display: inline-flex; align-items: center; flex: none; gap: 0; overflow: hidden; border: 1px solid var(--iswc-grid-border); border-radius: 999em; background: var(--iswc-bg-soft); }
+.mim-dg__density { @include superficie(var(--iswc-bg-soft)); display: inline-flex; align-items: center; flex: none; gap: 0; overflow: hidden; border: 1px solid var(--iswc-grid-border); border-radius: 999em; background: var(--iswc-bg-soft); }
 
 /* Botones base: misma forma cuadrada centrada, solo cambian tamaño/padding. */
 :is(.mim-dg__density-btn, .mim-dg__tool-btn, .mim-dg__pager-btn, .mim-dg__group-panel-btn) {
@@ -104,7 +106,7 @@
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  border-radius: .357em;
+  border-radius: var(--iswc-radius-sm);
   padding: 0;
 }
 
@@ -141,7 +143,7 @@
   align-items: center;
   gap: 0.25em;
   padding: 0.12em 0.35em 0.12em 0.25em;
-  border-radius: 71.4em;
+  border-radius: 999em;
   border: 1px solid color-mix(in srgb, var(--iswc-accent) 35%, var(--iswc-grid-border));
   background: color-mix(in srgb, var(--iswc-accent) 12%, transparent);
   font-size: 0.74em;
@@ -186,7 +188,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--iswc-grid-scrollbar) transparent;
   &::-webkit-scrollbar { inline-size: .5em; block-size: .5em; }
-  &::-webkit-scrollbar-thumb { background: var(--iswc-grid-scrollbar); border-radius: 1em; }
+  &::-webkit-scrollbar-thumb { background: var(--iswc-grid-scrollbar); border-radius: 999em; }
   &:focus-visible { box-shadow: inset 0 0 0 .14em color-mix(in srgb, var(--iswc-grid-accent) 55%, transparent); }
 }
 
@@ -231,7 +233,7 @@
   content: '';
   position: absolute;
   inset: 30% var(--iswc-grid-cell-px);
-  border-radius: .25em;
+  border-radius: var(--iswc-radius-sm);
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--iswc-text) 8%, transparent), transparent);
   background-size: 50% 100%;
   background-repeat: no-repeat;
@@ -249,7 +251,7 @@
 .mim-dg__head-cell,
 .mim-dg__head-group,
 .mim-dg__cell { position: absolute; inset-block-start: 0; display: flex; align-items: center; gap: .3em; block-size: 100%; padding-inline: var(--iswc-grid-cell-px); border-inline-end: 1px solid var(--iswc-grid-col-border); min-inline-size: 0; }
-.mim-dg__cell { contain: strict; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: inherit; /* el borde de foco es solo de las celdas editables: la fila seleccionada ya se marca */ &.iswc-focused:has(input, textarea, select, [contenteditable]) { outline: 1px solid var(--iswc-grid-accent); outline-offset: -1px; border-radius: .2em; } }
+.mim-dg__cell { contain: strict; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; background: inherit; /* el borde de foco es solo de las celdas editables: la fila seleccionada ya se marca */ &.iswc-focused:has(input, textarea, select, [contenteditable]) { outline: 1px solid var(--iswc-grid-accent); outline-offset: -1px; border-radius: var(--iswc-radius-sm); } }
 .mim-dg__head-cell,
 .mim-dg__head-group { font-weight: 600; color: var(--iswc-grid-header-fg); user-select: none; outline: none; &:focus-visible { box-shadow: inset 0 0 0 1px var(--iswc-grid-accent); }; }
 .mim-dg__head-group { justify-content: center; border-inline-end: 1px solid var(--iswc-grid-border); }
@@ -270,7 +272,7 @@
   text-overflow: ellipsis;
 }
 .mim-dg__sort-icon { flex: 0 0 auto; color: var(--iswc-grid-accent); font-size: .95em; }
-.mim-dg__sort-order { display: inline-grid; place-items: center; min-inline-size: 1.1em; block-size: 1.1em; border-radius: 1em; background: color-mix(in srgb, var(--iswc-grid-accent) 22%, transparent); color: var(--iswc-grid-accent); font-size: .75em; font-weight: 700; }
+.mim-dg__sort-order { display: inline-grid; place-items: center; min-inline-size: 1.1em; block-size: 1.1em; border-radius: 999em; background: color-mix(in srgb, var(--iswc-grid-accent) 22%, transparent); color: var(--iswc-grid-accent); font-size: .75em; font-weight: 700; }
 .mim-dg__head-btn {
   appearance: none;
   flex: 0 0 auto;
@@ -281,7 +283,7 @@
   block-size: 1.5em;
   padding: 0;
   border: 0;
-  border-radius: .3em;
+  border-radius: var(--iswc-radius-sm);
   background: transparent;
   color: var(--iswc-text-soft);
   font: inherit;
@@ -304,7 +306,7 @@
   block-size: 1.15em;
   padding: 0;
   border: 1px solid var(--iswc-text-soft);
-  border-radius: .22em;
+  border-radius: var(--iswc-radius-sm);
   background: transparent;
   cursor: pointer;
   &.mim-dg__checkbox--all, &.mim-dg__checkbox--some {
@@ -335,7 +337,7 @@
   display: inline-flex;
   align-items: center;
   padding: 0.15em 0.55em;
-  border-radius: 71.4em;
+  border-radius: 999em;
   background: color-mix(in srgb, var(--c, var(--iswc-accent)) 18%, transparent);
   color: var(--c, var(--iswc-accent));
   font-weight: 700;
@@ -345,7 +347,7 @@
   overflow: visible;
 }
 
-.mim-dg-tag { display: inline-flex; align-items: center; padding: 0.12em 0.4em; border-radius: .286em; margin-inline-end: .214em; background: color-mix(in srgb, var(--iswc-text) 8%, transparent); color: var(--iswc-text-soft); font-size: 0.75em; line-height: 1.2; overflow: visible; }
+.mim-dg-tag { display: inline-flex; align-items: center; padding: 0.12em 0.4em; border-radius: var(--iswc-radius-sm); margin-inline-end: .214em; background: color-mix(in srgb, var(--iswc-text) 8%, transparent); color: var(--iswc-text-soft); font-size: 0.75em; line-height: 1.2; overflow: visible; }
 
 
 /* ── Menus y flotantes ────────────────────────────────────────────────── */
@@ -377,11 +379,11 @@
 }
 
 .mim-dg-link { color: var(--iswc-grid-accent); text-decoration: none; &:hover { text-decoration: underline; } }
-.mim-dg-bool { display: inline-block; inline-size: .9em; block-size: .9em; border-radius: .2em; background: var(--iswc-success); text-align: center; font-size: .8em; color: var(--iswc-on-brand, #fff); line-height: 1.1; }
+.mim-dg-bool { display: inline-block; inline-size: .9em; block-size: .9em; border-radius: var(--iswc-radius-sm); background: var(--iswc-success); text-align: center; font-size: .8em; color: var(--iswc-on-brand, #fff); line-height: 1.1; }
 .mim-dg-bool--off { background: var(--iswc-border-soft); }
 .mim-dg__action {
   appearance: none; display: inline-grid; place-items: center; inline-size: 1.7em; block-size: 1.7em;
-  padding: 0; border: 0; border-radius: .3em; background: transparent; color: var(--iswc-text-soft); cursor: pointer;
+  padding: 0; border: 0; border-radius: var(--iswc-radius-sm); background: transparent; color: var(--iswc-text-soft); cursor: pointer;
   &:hover { background: color-mix(in srgb, var(--iswc-grid-accent) 16%, transparent); color: var(--iswc-grid-accent); }
 }
 
@@ -446,7 +448,7 @@
   gap: 0.5em;
   padding: 0.15em 0.25em;
   border-radius: var(--iswc-radius);
-  &:hover { background: var(--iswc-bg-soft); }
+  &:hover { @include superficie(var(--iswc-bg-soft)); background: var(--iswc-bg-soft); }
 }
 
 .mim-dg__dlg-label {
@@ -543,6 +545,7 @@
 }
 
 .mim-dg__dlg-select, .mim-dg__dlg-input {
+  @include superficie(var(--iswc-bg));
   font: inherit;
   font-size: 0.85em;
   padding: 0.25em 0.4em;

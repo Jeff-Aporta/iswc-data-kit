@@ -1,7 +1,8 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 /* <iswc-export-bar> — la barra que exporta el conjunto filtrado a CSV y a Excel y avisa del estado. */
 :host {
-  --_radio: var(--iswc-export-bar-radius, 0.75em);
+  --_radio: var(--iswc-export-bar-radius, var(--iswc-radius));
   --_borde: var(--iswc-export-bar-border, var(--iswc-border));
   --_gap: var(--iswc-export-bar-gap, 0.5em);
   display: block;
@@ -13,6 +14,7 @@
 :host([hidden]) { @include oculto; }
 
 .barra {
+  @include superficie(var(--iswc-bg-elev));
   display: flex;
   flex-wrap: wrap;
   align-items: center;

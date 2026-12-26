@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 @use 'diagram-kit';
 :host { inline-size: 100%; min-block-size: 0; display: block; position: relative; box-sizing: border-box; font-family: var(--iswc-sans); }
@@ -13,7 +14,7 @@
 
 .wrap {
   position: relative;
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   overflow: hidden;
   background: transparent;
   border: 1px solid var(--iswc-border);
@@ -49,13 +50,14 @@
    estar fuera del flujo. Sin `position: absolute` el tooltip era un <div>
    estatico que empujaba el treemap al aparecer. */
 .tm-tooltip {
+  @include superficie(var(--iswc-bg-elev));
   position: absolute;
   z-index: 3;
   pointer-events: none;
   max-inline-size: 16em;
   padding: 0.45em 0.6em;
   border: 1px solid var(--iswc-border);
-  border-radius: 0.4em;
+  border-radius: var(--iswc-radius);
   background: color-mix(in srgb, var(--iswc-bg-elev) 96%, transparent);
   color: var(--iswc-text);
   font-size: 0.75em;

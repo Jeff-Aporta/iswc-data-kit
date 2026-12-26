@@ -4,7 +4,7 @@ body {
   min-block-size: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--iswc-bg);
+  background: var(--iswc-bg-page, var(--iswc-bg));
   color: var(--iswc-text);
   font-family: var(--iswc-font-family, system-ui, sans-serif);
 }

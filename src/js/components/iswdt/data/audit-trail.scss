@@ -1,7 +1,8 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 /* <iswc-audit-trail> — la trazabilidad de los movimientos: quién, cuándo, qué cambió y desde qué local. */
 :host {
-  --_radio: var(--iswc-audit-trail-radius, 0.75em);
+  --_radio: var(--iswc-audit-trail-radius, var(--iswc-radius));
   --_borde: var(--iswc-audit-trail-border, var(--iswc-border));
   --_gap: var(--iswc-audit-trail-gap, 0.5em);
   display: block;
@@ -13,6 +14,7 @@
 :host([hidden]) { @include oculto; }
 
 .traza {
+  @include superficie(var(--iswc-bg-elev));
   display: grid;
   gap: var(--_gap);
   padding: 0.75em;
@@ -60,8 +62,9 @@
 }
 
 .ficha {
+  @include superficie(var(--iswc-bg));
   @include reset-boton(0.25em 0.625em, 0.0625em solid var(--_borde));
-  border-radius: 62.4375em;
+  border-radius: 999em;
   font-size: 0.8em;
   line-height: 1.4;
   cursor: pointer;
@@ -70,9 +73,10 @@
   transition: background 120ms ease, color 120ms ease;
 }
 
-.ficha:hover { background: var(--iswc-bg-soft); }
+.ficha:hover { @include superficie(var(--iswc-bg-soft)); background: var(--iswc-bg-soft); }
 
 .ficha[aria-pressed='true'] {
+  @include superficie(var(--iswc-bg-soft));
   background: var(--iswc-accent-bg, var(--iswc-bg-soft));
   border-color: var(--iswc-accent, var(--_borde));
   color: var(--iswc-brand-text, var(--iswc-text));
@@ -82,9 +86,10 @@
 .ficha:focus-visible { @include foco-visible(var(--iswc-accent), 0.125em, 0.0625em); }
 
 .limpiar {
+  @include superficie(var(--iswc-bg));
   @include reset-boton(0.25em 0.625em, 0.0625em solid var(--_borde));
   justify-self: start;
-  border-radius: var(--iswc-radius-sm, 0.5em);
+  border-radius: var(--iswc-radius-sm);
   font-size: 0.8em;
   cursor: pointer;
   background: var(--iswc-bg);
@@ -104,8 +109,9 @@
 }
 
 .movimiento {
+  @include superficie(var(--iswc-bg));
   border: 0.0625em solid var(--_borde);
-  border-radius: var(--iswc-radius-sm, 0.5em);
+  border-radius: var(--iswc-radius-sm);
   background: var(--iswc-bg);
 }
 
@@ -118,7 +124,7 @@
   inline-size: 100%;
   text-align: start;
   cursor: pointer;
-  border-radius: var(--iswc-radius-sm, 0.5em);
+  border-radius: var(--iswc-radius-sm);
 }
 
 .movimiento-btn:focus-visible { @include foco-visible(var(--iswc-accent), 0.125em, 0.0625em); }
@@ -142,10 +148,11 @@
 }
 
 .local {
+  @include superficie(var(--iswc-bg-soft));
   margin-inline-start: auto;
   font-size: 0.75em;
   padding: 0.125em 0.5em;
-  border-radius: 62.4375em;
+  border-radius: 999em;
   border: 0.0625em solid var(--_borde);
   background: var(--iswc-bg-soft);
   color: var(--iswc-text-soft);
@@ -175,13 +182,14 @@
 }
 
 .cambio {
+  @include superficie(var(--iswc-bg-soft));
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.5em;
   font-size: 0.8em;
   padding: 0.25em 0.5em;
-  border-radius: var(--iswc-radius-sm, 0.5em);
+  border-radius: var(--iswc-radius-sm);
   background: var(--iswc-bg-soft);
 }
 

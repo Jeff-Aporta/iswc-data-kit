@@ -7,20 +7,10 @@
  * diagramas usan `resolveColor()`: su SVG se exporta y necesita valores literales.
  */
 
-import type { PaletteKey, PaletteMode, Status } from "../schemas/chart-palette.schemas";
-import { PALETAS } from "@jeff-aporta/iswc-base/core/app-init.min.mjs";
+import type { Status } from "../schemas/chart-palette.schemas";
 import { fijarSerieColores, SERIE_HUES } from "@jeff-aporta/iswc-base/core/color.min.mjs";
 
-const DEFAULT_PALETTE = 'delfin';
 const SERIES = 8;
-
-export function resolvePaletteKey(attr: string | null | undefined): PaletteKey {
-  return (PALETAS as readonly string[]).includes(attr ?? '') ? (attr as PaletteKey) : DEFAULT_PALETTE;
-}
-
-export function resolveMode(isLight: boolean): PaletteMode {
-  return isLight ? 'light' : 'dark';
-}
 
 /** Color de la serie `i` (desde 0). Pasadas las 8 se repite el ciclo más oscuro, no un tono inventado. */
 export function seriesColor(i: number): string {

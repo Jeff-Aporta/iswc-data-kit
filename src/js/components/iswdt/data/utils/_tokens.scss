@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 /**
  * Tokens semánticos compartidos por los componentes “sueltos” de data/
  * (stat, kanban, transfer, gauge, unit-converter, warehouse-tree, recipe-editor).
@@ -14,8 +16,11 @@
  * Las FAMILIAS de color no se inventan aquí: salen del catálogo del núcleo
  * (`--iswc-color-<familia>`, `--iswc-<familia>-text`, `--iswc-<familia>-soft`).
  * Este partial solo les pone un nombre corto para las hojas del componente.
+ *
+ * `hoja`: la caja que pinta su propio fondo (columna, tarjeta, panel) es un papel: los alias se vuelven a calcular
+ * en ella. Las variantes transparentes no la llevan: su letra es la del sitio donde están.
  */
-:host {
+@mixin alias {
   --bg: var(--iswc-bg-elev);
   --fg: var(--iswc-text);
   --muted: color-mix(in srgb, var(--fg) 65%, transparent);
@@ -24,4 +29,12 @@
   --success: var(--iswc-success-text);
   --warning: var(--iswc-warning-text);
   --danger: var(--iswc-danger-text);
+}
+
+:host { @include alias; }
+
+@mixin hoja {
+  @include papel;
+  @include alias;
+  color: var(--fg);
 }

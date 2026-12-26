@@ -6,9 +6,10 @@
 :host([hidden]) { @include oculto; }
 
 .traza {
+  @include superficie(var(--iswc-bg-elev));
   overflow: hidden;
   border: 0.0625em solid var(--iswc-border);
-  border-radius: 0.5em;
+  border-radius: var(--iswc-radius);
   background: var(--iswc-bg-elev);
 
   &[data-estado="warn"] { border-color: color-mix(in srgb, var(--iswc-color-warning) 55%, var(--iswc-border)); }
@@ -62,11 +63,11 @@
 }
 
 .ms,
-.dur { opacity: 0.7; white-space: nowrap; }
-.etapa { overflow: hidden; opacity: 0.85; text-overflow: ellipsis; white-space: nowrap; }
+.dur { opacity: 0.85; white-space: nowrap; }
+.etapa { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mensaje { overflow-wrap: anywhere; }
-.datos { grid-column: 3 / -1; summary { opacity: 0.7; cursor: pointer; } pre { max-height: 16em; margin: 0.2em 0 0.3em; padding: 0.4em 0.5em; overflow: auto; border-radius: 0.35em; background: var(--iswc-code-bg); color: var(--iswc-code-text); overflow-wrap: anywhere; white-space: pre-wrap; } }
-.vacio { padding: 0.3em 0.6em; opacity: 0.7; }
+.datos { grid-column: 3 / -1; summary { color: var(--iswc-text-soft); cursor: pointer; } pre { @include superficie(var(--iswc-code-bg)); max-height: 16em; margin: 0.2em 0 0.3em; padding: 0.4em 0.5em; overflow: auto; border-radius: var(--iswc-radius-sm); background: var(--iswc-code-bg); color: var(--iswc-code-text); overflow-wrap: anywhere; white-space: pre-wrap; } }
+.vacio { padding: 0.3em 0.6em; color: var(--iswc-text-soft); }
 
 /* La llamada al webhook: su carga útil y su resultado, debajo de la fila del evento. */
 .estado { font-size: 0.85em; }
@@ -83,7 +84,7 @@
 
   .linea { display: block; opacity: 0.75; }
 
-  pre { max-height: 16em; margin: 0.2em 0 0.3em; padding: 0.4em 0.5em; overflow: auto; border-radius: 0.35em; background: var(--iswc-code-bg); color: var(--iswc-code-text); overflow-wrap: anywhere; white-space: pre-wrap; }
+  pre { @include superficie(var(--iswc-code-bg)); max-height: 16em; margin: 0.2em 0 0.3em; padding: 0.4em 0.5em; overflow: auto; border-radius: var(--iswc-radius-sm); background: var(--iswc-code-bg); color: var(--iswc-code-text); overflow-wrap: anywhere; white-space: pre-wrap; }
 }
 
 @media (max-width: 35em) {

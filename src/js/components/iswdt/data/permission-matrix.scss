@@ -1,7 +1,7 @@
 @use 'kit' as *;
 /* <iswc-permission-matrix> — la matriz de roles por permiso: las filas son los roles y las columnas los permisos. */
 :host {
-  --_radio: var(--iswc-permission-matrix-radius, 0.75em);
+  --_radio: var(--iswc-permission-matrix-radius, var(--iswc-radius));
   --_borde: var(--iswc-permission-matrix-border, var(--iswc-border));
   --_gap: var(--iswc-permission-matrix-gap, 0.5em);
   display: block;

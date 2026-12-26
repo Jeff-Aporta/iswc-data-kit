@@ -65,17 +65,17 @@
 /* El estado de la linea: lo que falta, lo que sobra, lo contado y lo que no se ha contado. */
 .linea[data-tipo='faltante'] .celda-diferencia,
 .linea[data-tipo='faltante'] .celda-estado {
-  color: var(--iswc-color-danger);
+  color: var(--iswc-danger-text);
 }
 
 .linea[data-tipo='sobrante'] .celda-diferencia,
 .linea[data-tipo='sobrante'] .celda-estado {
-  color: var(--iswc-color-warning);
+  color: var(--iswc-warning-text);
 }
 
 .linea[data-tipo='contado'] .celda-diferencia,
 .linea[data-tipo='contado'] .celda-estado {
-  color: var(--iswc-color-success);
+  color: var(--iswc-success-text);
 }
 
 .linea[data-tipo='sin-contar'] .celda-estado {
@@ -110,7 +110,7 @@
 .error {
   margin: 0.5em 0 0;
   font-size: 0.875em;
-  color: var(--iswc-color-danger);
+  color: var(--iswc-danger-text);
 
   &[hidden] {
     display: none;

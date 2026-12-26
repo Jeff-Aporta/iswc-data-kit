@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @charset "UTF-8";
 /**
  * Cabeceras de fila/esquina pegadas a la izquierda. Lo comparten
@@ -10,6 +11,7 @@
  * de columnas con box-shadow y otras clases, no la misma regla.
  */
 :is(.corner, .row-head) {
+  @include superficie(var(--iswc-bg-elev));
   position: sticky;
   inset-inline-start: 0;
   background: color-mix(in srgb, var(--iswc-bg-elev) 92%, transparent);
