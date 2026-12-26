@@ -108,7 +108,8 @@ const COLOR_RANGO = (id: string) => {
   const token = (nombre: string): string => {
     const probe = document.createElement('span');
     probe.style.color = `var(${nombre})`;
-    document.body.appendChild(probe);
+    // El tono suave depende del fondo de cada pieza: se lee donde está escrita la letra.
+    (label?.parentElement ?? document.body).appendChild(probe);
     const color = getComputedStyle(probe).color;
     probe.remove();
     return color;
@@ -382,6 +383,11 @@ export default definirPruebas([
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
+          await page.waitForFunction(
+            () => ['rf-completa', 'rf-sin-rango'].every((id) => document.getElementById(id)?.shadowRoot?.querySelector('.rango-disparador')?.shadowRoot?.querySelector('[part="label"]')),
+            null,
+            { timeout: 30_000 },
+          );
           const conRango = await page.evaluate(COLOR_RANGO, 'rf-completa');
           expect('el disparador del rango tiene valor', conRango.texto.includes(' - '), conRango.texto);
           expect('el valor del rango va en el color de texto normal', conRango.color === conRango.textoToken, `${conRango.color} vs ${conRango.textoToken}`);
