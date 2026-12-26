@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 
 /* <iswc-receiving-sheet> — el ingreso de mercadería: el reparto de las líneas entre bodegas y el stock. */
@@ -112,6 +113,7 @@
   cursor: pointer;
 
   &:hover {
+    @include superficie(var(--iswc-control-bg-hover, transparent));
     color: var(--iswc-text);
     background: var(--iswc-control-bg-hover, transparent);
   }

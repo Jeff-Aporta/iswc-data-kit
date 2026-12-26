@@ -30,6 +30,15 @@ const overridden = (css: string): string[] =>
     .filter(([, , body]) => body!.includes('--iswc-surface-bg:') && [...body!.matchAll(/(?<![\w-])color:\s*([^;]+)/g)].at(-1)?.[1]?.trim() === 'inherit')
     .map(([, selector]) => selector!.split(';').at(-1)!.replace(/\s+/g, ' ').trim());
 
+/** El fondo de un control pintado sin decir su letra: ni la calcula de él ni la nombra (así se quedaban en blanco sobre claro los campos de fecha). */
+function controlWithoutText(css: string): string[] {
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const names = ['--iswc-control-bg', '--iswc-control-bg-hover', ...[...css.matchAll(/(--iswc-[\w-]+):\s*var\(--iswc-control-bg(?:-hover)?[,)]/g)].map(([, name]) => name!)];
+  return rules
+    .filter(([, , body]) => names.some((name) => new RegExp(`(^|[;\\s])background(-color)?:\\s*var\\(${name}[,)]`).test(body!)) && !body!.includes('--iswc-surface-bg:') && !/(^|[;\s])color:/.test(body!))
+    .map(([, selector]) => selector!.split(';').at(-1)!.replace(/\s+/g, ' ').trim());
+}
+
 /** Los fondos pintados con un nombre propio (`--x: var(--iswc-bg)`) sin contexto en su regla ni en el `:host`: así se escapaban. */
 function aliasWithoutContext(css: string): string[] {
   const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
@@ -53,7 +62,7 @@ export default definirPruebas([
     nombre: 'W-DSUP-01 toda regla que pinta un fondo del tema calcula su letra desde él',
     categoria: 'what',
     correr({ expect }) {
-      const found = sheets().flatMap((name) => [withoutContext, aliasWithoutContext, overridden].flatMap((find) => find(readFileSync(join(STAGING, name), 'utf8'))).map((selector) => `${name.split(sep).at(-1)} ${selector}`));
+      const found = sheets().flatMap((name) => [withoutContext, aliasWithoutContext, overridden, controlWithoutText].flatMap((find) => find(readFileSync(join(STAGING, name), 'utf8'))).map((selector) => `${name.split(sep).at(-1)} ${selector}`));
       const loose = [...new Set(found)].filter((rule) => !EXCEPTIONS[rule]);
       expect(`hay hojas compiladas (${sheets().length})`, sheets().length > 30);
       expect(`reglas sin @include superficie(<fondo>): ${loose.join(' | ') || 'ninguna'}`, loose.length === 0);

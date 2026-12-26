@@ -1,3 +1,4 @@
+@use 'mixins' as *;
 @use 'kit' as *;
 
 :host {
@@ -98,6 +99,7 @@
   cursor: pointer;
 
   &:hover {
+    @include superficie(var(--iswc-control-bg-hover, transparent));
     color: var(--iswc-text);
     background: var(--iswc-control-bg-hover, transparent);
   }
