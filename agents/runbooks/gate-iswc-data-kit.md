@@ -46,13 +46,12 @@ Las cuatro trampas que se repiten en este repo (y que no salen de leer el códig
 
 ## Pasos
 
-1. **Que la red pase.** Sin proxy (o con `NO_PROXY`), el CDN responde:
+1. **Comprobar que la red pasa.** El CDN tiene que responder a través del proxy del entorno:
    ```powershell
-   $env:NO_PROXY='*'; $env:no_proxy='*'
    deno eval "const r = await fetch('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@<pin>/dist/cdn/core/loader.min.mjs'); console.log(r.status)"
    ```
-   Verificación: `200`. Con el proxy sale `CONNECT tunnel failed, response 403`.
-   Para `git push` a GitHub: `$env:HTTPS_PROXY=''; $env:HTTP_PROXY=''` (el proxy tampoco deja empujar).
+   Verificación: `200`. Si sale `CONNECT tunnel failed, response 403`, el proxy no tiene permitido ese dominio: **no se
+   esquiva**. Se deja el commit local, se informa del dominio bloqueado y se para; lo permite el autor.
 2. **Que el lock case con la herramienta de iconos.** Si `deno task icons` falla con «Integrity check failed», se
    actualiza **solo esa entrada** del `deno.lock` (la del `download-iconify.mjs` de `main`) con el hash que dice el
    error, y se vuelve a lanzar la tarea:
@@ -78,12 +77,12 @@ Las cuatro trampas que se repiten en este repo (y que no salen de leer el códig
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| «CONNECT tunnel failed, response 403» | el proxy del entorno | `NO_PROXY='*'` (o proxy vacío) |
+| «CONNECT tunnel failed, response 403» | el proxy del entorno | no esquivarlo: informar del dominio bloqueado y parar (paso 1) |
 | «Integrity check failed for remote specifier» | el lock tiene el hash viejo de la herramienta del kit | actualizar esa entrada del lock |
 | 404 de `/favicon.ico` en la consola de una caja negra | falta el favicon de la raíz | mantener `favicon.ico` en la raíz del repo |
 | «timeout 30000ms» en una caja negra que carga un CDN | el plazo por defecto del runner | `timeoutMs: TIMEOUT_RENDER_NAVEGADOR` |
 | «✖ turno pesado: 60 min esperando sin turno» | la cola está saturada | reencolar y esperar (no es un fallo del código) |
-| `deno install` no baja nada | el proxy | `NO_PROXY='*'` y `DENO_DIR` escribible |
+| `deno install` no baja nada | el proxy | `DENO_DIR` escribible; si el proxy bloquea el dominio, paso 1 |
 
 ## Limpieza
 
