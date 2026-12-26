@@ -126,6 +126,8 @@ export default definirPruebas([
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      // Pone tambien el turno: si la prueba anterior quedo en cooldown, la pagina llega sin filtrar.
+      await elegir(page, 0, 'Mañana');
       const elegido = await elegir(page, 1, 'Egreso');
       expect('el desplegable acepto el tipo', elegido, 'no se pudo elegir Egreso');
       expect('solo el egreso del turno elegido', await esperarItems(page, 'source', ['m1']), JSON.stringify(await visibles(page, 'source')));
@@ -139,6 +141,9 @@ export default definirPruebas([
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
       if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      await elegir(page, 0, 'Mañana');
+      await elegir(page, 1, 'Egreso');
+      expect('la lista de origen quedo filtrada', await esperarItems(page, 'source', ['m1']), JSON.stringify(await visibles(page, 'source')));
       await page.evaluate(() => {
         const tr = document.getElementById('tr-filtros') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
         tr?.shadowRoot?.querySelector('[data-action="to-target"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -161,6 +166,8 @@ export default definirPruebas([
     const vista = await abrirVista(page, servidor.base + 'view/transfer/index.html');
     errores = vista.errores;
     listo = vista.listo;
+    // La pagina siembra por DER despues de arrancar: cualquier prueba puede ser la primera (cooldown, --solo).
+    for (let i = 0; listo && i < 200 && (await visibles(page, 'source')).length < 5; i++) await new Promise((r) => setTimeout(r, 100));
   },
   despues: async () => {
     await ctx?.close();
