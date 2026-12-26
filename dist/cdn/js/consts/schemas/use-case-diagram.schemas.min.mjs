@@ -1,1 +1,1 @@
-import{z as e}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@b1157468355750c3d5896cb75fcc7359c8ae6caa/dist/cdn/lib/zod.min.mjs";var a=e.object({n:e.union([e.custom(()=>!0),e.custom(()=>!0)]),g:e.custom(()=>!0)}),o=e.object({l:e.custom(()=>!0),g:e.custom(()=>!0)});
+import{z as e}from"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs";var a=e.object({n:e.union([e.custom(()=>!0),e.custom(()=>!0)]),g:e.custom(()=>!0)}),o=e.object({l:e.custom(()=>!0),g:e.custom(()=>!0)});

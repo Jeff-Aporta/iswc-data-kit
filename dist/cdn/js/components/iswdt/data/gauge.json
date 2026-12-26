@@ -18,7 +18,7 @@
     "      align-items: center;",
     "      gap: 0.5rem;",
     "      padding: 1rem;",
-    "      background: var(--iswc-bg-2, #181b22);",
+    "      background: var(--iswc-bg-elev);",
     "      border: 1px solid var(--iswc-border, #2a2f3a);",
     "      border-radius: 0.5rem;",
     "    }"

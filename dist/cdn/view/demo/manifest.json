@@ -17,7 +17,7 @@
   },
   {
     "tag": "iswc-gauge",
-    "file": "../../js/components/iswdt/data/gauge.json?v=24d98c88"
+    "file": "../../js/components/iswdt/data/gauge.json?v=5e532e66"
   },
   {
     "tag": "iswc-kanban",
@@ -109,7 +109,7 @@
   },
   {
     "tag": "iswd-diagram-lightbox",
-    "file": "../../js/components/iswd/vistas/iswd-diagram-lightbox.json?v=cd051aa3"
+    "file": "../../js/components/iswd/vistas/iswd-diagram-lightbox.json?v=607622f7"
   },
   {
     "tag": "iswd-class-diagram",
