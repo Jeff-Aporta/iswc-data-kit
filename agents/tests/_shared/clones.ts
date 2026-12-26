@@ -111,7 +111,7 @@ export async function enrutarCdn(pagina: { route: (patron: string, manejador: (r
     // un cuerpo VACÍO (el módulo se carga vacío y el componente no se registra).
     const resto = encaja[4]!.split('?')[0] ?? '';
     // En el CDN del kit, `dist/cdn/` es la raíz publicada: el clon la tiene en `dist/cdn/`.
-    const rutaLocal = repo === 'DER' ? resto : (resto.startsWith('dist/cdn/') ? resto : `dist/cdn/${resto}`);
+    const rutaLocal = repo === 'DER' || /^(dist\/cdn|src)\//.test(resto) ? resto : `dist/cdn/${resto}`;
     const cuerpo = await servirDe(clonDe(repo), sha, rutaLocal);
     if (cuerpo === null) {
       await ruta.abort();

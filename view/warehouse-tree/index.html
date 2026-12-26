@@ -41,6 +41,7 @@
   body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
   main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
   section { display: grid; gap: 0.5rem; }
+  h1 { font-size: 1.25rem; margin: 0; }
   h2 { font-size: 1em; margin: 0; }
   .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
   #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
@@ -53,170 +54,127 @@
 </script>
 <script type="module">
   const L = globalThis.iswcLoader;
-  const { KIT_TAGS, VIEW_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
+  const { KIT_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
   await L.cargarDeclarativos();
-  await L.load(...KIT_TAGS, ...VIEW_TAGS.transfer);
+  await L.load(...KIT_TAGS, 'iswc-warehouse-tree');
   await L.observar();
 
   import { crearMotorNavegador } from '@der/navegador';
 
-  const MOVIMIENTOS = {
-    plural: 'movimientos',
-    singular: 'movimiento',
+  const BODEGAS = {
+    plural: 'bodegas',
+    singular: 'bodega',
     schema: {
       columns: {
         id: { type: 'string', pk: true, length: 40 },
         nombre: { type: 'string', length: 80 },
-        turno: { type: 'string', length: 20 },
-        tipo: { type: 'string', length: 20 },
-        monto: { type: 'int' },
+        padre: { type: 'string', length: 40 },
+        orden: { type: 'int' },
+        tipo: { type: 'string', length: 40 },
+        activo: { type: 'bool' },
       },
     },
   };
 
-  const SEMILLA = [
-    { id: 'm1', nombre: 'Pago deProps', turno: 'Mañana', tipo: 'Egreso', monto: 120000 },
-    { id: 'm2', nombre: 'Venta del turno', turno: 'Mañana', tipo: 'Ingreso', monto: 940000 },
-    { id: 'm3', nombre: 'Compra de insumos', turno: 'Tarde', tipo: 'Egreso', monto: 310000 },
-    { id: 'm4', nombre: 'Venta del turno 2', turno: 'Tarde', tipo: 'Ingreso', monto: 1200000 },
-    { id: 'm5', nombre: 'Caja inicial', turno: 'Tarde', tipo: 'Egreso', monto: 500000 },
-    { id: 'm6', nombre: 'Retiro a bóveda', turno: 'Noche', tipo: 'Egreso', monto: 80000 },
-  ];
-
-  const LOCALES = {
-    plural: 'locales',
-    singular: 'local',
+  const STOCK = {
+    plural: 'stock',
+    singular: 'stock',
     schema: {
       columns: {
         id: { type: 'string', pk: true, length: 40 },
-        nombre: { type: 'string', length: 80 },
-        zona: { type: 'string', length: 40 },
+        bodega_id: { type: 'string', length: 40 },
+        insumo_id: { type: 'string', length: 40 },
+        insumo: { type: 'string', length: 80 },
+        cantidad: { type: 'float' },
+        unidad: { type: 'string', length: 20 },
+        minimo: { type: 'float' },
       },
     },
   };
 
-  const EXISTENCIAS = {
-    plural: 'existencias',
-    singular: 'existencia',
-    schema: {
-      columns: {
-        id: { type: 'string', pk: true, length: 40 },
-        nombre: { type: 'string', length: 80 },
-        local: { type: 'string', length: 40 },
-        cantidad: { type: 'int' },
-      },
-    },
-  };
-
-  const SEMILLA_LOCALES = [
-    { id: 'l1', nombre: 'Local Centro', zona: 'Zona norte' },
-    { id: 'l2', nombre: 'Local Norte', zona: 'Zona norte' },
-    { id: 'l3', nombre: 'Local Sur', zona: 'Zona sur' },
+  const SEMILLA_BODEGAS = [
+    { id: 'b1', nombre: 'Central', padre: '', orden: 1, tipo: 'central', activo: true },
+    { id: 'b2', nombre: 'Sucursal norte', padre: 'b1', orden: 1, tipo: 'sucursal', activo: true },
+    { id: 'b3', nombre: 'Bodega fria', padre: 'b1', orden: 2, tipo: 'fria', activo: true },
+    { id: 'b4', nombre: 'Traslado', padre: '', orden: 2, tipo: 'transito', activo: true },
   ];
 
-  const SEMILLA_EXISTENCIAS = [
-    { id: 'e1', nombre: 'Harina', local: 'l1', cantidad: 40 },
-    { id: 'e2', nombre: 'Azucar', local: 'l1', cantidad: 12 },
-    { id: 'e3', nombre: 'Aceite', local: 'l2', cantidad: 8 },
-    { id: 'e4', nombre: 'Sal', local: 'l3', cantidad: 25 },
+  const SEMILLA_STOCK = [
+    { id: 's1', bodega_id: 'b1', insumo_id: 'h', insumo: 'Harina', cantidad: 20, unidad: 'kg', minimo: 5 },
+    { id: 's2', bodega_id: 'b1', insumo_id: 'm', insumo: 'Masa madre', cantidad: 2, unidad: 'kg', minimo: 8 },
+    { id: 's3', bodega_id: 'b2', insumo_id: 'h', insumo: 'Harina', cantidad: 6, unidad: 'kg', minimo: 5 },
+    { id: 's4', bodega_id: 'b3', insumo_id: 'l', insumo: 'Leche', cantidad: 12, unidad: 'L', minimo: 4 },
+    { id: 's5', bodega_id: 'b4', insumo_id: 'a', insumo: 'Azucar', cantidad: 30, unidad: 'kg', minimo: 10 },
   ];
 
-  const motor = crearMotorNavegador({ base: 'iswc-prueba-transfer', entidades: [MOVIMIENTOS, LOCALES, EXISTENCIAS] });
+  const motor = crearMotorNavegador({ base: 'iswc-prueba-warehouse-tree', entidades: [BODEGAS, STOCK] });
   await motor.abrir();
-  const guardados = await motor.listar('movimientos');
-  if (!guardados.length) for (const fila of SEMILLA) await motor.insertar('movimientos', fila);
-  const filas = await motor.listar('movimientos');
-  const guardadosLocales = await motor.listar('locales');
-  if (!guardadosLocales.length) for (const fila of SEMILLA_LOCALES) await motor.insertar('locales', fila);
-  const filasLocales = await motor.listar('locales');
-  const guardadasExistencias = await motor.listar('existencias');
-  if (!guardadasExistencias.length) for (const fila of SEMILLA_EXISTENCIAS) await motor.insertar('existencias', fila);
-  const filasExistencias = await motor.listar('existencias');
-  globalThis.pruebaTransfer = { motor, filas, filasLocales, filasExistencias, envios: [] };
+  const sembrar = async (tabla, filas) => {
+    const guardadas = await motor.listar(tabla);
+    if (guardadas.length) return;
+    for (const fila of filas) await motor.insertar(tabla, fila);
+  };
+  await sembrar('bodegas', SEMILLA_BODEGAS);
+  await sembrar('stock', SEMILLA_STOCK);
 
-  const item = (fila, seleccionado) => {
-    const el = document.createElement('iswc-transfer-item');
-    el.setAttribute('value', fila.id);
-    el.setAttribute('turno', fila.turno);
-    el.setAttribute('tipo', fila.tipo);
-    el.textContent = `${fila.nombre} · ${fila.monto}`;
-    if (seleccionado) el.setAttribute('selected', '');
-    return el;
+  const registro = { motor, bodegas: [], stock: [], traspasos: [], errores: [] };
+
+  const pintar = async () => {
+    const bodegas = await motor.listar('bodegas');
+    const stock = await motor.listar('stock');
+    registro.bodegas = bodegas;
+    registro.stock = stock;
+    arbol.setAttribute('warehouses', JSON.stringify(bodegas));
+    arbol.setAttribute('stock', JSON.stringify(stock));
   };
 
-  const traspaso = (id, atributos, items) => {
-    const el = document.createElement('iswc-transfer');
-    el.id = id;
-    for (const [nombre, valor] of Object.entries(atributos)) el.setAttribute(nombre, valor);
-    for (const it of items) el.appendChild(it);
-    return el;
-  };
-
-  const principal = traspaso('tr-filtros', {
-    'source-title': 'Movimientos de caja',
-    'target-title': 'Turno cerrado',
-    'filter-attributes': 'turno,tipo',
-    'filter-labels': 'Turno,Tipo de movimiento',
-    searchable: '',
-  }, filas.map((f) => item(f, f.id === 'm5')));
-
-  const tope = traspaso('tr-tope', {
-    'source-title': 'Por revisar',
-    'target-title': 'Turno (máx 2)',
-    'max-target': '2',
-    searchable: '',
-  }, filas.slice(0, 4).map((f, i) => {
-    const el = item(f, i < 1);
-    if (i === 2) el.setAttribute('disabled', '');
-    return el;
-  }));
-
-  const simple = traspaso('tr-simple', {
-    'without-buttons': '',
-    'without-headings': '',
-    variant: 'plain',
-  }, filas.slice(0, 3).map((f, i) => item(f, i === 0)));
-
-  const itemExistencia = (fila, asignado) => {
-    const el = document.createElement('iswc-transfer-item');
-    el.setAttribute('value', fila.id);
-    el.setAttribute('local', fila.local);
-    el.textContent = `${fila.nombre} · ${fila.cantidad}`;
-    if (asignado) el.setAttribute('selected', '');
-    return el;
-  };
-
-  const entreLocales = traspaso('tr-locales', {
-    'source-title': 'Existencias en el origen',
-    'target-title': 'Existencias en el destino',
-    locales: 'l1,l2,l3',
-    'local-labels': 'Local Centro,Local Norte,Local Sur',
-    'source-local': 'l1',
-    'target-local': 'l2',
-    searchable: '',
-  }, filasExistencias.map((f) => itemExistencia(f, f.local !== 'l1')));
-
-  document.getElementById('c-filtros').appendChild(principal);
-  document.getElementById('c-tope').appendChild(tope);
-  document.getElementById('c-simple').appendChild(simple);
-  document.getElementById('c-locales').appendChild(entreLocales);
+  const arbol = document.createElement('iswc-warehouse-tree');
+  arbol.id = 'arbol';
 
   const log = document.getElementById('log');
-  for (const el of [principal, tope, simple, entreLocales]) {
-    el.addEventListener('iswc-transfer-change', (ev) => {
-      log.textContent = `iswc-transfer-change ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
-    });
-    el.addEventListener('iswc-transfer-filter', (ev) => {
-      log.textContent = `iswc-transfer-filter ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
-    });
-    el.addEventListener('iswc-transfer-local-change', (ev) => {
-      log.textContent = `iswc-transfer-local-change ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
-    });
-    el.addEventListener('iswc-transfer-send', (ev) => {
-      globalThis.pruebaTransfer.envios.push(ev.detail);
-      log.textContent = `iswc-transfer-send ${el.id} ${JSON.stringify(ev.detail)}\n${log.textContent}`.slice(0, 4000);
-    });
-  }
+  const anotar = (texto) => {
+    log.textContent = `${texto}\n${log.textContent}`.slice(0, 4000);
+  };
+
+  arbol.addEventListener('iswc-warehouse-select', (evento) => {
+    anotar(`iswc-warehouse-select ${evento.detail.id} ${evento.detail.nombre}`);
+  });
+
+  arbol.addEventListener('iswc-warehouse-transfer', async (evento) => {
+    const { origen, destino, insumo_id, cantidad } = evento.detail;
+    registro.traspasos.push(evento.detail);
+    const enOrigen = (await motor.listar('stock')).find((s) => s.bodega_id === origen && s.insumo_id === insumo_id);
+    if (enOrigen) await motor.actualizar('stock', enOrigen.id, { cantidad: Number(enOrigen.cantidad) - Number(cantidad) });
+    const enDestino = (await motor.listar('stock')).find((s) => s.bodega_id === destino && s.insumo_id === insumo_id);
+    if (enDestino) await motor.actualizar('stock', enDestino.id, { cantidad: Number(enDestino.cantidad) + Number(cantidad) });
+    else {
+      const original = enOrigen ?? { insumo: insumo_id, unidad: '' };
+      await motor.insertar('stock', {
+        id: `s-${destino}-${insumo_id}`,
+        bodega_id: destino,
+        insumo_id,
+        insumo: original.insumo,
+        cantidad: Number(cantidad),
+        unidad: original.unidad,
+        minimo: 0,
+      });
+    }
+    anotar(`iswc-warehouse-transfer ${JSON.stringify(evento.detail)}`);
+    await pintar();
+  });
+
+  arbol.addEventListener('iswc-warehouse-error', (evento) => {
+    registro.errores.push(evento.detail.motivo);
+    anotar(`iswc-warehouse-error ${evento.detail.motivo}`);
+  });
+
+  await pintar();
+  arbol.setAttribute('seleccion', 'b1');
+  arbol.setAttribute('origen', 'b1');
+  arbol.setAttribute('destino', 'b2');
+
+  globalThis.pruebaWarehouseTree = registro;
+  document.getElementById('c-arbol').appendChild(arbol);
 
   const listo = () => document.documentElement.setAttribute('data-app-ready', '');
   setTimeout(listo, 6000);
@@ -225,25 +183,11 @@
 </head>
 <body>
   <main>
+    <h1>Prueba de iswc-warehouse-tree</h1>
     <section>
-      <h2>Filtro por turno y por tipo de movimiento</h2>
-      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo). Cada movimiento lleva su turno y su tipo; los desplegables de arriba filtran las dos listas.</p>
-      <div id="c-filtros"></div>
-    </section>
-    <section class="dos">
-      <div>
-        <h2>Tope del destino y un item bloqueado</h2>
-        <div id="c-tope"></div>
-      </div>
-      <div>
-        <h2>Sin botones ni cabeceras</h2>
-        <div id="c-simple"></div>
-      </div>
-    </section>
-    <section>
-      <h2>Traspaso entre locales</h2>
-      <p class="nota">Cada existencia lleva su local. El panel de origen muestra las del local de origen y el de destino las que ya estan en el de destino: al mover una existencia, cambia de local y se puede enviar el traspaso.</p>
-      <div id="c-locales"></div>
+      <h2>Las bodegas con su jerarquia, las existencias y el traspaso</h2>
+      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): las bodegas (cada una con su <code>padre</code>) y las existencias de cada insumo (con su unidad y su minimo). Eligiendo una bodega se ve lo que hay en ella; el traspaso mueve las existencias en la base de datos y vuelve a pintar el arbol.</p>
+      <div id="c-arbol"></div>
     </section>
     <section>
       <h2>Registro</h2>

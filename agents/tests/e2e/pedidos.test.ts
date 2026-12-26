@@ -28,7 +28,7 @@ const hayMonorepo = existsSync(raizMonorepo + '/is-webcomponents/dist/cdn/is-bas
 /** La demo de pedidos vive en `view/demo/pedidos/`. */
 const RUTA_DEMO = 'view/demo/pedidos/';
 /** Nombre de la carpeta del repo (sirve también cuando el repo está en un worktree). */
-const NOMBRE_REPO = raizRepo.replace(/\/+$/, '').split('/').pop() ?? 'iswc-data-kit';
+const NOMBRE_REPO = raizRepo.split(/[\\/]/).filter(Boolean).pop() ?? 'iswc-data-kit';
 
 /** Sirve la carpeta indicada en un puerto libre y devuelve su URL base. */
 async function servir(carpeta: string): Promise<{ base: string; apagar: () => Promise<void> }> {
