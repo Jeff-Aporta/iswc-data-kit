@@ -5,133 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datos ISWC · panel · demo</title>
 <meta name="robots" content="noindex">
-<script src="../../../dist/cdn/boot.js?v=ww0618"></script>
+<script src="../../../dist/cdn/boot.js?v=zurygk"></script>
 <template data-iswc="precarga:inicio"></template>
-<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
-<meta name="iswc-precargado" content="89d097f1f3a326c3be5185c4f0fea00ad486df90">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-AIJ24B4A.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-CLM3HEAJ.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-DAC5XCPL.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-DVCGMOMG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-E76OLS6O.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-II7SFFNL.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-SCTVKTVS.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-STLOV22W.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-UVJ5Q3TC.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-VNNEUB5D.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/attrs-basics.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/attrs.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/dom.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/iswc-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/loader.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/localize.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/pedir-tag.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/position.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/props-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/_chunks/chunk-735IESEZ.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/_chunks/chunk-DETH3YN3.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/_chunks/chunk-P5FVN4BE.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/_chunks/chunk-RPQGVEGV.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/_chunks/chunk-THUJD66F.mjs">
-<link rel="modulepreload" href="../../../dist/cdn/js/components/iswdt/data/data-grid.min.mjs?v=f2x967">
-<link rel="modulepreload" href="../../../dist/cdn/js/components/iswdt/data/meta-list.min.mjs?v=fnjjfk">
-<link rel="modulepreload" href="../../../dist/cdn/js/components/iswdt/data/stat-group.min.mjs?v=4nehis">
-<link rel="modulepreload" href="../../../dist/cdn/js/components/iswdt/panel/iswdt-panel.min.mjs?v=xe47be">
-<link rel="modulepreload" href="../../../dist/cdn/js/kit-tags.min.mjs?v=3vab67">
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/is-base.min.css"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/palettes.min.css"></noscript>
-<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="../../../dist/cdn/iswdtLoader.min.mjs?v=nc78t1"></script>
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="05eda8e3f00f94c94798c449da2f6b82c59a2c6b">
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../../dist/cdn/iswdtLoader.min.mjs?v=7e19jf"></script>
 <template data-iswc="precarga:fin"></template>
-<style>
-  body { display: grid; gap: 1.5rem; padding: 1.5rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
-  h2 { margin: 0 0 .75em; font-size: .85rem; text-transform: uppercase; letter-spacing: .07em; opacity: .6; }
-  section { max-width: 72rem; width: 100%; }
-</style>
+<link rel="stylesheet" href="./index.css?v=t6s8e9">
 <script type="application/json" data-iswc-plugin>
   [
     {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"0e4242a7e8ef02bec2d95293649cd76a17dba9b8","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
-<script type="module">
-  const L = globalThis.iswcLoader;
-  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
-  const watchdog = setTimeout(listo, 6000);
-  try {
-    const { KIT_TAGS, VIEW_TAGS } = await import('../../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
-    await L.cargarDeclarativos();
-    await L.load(...KIT_TAGS, ...VIEW_TAGS.panel);
-    await L.observar();
-    const { MUESTRA } = await import('../../../dist/cdn/js/components/iswdt/panel/muestras.min.mjs?v=xl71pp');
-    document.querySelector('#con-prop').props = { datos: MUESTRA };
-  } finally {
-    clearTimeout(watchdog);
-    listo();
-  }
-</script>
+<script type="module" src="./index.js?v=fjxbwh"></script>
+<link rel="stylesheet" href="../../../dist/cdn/styles/pie.css?v=l3kxbb">
 </head>
 <body>
-  <section>
-    <h2>Panel con la prop `datos`</h2>
-    <iswdt-panel id="con-prop"></iswdt-panel>
-  </section>
-  <section>
-    <h2>Panel con el JSON hijo</h2>
-    <iswdt-panel id="con-json">
-      <script type="application/json">
-        {
-          "titulo": "Panel de ventas · Q4",
-          "kpis": [
-            { "id": "ingresos", "label": "Ingresos", "value": "1.249.000", "helper": "vs. trimestre anterior", "trend": "+12,5 %", "trendDirection": "up" },
-            { "id": "pedidos", "label": "Pedidos", "value": "3.842", "helper": "310 al dia", "trend": "+4,1 %", "trendDirection": "up" }
-          ],
-          "columnas": [
-            { "field": "cliente", "headerName": "Cliente", "type": "string" },
-            { "field": "importe", "headerName": "Importe", "type": "number", "align": "right" }
-          ],
-          "filas": [
-            { "cliente": "Talleres Norte", "importe": 12400 },
-            { "cliente": "Distribuciones Sur", "importe": 8650 }
-          ],
-          "meta": [
-            { "title": "Informe", "rows": [{ "label": "Periodo", "value": "octubre - diciembre" }] }
-          ]
-        }
-      </script>
-    </iswdt-panel>
-  </section>
-<template data-iswc="pie-tema:inicio"></template>
-<footer class="pie-tema" data-iswc-surface="paper">
-  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
-  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
-</footer>
-<style>
-  .pie-tema {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    padding: .75rem 1rem;
-    border-top: 1px solid var(--iswc-border);
-    background: var(--iswc-bg-elev);
-    color: var(--iswc-text);
-    font-family: var(--iswc-sans);
-  }
-  .pie-tema iswc-palette-selector,
-  .pie-tema iswc-theme-toggle { color: var(--iswc-brand-text); }
-  @media (max-width: 30rem) {
-    .pie-tema { justify-content: center; }
-  }
-</style>
-<template data-iswc="pie-tema:fin"></template>
+  <script src="./index.vista.js?v=ot6xo3"></script>
+  <iswdt-page-footer class="pie-tema" data-iswc-surface="paper"></iswdt-page-footer>
+  <script type="module" src="../../../dist/cdn/js/base/pie.min.mjs?v=e92wje"></script>
 </body>
 </html>

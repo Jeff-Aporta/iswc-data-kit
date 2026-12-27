@@ -1,0 +1,8 @@
+body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
+main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+section { display: grid; gap: 0.5rem; }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: 1em; margin: 0; }
+.nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
+#log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; }
+.dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }

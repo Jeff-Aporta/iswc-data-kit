@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { verificarDemoCompartida } from '../../../src/vendor/iswc-base/tools/demo-compartida.ts';
 import { APP_TAGS, RUTAS, VIEW_TAGS } from '../../../src/js/kit-tags.ts';
+import { readPage } from '../read-page.ts';
 
 const RAIZ = Deno.cwd();
 const PLAYGROUND = 'view/demo';
@@ -68,8 +69,12 @@ export default definirPruebas([
         expect(`view/${vista}/components/`, !existsSync(join(RAIZ, 'view', vista, 'components')), 'existe la carpeta components/');
         expect(`view/${vista}/utils/`, !existsSync(join(RAIZ, 'view', vista, 'utils')), 'existe la carpeta utils/');
         for (const f of ficheros(join(RAIZ, 'view', vista))) {
-          const esCodigo = /\.(ts|scss|js|mjs)$/.test(f);
-          expect(`${f.slice(RAIZ.length + 1)}`, !esCodigo, 'en view/ solo hay vistas: nada de código');
+          const name = f.slice(join(RAIZ, 'view', vista).length + 1);
+          const isCode = /\.(ts|scss|js|mjs)$/.test(f);
+          // Lo propio de la página: su marcado, sus datos y su arranque. Un componente vive en src/js/components/.
+          const isPageScript = /^index(-\d+)?(\.vista)?\.js$/.test(name);
+          expect(`${f.slice(RAIZ.length + 1)}`, !isCode || isPageScript, 'en view/ solo hay vistas: nada de código');
+          if (isPageScript) expect(`${f.slice(RAIZ.length + 1)} sin componentes`, !/customElements\.define|extends \w*(HTMLElement|Iswc)/.test(Deno.readTextFileSync(f)), 'un guion de página no define componentes');
         }
       }
     },
@@ -101,7 +106,7 @@ export default definirPruebas([
     nombre: 'W-VD-05 el playground presenta las vistas (con su página aislada)',
     categoria: 'what',
     correr({ expect }) {
-      const playground = leer(`${PLAYGROUND}/index.html`);
+      const playground = readPage(join(RAIZ, PLAYGROUND, 'index.html')) || null;
       expect(`${PLAYGROUND}/index.html`, playground !== null, 'no se puede leer');
       if (!playground) return;
       for (const vista of Object.keys(VIEW_TAGS)) {

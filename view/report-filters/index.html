@@ -5,247 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-report-filters · la barra de filtros de los reportes</title>
 <meta name="robots" content="noindex">
-<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<script src="../../dist/cdn/boot.js?v=zurygk"></script>
 <template data-iswc="precarga:inicio"></template>
-<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
-<meta name="iswc-precargado" content="89d097f1f3a326c3be5185c4f0fea00ad486df90">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-AIJ24B4A.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-CLM3HEAJ.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-DVCGMOMG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-II7SFFNL.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-SCTVKTVS.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-STLOV22W.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-UVJ5Q3TC.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/dom.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/iswc-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/loader.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/localize.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/pedir-tag.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/props-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-735IESEZ.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/report-filters.min.mjs?v=dbz7jx">
-<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=3vab67">
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/is-base.min.css"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/palettes.min.css"></noscript>
-<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=nc78t1"></script>
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="05eda8e3f00f94c94798c449da2f6b82c59a2c6b">
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=7e19jf"></script>
 <template data-iswc="precarga:fin"></template>
-<style>
-  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
-  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
-  section { display: grid; gap: 0.5rem; }
-  h2 { font-size: 1em; margin: 0; }
-  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
-  #log { min-block-size: 6em; }
-  .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
-
-</style>
+<link rel="stylesheet" href="./index.css?v=qfxahv">
 <script type="application/json" data-iswc-plugin>
   [
     {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"0e4242a7e8ef02bec2d95293649cd76a17dba9b8","tipo":"componentes","tags":["iswc-code","iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
-<script type="module">
-  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
-  const watchdog = setTimeout(listo, 8000);
-
-  const L = globalThis.iswcLoader;
-  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
-  await L.cargarDeclarativos();
-  await L.load(...KIT_TAGS, ...APP_TAGS);
-  await L.observar();
-
-  let crearMotorNavegador = null;
-  try {
-    ({ crearMotorNavegador } = await import('@der/navegador'));
-  } catch (error) {
-    console.warn('report-filters: el motor de DER no se pudo cargar', error);
-  }
-
-  const tabla = (plural, singular, extra = {}) => ({
-    plural,
-    singular,
-    schema: {
-      columns: {
-        id: { type: 'string', pk: true, length: 40 },
-        nombre: { type: 'string', length: 80 },
-        ...extra,
-      },
-    },
-  });
-
-  const LOCALES = tabla('locales', 'local', { zona: { type: 'string', length: 40 } });
-  const CANALES = tabla('canales', 'canal');
-  const USUARIOS = tabla('usuarios', 'usuario', { rol: { type: 'string', length: 40 } });
-  const TURNOS = tabla('turnos', 'turno');
-
-  const SEMILLA = {
-    locales: [
-      { id: 'l1', nombre: 'Local Centro', zona: 'Zona norte' },
-      { id: 'l2', nombre: 'Local Norte', zona: 'Zona norte' },
-      { id: 'l3', nombre: 'Local Sur', zona: 'Zona sur' },
-    ],
-    canales: [
-      { id: 'pos', nombre: 'Punto de venta' },
-      { id: 'web', nombre: 'Web' },
-      { id: 'delivery', nombre: 'Delivery' },
-    ],
-    usuarios: [
-      { id: 'u1', nombre: 'Ana Torres', rol: 'Administradora' },
-      { id: 'u2', nombre: 'Beto Ruiz', rol: 'Cajero' },
-      { id: 'u3', nombre: 'Caro Díaz', rol: 'Supervisora' },
-    ],
-    turnos: [
-      { id: 'manana', nombre: 'Mañana' },
-      { id: 'tarde', nombre: 'Tarde' },
-      { id: 'noche', nombre: 'Noche' },
-    ],
-  };
-
-  const motor = crearMotorNavegador ? crearMotorNavegador({ base: 'iswc-prueba-report-filters', entidades: [LOCALES, CANALES, USUARIOS, TURNOS] }) : null;
-  if (motor) await motor.abrir();
-  const sembrado = {};
-  if (motor) {
-    for (const [tablaNombre, filas] of Object.entries(SEMILLA)) {
-      const guardadas = await motor.listar(tablaNombre);
-      if (!guardadas.length) for (const fila of filas) await motor.insertar(tablaNombre, fila);
-    }
-    for (const tablaNombre of Object.keys(SEMILLA)) sembrado[tablaNombre] = await motor.listar(tablaNombre);
-  }
-  globalThis.pruebaReportFilters = { motor, sembrado, cambios: [] };
-
-  const pares = (filas) => ({
-    ids: filas.map((f) => f.id).join(','),
-    labels: filas.map((f) => f.nombre).join(','),
-  });
-
-  const DIMENSIONES = [
-    { tabla: 'locales', atributo: 'locales', etiquetas: 'local-labels' },
-    { tabla: 'canales', atributo: 'canales', etiquetas: 'canal-labels' },
-    { tabla: 'usuarios', atributo: 'usuarios', etiquetas: 'usuario-labels' },
-    { tabla: 'turnos', atributo: 'turnos', etiquetas: 'turno-labels' },
-  ];
-
-  const barra = (id, { periodo = '30d', dimensiones = DIMENSIONES, valores = '', titulo = '' } = {}) => {
-    const el = document.createElement('iswc-report-filters');
-    el.id = id;
-    el.setAttribute('periodo', periodo);
-    if (titulo) el.setAttribute('titulo', titulo);
-    if (valores) el.setAttribute('valores', valores);
-    for (const dimension of dimensiones) {
-      const { ids, labels } = pares(sembrado[dimension.tabla] ?? []);
-      if (!ids) continue;
-      el.setAttribute(dimension.atributo, ids);
-      el.setAttribute(dimension.etiquetas, labels);
-    }
-    return el;
-  };
-
-  const principal = barra('rf-completa', { valores: 'canal=pos' });
-
-  const reducida = barra('rf-reducida', { periodo: 'hoy', dimensiones: DIMENSIONES.slice(0, 1), titulo: 'Filtros del cierre' });
-
-  const vacia = barra('rf-vacia', { periodo: '7d', dimensiones: [] });
-
-  const sinRango = barra('rf-sin-rango', { periodo: 'personal', dimensiones: [] });
-
-  document.getElementById('c-completa').appendChild(principal);
-  document.getElementById('c-reducida').appendChild(reducida);
-  document.getElementById('c-vacia').appendChild(vacia);
-  document.getElementById('c-sin-rango').appendChild(sinRango);
-
-  const log = document.getElementById('log');
-  const pintarLog = () => {
-    const eventos = globalThis.pruebaReportFilters.cambios.map((c) => {
-      const d = c.detalle;
-      const registro = {
-        id: c.id,
-        periodo: d.periodo,
-        rango: `${d.rango.desde}/${d.rango.hasta}`,
-        local: d.local,
-        canal: d.canal,
-        usuario: d.usuario,
-        turno: d.turno,
-        aplicados: d.aplicados.map((a) => ({ clave: a.clave, valor: a.valor })),
-      };
-      const lineas = JSON.stringify(registro, null, 2).split('\n');
-      return lineas.map((linea, i) => (i === 0 ? linea : `  ${linea}`)).join('\n');
-    });
-    log.setAttribute('value', `[\n${eventos.join(',\n')}\n]`);
-  };
-  for (const el of [principal, reducida, vacia, sinRango]) {
-    el.addEventListener('iswc-report-filters-change', (ev) => {
-      globalThis.pruebaReportFilters.cambios.push({ id: el.id, detalle: ev.detail });
-      pintarLog();
-    });
-  }
-  pintarLog();
-
-  clearTimeout(watchdog);
-  listo();
-</script>
+<script type="module" src="./index.js?v=7rq5j0"></script>
+<link rel="stylesheet" href="../../dist/cdn/styles/pie.css?v=l3kxbb">
 </head>
 <body>
-  <main>
-    <section>
-      <h2>La barra completa: rango, local, canal, usuario y turno</h2>
-      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): los locales, los canales, los usuarios y los turnos. Cada cambio emite el conjunto de filtros aplicados.</p>
-      <div id="c-completa"></div>
-    </section>
-    <section class="dos">
-      <div>
-        <h2>Solo el rango y el local</h2>
-        <p class="nota">Una dimensión sin opciones no se pinta (aquí no hay usuarios ni turnos).</p>
-        <div id="c-reducida"></div>
-      </div>
-      <div>
-        <h2>Solo el rango</h2>
-        <p class="nota">Sin dimensiones: la barra queda con el periodo y el rango.</p>
-        <div id="c-vacia"></div>
-      </div>
-    </section>
-    <section>
-      <h2>Solo el rango y sin valor</h2>
-      <p class="nota">Con el periodo «Personalizado» y sin fechas, el disparador del rango se ve como un placeholder (gris); en cuanto hay rango, el valor va con el color de texto normal.</p>
-      <div id="c-sin-rango"></div>
-    </section>
-    <section>
-      <h2>Registro</h2>
-      <iswc-code id="log" lang="json" wrap></iswc-code>
-    </section>
-  </main>
-<template data-iswc="pie-tema:inicio"></template>
-<footer class="pie-tema" data-iswc-surface="paper">
-  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
-  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
-</footer>
-<style>
-  .pie-tema {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    padding: .75rem 1rem;
-    border-top: 1px solid var(--iswc-border);
-    background: var(--iswc-bg-elev);
-    color: var(--iswc-text);
-    font-family: var(--iswc-sans);
-  }
-  .pie-tema iswc-palette-selector,
-  .pie-tema iswc-theme-toggle { color: var(--iswc-brand-text); }
-  @media (max-width: 30rem) {
-    .pie-tema { justify-content: center; }
-  }
-</style>
-<template data-iswc="pie-tema:fin"></template>
+  <script src="./index.vista.js?v=5czqvk"></script>
+  <iswdt-page-footer class="pie-tema" data-iswc-surface="paper"></iswdt-page-footer>
+  <script type="module" src="../../dist/cdn/js/base/pie.min.mjs?v=e92wje"></script>
 </body>
 </html>

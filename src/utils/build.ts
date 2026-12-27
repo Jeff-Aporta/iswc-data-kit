@@ -10,8 +10,8 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/build/construir-app.ts';
-import { hashPorRuta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/build/hash.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/build/construir-app.ts';
+import { hashPorRuta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/build/hash.ts';
 import { APP_TAGS, KIT_TAGS, LAYOUTS, mapaRutas, PREFIJO, RUTAS_PUBLICAS, SHELL_CRITICO, tagsArranque, VIEW_TAGS, VISTAS } from '../js/kit-tags.ts';
 
 // Los tags de una vista (lista vacía si la vista no existe): `VIEW_TAGS` es un registro y su acceso puede fallar.
@@ -32,6 +32,8 @@ const PAGINAS_TRACE = { kit: [...SHELL_CRITICO], app: ['iswc-trace-log', MODULO_
 const IMPORT_MAP_DER = { '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js' };
 // Registrador del plugin absorbido (iswc-diagrams → iswd): alias del loader único.
 const ALIAS_LOADERS = ['iswdLoader'];
+// La etiqueta del pie: la llevan todas las páginas.
+const MODULO_PIE = 'src/js/base/pie.ts';
 const raiz = join(import.meta.dirname!, '..', '..');
 const version = (JSON.parse(Deno.readTextFileSync(join(raiz, 'deno.json'))) as { version?: string }).version ?? '0.1.0';
 
@@ -207,16 +209,12 @@ function zodPorUrlAbsoluta(): void {
 }
 
 /**
- * El pie de tema y paleta: UNA plantilla (`src/partials/pie-tema.html`) inyectada en TODAS las
- * páginas de `view/` (las vistas y el playground de `view/demo/`). Es el generador de las vistas:
- * nadie escribe el pie a mano.
+ * El pie de tema y paleta: `<iswdt-page-footer>` en TODAS las páginas de `view/` (las vistas y el playground). Lo pone
+ * el build y nadie lo escribe a mano: la etiqueta vive en `src/js/base/pie.ts` y su hoja en `src/styles/pie.scss`.
  *
- * La inyección es idempotente (el bloque va entre marcas) y no toca el bloque de precarga.
+ * Es idempotente (quita el que hubiera y pone uno) y no toca el bloque de precarga.
  */
 function inyectarPieTema(): void {
-  const plantilla = readFileSync(join(raiz, 'src', 'partials', 'pie-tema.html'), 'utf8').trim();
-  const inicio = '<template data-iswc="pie-tema:inicio"></template>';
-  const fin = '<template data-iswc="pie-tema:fin"></template>';
   const paginas: string[] = [];
   const recorrer = (dir: string): void => {
     if (!existsSync(dir)) return;
@@ -227,18 +225,22 @@ function inyectarPieTema(): void {
     }
   };
   recorrer(join(raiz, 'view'));
-  // El bloque del pie (de su marca de inicio a la de fin): se quitan TODOS y se pone uno solo.
-  const bloque = new RegExp(`${inicio.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?${fin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n?`, 'g');
   let n = 0;
   for (const pagina of paginas) {
     const texto = readFileSync(pagina, 'utf8');
-    const sinPie = texto.replace(bloque, '');
-    const salida = sinPie.includes('</body>') ? sinPie.replace('</body>', `${plantilla}\n</body>`) : `${sinPie}\n${plantilla}\n`;
+    const cdn = `${'../'.repeat(relative(raiz, pagina).split(/[\\/]/).length - 1)}dist/cdn/`;
+    const sinPie = texto
+      .replace(/[ \t]*<link[^>]*styles\/pie\.css[^>]*>\n/g, '')
+      .replace(/[ \t]*<iswdt-page-footer[^>]*><\/iswdt-page-footer>\n/g, '')
+      .replace(/[ \t]*<script[^>]*js\/base\/pie\.min\.mjs[^>]*><\/script>\n/g, '');
+    const salida = sinPie
+      .replace('</head>', `<link rel="stylesheet" href="${cdn}styles/pie.css">\n</head>`)
+      .replace('</body>', `  <iswdt-page-footer class="pie-tema" data-iswc-surface="paper"></iswdt-page-footer>\n  <script type="module" src="${cdn}js/base/pie.min.mjs"></script>\n</body>`);
     if (salida === texto) continue;
     writeFileSync(pagina, salida);
     n++;
   }
-  if (n) console.log(`[build] pie de tema inyectado en ${n} paginas`);
+  if (n) console.log(`[build] pie de tema puesto en ${n} paginas`);
 }
 
 /**
@@ -269,7 +271,7 @@ function baseDeIconos(): void {
     if (datos.hashes) datos.hashes[nombre] = hash;
     writeFileSync(plugin, `${JSON.stringify(datos)}\n`);
   }
-  // El `?v=` del registrador en las páginas: la huella nueva, para que el navegador pida el registrador corregido.
+  // El `?v=` del registrador en las páginas y sus guiones: la huella nueva, para que el navegador pida el registrador corregido.
   const sello = new RegExp(`(${nombre.replace(/\./g, '\\.')}\\?v=)[0-9a-z]+`, 'g');
   const paginas: string[] = [];
   const recorrer = (dir: string): void => {
@@ -277,7 +279,7 @@ function baseDeIconos(): void {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, e.name);
       if (e.isDirectory()) recorrer(p);
-      else if (e.name.endsWith('.html')) paginas.push(p);
+      else if (/\.(html|js)$/.test(e.name)) paginas.push(p);
     }
   };
   recorrer(join(raiz, 'view'));
@@ -303,20 +305,23 @@ function publicarVisor(): void {
   const visor = join(raiz, 'view/demo/estudio/view.html');
   if (existsSync(visor)) {
     mkdirSync(join(raiz, 'dist/cdn/view/demo/estudio'), { recursive: true });
-    writeFileSync(join(raiz, 'dist/cdn/view/demo/estudio/view.html'), readFileSync(visor, 'utf8').replaceAll('../../../dist/cdn/', '../../../'));
+    for (const nombre of readdirSync(dirname(visor)).filter((f) => /^view\.(html|css|js|vista\.js)$/.test(f))) {
+      writeFileSync(join(raiz, 'dist/cdn/view/demo/estudio', nombre), readFileSync(join(dirname(visor), nombre), 'utf8').replaceAll('../../../dist/cdn/', '../../../'));
+    }
   }
 }
 
+const opciones = { ...opts, html: opts.html.map((p) => ({ ...p, app: [...(('app' in p && p.app) || []), MODULO_PIE] })) };
 sellarManifiesto();
 inyectarPieTema();
-await construirApp(opts);
+await construirApp(opciones);
 recursos();
 aliasLoaders();
 zodPorUrlAbsoluta();
 baseDeIconos();
 publicarVisor();
 if (Deno.args.includes('--watch')) {
-  await vigilarApp(opts, async () => {
+  await vigilarApp(opciones, async () => {
     const r = await new Deno.Command(Deno.execPath(), { args: ['task', 'build:scss'], cwd: raiz }).output();
     recursos();
     aliasLoaders();

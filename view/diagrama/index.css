@@ -1,0 +1,6 @@
+html, body { margin: 0; block-size: 100%; overflow: hidden; background: var(--iswc-bg-page, var(--iswc-bg, #fff)); color: var(--iswc-text-page, var(--iswc-text, #111)); font-family: var(--iswc-sans, system-ui, sans-serif); }
+body { display: flex; flex-direction: column; }
+#visor { flex: 1; min-block-size: 0; overflow: auto; padding: .5em; box-sizing: border-box; }
+.visor-diagrama__lienzo { display: block; inline-size: 100%; }
+.visor-diagrama__error { margin: 2em; padding: 1em 1.2em; border: .0625em solid #b91c1c; border-radius: .5em; color: #b91c1c; background: #fef2f2; }
+.pie-tema { flex: none; margin-top: 0 !important; }

@@ -5,171 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba de iswc-stock-level · el nivel de stock de un insumo</title>
 <meta name="robots" content="noindex">
-<script src="../../dist/cdn/boot.js?v=ww0618"></script>
+<script src="../../dist/cdn/boot.js?v=zurygk"></script>
 <template data-iswc="precarga:inicio"></template>
-<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
-<meta name="iswc-precargado" content="89d097f1f3a326c3be5185c4f0fea00ad486df90">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-7FKORVLD.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-ABB7QZ5I.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-AIJ24B4A.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-CLM3HEAJ.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-DVCGMOMG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-II7SFFNL.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-UVJ5Q3TC.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/_chunks/chunk-ZDW54QUG.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/iswc-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/loader.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/localize.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/props-element.min.mjs">
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/lib/zod.min.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-735IESEZ.mjs">
-<link rel="modulepreload" href="../../dist/cdn/_chunks/chunk-GHZXRHJP.mjs">
-<link rel="modulepreload" href="../../dist/cdn/js/components/iswdt/data/stock-level.min.mjs?v=av480y">
-<link rel="modulepreload" href="../../dist/cdn/js/kit-tags.min.mjs?v=3vab67">
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/is-base.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/is-base.min.css"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/palettes.min.css" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/palettes.min.css"></noscript>
-<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90/dist/cdn/core/loader.min.mjs"></script>
-<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=nc78t1"></script>
+<script type="importmap">{"imports":{"@jeff-aporta/iswc-base/":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/","zod":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/lib/zod.min.mjs","@der/navegador":"https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@7f340386ca8403af57b48c5a9724cfc3f61a5b4f/src/02-controllers/navegador/navegador.js"}}</script>
+<meta name="iswc-precargado" content="05eda8e3f00f94c94798c449da2f6b82c59a2c6b">
+<script type="module" src="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b/dist/cdn/core/loader.min.mjs"></script>
+<script type="module" src="../../dist/cdn/iswdtLoader.min.mjs?v=7e19jf"></script>
 <template data-iswc="precarga:fin"></template>
-<style>
-  body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
-  main { max-width: 72rem; margin: 0 auto; display: grid; gap: 1.5rem; }
-  section { display: grid; gap: 0.5rem; }
-  h2 { font-size: 1em; margin: 0; }
-  .nota { font-size: 0.85em; opacity: 0.75; margin: 0; }
-  #log { font-size: 0.8em; border: 1px solid var(--iswc-border); border-radius: 0.5em; padding: 0.5em; max-block-size: 12em; overflow: auto; white-space: pre-wrap; }
-  .dos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); }
-</style>
+<link rel="stylesheet" href="./index.css?v=0xlug3">
 <script type="application/json" data-iswc-plugin>
   [
     {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"0e4242a7e8ef02bec2d95293649cd76a17dba9b8","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
-<script type="module">
-  const listo = () => document.documentElement.setAttribute('data-app-ready', '');
-  const watchdog = setTimeout(listo, 8000);
-
-  const L = globalThis.iswcLoader;
-  const { KIT_TAGS, APP_TAGS } = await import('../../dist/cdn/js/kit-tags.min.mjs?v=3vab67');
-  await L.cargarDeclarativos();
-  await L.load(...KIT_TAGS, ...APP_TAGS);
-  await L.observar();
-
-  let crearMotorNavegador = null;
-  try {
-    ({ crearMotorNavegador } = await import('@der/navegador'));
-  } catch (error) {
-    console.warn('stock-level: el motor de DER no se pudo cargar', error);
-  }
-
-  const STOCK = {
-    plural: 'stock',
-    singular: 'stock',
-    schema: {
-      columns: {
-        id: { type: 'string', pk: true, length: 40 },
-        insumo: { type: 'string', length: 80 },
-        cantidad: { type: 'float' },
-        minimo: { type: 'float' },
-        alerta: { type: 'float' },
-        unidad: { type: 'string', length: 20 },
-        decimales: { type: 'int' },
-      },
-    },
-  };
-
-  const SEMILLA = [
-    { id: 's1', insumo: 'Harina', cantidad: 3, minimo: 5, alerta: 10, unidad: 'kg', decimales: 0 },
-    { id: 's2', insumo: 'Azúcar', cantidad: 12.5, minimo: 5, alerta: 20, unidad: 'kg', decimales: 1 },
-    { id: 's3', insumo: 'Aceite', cantidad: 40, minimo: 10, alerta: 25, unidad: 'L', decimales: 0 },
-    { id: 's4', insumo: 'Sal', cantidad: 0, minimo: 2, alerta: 5, unidad: 'kg', decimales: 0 },
-    { id: 's5', insumo: 'Canela', cantidad: 8, minimo: 0, alerta: 0, unidad: 'kg', decimales: 0 },
-  ];
-
-  const motor = crearMotorNavegador ? crearMotorNavegador({ base: 'iswc-prueba-stock-level', entidades: [STOCK] }) : null;
-  if (motor) await motor.abrir();
-  const filas = [];
-  if (motor) {
-    const guardadas = await motor.listar('stock');
-    if (!guardadas.length) for (const fila of SEMILLA) await motor.insertar('stock', fila);
-    filas.push(...(await motor.listar('stock')));
-  }
-  globalThis.pruebaStockLevel = { motor, filas, cambios: [] };
-
-  const nivel = (fila) => {
-    const el = document.createElement('iswc-stock-level');
-    el.id = `sl-${fila.id}`;
-    el.setAttribute('etiqueta', fila.insumo ?? '');
-    el.setAttribute('cantidad', String(fila.cantidad ?? 0));
-    el.setAttribute('minimo', String(fila.minimo ?? 0));
-    el.setAttribute('alerta', String(fila.alerta ?? 0));
-    el.setAttribute('unidad', fila.unidad ?? '');
-    el.setAttribute('decimales', String(fila.decimales ?? 0));
-    el.addEventListener('iswc-stock-level-change', (ev) => {
-      globalThis.pruebaStockLevel.cambios.push({ id: el.id, detalle: ev.detail });
-      const registro = document.getElementById('log');
-      if (registro) registro.textContent = `${el.id} ${JSON.stringify(ev.detail)}\n${registro.textContent}`.slice(0, 4000);
-    });
-    return el;
-  };
-
-  const todos = document.getElementById('c-todos');
-  for (const fila of filas) todos.appendChild(nivel(fila));
-
-  const sueltos = document.getElementById('c-sueltos');
-  for (const id of ['s2', 's5']) {
-    const fila = filas.find((f) => f.id === id);
-    if (fila) sueltos.appendChild(nivel(fila));
-  }
-
-  clearTimeout(watchdog);
-  listo();
-</script>
+<script type="module" src="./index.js?v=0gyjgn"></script>
+<link rel="stylesheet" href="../../dist/cdn/styles/pie.css?v=l3kxbb">
 </head>
 <body>
-  <main>
-    <section>
-      <h2>Los cinco niveles: bajo, en alerta, correcto, sin existencias y sin mínimo</h2>
-      <p class="nota">Los datos vienen del motor de navegador de DER (IndexedDB, con <code>localStorage</code> de respaldo): los niveles de stock de los insumos. Cada cambio emite el nivel con su estado.</p>
-      <div id="c-todos" class="dos"></div>
-    </section>
-    <section>
-      <h2>Con decimales y sin marcas</h2>
-      <p class="nota">El azúcar con un decimal y la canela sin mínimo ni aviso (la barra sin marcas).</p>
-      <div id="c-sueltos" class="dos"></div>
-    </section>
-    <section>
-      <h2>Registro</h2>
-      <div id="log"></div>
-    </section>
-  </main>
-<template data-iswc="pie-tema:inicio"></template>
-<footer class="pie-tema" data-iswc-surface="paper">
-  <iswc-palette-selector class="pie-tema__paleta" scope="root" aria-label="Elegir paleta"></iswc-palette-selector>
-  <iswc-theme-toggle class="pie-tema__modo" scope="root"></iswc-theme-toggle>
-</footer>
-<style>
-  .pie-tema {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    padding: .75rem 1rem;
-    border-top: 1px solid var(--iswc-border);
-    background: var(--iswc-bg-elev);
-    color: var(--iswc-text);
-    font-family: var(--iswc-sans);
-  }
-  .pie-tema iswc-palette-selector,
-  .pie-tema iswc-theme-toggle { color: var(--iswc-brand-text); }
-  @media (max-width: 30rem) {
-    .pie-tema { justify-content: center; }
-  }
-</style>
-<template data-iswc="pie-tema:fin"></template>
+  <script src="./index.vista.js?v=hzytn1"></script>
+  <iswdt-page-footer class="pie-tema" data-iswc-surface="paper"></iswdt-page-footer>
+  <script type="module" src="../../dist/cdn/js/base/pie.min.mjs?v=e92wje"></script>
 </body>
 </html>

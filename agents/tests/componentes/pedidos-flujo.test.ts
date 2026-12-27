@@ -14,6 +14,8 @@
 //   W-PED-12  todas las columnas tienen el mismo ancho fijo (token `--iswc-kanban-column-width`).
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { LIMITE_PREPARACION_MS, MODO_DOMICILIO, MODO_MESA, msEnEtapa, reglaAvance, reglaCancelacion } from '../../../view/demo/pedidos/reglas.js';
+import { join } from 'node:path';
+import { readPage } from '../read-page.ts';
 
 const raiz = new URL('../../../', import.meta.url);
 const leer = (ruta: string): Promise<string> => Deno.readTextFile(new URL(ruta, raiz));
@@ -68,7 +70,7 @@ export default definirPruebas([
       const kanban = await leer('src/js/components/iswdt/data/kanban.ts');
       expect('step-dialog', kanban.includes("'step-dialog'") && kanban.includes('#modoPaso'), 'la columna declara el criterio del diálogo');
       expect('uso del criterio', kanban.includes('this.#modoPaso(etapa)') && kanban.includes('this.#modoPaso(a.to)'), 'el tablero usa el criterio de la columna');
-      const demo = await leer('view/demo/pedidos/index.html');
+      const demo = readPage(join(Deno.cwd(), 'view/demo/pedidos/index.html'));
       expect('demo declara el criterio', demo.includes('step-dialog="confirm"') && demo.includes('step-dialog="evidence"'), 'la demo declara el criterio de cada paso');
     },
   },

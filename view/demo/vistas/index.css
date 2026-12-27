@@ -1,0 +1,4 @@
+body { display: grid; gap: 2rem; padding: 1.5rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
+h2 { margin: 0 0 .75em; font-size: .85rem; text-transform: uppercase; letter-spacing: .07em; opacity: .6; }
+section { max-width: 72rem; width: 100%; }
+h3 { margin: 0 0 .5em; font-size: 1rem; font-weight: 600; }

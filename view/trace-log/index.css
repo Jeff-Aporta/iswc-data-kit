@@ -1,0 +1,5 @@
+body { margin: 0; padding: 1.5rem 1rem; background: var(--iswc-bg-page, var(--iswc-bg)); color: var(--iswc-text); font-family: var(--iswc-sans); }
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1rem; margin-block: 1.5rem 0.5rem; }
+p.sub { margin: 0 0 1rem; opacity: 0.75; font-size: 0.9rem; }
+iswc-trace-log { display: block; max-inline-size: 72rem; }

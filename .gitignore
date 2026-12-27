@@ -13,7 +13,7 @@ dev-token.json
 .tmp-scss/
 # Cualquier .css en src/ o view/ es artefacto: la fuente es .scss (el playground de `view/demo/` trae los suyos a mano).
 src/**/*.css
-view/**/*.css
+# Las hojas de las páginas (`index.css` a su lado) son fuente: se versionan.
 !view/demo/**
 
 # Memoria de pruebas (cooldown, huellas del gate, reportes).

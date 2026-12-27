@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@89d097f1f3a326c3be5185c4f0fea00ad486df90 dist/cdn/vendor-distributions/shared/testing/salud-sqlite.ts
+// @vendor is-webcomponents@05eda8e3f00f94c94798c449da2f6b82c59a2c6b dist/cdn/vendor-distributions/shared/testing/salud-sqlite.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-12-15T02:24:07.230Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/salud-sqlite.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/specs/testing.md
