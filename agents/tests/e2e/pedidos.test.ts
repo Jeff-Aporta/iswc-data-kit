@@ -70,6 +70,24 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
 const TIMEOUT_E2E = 240_000;
 
 /** Mueve los platos de una etapa a la siguiente sin abrir el diálogo (la regla la pone la app). */
+async function settledMarker(page: Page): Promise<void> {
+  // El mapa se encuadra solo al llegar los puntos y la moto sale de encima del restaurante: se espera a que el encuadre
+  // pare (lo dice el restaurante, que no se mueve) y a que sea la moto quien recibe el clic.
+  await page.locator('iswc-kanban-card .entrega iswc-maps').first().scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => {
+    const root = document.querySelector('iswc-kanban-card .entrega iswc-maps')?.shadowRoot;
+    const mark = root?.querySelector('#iswc-maps-mk-moto');
+    const fixed = root?.querySelector('#iswc-maps-mk-restaurante')?.getBoundingClientRect();
+    const box = mark?.getBoundingClientRect();
+    if (!root || !mark || !box?.width || !fixed) return false;
+    const at = `${Math.round(fixed.x)},${Math.round(fixed.y)}`;
+    const seen = window as unknown as { __marker?: { at: string; since: number } };
+    if (seen.__marker?.at !== at) seen.__marker = { at, since: performance.now() };
+    if (performance.now() - seen.__marker.since < 700) return false;
+    const top = root.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return !!top && mark.contains(top);
+  }, null, { timeout: 30_000 });
+}
 async function moverSinDialogo(page: Page, etapa: string, dejar = 0): Promise<void> {
   await page.evaluate(async ([et, quantos]) => {
     const d = (window as unknown as { demoPedidos: { tablero: { beforeMove: unknown; columnOf(s: string): { querySelectorAll(s: string): HTMLElement[] }; next(c: HTMLElement): Promise<boolean> } } }).demoPedidos;
@@ -117,6 +135,12 @@ export default definirPruebas([
           }, null, { timeout: 90_000 });
 
           // Pulsar el repartidor: sale su ficha con «actualizado hace X».
+          await settledMarker(page);
+          const layers = await page.evaluate(() => {
+            const root = document.querySelector('iswc-kanban-card .entrega iswc-maps')!.shadowRoot!;
+            return ['moto', 'restaurante', 'cliente'].map((id) => Number(getComputedStyle(root.querySelector(`#iswc-maps-mk-${id}`)!).zIndex));
+          });
+          expect('el repartidor va encima de los puntos fijos', layers[0]! > layers[1]! && layers[0]! > layers[2]!, `capas: ${layers.join(', ')}`);
           await page.locator('#iswc-maps-mk-moto').first().click({ force: true });
           const ficha = page.locator('iswc-kanban-card .entrega iswc-maps iswc-tooltip .mk-info').first();
           await ficha.waitFor({ state: 'visible', timeout: 20_000 });

@@ -6,6 +6,8 @@
  * rumbo. Sin red para la ruta: línea recta con estimado por distancia. Todo gratis y sin llaves.
  */
 const LEAFLET = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/';
+/** Lo que se mueve va encima de lo fijo: Leaflet ordena por latitud y un punto quieto más al sur taparía al repartidor. */
+const MOVING_LAYER = 1000;
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 // Piel minimalista (estilo de apps de movilidad). La licencia de los datos (ODbL) y de CARTO exige mencionarlos:
 // queda una sola línea discreta, sin la bandera ni el enlace de Leaflet.
@@ -185,7 +187,13 @@ export class MapaLeaflet {
     // Las opciones se acumulan: actualizar un dato (updatedAt, acciones) no borra el resto.
     this.#opciones.set(id, { ...(this.#opciones.get(id) ?? {}), ...o });
     const previo = this.#marcas.get(id);
-    if (previo) { previo.setLatLng(p); previo.setIcon(icono); this.#prepararElemento(previo, id); return; }
+    if (previo) {
+      if (!previo.getLatLng().equals(p)) previo.setZIndexOffset(MOVING_LAYER);
+      previo.setLatLng(p);
+      previo.setIcon(icono);
+      this.#prepararElemento(previo, id);
+      return;
+    }
     const m = L.marker(p, { icon: icono, title: o.label || id }).addTo(this.#mapa);
     // Con ficha de información la etiqueta la pone el kit (tooltip); si no, la de Leaflet.
     if (o.label && !tieneInfo(o)) m.bindTooltip(o.label);
@@ -290,6 +298,7 @@ export class MapaLeaflet {
    */
   animar(id: string, ruta: Ruta, ms: number, alPaso?: (p: Paso, i: number) => void, alAvance?: (f: number) => void): Recorrido {
     const m = this.#marcas.get(id);
+    m?.setZIndexOffset(MOVING_LAYER);
     const pts = ruta.coords;
     const acum = [0];
     for (let i = 1; i < pts.length; i++) acum.push(acum[i - 1]! + metros(pts[i - 1]!, pts[i]!));

@@ -35,8 +35,22 @@ export const CLON_DATA = primerClone('iswc-data-kit/');
 /** Hay clon local del kit: las pruebas pueden correr sin red. */
 export const hayClones = !!CLON_KIT;
 
+/** Lo ya leido de cada clon: el contenido de un SHA no cambia, y un proceso de git por peticion ahoga la maquina. */
+const READ = new Map<string, Promise<string | null>>();
+
 /** El contenido de un fichero en un SHA, del clon local (sin red). */
-export async function gitShow(repo: string, sha: string, ruta: string): Promise<string | null> {
+export function gitShow(repo: string, sha: string, ruta: string): Promise<string | null> {
+  const key = `${repo}|${sha}|${ruta}`;
+  let content = READ.get(key);
+  if (!content) {
+    content = readFromGit(repo, sha, ruta);
+    READ.set(key, content);
+  }
+  return content;
+}
+
+/** La lectura de verdad: un proceso de git. */
+async function readFromGit(repo: string, sha: string, ruta: string): Promise<string | null> {
   if (!repo) return null;
   try {
     const salida = await new Deno.Command('git', { args: ['-C', repo, 'show', `${sha}:${ruta}`], stdout: 'piped', stderr: 'null' }).output();
