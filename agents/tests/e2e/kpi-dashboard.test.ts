@@ -61,6 +61,13 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
     .waitForFunction(() => !!customElements.get('iswc-kpi-dashboard'), null, { timeout: 60_000 })
     .then(() => true)
     .catch(() => false);
+  // La página siembra y pinta DESPUÉS de definir la etiqueta: se espera al último tablero y a las cinco celdas del primero.
+  // Si no llegan, lo dicen las comprobaciones de cada prueba.
+  await page.waitForFunction(() => {
+    const cells = (id: string): number => document.getElementById(id)?.shadowRoot?.querySelectorAll('.celda').length ?? 0;
+    const skeletons = document.getElementById('kd-esqueletos')?.shadowRoot?.querySelectorAll('.esqueleto').length ?? 0;
+    return skeletons > 0 && cells('kd-completo') === 5 && cells('kd-filtro') > 0;
+  }, null, { timeout: 60_000 }).catch(() => {});
   return { ctx, page, servidor, errores, definido };
 }
 
@@ -137,6 +144,7 @@ export default definirPruebas([
           if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const estado = await page.evaluate(ESTADO, 'kd-completo');
+          expect('hay cinco celdas que mirar', estado.celdas.length === 5, `${estado.celdas.length} celdas`);
           for (const celda of estado.celdas) {
             expect(`${celda.id} tiene variacion`, celda.trend.length > 0, celda.trend);
             expect(`${celda.id} tiene direccion`, ['up', 'down', 'flat'].includes(celda.direccion), celda.direccion);

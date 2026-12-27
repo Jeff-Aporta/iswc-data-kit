@@ -43,19 +43,15 @@ const visibles = async (page: Page, pane: 'source' | 'target'): Promise<string[]
   return [...lista].sort();
 };
 
-/** Elige un valor en uno de los desplegables del filtro (por su etiqueta visible). */
-const elegir = (page: Page, indice: number, valor: string): Promise<boolean> => page.evaluate(({ indice, valor }) => {
-  const tr = document.getElementById('tr-filtros') as (HTMLElement & { shadowRoot: ShadowRoot | null }) | null;
-  const sombra = tr?.shadowRoot;
-  const select = sombra?.querySelectorAll('.filters iswc-select')[indice] as (HTMLElement & { shadowRoot: ShadowRoot | null }) | undefined;
-  const sombraSelect = select?.shadowRoot;
-  if (!sombraSelect) return false;
-  sombraSelect.querySelector('.base')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  const fila = [...sombraSelect.querySelectorAll('.listbox .option')].find((o) => (o.textContent ?? '').trim() === valor);
-  if (!fila) return false;
-  fila.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-  return true;
-}, { indice, valor });
+/** Elige un valor en uno de los desplegables del filtro (por su etiqueta visible), cuando la opción ya está pintada. */
+const elegir = async (page: Page, indice: number, valor: string): Promise<boolean> => {
+  const select = page.locator('#tr-filtros .filters iswc-select').nth(indice);
+  await select.locator('.base').first().dispatchEvent('click');
+  const option = select.locator('.listbox .option').filter({ hasText: new RegExp(`^\\s*${valor}\\s*$`) }).first();
+  const ready = await option.waitFor({ state: 'attached', timeout: 20_000 }).then(() => true).catch(() => false);
+  if (ready) await option.dispatchEvent('click');
+  return ready;
+};
 
 /** Espera a que una lista tenga los items esperados (el filtro repinta de inmediato). */
 const esperarItems = async (page: Page, pane: 'source' | 'target', esperados: string[]): Promise<boolean> => {
