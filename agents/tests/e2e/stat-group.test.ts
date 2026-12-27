@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/stat-group/index.html';
@@ -63,9 +64,9 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-stat-group');
           const antes = await page.evaluate(ESTADO);
-          if (!antes.definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!antes.definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           // El encabezado dice el periodo y el filtro activo.
           expect('el periodo actual en el encabezado', antes.periodo.includes('diciembre'), antes.periodo);

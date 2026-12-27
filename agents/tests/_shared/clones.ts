@@ -134,3 +134,17 @@ export async function enrutarCdn(pagina: { route: (patron: string, manejador: (r
     await ruta.fulfill({ body: cuerpo, contentType: tipoDe(rutaLocal) });
   });
 }
+
+/** Lo que tarda en llegar el kit con la máquina cargada: la página se destapa sola a los 6 s, llegue o no. */
+const KIT_TIMEOUT = 150_000;
+
+/** Espera a que la página esté lista Y la etiqueta definida. No falla si no llega: lo dice quien mira la etiqueta. */
+export async function waitForKit(page: { waitForFunction(fn: (tag: string) => boolean, arg: string, options: { timeout: number }): Promise<unknown> }, tag: string): Promise<void> {
+  await page.waitForFunction((name) => document.documentElement.hasAttribute('data-app-ready') && !!customElements.get(name), tag, { timeout: KIT_TIMEOUT }).catch(() => {});
+}
+
+/** El kit no llegó. Con los clones al lado no hay red a la que culpar: es un fallo. Sin ellos, la prueba se salta. */
+export function withoutKit(saltar: (motivo: string) => void): void {
+  if (hayClones) throw new Error('el kit está en el clon local y no terminó de cargar');
+  saltar('el kit no se pudo cargar (sin red hacia el CDN)');
+}

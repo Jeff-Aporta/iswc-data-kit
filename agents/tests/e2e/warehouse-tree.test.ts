@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: Edge real y la carga del kit. */
@@ -117,7 +117,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const sembrado = await page.evaluate(async () => {
             const prueba = (globalThis as { pruebaWarehouseTree?: { motor?: { listar(t: string): Promise<{ id: string }[]> } } }).pruebaWarehouseTree;
@@ -156,7 +156,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const antes = await page.evaluate(async () => {
             const prueba = (globalThis as { pruebaWarehouseTree?: { motor?: { listar(t: string): Promise<{ bodega_id: string; insumo_id: string; cantidad: number }[]> } } }).pruebaWarehouseTree;

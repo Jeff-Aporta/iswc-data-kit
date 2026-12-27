@@ -14,7 +14,7 @@ import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import type { Browser, Page } from 'playwright';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, enrutarCdn, hayClones } from '../_shared/clones.ts';
+import { CLON_DER, enrutarCdn, hayClones, waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/export-bar/index.html';
@@ -88,7 +88,7 @@ async function abrirPagina(): Promise<{ browser: Browser; page: Page; errores: s
   }
   const servidor = await servir();
   await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+  await waitForKit(page, 'iswc-export-bar');
   const definido = await page.evaluate(() => Boolean(customElements.get('iswc-export-bar')));
   if (!definido) {
     await ctx.close();
@@ -111,7 +111,7 @@ export default definirPruebas([
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { browser, page, errores, motivo } = await abrirPagina();
       try {
-        if (motivo) { saltar(motivo); return; }
+        if (motivo) { withoutKit(saltar); return; }
         if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
         const estado = await page.evaluate(ESTADO);
         expect('las ventas estan en la base de datos del navegador', estado.sembrado === 5, String(estado.sembrado));
@@ -133,7 +133,7 @@ export default definirPruebas([
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { browser, page, errores, motivo } = await abrirPagina();
       try {
-        if (motivo) { saltar(motivo); return; }
+        if (motivo) { withoutKit(saltar); return; }
         if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
         const descarga = page.waitForEvent('download', { timeout: 30_000 });
         await page.locator('#eb-filtrado iswc-button[data-formato="csv"] button').click();
@@ -163,7 +163,7 @@ export default definirPruebas([
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { browser, page, errores, motivo } = await abrirPagina();
       try {
-        if (motivo) { saltar(motivo); return; }
+        if (motivo) { withoutKit(saltar); return; }
         if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
         await page.locator('#eb-vacio iswc-button[data-formato="csv"] button').click();
         await page.waitForFunction(() => {

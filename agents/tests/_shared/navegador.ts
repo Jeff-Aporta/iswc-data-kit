@@ -97,7 +97,7 @@ export async function abrirVista(page: Page, url: string): Promise<{ errores: st
   if (hayClones) await enrutarCdn(page);
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   const listo = await page
-    .waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 })
+    .waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 150_000 })
     .then(() => true)
     .catch(() => false);
   return { errores, listo };

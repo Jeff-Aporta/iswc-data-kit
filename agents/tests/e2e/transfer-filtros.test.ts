@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { abrirVista, cerrarChromium, hayNavegadorDePruebas, lanzarChromium, servir } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, hayClones } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, hayClones, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: Edge real y la carga del kit. */
@@ -81,7 +81,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const filas = await page.evaluate(async () => {
         const motor = (globalThis as { pruebaTransfer?: { motor?: { listar(t: string): Promise<unknown[]> } } }).pruebaTransfer?.motor;
@@ -106,7 +106,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       const elegido = await elegir(page, 0, 'Mañana');
       expect('el desplegable acepto el turno', elegido, 'no se pudo elegir Mañana');
       expect('solo quedan los del turno elegido', await esperarItems(page, 'source', ['m1', 'm2']), JSON.stringify(await visibles(page, 'source')));
@@ -121,7 +121,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       // Pone tambien el turno: si la prueba anterior quedo en cooldown, la pagina llega sin filtrar.
       await elegir(page, 0, 'Mañana');
       const elegido = await elegir(page, 1, 'Egreso');
@@ -136,7 +136,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       await elegir(page, 0, 'Mañana');
       await elegir(page, 1, 'Egreso');
       expect('la lista de origen quedo filtrada', await esperarItems(page, 'source', ['m1']), JSON.stringify(await visibles(page, 'source')));

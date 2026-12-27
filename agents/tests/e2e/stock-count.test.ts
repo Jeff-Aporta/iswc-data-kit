@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina, waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/stock-count/index.html';
@@ -100,7 +100,7 @@ async function abrir(guion?: (page: import('playwright').Page) => Promise<void>)
     const servidor = await servir();
     try {
       await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+      await waitForKit(page, 'iswc-stock-count');
       const definido = await page.evaluate(() => Boolean(customElements.get('iswc-stock-count')));
       if (!definido) return { ok: false, motivo: 'el kit no se pudo cargar (sin red hacia el CDN)', estado: null as never, errores };
       await page.waitForFunction(() => (document.getElementById('toma')?.shadowRoot?.querySelectorAll('.linea').length ?? 0) >= 5, null, { timeout: 60_000 });
@@ -124,7 +124,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('las existencias estan en la base de datos del navegador', estado.sembrado === 5, String(estado.sembrado));
       expect('hay una linea por insumo', estado.lineas.length === 5, String(estado.lineas.length));
@@ -139,7 +139,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const por = (insumo: string) => estado.lineas.find((l) => l.insumo === insumo);
       expect('el insumo sin contar lo dice', por('Harina')?.estado === 'Sin contar', String(por('Harina')?.estado));
@@ -163,7 +163,7 @@ export default definirPruebas([
         await page.waitForTimeout(500);
       };
       const { ok, motivo, estado, errores } = await abrir(guion);
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('el conteo avisa con el insumo y su diferencia', estado.conteos.length >= 1, JSON.stringify(estado.conteos));
       expect('el aviso lleva la diferencia', estado.conteos[estado.conteos.length - 1]?.diferencia === -2, JSON.stringify(estado.conteos));

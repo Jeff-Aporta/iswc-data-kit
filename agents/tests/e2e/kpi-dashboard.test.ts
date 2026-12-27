@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina, waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Sirve la carpeta indicada en un puerto libre y devuelve su URL base. */
@@ -56,7 +56,7 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   }
   const servidor = await servir(raizRepo);
   await page.goto(servidor.base + 'view/kpi-dashboard/index.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 }).catch(() => {});
+  await waitForKit(page, 'iswc-kpi-dashboard');
   const definido = await page
     .waitForFunction(() => !!customElements.get('iswc-kpi-dashboard'), null, { timeout: 60_000 })
     .then(() => true)
@@ -108,7 +108,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const sembrado = await page.evaluate(async () => {
             const prueba = (globalThis as { pruebaKpiDashboard?: { motor?: { listar(t: string): Promise<unknown[]> } } }).pruebaKpiDashboard;
@@ -141,7 +141,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const estado = await page.evaluate(ESTADO, 'kd-completo');
           expect('hay cinco celdas que mirar', estado.celdas.length === 5, `${estado.celdas.length} celdas`);
@@ -171,7 +171,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const estado = await page.evaluate(ESTADO, 'kd-filtro');
           expect('el filtro activo en el encabezado', estado.filtro.includes('Centro'), estado.filtro);

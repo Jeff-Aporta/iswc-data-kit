@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: Edge real y la carga del kit. */
@@ -126,7 +126,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const sembrado = await page.evaluate(async () => {
             const prueba = (globalThis as { pruebaPurchaseOrder?: { motor?: { listar(t: string): Promise<{ id: string }[]> } } }).pruebaPurchaseOrder;
@@ -163,7 +163,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const agregada = await agregarLinea(page, 'Harina', 10, 3500, 'kg');
           expect('se pudo agregar la linea', agregada, 'no esta el boton de agregar linea');

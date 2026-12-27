@@ -27,6 +27,7 @@ import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
 import { IMPORT_MAP_HOST } from '../_shared/import-map.ts';
 import { renderizarLote } from '@jeff-aporta/iswc-base/vendor-distributions/client/tools/render-lote.mjs';
+import { withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const hayEdge = await hayNavegadorDePruebas();
@@ -141,7 +142,7 @@ export default definirPruebas([
         for (const c of PAYLOADS) {
           const { ctx, page, err } = await abrir(browser, srv, { tag: c.tag, payload: c.payload, nombre: `anim-${c.clave}` });
           try {
-            if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+            if (err === 'sin cargar') { withoutKit(saltar); return; }
             expect(`${c.clave}: monta sin error`, !err, String(err));
             const n = await page.evaluate(CONTEOS) as { animate: number; motion: number; tortuga: number };
             expect(`${c.clave}: hay tortuga embebida`, n.tortuga === 1 && n.motion > 0, JSON.stringify(n));
@@ -181,7 +182,7 @@ export default definirPruebas([
         for (const [nombre, o, tortuga] of casos) {
           const { ctx, page, err } = await abrir(browser, srv, { tag: c.tag, payload: o.payload ?? c.payload, attrs: o.attrs, reducido: o.reducido, nombre: `off-${nombre.replace(/\W/g, '')}` });
           try {
-            if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+            if (err === 'sin cargar') { withoutKit(saltar); return; }
             const n = await page.evaluate(CONTEOS) as { animate: number; motion: number; tortuga: number };
             expect(`${nombre}: tortuga embebida ausente`, (n.tortuga > 0) === tortuga, JSON.stringify(n));
             if (nombre !== 'viewer' && nombre !== 'turtle=off') expect(`${nombre}: sin <animate> en el lienzo`, n.animate === 0, JSON.stringify(n));
@@ -209,7 +210,7 @@ export default definirPruebas([
         const vivo = await abrir(browser, srv, { tag: c.tag, payload: c.payload, nombre: 'export-vivo' });
         let svgTexto = '';
         try {
-          if (vivo.err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (vivo.err === 'sin cargar') { withoutKit(saltar); return; }
           svgTexto = await vivo.page.evaluate(`document.getElementById('d').shadowRoot.querySelector('svg').outerHTML`) as string;
         } finally {
           await vivo.ctx.close();
@@ -276,7 +277,7 @@ export default definirPruebas([
         for (const c of PAYLOADS) {
           const { ctx, page, err } = await abrir(browser, srv, { tag: c.tag, payload: c.payload, nombre: `hover-${c.clave}`, attrs: 'animate="off"' });
           try {
-            if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+            if (err === 'sin cargar') { withoutKit(saltar); return; }
             const p = await page.evaluate(PUNTO(c.objetivo)) as { x: number; y: number } | null;
             expect(`${c.clave}: hay un elemento para pasar el raton`, !!p, c.objetivo);
             if (!p) continue;
@@ -326,7 +327,7 @@ export default definirPruebas([
         for (const c of PAYLOADS) {
           const { ctx, page, err } = await abrir(browser, srv, { tag: c.tag, payload: c.payload, nombre: `touch-${c.clave}`, attrs: 'animate="off"', ctx: { hasTouch: true } });
           try {
-            if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+            if (err === 'sin cargar') { withoutKit(saltar); return; }
             const cdp = await ctx.newCDPSession(page);
             const p = await page.evaluate(PUNTO(c.objetivo)) as { x: number; y: number } | null;
             expect(`${c.clave}: hay un elemento para pulsar`, !!p, c.objetivo);
@@ -382,7 +383,7 @@ export default definirPruebas([
         for (const [nombre, attrs, espera, ok] of casos) {
           const { ctx, page, err } = await abrir(browser, srv, { tag: 'iswd-flowchart', attrs, nombre: `src-${nombre.replace(/\W/g, '')}` });
           try {
-            if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+            if (err === 'sin cargar') { withoutKit(saltar); return; }
             const t = await page.evaluate(TEXTO) as string;
             expect(`src ${nombre}: el lienzo contiene «${espera}»`, t.includes(espera), t.slice(0, 200));
             if (ok) {

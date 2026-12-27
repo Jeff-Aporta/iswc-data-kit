@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -82,7 +83,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirDemo(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const apertura = await page.evaluate(ABRIR) as { error: string };
           const estado = await page.evaluate(() => {
@@ -125,7 +126,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirDemo(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           await page.evaluate(ABRIR);
           const estado = await page.evaluate(() => {
@@ -169,7 +170,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirDemo(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           await page.evaluate(ABRIR);
           const estado = await page.evaluate(() => {

@@ -23,6 +23,7 @@ import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
 import { IMPORT_MAP_HOST } from '../_shared/import-map.ts';
+import { withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const hayEdge = await hayNavegadorDePruebas();
@@ -80,7 +81,7 @@ export default definirPruebas([
           '.caja{position:absolute;right:0;top:40px;width:420px;overflow:hidden;transform:translateZ(0)} iswd-flowchart{display:block;width:420px}');
         const { ctx, page, err } = await abrir(browser, srv, 'tip', html);
         try {
-          if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (err === 'sin cargar') { withoutKit(saltar); return; }
           await page.waitForFunction(PINTADO('d'), null, { timeout: 60_000 });
           const pt = await page.evaluate(`(() => { const t = document.getElementById('d').shadowRoot.querySelector('[data-node-id="a"] text'); const r = t.getBoundingClientRect(); return { x: r.right - 2, y: r.y + r.height / 2 }; })()`) as { x: number; y: number };
           await page.mouse.move(pt.x - 4, pt.y);
@@ -112,7 +113,7 @@ export default definirPruebas([
         const html = pagina(srv.base, '<iswd-flowchart id="d" diagram-style="paradigm" color="viewer"></iswd-flowchart>', { d: RUTA }, 'iswd-flowchart{display:block;width:1400px}');
         const { ctx, page, err } = await abrir(browser, srv, 'hover', html, { viewport: { width: 1500, height: 1000 } });
         try {
-          if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (err === 'sin cargar') { withoutKit(saltar); return; }
           await page.waitForFunction(PINTADO('d'), null, { timeout: 90_000 });
           await page.waitForTimeout(500);
           const objetivos = await page.evaluate(`(() => { const r = document.getElementById('d').shadowRoot; const out = []; for (const t of r.querySelectorAll('.flow-node text')) { const b = t.getBoundingClientRect(); if (b.width > 0) out.push({ x: b.x + b.width / 2, y: b.y + b.height / 2, txt: t.textContent }); } return out; })()`) as Array<{ x: number; y: number; txt: string }>;
@@ -146,7 +147,7 @@ export default definirPruebas([
           { v: FLUJO, f: FLUJO, h: FLUJO }, 'iswd-flowchart{display:block;width:700px}');
         const { ctx, page, err } = await abrir(browser, srv, 'vis', html);
         try {
-          if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (err === 'sin cargar') { withoutKit(saltar); return; }
           await page.waitForFunction(`${PINTADO('v')} && ${PINTADO('f')}`, null, { timeout: 60_000 });
           await page.waitForTimeout(400);
           const pausa = (id: string) => page.evaluate(`(() => { const h = document.getElementById('${id}'); const s = h.shadowRoot.querySelector('svg'); return { clase: h.shadowRoot.querySelector('.wrap').classList.contains('iswc-paused'), smil: s.animationsPaused ? s.animationsPaused() : null }; })()`) as Promise<{ clase: boolean; smil: boolean | null }>;
@@ -185,7 +186,7 @@ export default definirPruebas([
         const html = pagina(srv.base, '<iswd-flowchart id="d" open-on-click></iswd-flowchart>', { d: FLUJO }, 'iswd-flowchart{display:block;width:700px}');
         const { ctx, page, err } = await abrir(browser, srv, 'svg', html);
         try {
-          if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (err === 'sin cargar') { withoutKit(saltar); return; }
           await page.waitForFunction(PINTADO('d'), null, { timeout: 60_000 });
           const api = await page.evaluate(`(async () => { const d = document.getElementById('d'); const s = d.toSvg(); const u = await d.svgUrl(); const v = await d.viewerUrl(); return { s: s.slice(0, 200), largo: s.length, estilo: /style="/.test(s), smil: /animateMotion/.test(s), u, v }; })()`) as Record<string, string | number | boolean>;
           expect('toSvg devuelve un <svg> con xmlns', /^<svg[^>]*xmlns="http:\/\/www.w3.org\/2000\/svg"/.test(String(api.s)), String(api.s));
@@ -227,7 +228,7 @@ export default definirPruebas([
         try {
           await page.goto(`${srv.base}view/diagrama/`);
           const cod = await page.waitForFunction(() => document.documentElement.hasAttribute('data-visor-error'), null, { timeout: 60_000 }).then(() => true).catch(() => false);
-          if (!cod) { saltar('el visor no cargó (sin red hacia el CDN)'); return; }
+          if (!cod) { withoutKit(saltar); return; }
           const codificar = (o: unknown) => page.evaluate(async (obj) => { const m = await import('/dist/cdn/js/diagrams/utils/diagram-url.min.mjs'); return m.codificarDiagrama(obj); }, o);
           const d = await codificar({ tag: 'iswd-flowchart', attrs: { 'diagram-style': 'paradigm' }, payload: { ...FLUJO, title: 'Flujo-del-visor' } });
           expect('d es base64url sin relleno', /^[A-Za-z0-9_-]+$/.test(d), d);
@@ -271,7 +272,7 @@ export default definirPruebas([
           { d: FLUJO, s: { sequence: { actors: [{ id: 'u', label: 'U' }, { id: 'a', label: 'API' }], messages: [{ from: 'u', to: 'a', label: 'pide' }] } } }, 'iswd-flowchart,iswd-sequence-diagram{display:block;width:700px}');
         const { ctx, page, err } = await abrir(browser, srv, 'static', html);
         try {
-          if (err === 'sin cargar') { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (err === 'sin cargar') { withoutKit(saltar); return; }
           const LISTOS = `['d','s'].every((id) => document.getElementById(id).shadowRoot.querySelector('.wrap[data-static-source]'))`;
           await page.waitForFunction(LISTOS, null, { timeout: 60_000 });
           const r1 = await page.evaluate(`['d','s'].map((id) => { const w = document.getElementById(id).shadowRoot.querySelector('.wrap'); const a = w.querySelector('a.dg-static'); return { fuente: w.dataset.staticSource, href: a?.getAttribute('href') ?? '', target: a?.target, img: a?.querySelector('img')?.src.slice(0, 5), vivos: w.querySelector('svg').childElementCount, tortugaJs: !!w.querySelector('.seq-turtle'), carga: a?.querySelector('img')?.naturalWidth > 0 }; })`) as Array<Record<string, unknown>>;

@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { abrirVista, cerrarChromium, hayNavegadorDePruebas, lanzarChromium, servir } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, hayClones } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, hayClones, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: Edge real y la carga del kit. */
@@ -64,7 +64,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const id = await page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
       expect('el motor de DER generó el id del pedido', id !== '', `id="${id}"`);
@@ -85,7 +85,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       // El tablero abre su diálogo de nota: se confirma para que la tarjeta cambie de etapa.
       await page.evaluate(() => {
         const t = document.getElementById('tablero') as (HTMLElement & { move?: (c: HTMLElement[], e: string, o: object) => Promise<boolean> }) | null;
@@ -117,7 +117,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page || !servidor) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page || !servidor) { withoutKit(saltar); return; }
       const antes = await page.evaluate(() => (globalThis as { demoPedidos?: { pedido?: { id?: string } } }).demoPedidos?.pedido?.id ?? '');
       await page.goto(servidor.base + RUTA_PAGINA, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });

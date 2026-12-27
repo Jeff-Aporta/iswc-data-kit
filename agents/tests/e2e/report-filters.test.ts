@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
+import { waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/report-filters/index.html';
@@ -155,10 +156,10 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           // Sin el kit (esta maquina sin red hacia el CDN) la prueba se salta: no es un fallo del componente.
           const hayKit = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
-          if (!hayKit) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!hayKit) { withoutKit(saltar); return; }
           // Los controles del kit (los desplegables) llegan por el loader: se espera a que estén definidos.
           await page.waitForFunction(() => {
             const barra = document.getElementById('rf-completa');
@@ -166,7 +167,7 @@ export default definirPruebas([
             return selects.length >= 5 && selects.every((s) => Boolean((s as HTMLElement & { shadowRoot: ShadowRoot | null }).shadowRoot));
           }, null, { timeout: 60_000 });
           const estado = await page.evaluate(ESTADO);
-          if (!estado.definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!estado.definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           expect('un desplegable por dimensión y el del periodo', JSON.stringify(estado.desplegables) === JSON.stringify(['periodo', 'local', 'canal', 'usuario', 'turno']), JSON.stringify(estado.desplegables));
           expect('los desplegables estan definidos', estado.conShadow === 5, String(estado.conShadow));
@@ -205,9 +206,9 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           const antes = await page.evaluate(ESTADO);
-          if (!antes.definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!antes.definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const elegido = await page.evaluate(ELEGIR, { clave: 'local', etiqueta: 'Local Norte' });
           expect('el desplegable acepto el local', elegido === 'ok', elegido);
@@ -245,9 +246,9 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           const antes = await page.evaluate(ESTADO);
-          if (!antes.definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!antes.definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           await page.evaluate(ELEGIR, { clave: 'local', etiqueta: 'Local Norte' });
           await page.waitForFunction(() => {
@@ -292,9 +293,9 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           // Las barras tienen que estar pintadas (con su disparador) antes de abrir el calendario.
           const pintadas = await page.waitForFunction(() => {
@@ -340,9 +341,9 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           // El registro se pinta cuando llega el primer aviso: se espera a que tenga contenido.
           const conRegistro = await page.waitForFunction(() => {
@@ -379,9 +380,9 @@ export default definirPruebas([
         const servidor = await servir();
         try {
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           await page.waitForFunction(
             () => ['rf-completa', 'rf-sin-rango'].every((id) => document.getElementById(id)?.shadowRoot?.querySelector('.rango-disparador')?.shadowRoot?.querySelector('[part="label"]')),
@@ -422,9 +423,9 @@ export default definirPruebas([
         try {
           await page.setViewportSize({ width: 390, height: 900 });
           await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-          await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+          await waitForKit(page, 'iswc-report-filters');
           const definido = await page.evaluate(() => Boolean(customElements.get('iswc-report-filters')));
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           // El registro se pinta cuando llega el primer aviso: se espera a que tenga contenido.
           const conRegistro = await page.waitForFunction(() => {

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina, waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/bulk-clone-progress/index.html';
@@ -94,7 +94,7 @@ async function abrir(guion?: (page: import('playwright').Page) => Promise<void>)
     const servidor = await servir();
     try {
       await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+      await waitForKit(page, 'iswc-bulk-clone-progress');
       const definido = await page.evaluate(() => Boolean(customElements.get('iswc-bulk-clone-progress')));
       if (!definido) return { ok: false, motivo: 'el kit no se pudo cargar (sin red hacia el CDN)', estado: null as never, errores };
       await page.waitForFunction(() => (document.getElementById('progreso')?.shadowRoot?.querySelectorAll('.fila').length ?? 0) >= 5, null, { timeout: 60_000 });
@@ -118,7 +118,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('las clonaciones estan en la base de datos del navegador', estado.sembrado === 5, String(estado.sembrado));
       expect('hay una fila por clonacion', estado.filas.length === 5, String(estado.filas.length));
@@ -136,7 +136,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const estados = estado.filas.map((f) => f.estadoTexto);
       expect('la clonacion en curso lo dice', estados.includes('En proceso'), JSON.stringify(estados));
@@ -158,7 +158,7 @@ export default definirPruebas([
         await page.waitForTimeout(600);
       };
       const { ok, motivo, estado, errores } = await abrir(guion);
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const avisos = estado.eventos.filter((e) => e.tipo === 'cancel');
       expect('hubo el aviso de cancelar', avisos.length === 1, JSON.stringify(estado.eventos));

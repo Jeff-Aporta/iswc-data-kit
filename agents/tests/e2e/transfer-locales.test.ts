@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import type { Browser, BrowserContext, Page } from 'playwright';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { abrirVista, cerrarChromium, hayNavegadorDePruebas, lanzarChromium, servir } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, hayClones } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, hayClones, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 /** Timeout de estas pruebas: Edge real y la carga del kit. */
@@ -94,7 +94,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('el traspaso y sus desplegables estan listos', await esperarListo(page), 'el componente no se definio');
       const sembrado = await page.evaluate(async () => {
@@ -121,7 +121,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       expect('el origen muestra las del local de origen', await esperarItems(page, 'source', ['e1', 'e2']), JSON.stringify(await visibles(page, 'source')));
       expect('el destino muestra las del local de destino', await esperarItems(page, 'target', ['e3']), JSON.stringify(await visibles(page, 'target')));
     },
@@ -133,7 +133,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       const elegido = await elegirLocal(page, 'target', 'Local Sur');
       expect('el desplegable acepto el local', elegido, 'no se pudo elegir Local Sur');
       expect('el destino muestra las existencias de ese local', await esperarItems(page, 'target', ['e4']), JSON.stringify(await visibles(page, 'target')));
@@ -147,7 +147,7 @@ export default definirPruebas([
     async correr({ expect, saltar }) {
       if (!hayEdge) { saltar('sin navegador de pruebas en esta maquina'); return; }
       if (!hayClonesUtiles) { saltar('sin el clon local del kit y del motor de DER (y sin red hacia el CDN)'); return; }
-      if (!listo || !page) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+      if (!listo || !page) { withoutKit(saltar); return; }
       // Se vuelve al local de destino del principio para que el envio sea entre dos locales distintos.
       await elegirLocal(page, 'target', 'Local Norte');
       expect('el destino vuelve a su local', await esperarItems(page, 'target', ['e3']), JSON.stringify(await visibles(page, 'target')));

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, enrutarCdn, hayClones, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, enrutarCdn, hayClones, shasDeLaPagina, waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/stock-level/index.html';
@@ -73,7 +73,7 @@ async function abrir(): Promise<{ ok: boolean; motivo: string; estado: ReturnTyp
     const servidor = await servir();
     try {
       await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-      await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+      await waitForKit(page, 'iswc-stock-level');
       const definido = await page.evaluate(() => Boolean(customElements.get('iswc-stock-level')));
       if (!definido) return { ok: false, motivo: 'el kit no se pudo cargar (sin red hacia el CDN)', estado: null as never, errores };
       await page.waitForFunction(() => document.querySelectorAll('iswc-stock-level').length >= 5, null, { timeout: 60_000 });
@@ -96,7 +96,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('los niveles estan en la base de datos del navegador', estado.sembrado === 5, String(estado.sembrado));
       expect('hay un componente por nivel', estado.niveles.length >= 5, String(estado.niveles.length));
@@ -110,7 +110,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       const por = (id: string) => estado.niveles.find((n) => n.id === id);
       expect('el insumo por debajo del minimo esta en stock bajo', por('sl-s1')?.estado === 'bajo', String(por('sl-s1')?.estado));
@@ -127,7 +127,7 @@ export default definirPruebas([
     async correr({ expect, saltar, diag }) {
       if (!hayNavegador) { saltar('sin navegador de pruebas en esta maquina'); return; }
       const { ok, motivo, estado, errores } = await abrir();
-      if (!ok) { saltar(motivo); return; }
+      if (!ok) { withoutKit(saltar); return; }
       if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
       expect('cada nivel avisa de su estado', estado.cambios >= 5, String(estado.cambios));
       expect('el aviso lleva el estado', !!estado.ultimo && ['ok', 'alerta', 'bajo'].includes(estado.ultimo.estado), JSON.stringify(estado.ultimo));

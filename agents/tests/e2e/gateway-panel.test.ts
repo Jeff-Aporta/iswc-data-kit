@@ -9,7 +9,7 @@
  * (`<iswdt-panel>`) se monta y pinta. El plugin se sirve desde el `dist/cdn/` local (el host lo sustituye:
  * es lo que permite probar el plugin recien construido, sin publicarlo).
  *
- * Si el kit no se puede cargar (esta maquina sin red hacia el CDN y sin clon local), la prueba se salta con
+ * Si el kit no se puede cargar (esta maquina sin red hacia el CDN y sin clon local), la prueba falla si hay clon y se salta con
  * aviso. Con clon local, el kit y el catalogo del gateway llegan desde el clon, en su SHA pineado: la
  * prueba no depende de la red (antes dependia de ella y era intermitente).
  */
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { ISWC_LOADER_HREF } from '../../../src/js/iswc.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { enrutarCdn, hayClones } from '../_shared/clones.ts';
+import { enrutarCdn, hayClones, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const APP = 'iswc-data-kit';
@@ -123,11 +123,11 @@ export default definirPruebas([
           if (salida.error) diag('error de la pagina: ' + salida.error);
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           if (salida.error && /Failed to fetch|NetworkError|ERR_/.test(salida.error)) {
-            saltar(`el kit no se pudo cargar (sin red hacia el CDN): ${salida.error}`);
+            withoutKit(saltar);
             return;
           }
           if (salida.error && !hayClones && /loader del kit no se cargo/.test(salida.error)) {
-            saltar(`el kit no se pudo cargar (sin red hacia el CDN y sin clon local): ${salida.error}`);
+            withoutKit(saltar);
             return;
           }
           eq('la pagina no debe fallar', salida.error, null);

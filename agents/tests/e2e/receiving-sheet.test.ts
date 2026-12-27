@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { serveDir } from '@std/http/file-server';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { cerrarChromium, hayNavegadorDePruebas, lanzarChromium } from '../_shared/navegador.ts';
-import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina } from '../_shared/clones.ts';
+import { CLON_DER, CLON_UI, enrutarCdn, hayClones, shaDelPluginUi, shasDeLaPagina, waitForKit, withoutKit } from '../_shared/clones.ts';
 
 const raizRepo = fileURLToPath(new URL('../../../', import.meta.url));
 const RUTA = 'view/receiving-sheet/index.html';
@@ -75,7 +75,7 @@ async function abrirVista(browser: Awaited<ReturnType<typeof lanzarChromium>>) {
   }
   const servidor = await servir();
   await page.goto(servidor.base + RUTA, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.documentElement.hasAttribute('data-app-ready'), null, { timeout: 60_000 });
+  await waitForKit(page, 'iswc-receiving-sheet');
   const definido = await page.evaluate(() => Boolean(customElements.get('iswc-receiving-sheet')));
   if (definido) await page.waitForFunction(() => document.querySelectorAll('iswc-receiving-sheet').length >= 2, null, { timeout: 60_000 });
   return { ctx, page, servidor, errores, definido };
@@ -115,7 +115,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const estado = await page.evaluate(ESTADO);
           expect('el componente esta definido', estado.definido, 'no se definio');
@@ -141,7 +141,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           await repartir(page, 0, 'b1', '12');
           await repartir(page, 1, 'b2', '5');
@@ -178,7 +178,7 @@ export default definirPruebas([
       try {
         const { ctx, page, servidor, errores, definido } = await abrirVista(browser);
         try {
-          if (!definido) { saltar('el kit no se pudo cargar (sin red hacia el CDN)'); return; }
+          if (!definido) { withoutKit(saltar); return; }
           if (errores.length) diag('consola: ' + errores.slice(0, 3).join(' | '));
           const antes = await page.evaluate(async () => {
             const prueba = (globalThis as { pruebaReceivingSheet?: { motor?: { listar(t: string): Promise<{ bodega_id: string; insumo_id: string; cantidad: number }[]> } } }).pruebaReceivingSheet;
