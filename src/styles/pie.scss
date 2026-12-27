@@ -1,4 +1,6 @@
 /* pie.scss — el pie de las páginas de la LIB (la paleta y el modo). El marcado lo pone `src/js/base/pie.ts`. */
+@use 'mixins' as *;
+
 .pie-tema {
   display: flex;
   flex-wrap: wrap;
@@ -8,8 +10,7 @@
   margin-top: 2rem;
   padding: .75rem 1rem;
   border-top: 1px solid var(--iswc-border);
-  background: var(--iswc-bg-elev);
-  color: var(--iswc-text);
+  @include superficie(var(--iswc-bg-elev));
   font-family: var(--iswc-sans);
 }
 .pie-tema iswc-palette-selector,

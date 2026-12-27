@@ -15,8 +15,8 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** Dónde puede estar el clon local de cada repo del ecosistema. */
-// El clon del monorepo (`base/`), la raíz de transversales en este PC (DER vive en `transversales/der`) y el VPS.
-export const CANDIDATOS = [fileURLToPath(new URL('../../../../', import.meta.url)), fileURLToPath(new URL('../../../../../../', import.meta.url)), '/root/work/transversales/iswc-full/base/', '/root/work/transversales/'];
+// El clon del monorepo (`base/`), la raíz de transversales en este PC (DER vive en `transversales/der`) y las rutas fijas del VPS y del PC: un worktree fuera del monorepo también los encuentra.
+export const CANDIDATOS = [fileURLToPath(new URL('../../../../', import.meta.url)), fileURLToPath(new URL('../../../../../../', import.meta.url)), '/root/work/transversales/iswc-full/base/', '/root/work/transversales/', 'D:/VPS/transversales/iswc-full/base/', 'D:/VPS/transversales/'];
 
 /** El primer clon local que existe (con la carpeta al final). */
 export const primerClone = (sufijo: string): string | null => {

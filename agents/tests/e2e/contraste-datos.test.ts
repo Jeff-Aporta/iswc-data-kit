@@ -132,7 +132,7 @@ export default definirPruebas([
         await page.goto(url, { waitUntil: 'load' });
         await page.waitForSelector('html[data-app-ready]', { state: 'attached', timeout: 60_000 });
         expect(`arranca en claro (${await theme()})`, await theme() === 'light');
-        const footers = await page.locator('footer').count();
+        const footers = await page.locator('footer, iswdt-page-footer').count();
         const toggles = await page.locator('iswc-theme-toggle').count();
         expect(`un pie y un interruptor de tema (${footers}, ${toggles})`, footers === 1 && toggles === 1);
         await page.locator('iswc-theme-toggle').click();
