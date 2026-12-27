@@ -9,6 +9,7 @@
  *   W-HC-02  las páginas del repo caben en 40 líneas (salvo EXCEPTIONS, cada una con su motivo)
  *   W-HC-03  lo que carga cada página (`./x.js`, `./x.css`) está en git
  *   W-HC-04  la página y sus guiones piden cada archivo con el mismo `?v=`
+ *   W-HC-05  toda ruta a `dist/` que pide una página existe
  */
 import { dirname, join } from 'node:path';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
@@ -83,6 +84,24 @@ export default definirPruebas([
         }
       }
       expect('un solo sello por archivo', mixed.length === 0, [...new Set(mixed)].join(' | '));
+    },
+  },
+  {
+    nombre: 'W-HC-05 toda ruta a dist/ que pide una pagina existe',
+    categoria: 'what',
+    async correr({ expect }) {
+      const git = await new Deno.Command('git', { args: ['ls-files', 'view/*.html'], cwd: ROOT }).output();
+      const missing: string[] = [];
+      for (const page of new TextDecoder().decode(git.stdout).split('\n').filter(Boolean)) {
+        const html = Deno.readTextFileSync(join(ROOT, page));
+        for (const text of [html, ...neighbors(page, html).filter((file) => file.endsWith('.js')).map((file) => Deno.readTextFileSync(join(ROOT, file)))]) {
+          for (const m of text.matchAll(/["'`]((?:\.\.\/)+dist\/cdn\/[\w./-]+\.(?:m?js|css))(?:\?v=\w+)?["'`]/g)) {
+            const file = join(dirname(page), m[1]!);
+            if (!(await Deno.stat(join(ROOT, file)).catch(() => null))) missing.push(`${page} → ${m[1]}`);
+          }
+        }
+      }
+      expect('ninguna ruta rota', missing.length === 0, [...new Set(missing)].join(' | '));
     },
   },
 ]);
