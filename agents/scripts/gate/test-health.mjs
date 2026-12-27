@@ -9,6 +9,11 @@ import { join } from 'node:path';
 import { codigoSalida, correrCarpeta, opcionesDeArgv, resumirReporte } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 
 const raiz = Deno.cwd();
+// El CDN va DIRECTO: el proxy del entorno (HTTP_PROXY) no puede tunelizar el CDN del kit y las
+// pruebas que lo consultan (las paletas del kit al pin) fallan con «unsuccessful tunnel».
+// Con `no_proxy=*` el motor ignora el proxy del entorno (los hijos heredan la variable).
+if (!Deno.env.get('no_proxy')?.includes('*')) Deno.env.set('no_proxy', '*');
+if (!Deno.env.get('NO_PROXY')?.includes('*')) Deno.env.set('NO_PROXY', '*');
 // Cada archivo en su proceso: varios instalan DOM, localStorage o fetch globales.
 const reporte = await correrCarpeta({
   carpeta: join(raiz, 'agents', 'tests'),

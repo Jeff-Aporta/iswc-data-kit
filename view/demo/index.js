@@ -1,8 +1,8 @@
 // @contexto INDICE.md
-const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341/dist/cdn/';
+const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@bb82895435a48247daf557a27c32bb9011ca08be/dist/cdn/';
 await import(kit + 'preview/doc-demo-host.min.mjs');
 const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
-await import('../../dist/cdn/iswdtLoader.min.mjs?v=5a62ux');
+await import('../../dist/cdn/iswdtLoader.min.mjs?v=rxlver');
 const manifest = new URL('manifest.json', location.href);
 fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('iswdt:', e));
 await customElements.whenDefined('iswc-doc-demo');
