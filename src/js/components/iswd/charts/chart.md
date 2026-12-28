@@ -185,6 +185,10 @@ No expone.
 
 No declara integración form-associated propia en este módulo.
 
+## Rótulos del eje de categorías
+
+En el eje X horizontal el gráfico mide la caja real del rótulo más ancho y pinta uno de cada N, con N el menor que deja aire (`6 × unidad`) entre dos rótulos. El primero siempre se pinta; el último también, si no choca con el anterior. Con pocos puntos se ven todos. Los rótulos omitidos no desaparecen del dato: al pasar el puntero, el tooltip dice la etiqueta completa de cada punto. En el eje de categorías vertical (barras horizontales) se pintan todos.
+
 ## Comportamiento
 
 Documentación de cabecera preservada desde fuente:

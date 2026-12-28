@@ -74,6 +74,22 @@ function isNumericXY(datasets: ChartDataset[]): boolean {
   return !!first && typeof first === 'object' && 'x' in first;
 }
 
+/**
+ * Cada cuántos puntos se pinta un rótulo del eje X: el menor N cuya distancia (N × paso) deja `pad` px de aire
+ * tras el rótulo más ancho. Mide cajas reales (`getBBox`); sin layout (DOM simulado) estima `charPx` por carácter.
+ */
+function labelGap(texts: SVGElement[], step: number, pad: number, charPx: number): number {
+  let widest = 0;
+  for (const t of texts) {
+    let w = 0;
+    try { w = (t as unknown as SVGGraphicsElement).getBBox().width; } catch { w = 0; }
+    if (!(w > 0)) w = (t.textContent ?? '').length * charPx;
+    if (w > widest) widest = w;
+  }
+  if (!(step > 0)) return 1;
+  return Math.max(1, Math.ceil((widest + pad) / step));
+}
+
 class IswcChart extends withStyleAttrs(IswcElement) {
   static override tag = 'iswc-chart';
   declare static events: ChartEventos;
@@ -668,7 +684,7 @@ class IswcChart extends withStyleAttrs(IswcElement) {
         : [plot.x + pad, plot.x + plot.width - pad];
       const band = scaleBand(labels.length, catRange, 0.28);
       const maxLabelChars = Math.max(6, Math.floor(band.step / (7 * u)));
-      labels.forEach((lb: string, i: number) => {
+      const texts: SVGElement[] = labels.map((lb: string, i: number) => {
         const c = band.start(i) + band.bandwidth / 2;
         if (catGrid) {
           const line = horizontal
@@ -688,7 +704,18 @@ class IswcChart extends withStyleAttrs(IswcElement) {
           t.appendChild(title);
         }
         axesGroup.appendChild(t);
+        return t;
       });
+      // Eje X: se mide el rótulo más ancho y se pinta uno de cada N (el menor que deja aire entre dos).
+      if (!horizontal) {
+        const gap = labelGap(texts, band.step, 6 * u, 7 * u);
+        const last = texts.length - 1;
+        const kept = new Set<number>();
+        for (let i = 0; i <= last; i += gap) kept.add(i);
+        // El último también se pinta cuando no choca con el último rótulo que quedó.
+        if (last > 0 && !kept.has(last) && last - Math.floor(last / gap) * gap >= gap) kept.add(last);
+        texts.forEach((t, i) => { if (!kept.has(i)) t.remove(); });
+      }
       ctx.band = band;
       ctx.numeric = false;
     }
