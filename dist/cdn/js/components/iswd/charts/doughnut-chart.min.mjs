@@ -1,1 +1,1 @@
-import{b as o}from"../../../../_chunks/chunk-YCOQPDJQ.mjs";import"../../../../_chunks/chunk-ISWWFOT2.mjs";import"../../../../_chunks/chunk-DACFEKYG.mjs";import"../../../../_chunks/chunk-GHZXRHJP.mjs";window.__isDefineTypedChart?.("iswc-doughnut-chart","doughnut",o);
+import{b as o}from"../../../../_chunks/chunk-YCOQPDJQ.mjs";import"../../../../_chunks/chunk-J2LSB7BD.mjs";import"../../../../_chunks/chunk-DACFEKYG.mjs";import"../../../../_chunks/chunk-GHZXRHJP.mjs";window.__isDefineTypedChart?.("iswc-doughnut-chart","doughnut",o);

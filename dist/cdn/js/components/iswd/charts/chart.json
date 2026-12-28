@@ -139,6 +139,24 @@
               "label": "without-legend"
             }
           ]
+        },
+        {
+          "kind": "html",
+          "html": [
+            "<p>",
+            "          En el eje X se mide el rótulo más ancho y se pinta uno de cada N (el menor que deja aire entre dos): con muchos puntos las fechas nunca se enciman; al pasar el puntero, el dato sigue diciendo la etiqueta completa.",
+            "        </p>"
+          ]
+        },
+        {
+          "kind": "demo",
+          "html": [
+            "<iswc-chart type=\"line\" label=\"Mensajes por día\" x-label=\"Diciembre\" style=\"max-width: 36rem\">",
+            "            <script type=\"application/json\">",
+            "              { \"data\": { \"labels\": [\"01 dic\", \"02 dic\", \"03 dic\", \"04 dic\", \"05 dic\", \"06 dic\", \"07 dic\", \"08 dic\", \"09 dic\", \"10 dic\", \"11 dic\", \"12 dic\", \"13 dic\", \"14 dic\", \"15 dic\", \"16 dic\", \"17 dic\", \"18 dic\", \"19 dic\", \"20 dic\", \"21 dic\", \"22 dic\", \"23 dic\", \"24 dic\", \"25 dic\", \"26 dic\", \"27 dic\", \"28 dic\"], \"datasets\": [{ \"label\": \"Mensajes\", \"data\": [12, 19, 26, 18, 25, 17, 24, 16, 23, 15, 22, 14, 21, 13, 20, 12, 19, 26, 18, 25, 17, 24, 16, 23, 15, 22, 14, 21] }] } }",
+            "            </script>",
+            "          </iswc-chart>"
+          ]
         }
       ]
     },
