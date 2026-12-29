@@ -18,7 +18,7 @@ const hasBrowser = await hayNavegadorDePruebas();
 const COUNTS = [7, 28, 90, 365];
 const WIDTHS = [375, 1280];
 
-type Medida = { total: number; shown: number; first: boolean; overlaps: string[]; texts: string[] }
+type Medida = { total: number; shown: number; first: boolean; overlaps: string[]; texts: string[] };
 
 /** Pinta un gráfico de `count` días en `width` px y mide las cajas de los rótulos del eje X. */
 async function medir(page: Page, count: number, width: number): Promise<Medida> {
@@ -45,7 +45,7 @@ async function medir(page: Page, count: number, width: number): Promise<Medida> 
     }
     return { total: count, shown: boxes.length, first: (boxes[0]?.text ?? '').slice(0, 5) === labels[0]!.slice(0, 5), overlaps, texts: boxes.map((b) => b.text) };
   }, { count, width });
-};
+}
 
 async function conPagina(run: (page: Page) => Promise<void>): Promise<void> {
   const browser = await lanzarChromium();
