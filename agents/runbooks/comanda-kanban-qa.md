@@ -10,58 +10,52 @@ disparadores:
   - iswc-kanban
 ---
 
-# Runbook: componente del kit con su página de QA y su e2e (también sin red)
+# Runbook: componente del kit de datos con su página de QA y su e2e (también sin red)
 
-**Que resuelve**: que un componente del kit de datos (`iswc-*`) —nuevo o mejorado— llegue con las cuatro
-pruebas que exige el estándar (`.ts`, `.scss`, `.md`, `.json`), **su página de QA propia**
-(`view/<tag>/index.html`, con los datos sembrados por el motor de navegador de DER) y **su e2e en
-Chromium/Edge headless**, y que el e2e **funcione en una máquina sin red hacia el CDN** (que es el caso
-normal del VPS).
+Que un componente del kit, nuevo o mejorado, llegue con sus cuatro archivos (`.ts`, `.scss`, `.md`, `.json`), su página de QA
+(`view/<tag>/index.html`, con datos sembrados por el motor de navegador de DER) y su e2e en Edge headless.
 
-**La clave**: el e2e no necesita internet si el test **intercepta las peticiones al CDN** y las sirve desde
-el **clon local** del repo, **en su SHA pineado** (`git show <sha>:<ruta>`): el kit (`is-webcomponents`), el
-plugin de UI (`iswc-ui-kit`, que trae `iswc-button`/`iswc-icon`…) y el motor de DER. Sin clon local ni red, la
-prueba **se salta con aviso** (nunca es un rojo de código).
+El e2e no necesita internet: la prueba intercepta las peticiones al CDN y las sirve desde los clones locales con
+`git show <sha>:<ruta>`. Si falta el clon, tráelo; no des la prueba por buena saltada.
 
-## Rutas por equipo
+## Rutas
 
-| Recurso | PC (Windows) | VPS (Linux) |
-| --- | --- | --- |
-| Repo de la LIB | `D:/VPS/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
-| Worktree del encargo | el que da el orquestador | el que da el orquestador |
-| Clon del kit | `<monorepo>/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
-| Clon del plugin de UI | `<monorepo>/iswc-ui-kit` | `/root/work/transversales/iswc-full/base/iswc-ui-kit` |
-| Clon de DER | `<monorepo>/der` | `/root/work/transversales/der` |
-| SHA del kit (pin de la LIB) | `deno.json` → `imports['@jeff-aporta/iswc-base/']` | el mismo |
-| SHA de DER | el del import map de la vista | el mismo |
-| SHA del plugin de UI | `dist/cdn/plugins.json` del kit (la entrada `iswc-ui-kit`) | el mismo |
+`<BAUL>` es la carpeta de trabajo del PC (la carpeta `VPS` del disco `D:`).
 
-## Los tres fallos que mas se repiten (y como se distinguen)
+| PC | VPS |
+| --- | --- |
+| `<BAUL>/transversales/iswc-full/base/iswc-data-kit` | `/root/work/transversales/iswc-full/base/iswc-data-kit` |
+| `<BAUL>/transversales/iswc-full/base/is-webcomponents` | `/root/work/transversales/iswc-full/base/is-webcomponents` |
+| `<BAUL>/transversales/iswc-full/base/iswc-ui-kit` | `/root/work/transversales/iswc-full/base/iswc-ui-kit` |
+| `<BAUL>/transversales/der` | `/root/work/transversales/der` |
 
-1. **La página se queda en blanco y el tag nunca se define**: el import map apunta al CDN y la maquina no
-   tiene red. Se distingue asi: `customElements.get('iswc-kanban-card')` es `false` y la consola no dice
-   nada de codigo nuestro.
-2. **`Failed to fetch dynamically imported module: http://127.0.0.1:PUERTO/dist/cdn/...`**: el modulo local
-   carga, pero **sus imports van al CDN** (el kit). Es el mismo problema: el modulo local no es autonomouso.
-3. **El clon local tiene los `chunk-XXXX` con otros nombres**: el `dist/` del clon se reconstruye y sus
-   nombres de chunk cambian. Por eso el clon **no se sirve tal cual**: se sirve `git show <sha pineado>:<ruta>`,
-   que es exactamente lo que pidio la pagina.
+En orden: este kit (los pasos se corren desde aquí), el núcleo, el plugin de UI y DER. El SHA del núcleo está en `deno.json`
+(`@jeff-aporta/iswc-base/`), el de DER en el import map de la página y el del plugin de UI en `dist/cdn/plugins.json` del núcleo.
 
-## To-do fijo (los pasos)
+## Pasos
 
-### Paso 1 - El componente (una sola implementacion)
+1. Ejecuta: escribe o mejora el módulo en `src/js/components/iswdt/data/<comp>.ts`, con sus tipos Zod en `schemas/<comp>.schemas.ts`, y corre `deno check src/js/components/iswdt/data/<comp>.ts`
+   - Verifica: código 0.
+   - Si falla: corrige el código, no la prueba; `TS4113` o `TS7006` son el import map: mira «El molde reactivo».
+2. Ejecuta: completa `.scss`, `.md` y `.json`; si el tag es nuevo, regístralo UNA vez en `src/js/kit-tags.ts` (`APP_TAGS` y `RUTAS`) y en `view/demo/manifest.json`; corre `deno task build`
+   - Verifica: código 0.
+   - Si falla: si se queja del preview, el `.json` no cumple `iswc-preview/v1`.
+3. Ejecuta: crea `view/<tag>/` con solo `index.html` y `README.md`, añade la página a `opts.html` de `src/utils/build.ts` y enlázala en `view/index.html` y en `view/README.md`; repite `deno task build`
+   - Verifica: el import map de la página trae `@der/navegador` y la página marca `data-app-ready`.
+   - Si falla: mira «La página de QA».
+4. Ejecuta: escribe `agents/tests/e2e/<tag>.test.ts` con el patrón de `agents/tests/_shared/navegador.ts` y corre `E2E_FILES=<tag> deno task test:e2e`
+   - Verifica: las pruebas nuevas salen en verde, ninguna saltada.
+   - Si falla: mira «El e2e». En el VPS la variable va dentro: `turno-pesado bash -c 'E2E_FILES=<tag> deno task test:e2e'`.
+5. Ejecuta: `deno task test:all` (en el VPS, `turno-pesado deno task test:all`; en el PC, en el turno compartido)
+   - Verifica: `build`, `check`, `pin`, `test:health` y `test:e2e` en PASS, `peor exit = 0` y 0 saltadas.
+   - Si falla: arregla el primer rojo y repite. No aflojes ni saltes pruebas; el enfriamiento de las verdes no se desactiva.
+6. Ejecuta: `git status --short`
+   - Verifica: solo salen los archivos del encargo; `dist/` lo genera el sistema al publicar.
+   - Si falla: borra solo los temporales que creaste.
 
-- **Que**: la mejora va en el modulo que ya existe (`src/js/components/iswdt/data/<componente>.ts`); los
-  datos que entren de fuera se validan con Zod en `src/js/components/iswdt/data/schemas/<comp>.schemas.ts`.
-- **Un componente NUEVO**: los cuatro archivos van en `src/js/components/iswdt/data/` (`<comp>.ts`,
-  `<comp>.scss`, `<comp>.md`, `<comp>.json`), sus tipos en `schemas/<comp>.schemas.ts`, y se registra
-  **una sola vez** en `src/js/kit-tags.ts` (`APP_TAGS` + `RUTAS`) y en `view/demo/manifest.json`.
-- **Por que**: una sola implementacion (nada de copias ni de alias legacy).
-- **Verificacion**: `deno check src/js/components/iswdt/data/<comp>.ts` en verde; la API nueva queda en el
-  `.md` (tabla de atributos, eventos y parts) y en el `.json` (preview `iswc-preview/v1`).
-- **Si falla**: si el typecheck falla, el problema es el codigo: se arregla. No se adaptan las pruebas.
+## El molde reactivo
 
-**Un componente que pinta con `render()` (molde reactivo)**: el typecheck ve el kit por el **import map**, y el
+Si el componente pinta con `render()`, el typecheck ve el kit por el **import map**, y el
 `imports` de `deno.json` solo mapeaba a `.ts` los modulos que ya se usaban. Si el componente nuevo importa
 `core/iswc-reactive.min.mjs` o `core/plantilla.min.mjs` (los del molde reactivo), hay que **añadir sus entradas
 al import map** apuntando al `.ts` del kit en el mismo SHA pineado:
@@ -83,191 +77,49 @@ Para componer un valor, se compone **en la expresion**: `name=${`conteo-${id}`}`
 tipos en `agents/tests/` salen al correr la prueba (el runner la corre con `--no-check`): el error aparece
 como un rojo raro, no como un error de tipos.
 
-### Paso 2 - Los cuatro archivos y el registro
+## La página de QA
 
-- **Que**: `.ts` (el codigo), `.scss` (los estilos con tokens `--iswc-*` y medidas en `em`), `.md` (la ficha)
-  y `.json` (el preview). El tag ya esta en `src/js/kit-tags.ts` y en `view/demo/manifest.json`: **no se vuelve a
-  registrar** (una vez, en un solo sitio).
-- **Verificacion**: `deno task build` (el `.json` se copia al `dist/cdn/` y el `.md` no queda huerfano: lo
-  comprueba el indice de `AGENTS.md`).
-- **Si falla**: si el build se queja del preview, el `.json` no valida contra `iswc-preview/v1`.
+- El import map lo escribe el build (`opts.importMap` en `src/utils/build.ts`); a mano, el build para con «trae un import map fuera del bloque».
+- En el `<head>` van `<template data-iswc="precarga:inicio"></template>` y `<template data-iswc="precarga:fin"></template>`.
+- La entidad del motor de DER lleva sus columnas en `schema.columns`; si no, falla con `Cannot convert undefined or null to object`.
+- El aviso de página lista va ANTES del primer `await`, y el motor se importa con `await import('@der/navegador')` dentro de un `try`:
+  con un import estático, sin CDN no se ejecuta nada y la prueba agota su plazo.
+- Las constantes de la página van fuera de ese `try`.
+- Los eventos se enganchan al crear el componente, antes de insertarlo: el primer aviso sale al pintarse.
+- Un tag del kit que use el componente se pide con `pedirTag` y se añade a `KIT_TAGS`.
 
-### Paso 3 - La pagina de QA (`view/<tag>/index.html`)
+## El e2e
 
-- **Que**: una carpeta `view/<tag>/` con **solo** `index.html` y `README.md` (regla `HS-VIEW-01`). La pagina
-  importa el **motor de navegador de DER por CDN con el SHA pineado**, con el alias `@der/navegador`.
-- **Por que**: el alias lo pone el **import map que escribe el build**: se declara en
-  `src/utils/build.ts` (`importMap: { '@der/navegador': 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/DER@<sha40>/src/02-controllers/navegador/navegador.js' }`)
-  y la pagina se anade a `opts.html` (asi el build le inyecta el bloque de precarga y el alias).
-- **Verificacion**: `deno task build` y, en el HTML, el import map trae `"@der/navegador"`. La pagina marca
-  `data-app-ready` (el watchdog del e2e la espera).
-- **Si falla**: si el build dice «trae un import map fuera del bloque», el import map **no** se escribe a mano:
-  va en `opts.importMap` del build.
+- Sirve cada URL del CDN por el SHA que pide, en sus tres formas: `/is-webcomponents@<sha>/dist/cdn/…`,
+  `/iswc-ui-kit[@/]<sha>/dist/cdn/…` y `/DER@<sha>/…`. Si el clon no tiene ese SHA, `git fetch` en el clon.
+- Nunca sirvas el `dist/` del clon tal cual: los nombres de sus trozos cambian al recompilar.
+- Usa Playwright con Edge (`agents/tests/e2e/stat-group.test.ts` es el modelo): otros arneses dependen de servicios de fuera.
+- Los controles del kit llegan tarde: espera a su `shadowRoot` antes de leerlos.
+- Dentro de `page.evaluate` no existen las variables de la prueba.
+- Una prueba suelta: `deno task test:health --solo=<id>` o `deno task test:e2e --solo=<id>`.
+- El estado de un componente es `data-<nombre>` en jsdom y `:state(<nombre>)` en el navegador.
+- `deno task check` no mira las pruebas: un error de tipos en ellas sale como un rojo raro.
 
-**La entidad del motor de DER**: el esquema va en `schema.columns` (no en `schema` a pelo). Sin esa pieza el motor
-falla al abrir con `TypeError: Cannot convert undefined or null to object` y la pagina se queda sin sembrar.
+## Síntomas conocidos
 
-**Las constantes de la pagina van FUERA del `try`**: si el bloque que importa el motor de DER falla, las
-constantes que quedan dentro **no existen** y los listeners (que se registran despues) tiran
-`ReferenceError` al usarlas: la pagina se queda sin pintar aunque el `data-app-ready` este puesto.
+| Síntoma | Causa |
+| --- | --- |
+| página en blanco y el tag sin definir | el CDN no se está sirviendo: mira las peticiones fallidas |
+| `Failed to fetch dynamically imported module` de un archivo local | el archivo carga, pero sus imports van al CDN |
+| el componente no pinta y la consola dice «atributo parcial» | un atributo de la plantilla mezcla texto fijo y dinámico |
 
-**La pagina se marca lista AUNQUE el CDN no responda** (leccion de `iswc-report-filters`): el watchdog va **antes**
-del primer `await` y el motor de DER se importa **en dinamico** (`await import('@der/navegador')` dentro de un
-`try`), nunca con un `import` estatico. Con un `import` estatico, si el CDN no responde el modulo **no se ejecuta
-nada** (y el watchdog tampoco se programa): la pagina se queda sin `data-app-ready` y la e2e se come un timeout de
-60 s en vez de saltarse con el motivo. Con el watchdog primero y el import dinamico, la pagina se marca a los 8 s y
-la e2e ve que el tag no esta definido → se salta con «el kit no se pudo cargar (sin red hacia el CDN)».
+## Saber si un rojo ya estaba en main
 
-**El indice de prueba**: la pagina se enlaza en **dos** sitios: la lista de `view/index.html` (la pagina indice de la
-LIB) y la tabla de `view/README.md`. Si se olvida uno, la pagina queda huerfana.
+1) Abre un worktree limpio de `origin/main` en otra carpeta. 2) Corre allí la MISMA prueba (`--solo=<id>`). 3) Roja en los dos: ya
+estaba; anótalo en el informe y no publiques hasta que quede verde. Verde solo en main: el fallo es tuyo. 4) Borra ese worktree con
+`git worktree remove`. No uses `git stash`: se comparte entre worktrees y puedes mezclar el trabajo de otro.
 
-**La pagina nueva necesita las marcas de precarga**: en el `<head>` van `<template data-iswc="precarga:inicio"></template>` y
-`<template data-iswc="precarga:fin"></template>` (el build rellena entre ellas el import map, los `modulepreload` y el registrador).
-Sin las dos marcas, el build para con «no tiene las marcas …» y no se genera nada.
-
-**Un componente que usa un tag del kit** (por ejemplo `iswc-progress-bar`): lo pide con `pedirTag` desde el
-modulo y el tag se anade a `KIT_TAGS` (en `src/js/kit-tags.ts`), que es lo que la pagina carga con
-`L.load(...KIT_TAGS, '<tag>')`. Sin esa linea, el control llega tarde o no llega.
-
-### Paso 4 - El e2e (Chromium/Edge headless)
-
-- **Que**: `agents/tests/e2e/<tema>.test.ts` con el patron de `agents/tests/_shared/navegador.ts` (Edge
-  headless, nunca el Chrome del usuario). El test **intercepta** `https://**` y sirve el CDN desde los clones
-  locales **en su SHA pineado** (`git show <sha>:<ruta>`), leyendo los SHA del **import map de la propia
-  pagina** (el del kit y el de DER) y de `dist/cdn/plugins.json` del kit (el del plugin de UI).
-  **Si el componente no usa ningun control del plugin de UI** (ni `iswc-button` ni `iswc-select`), no hace
-  falta el clon de `iswc-ui-kit`: con el kit y el motor de DER basta.
-- **El CDN se sirve por el SHA que pide la URL, no por el pineado**: el loader del kit pide sus modulos
-  por **su** SHA (no por el de la pagina) y el plugin de UI se pide en **dos** formas (jsDelivr con `@` y
-  el espejo `raw.githack.com` con `/`). La ruta del test tiene que reconocer las tres:
-  `/is-webcomponents@<sha>/dist/cdn/…`, `/iswc-ui-kit[@/]<sha>/dist/cdn/…` y `/DER@<sha>/…`.
-  Si no, los controles del plugin de UI (`iswc-input`, `iswc-button`) **no se definen** y la pagina los
-  deja como etiquetas desconocidas: el componente aun pinta, pero los controles no funcionan.
-- **Correr solo un e2e**: `deno run -A agents/scripts/gate/e2e/run.ts --solo=W-E2E-XX --sin-cooldown`.
-  La variable `E2E_FILES` filtra por **fichero**, pero a traves del envoltorio `turno-pesado` no llega al proceso:
-  el filtro que funciona es `--solo` (por **nombre** de prueba).
-  Con `turno-pesado` la variable de entorno no se propaga: hay que pasarla dentro
-  (`turno-pesado bash -c 'E2E_FILES=<tema> deno run …'`). Sin el filtro se corre **toda** la suite (y son
-  mas de veinte minutos).
-- **Por que**: sin esto el e2e solo puede «saltarse» en una maquina sin red; con esto **prueba de verdad**.
-- **Verificacion**: `E2E_FILES=<tema> deno run -A agents/scripts/gate/e2e/run.ts --sin-cooldown` → verde
-  (o «saltada» con el motivo si no hay clon local).
-- **Si falla**: si la pagina no define el tag → el CDN no se esta sirviendo (mirar `requestfailed`); si el
-  clon no tiene el SHA pineado → el clon esta atrasado (traerlo con `git fetch`).
-- **El clon sirve el HEAD cuando no tiene el SHA que pide la URL**: el plugin de UI se pide con el SHA del
-  **catalogo** y el registro del kit puede apuntar a otro (por eso el SHA del URL no esta en el clon). Si el
-  `git show <sha>:<ruta>` falla, se sirve `git show HEAD:<ruta>` del clon: el e2e prueba contra lo que hay en
-  la maquina en vez de abortar la peticion (que es lo que deja los controles sin definir).
-
-**Stagehand puede no arrancar** (leccion de `iswc-report-filters`): el harness de `agents/scripts/gate/e2e/harness.ts`
-lanza Stagehand, y su inicializacion expira (60 s) en maquinas sin salida a su servicio: el e2e falla **antes de
-mirar la pagina** («Stagehand initialization timed out») y no dice nada del componente. Cuando eso pasa, el e2e se
-escribe con **Playwright + Edge del sistema** (el patron de `agents/tests/e2e/stat-group.test.ts`:
-`hayNavegadorDePruebas()`, `lanzarChromium()`, `cerrarChromium()` de `agents/tests/_shared/navegador.ts`), que no
-depende de Stagehand. Con ese patron el e2e ademas **se salta con motivo** cuando el kit no carga.
-
-**Los controles del kit llegan tarde**: el loader define `iswc-select`, `iswc-date-range-picker` y `iswc-button` de
-forma asincrona. Antes de leer sus sombras hay que **esperar** a que esten definidas (`page.waitForFunction` sobre
-`shadowRoot`), o la primera asercion ve cero desplegables y falla por tiempo, no por codigo.
-
-**Los errores de consola son del propio test**: el array local `errores` (el que recoge `pageerror` y los
-`console.error`). El estado que devuelve la pagina (`ESTADO`) no lo trae: si se busca `estado.errores.length`
-sale «Cannot read properties of undefined».
-
-**El `page.evaluate` se ejecuta en la pagina**: dentro de el no existe `changes` si la variable se llama `cambios` (y
-viceversa). Un `ReferenceError` ahi es del test, no del componente.
-
-**El aviso se engancha al CREAR el componente**: si la pagina pone el listener despues de pintar (con
-`querySelectorAll`), se pierde la primera emision (el componente avisa al pintarse) y la prueba ve «0 avisos».
-Se engancha dentro de la fabrica de instancias, antes de insertarlas en el DOM.
-
-### Paso 5 - El gate y el push
-
-- **Que**: `deno task test:all` (build → check → pin → test:health → test:e2e). Los rojos de **caja negra
-  que ya estaban en HEAD** (sin red hacia el CDN) se comprueban contra el HEAD limpio, no se arreglan:
-  `git stash` + correr la prueba + `git stash pop` (ver `agents/runbooks/gate-verde-iswc.md`).
-- **Verificacion**: el gate en verde; el commit sin `Co-Authored-By:`; `git push origin HEAD:main` (si el push
-  choca: `git fetch` + rebase + repetir).
-- **Si falla**: si el rebase choca en ficheros **generados** (`dist/`, `view/demo/*.html`), no se resuelven a mano:
-  se hace el commit del codigo **sin** los generados, se rebasea, se reconstruye (`deno task build`) y se
-  committea el `dist` aparte («build(dist): el dist al dia»).
-
-**Correr SOLO el e2e del encargo (no toda la bateria)**: el filtro del runner es por **nombre de prueba**,
-no por fichero: `deno run -A agents/scripts/gate/e2e/run.ts --solo=W-E2E-XX --sin-cooldown`. La variable de
-entorno `E2E_FILES` filtra por fichero, pero a traves del envoltorio `turno-pesado` no llega al proceso: mejor
-`--solo`. Sin `--solo` la bateria entera tarda 15-16 min (los rojos environmentales se reintentan con 60 s de
-espera cada uno).
-
-**El push en un nodo con el proxy cortando GitHub**: si `git push` falla con «CONNECT tunnel failed, 403», el proxy no
-tiene permitido ese dominio y **no se esquiva**: se deja el commit local, se informa del dominio bloqueado y se para.
-
-### Paso 6 - Limpieza
-
-- **Que**: borrar los temporales (scripts de depuracion, `.tmp-scss/`) y nada mas.
-- **Verificacion**: `git status -s` solo deja lo del encargo.
-
-## Informe (formato fijo)
+## Informe
 
 ```
-COMANDA KANBAN QA: <componente>
-- repo: <ruta>
-- componente: <ficheros .ts/.scss/.md/.json>
-- pagina de QA: <view/<tag>/index.html>
-- e2e: <fichero> · <n> pruebas
-- gate: build <ok|rojo> · check <ok|rojo> · pin <ok|rojo> · test:health <ok|rojo> · test:e2e <ok|rojo>
-- push: <hecho | NO (motivo)>
-- pendientes: <lista>
+RUNBOOK: comanda-kanban-qa
+NODO: <PC|VPS>
+PASOS: <n ok>/6
+RESULTADO: <OK|FALLO>
+DETALLE: <componente> · <página> · <pruebas e2e> · <gate>
 ```
-
-## Correr UNA prueba (sin la bateria entera)
-
-La bateria e2e tarda 15-20 minutos: para iterar, se corre **un solo fichero** (o una sola prueba) con el
-runner de pruebas del kit, que es el mismo que usa el gate:
-
-```bash
-# un fichero e2e entero (Chromium headless, con el CDN servido desde los clones locales)
-deno run -A --no-check src/vendor/iswc-base/tools/pruebas.ts --hijo \
-  '{"archivo":"agents/tests/e2e/<tag>.test.ts","raiz":".","sinCooldown":true}'
-
-# solo las pruebas que cuyo nombre empieza por W-E2E-XX
-deno run -A --no-check src/vendor/iswc-base/tools/pruebas.ts --hijo \
-  '{"archivo":"agents/tests/e2e/<tag>.test.ts","raiz":".","solo":["W-E2E-XX"],"sinCooldown":true}'
-
-# una prueba de componente (jsdom) o de salud
-deno task test:health --solo=W-XX-01 --sin-cooldown
-```
-
-- **Verificacion**: sale la linea `@@iswc.pruebas@@{...}` con el resumen (`total`, `ok`, `rojos`).
-- **Si falla**: si el `--hijo` no encuentra el fichero, es que la ruta es relativa a la **raiz del repo**
-  (`agents/tests/...`), no al directorio del test.
-
-## Saber si un rojo es PREEXISTENTE (o lo ha causado mi cambio)
-
-1. Se crea una **base**: un worktree del mismo repo en el commit de partida (sin mis cambios).
-   `git worktree add /tmp/base-<tag> HEAD`.
-2. Se corre **la MISMA prueba** en los dos worktrees (el runner es el mismo en los dos).
-3. Si sale rojo en los dos, el rojo es **preexistente** (o del entorno: sin red hacia el CDN, sin Stagehand):
-   no lo arregla este encargo; se anota en el informe.
-4. Si sale verde en la base y rojo con mis cambios, el fallo es mio: se arregla.
-
-- **Verificacion**: el informe dice que prueba es roja en la base y cual es nueva.
-- **Si falla**: la base se borra al terminar (`git worktree remove /tmp/base-<tag>`); nunca se deja.
-
-## En jsdom no hay `:state()`: el estado es un atributo
-
-El `estado()` del molde reactivo usa `ElementInternals.states` cuando el motor lo admite y, si no, **cae al
-respaldo `data-<nombre>`**. En jsdom no hay `ElementInternals.states`, asi que:
-
-- en la prueba de componente (jsdom) se comprueba `el.hasAttribute('data-vacio')`;
-- en el e2e (Chromium) se comprueba `el.matches(':state(vacio)')`.
-
-## Que se deja escrito (para que la proxima vez no se repita el rodeo)
-
-1. Los **atributos de la plantilla** (`html`) son todo dinamicos o todo fijos: nunca mezclados.
-2. Las **constantes de la pagina** se declaran fuera del `try` que importa el motor de DER.
-3. El **e2e sirve el CDN por el SHA de cada URL** (kit, plugin de UI y DER), en sus dos formas.
-4. Los **tests de componente** (jsdom) van en `agents/tests/componentes/` y los **e2e** (navegador) en
-   `agents/tests/e2e/`, con los mismos ids `W-…`.
-5. Una sola prueba se corre con el **runner del kit** (`--hijo`), no con la bateria entera.
-6. Un rojo se **compara con la base** (worktree en HEAD) antes de arreglarlo: si ya estaba rojo, no es de este cambio.
-7. En **jsdom** el custom state se ve como atributo (`data-<nombre>`); en Chromium, como `:state(<nombre>)`.

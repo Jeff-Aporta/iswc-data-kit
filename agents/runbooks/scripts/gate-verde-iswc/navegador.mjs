@@ -13,7 +13,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 const argv = process.argv.slice(2);
 const arg = (n) => argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
@@ -81,7 +81,7 @@ const tests = ficheros(join(repo, 'agents', 'tests'));
 for (const f of tests) {
   const t = readFileSync(f, 'utf8');
   if (!/lanzarChromium|chromium\.launch|renderDiagramBatch|renderizarLote/.test(t)) continue;
-  const rel = f.slice(repo.length + 1);
+  const rel = relative(repo, f);
   const consulta = /hayNavegadorDePruebas|SIN_NAVEGADOR/.test(t);
   out.cajas_negras.push({ fichero: rel, consulta_disponibilidad: consulta });
   if (consulta) out.consultan_disponibilidad = true;

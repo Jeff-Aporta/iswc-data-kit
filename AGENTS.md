@@ -16,6 +16,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 
 - [README](agents/runbooks/README.md) — Los runbooks (el CÓMO)
 - [comanda-kanban-qa](agents/runbooks/comanda-kanban-qa.md) — Mejorar un componente del kit de datos (iswc-*) con su página de QA en view/<tag>/index.html y su e2e en Chromium/Edge headless, sirviendo el kit, el plugin de UI y el motor de DER desde sus clones locales cuando no hay red hacia el CDN.
+- [gate-iswc-data-kit](agents/runbooks/gate-iswc-data-kit.md) — Dejar el gate del kit de datos en verde: la red al CDN, el lock de los iconos, el favicon y los plazos.
 - [gate-verde-iswc](agents/runbooks/gate-verde-iswc.md) — Dejar el gate de una app ISWC en verde cuando el typecheck ve el kit sin tipos (import map) y cuando las cajas negras de navegador fallan por no haber Edge.
 - [plugin-vistas-rutas](agents/runbooks/plugin-vistas-rutas.md) — Publicar en el plugin.json de una app ISWC sus vistas, su layout y sus rutas (el gateway del kit las enruta), y dejar el SHA del plugin pineado en el registro del kit.
 
