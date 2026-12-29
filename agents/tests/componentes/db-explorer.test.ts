@@ -1,7 +1,15 @@
 // @contexto src/js/components/iswdt/data/db-explorer.md
 // db-explorer.test.ts — el esquema de una base convertido en diagrama, sin navegador.
+import { JSDOM } from 'jsdom';
 import { definirPruebas } from '../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { erPayload, fullValue, hubs, neighbours, readDatabases } from '../../../src/js/components/iswdt/data/utils/db-explorer.ts';
+
+const dom = new JSDOM('<!doctype html><html lang="es"><body></body></html>', { pretendToBeVisual: true });
+const globals = globalThis as unknown as Record<string, unknown>;
+for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'customElements', 'CustomEvent', 'Event', 'CSSStyleSheet', 'ShadowRoot', 'MutationObserver', 'requestAnimationFrame', 'getComputedStyle', 'navigator', 'DocumentFragment', 'HTMLTemplateElement', 'HTMLInputElement', 'Comment', 'Text', 'NodeFilter', 'cancelAnimationFrame']) {
+  if (dom.window[key] !== undefined) globals[key] = dom.window[key];
+}
+await import('../../../src/js/components/iswdt/data/db-explorer.ts');
 
 const col = (name: string, key = false) => ({ name, type: 'TEXT', key });
 const to = (table: string, declared = true) => ({ column: `${table}_id`, table, targetColumn: 'id', declared });
@@ -47,6 +55,26 @@ export default definirPruebas([
       expect('lo que parece JSON y no lo es, tal cual', fullValue('[hola') === '[hola');
       expect('vacío', fullValue(null) === 'null');
       expect('cero no es vacío', fullValue(0) === '0');
+    },
+  },
+  {
+    nombre: 'W-DBX-04 las filas que llegan antes que la rejilla no se pierden',
+    categoria: 'what',
+    async correr({ expect }) {
+      const settle = () => new Promise((r) => setTimeout(r, 60));
+      const x = dom.window.document.createElement('iswc-db-explorer') as unknown as HTMLElement & { databases: unknown[]; page: unknown };
+      dom.window.document.body.append(x as never);
+      x.databases = [{ name: 'x', tables: [{ name: 'a', rows: 1, columns: [col('id', true)] }] }];
+      await settle(); // al abrir la primera tabla se piden sus filas
+      x.page = { columns: ['id'], rows: [{ id: 1 }], total: 1 };
+      await settle();
+      const got: string[] = [];
+      dom.window.customElements.define('iswc-data-grid', class extends dom.window.HTMLElement {
+        set columns(v: { field: string }[]) { got.push(`columnas ${v.map((c) => c.field).join()}`); }
+        set rows(v: unknown[]) { got.push(`filas ${v.length}`); }
+      });
+      await settle();
+      expect('las recibe al cargar', got.join(' · ') === 'columnas id · filas 1', got.join(' · '));
     },
   },
 ]);

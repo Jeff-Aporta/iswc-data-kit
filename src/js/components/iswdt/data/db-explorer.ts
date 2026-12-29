@@ -57,6 +57,7 @@ class IswcDbExplorer extends IswcReactive {
 
   #timer = 0;
   #drawing = 0;
+  readonly #waiting = new Set<string>();
   #sort = '';
   #text = '';
   /** Lo que ya tiene cada pieza: volver a dárselo la haría pintarse otra vez. */
@@ -159,9 +160,19 @@ class IswcDbExplorer extends IswcReactive {
     if (id && this.#tables.some((t) => t.name === id)) this.#open(id);
   }
 
+  /** Una pieza que aún no ha cargado perdería lo que se le dé: se le entrega cuando exista. */
+  #ready(tag: string): boolean {
+    if (customElements.get(tag)) return true;
+    if (!this.#waiting.has(tag)) {
+      this.#waiting.add(tag);
+      void customElements.whenDefined(tag).then(() => this.isConnected && this.actualizado());
+    }
+    return false;
+  }
+
   override actualizado(): void {
     const grid = this.shadowRoot?.querySelector<Grid>('iswc-data-grid');
-    if (grid) {
+    if (grid && this.#ready('iswc-data-grid')) {
       grid.loading = this.loading;
       if (this.page !== this.#shown) {
         const same = !!this.#shown && this.#shown.columns.join() === this.page?.columns.join();
@@ -176,6 +187,7 @@ class IswcDbExplorer extends IswcReactive {
     }
     const diagram = this.shadowRoot?.querySelector<HTMLElement & { payload: unknown }>('iswd-er-diagram');
     if (!diagram) return void (this.#drawn = '');
+    if (!this.#ready('iswd-er-diagram')) return;
     const tables = this.whole ? this.#tables : neighbours(this.#tables, this.table);
     const payload = erPayload(tables, this.whole, this.table);
     const key = JSON.stringify(payload);
