@@ -1,5 +1,6 @@
 @charset "UTF-8";
 @use 'kit' as *;
+@use 'mixins' as *;
 /* <iswc-db-explorer> — las tablas a un lado; al otro, las filas, las columnas o el diagrama de la abierta. */
 :host { display: block; min-inline-size: 0; block-size: var(--iswc-db-explorer-height, 40em); font-family: var(--iswc-sans, inherit); color: var(--iswc-text); }
 :host([hidden]), [hidden] { @include oculto; }
