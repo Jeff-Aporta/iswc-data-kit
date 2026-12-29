@@ -94,11 +94,15 @@ export default definirPruebas([
               document.documentElement.dataset.theme = theme;
               document.documentElement.toggleAttribute('data-panda', panda);
             }, { theme, panda });
+            // La celda se trae a la vista ANTES de la espera: el menú se cierra con cualquier scroll, y el que hace el clic para
+            // llegar hasta ella puede avisar tarde, con el menú ya abierto.
+            const cell = page.locator('#ag .mim-dg__cell, #ag [role="gridcell"]').first();
+            await cell.scrollIntoViewIfNeeded();
             await page.waitForTimeout(900);
             const mode = `${theme}${panda ? ' panda' : ''}`;
             const rest = await audit(page);
             expect(`${mode}: hay textos que medir (${rest.measured})`, rest.measured > 60);
-            await page.locator('#ag .mim-dg__cell, #ag [role="gridcell"]').first().click({ button: 'right' });
+            await cell.click({ button: 'right' });
             await page.waitForTimeout(400);
             const menu = await audit(page);
             expect(`${mode}: el menú de la rejilla se abre (${rest.measured} → ${menu.measured})`, menu.measured > rest.measured);
