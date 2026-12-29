@@ -112,6 +112,7 @@ Punto de entrada para cualquier agente. LIB (plugin) de web components sobre el 
 - [audit-trail](src/js/components/iswdt/data/audit-trail.md) — tag: iswc-audit-trail
 - [bulk-clone-progress](src/js/components/iswdt/data/bulk-clone-progress.md) — tag: iswc-bulk-clone-progress
 - [data-grid](src/js/components/iswdt/data/data-grid.md) — tag: iswc-data-grid
+- [db-explorer](src/js/components/iswdt/data/db-explorer.md) — tag: iswc-db-explorer
 - [export-bar](src/js/components/iswdt/data/export-bar.md) — tag: iswc-export-bar
 - [gauge](src/js/components/iswdt/data/gauge.md) — tag: iswc-gauge
 - [kanban-card](src/js/components/iswdt/data/kanban-card.md) — tag: iswc-kanban-card

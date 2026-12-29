@@ -16,6 +16,10 @@
     "file": "../../src/js/components/iswdt/data/data-grid.json?v=51d07a3e"
   },
   {
+    "tag": "iswc-db-explorer",
+    "file": "../../src/js/components/iswdt/data/db-explorer.json?v=10700f2f"
+  },
+  {
     "tag": "iswc-gauge",
     "file": "../../src/js/components/iswdt/data/gauge.json?v=5e532e66"
   },

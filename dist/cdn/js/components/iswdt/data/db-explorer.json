@@ -1,0 +1,42 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "iswc-db-explorer",
+  "category": "data",
+  "title": "&lt;iswc-db-explorer&gt;",
+  "titleHtml": false,
+  "description": "Una base de datos para mirarla: sus tablas, las filas de cada una, sus columnas y el diagrama que las une. Solo lee.",
+  "storageKey": "docs-iswc-db-explorer",
+  "events": [
+    {
+      "name": "iswc-db-query",
+      "detail": "{ database: string; table: string; sort: string; text: string }",
+      "cancelable": false
+    },
+    {
+      "name": "iswc-db-more",
+      "detail": "{ database: string; table: string }",
+      "cancelable": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "intro",
+      "title": "Uso",
+      "lede": "Una base de datos para mirarla: sus tablas, las filas de cada una, sus columnas y el diagrama que las une. Solo lee.",
+      "blocks": [
+        {
+          "kind": "demo",
+          "html": "<iswc-db-explorer id=\"pg-db-explorer\" databases='[{\"name\": \"tienda\", \"bytes\": 2411724, \"tables\": [{\"name\": \"clientes\", \"rows\": 2, \"bytes\": 40960, \"columns\": [{\"name\": \"id\", \"type\": \"TEXT\", \"key\": true}, {\"name\": \"nombre\", \"type\": \"TEXT\"}, {\"name\": \"ciudad\", \"type\": \"TEXT\", \"nullable\": true}], \"relations\": []}, {\"name\": \"pedidos\", \"rows\": 2, \"bytes\": 81920, \"columns\": [{\"name\": \"id\", \"type\": \"TEXT\", \"key\": true}, {\"name\": \"cliente_id\", \"type\": \"TEXT\"}, {\"name\": \"total\", \"type\": \"INTEGER\"}, {\"name\": \"clave_pago\", \"type\": \"TEXT\", \"secret\": true}], \"relations\": [{\"column\": \"cliente_id\", \"table\": \"clientes\", \"targetColumn\": \"id\", \"declared\": true}]}, {\"name\": \"pedidos_lineas\", \"rows\": 0, \"bytes\": 4096, \"columns\": [{\"name\": \"pedido_id\", \"type\": \"TEXT\", \"key\": true}, {\"name\": \"producto\", \"type\": \"TEXT\"}], \"relations\": [{\"column\": \"pedido_id\", \"table\": \"pedidos\", \"targetColumn\": \"id\", \"declared\": false}]}]}]' page='{\"columns\": [\"id\", \"nombre\", \"ciudad\"], \"rows\": [{\"id\": \"c1\", \"nombre\": \"Ana\", \"ciudad\": \"Cali\"}, {\"id\": \"c2\", \"nombre\": \"Luis\", \"ciudad\": null}], \"total\": 2}'></iswc-db-explorer>",
+          "target": "#pg-db-explorer",
+          "controls": [
+            {
+              "control": "boolean",
+              "prop": "attr:loading",
+              "label": "loading"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

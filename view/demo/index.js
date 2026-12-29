@@ -2,12 +2,12 @@
 const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@183966f3ea3fd7150d8a12d733562f9866600c7a/dist/cdn/';
 await import(kit + 'preview/doc-demo-host.min.mjs');
 const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
-await import('../../dist/cdn/iswdtLoader.min.mjs?v=97esc5');
+await import('../../dist/cdn/iswdtLoader.min.mjs?v=i63uru');
 const manifest = new URL('manifest.json', location.href);
 fetch(manifest).then((r) => r.json()).then((m) => L.load(...m.map((x) => x.tag))).catch((e) => console.warn('iswdt:', e));
 await customElements.whenDefined('iswc-doc-demo');
 await document.querySelector('iswc-doc-demo').whenReady();
-const { montarEstiloDiagramas } = await import('../../dist/cdn/js/demo/estilo-diagrama.min.mjs?v=gygk0a');
+const { montarEstiloDiagramas } = await import('../../dist/cdn/js/demo/estilo-diagrama.min.mjs?v=1nml7v');
 await montarEstiloDiagramas();
 const { montarGaleria } = await import(kit + 'preview/doc-demo-galeria.min.mjs');
 await montarGaleria({ manifest, categorias: { diagrams: 'Diagramas', editores: 'Editores', 'data-viz': 'Gráficos' } });

@@ -8,6 +8,7 @@ Datos: tablas, rejillas, tableros y hojas de calculo.
 | Tag | Título | Documento |
 |---|---|---|
 | `iswc-data-grid` | Data Grid | [data-grid.md](data-grid.md) |
+| `iswc-db-explorer` | Db Explorer | [db-explorer.md](db-explorer.md) |
 | `iswc-stat` | Stat KPI | [stat.md](stat.md) |
 | `iswc-trace-log` | Trace Log | [trace-log.md](trace-log.md) |
 | `iswc-stat-group` | Stat Group | [stat-group.md](stat-group.md) |

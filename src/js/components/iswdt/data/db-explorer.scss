@@ -1,0 +1,77 @@
+@charset "UTF-8";
+@use 'kit' as *;
+/* <iswc-db-explorer> — las tablas a un lado; al otro, las filas, las columnas o el diagrama de la abierta. */
+:host { display: block; min-inline-size: 0; block-size: var(--iswc-db-explorer-height, 40em); font-family: var(--iswc-sans, inherit); color: var(--iswc-text); }
+:host([hidden]), [hidden] { @include oculto; }
+
+section { block-size: 100%; display: grid; grid-template-columns: minmax(12em, 17em) minmax(0, 1fr); gap: 0 1.25em; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; border-radius: var(--iswc-radius); }
+button:focus-visible, .field:focus-within { outline: .125em solid var(--iswc-focus); outline-offset: .0625em; }
+.none { margin: 0; padding: 1.5em .5em; color: var(--iswc-text-soft); }
+
+.field { display: flex; align-items: center; gap: .5em; min-inline-size: 0; padding-inline: .7em; block-size: 2.75em; border: .0625em solid var(--iswc-border); border-radius: var(--iswc-radius); }
+.field iswc-icon { flex: none; color: var(--iswc-text-soft); }
+input { flex: 1; min-inline-size: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; }
+
+.tables { display: flex; flex-direction: column; gap: .5em; min-block-size: 0; }
+.tables ul { flex: 1; min-block-size: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; scrollbar-width: thin; }
+.tables li { content-visibility: auto; contain-intrinsic-size: auto 2.4em; }
+.tables li button { display: flex; align-items: baseline; justify-content: space-between; gap: .75em; inline-size: 100%; min-block-size: 2.4em; padding: .45em .65em; text-align: start; }
+.tables li span { min-inline-size: 0; overflow-wrap: anywhere; font-size: .9em; }
+.tables small { color: var(--iswc-text-soft); font-variant-numeric: tabular-nums; }
+.tables li button:hover { background: color-mix(in srgb, var(--iswc-text) 6%, transparent); }
+[aria-current='true'] { background: color-mix(in srgb, var(--iswc-brand) 16%, transparent) !important; color: var(--iswc-brand-text); font-weight: 600; }
+.bases { display: flex; flex-wrap: wrap; gap: .25em; }
+.bases button { display: flex; gap: .5em; align-items: baseline; min-block-size: 2.5em; padding-inline: .65em; }
+
+.bases [aria-pressed='true'], .scope [aria-pressed='true'] { background: color-mix(in srgb, var(--iswc-brand) 16%, transparent); color: var(--iswc-brand-text); font-weight: 600; }
+
+.table { display: flex; flex-direction: column; gap: .75em; min-inline-size: 0; min-block-size: 0; }
+.table > header { display: flex; flex-wrap: wrap; align-items: center; gap: .25em 1em; }
+h3 { margin: 0; font-size: 1.1em; overflow-wrap: anywhere; }
+header p { margin: 0; color: var(--iswc-text-soft); font-size: .875em; font-variant-numeric: tabular-nums; }
+.views { display: flex; margin-inline-start: auto; }
+.views button { min-block-size: 2.75em; padding-inline: .8em; color: var(--iswc-text-soft); border-radius: 0; }
+.views button:hover { color: var(--iswc-text); }
+.views [aria-selected='true'] { color: var(--iswc-brand-text); font-weight: 600; box-shadow: inset 0 -.125em 0 currentColor; }
+
+.rows { flex: 1; min-block-size: 0; display: flex; flex-direction: column; gap: .5em; }
+iswc-data-grid { flex: 1; min-block-size: 0; font-size: .9em; }
+.cell { flex: none; display: grid; max-block-size: 45%; border: .0625em solid var(--iswc-border); border-radius: var(--iswc-radius); background: var(--iswc-db-explorer-bg, var(--iswc-bg)); overflow: hidden; animation: up .22s cubic-bezier(.2, .8, .2, 1); }
+.cell header { display: flex; align-items: center; gap: .25em; padding-inline-start: .85em; border-block-end: .0625em solid var(--iswc-border); }
+.cell strong { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.cell button { min-block-size: 2.75em; min-inline-size: 2.75em; padding-inline: .75em; }
+.cell button:hover { color: var(--iswc-brand-text); }
+pre { margin: 0; padding: .75em .85em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: .875em/1.5 var(--iswc-mono, ui-monospace, monospace); }
+
+.columns { display: block; flex: 1; min-block-size: 0; overflow: auto; border-collapse: collapse; font-size: .92em; }
+.columns th, .columns td { padding: .55em .9em .55em 0; text-align: start; vertical-align: baseline; border-block-end: .0625em solid var(--iswc-border); }
+.columns thead th { position: sticky; inset-block-start: 0; background: var(--iswc-db-explorer-bg, var(--iswc-bg)); color: var(--iswc-text-soft); font-weight: 500; }
+.columns tbody th { font-weight: 600; }
+.columns td:last-child { inline-size: 100%; }
+code { font-family: var(--iswc-mono, ui-monospace, monospace); font-size: .92em; }
+.link { text-align: start; padding: .2em .1em; color: var(--iswc-brand-text); text-decoration: underline; text-underline-offset: .2em; }
+
+.scope { display: flex; flex-wrap: wrap; align-items: center; gap: .25em; }
+.scope button { min-block-size: 2.5em; padding-inline: .75em; }
+.scope small { margin-inline-start: .75em; color: var(--iswc-text-soft); }
+.map { flex: 1; min-block-size: 0; overflow: auto; border: .0625em solid var(--iswc-border); border-radius: var(--iswc-radius); }
+.map iswd-er-diagram { display: block; margin-inline: auto; max-inline-size: 60em; }
+[data-drawing] { display: grid; place-items: center; color: var(--iswc-text-soft); }
+[data-drawing]::before { content: attr(data-wait); }
+[data-drawing] iswd-er-diagram { display: none; }
+/* Toda la base no cabe en la pantalla: se recorre a un tamaño que se lea. */
+.map[data-whole] iswd-er-diagram { max-inline-size: none; }
+
+@media (max-width: 48em) {
+  :host { block-size: auto; }
+  section { grid-template-columns: minmax(0, 1fr); gap: 1em; }
+  .tables ul { max-block-size: 12em; }
+  .views { margin-inline-start: 0; inline-size: 100%; }
+  .cell { position: sticky; inset-block-end: 0; max-block-size: 50dvh; }
+  iswc-data-grid { flex: none; block-size: 28em; }
+  .map { flex: none; block-size: 30em; }
+  .map:not([data-whole]) iswd-er-diagram { inline-size: max(100%, 44em); }
+}
+@keyframes up { from { opacity: 0; transform: translateY(.75em); } }
+@media (prefers-reduced-motion: reduce) { .cell { animation: none; } }
