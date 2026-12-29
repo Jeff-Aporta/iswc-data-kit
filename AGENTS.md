@@ -249,7 +249,7 @@ iswc-datos/
 │   │   ├── iswc.ts             ← pin canónico del kit
 │   │   ├── kit-tags.ts         ← REGISTRO ÚNICO de tags (kit, app, vistas) + RUTAS
 │   │   ├── boot.ts             ← tema antes del primer pintado (script plano)
-│   │   ├── base/               ← componente.ts, zod.ts, props-registro.ts
+│   │   ├── base/               ← zod.ts, props-registro.ts (la clase base viene del núcleo)
 │   │   ├── consts/schemas/     ← *.schemas.ts (Zod; los tipos salen de aquí)
 │   │   └── components/iswdt/   ← componentes del plugin (por dominio)
 │   ├── assets/                 ← dl.js (rutas) · iconify/<set>/<n>.svg
