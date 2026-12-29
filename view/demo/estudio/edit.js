@@ -1,5 +1,5 @@
 // @contexto INDICE.md
-import { bootDiagramStudio } from '../../../dist/cdn/js/diagrams/utils/diagram-studio.min.mjs?v=gx8oj2';
+import { bootDiagramStudio } from '../../../dist/cdn/js/diagrams/utils/diagram-studio.min.mjs?v=8o48w0';
 await bootDiagramStudio('edit');
 const L = globalThis.iswcLoader;
 if (L) {
