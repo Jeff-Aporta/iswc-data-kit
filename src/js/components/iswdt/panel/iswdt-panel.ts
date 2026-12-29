@@ -19,7 +19,8 @@
  * CSS parts: panel, cabecera, titulo, kpis, tabla, meta.
  */
 import { define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
-import { Componente } from '../../../base/componente.js';
+import { Componente } from '@jeff-aporta/iswc-base/core/componente.min.mjs';
+import '../../../base/props-registro.js';
 import { PanelDatosSchema, type PanelDatos, type PanelProps } from '../../../consts/schemas/panel.schemas.js';
 import css from 'iswc:css';
 
