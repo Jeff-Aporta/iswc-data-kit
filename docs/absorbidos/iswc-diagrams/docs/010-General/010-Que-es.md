@@ -53,7 +53,7 @@ await L.loadPlugin({
 | `deno task check` | el typecheck (`deno check src/js/ view/`) |
 | `deno task pin` | el inventario de pines: un solo SHA de 40 hex, sin refs mutables |
 | `deno task pin --nuevo=<sha40\|ultimo>` | sube el pin del kit; después `deno task vendor:ISWC` y `deno task vendor:scss` |
-| `deno task test:all` | **la bateria completa**: build → check → pin → test:health → test:e2e (cooldown x600) |
+| `deno task test:all` | **la bateria completa**: build → check → pin → test:health → test:e2e (cooldown x1440) |
 | `deno task sync:entregable` | copia el entregable, solo si el gate esta en verde |
 
 **Hecho = `deno task test:all` en verde.**
