@@ -10,7 +10,7 @@
 //   5. test:e2e    - tests/e2e en navegador (Playwright); cooldown por prueba.
 //
 // Por defecto corre TODO y sale con el peor exit (todos los rojos de una vez); `--halt` corta en el
-// primer rojo. `TEST_COOLDOWN=0` o `--sin-cooldown` corren todo (diagnostico; el sync nunca los usa).
+// primer rojo. `TEST_COOLDOWN=0` y `--sin-cooldown` paran la corrida.
 import process from 'node:process';
 import { crearGate } from './gate-cooldown.mjs';
 

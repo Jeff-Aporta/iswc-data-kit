@@ -11,6 +11,12 @@ import { join } from 'node:path';
 import { archivosDePrueba, codigoSalida, correrPruebas, opcionesDeArgv, resumirReporte } from '../../../../src/vendor/iswc-base/tools/pruebas.ts';
 import { asegurarServidor } from '../../../../src/vendor/iswc-base/tools/servidor-e2e.ts';
 
+// REGLA DURA: el cooldown no se salta jamás.
+if (Deno.args.includes('--sin-cooldown') || Deno.env.get('TEST_COOLDOWN') === '0') {
+  console.error('El cooldown no se salta jamás: lo que pasó en verde hace poco se pausa. Una prueba roja sí corre siempre.');
+  Deno.exit(2);
+}
+
 /**
  * El proxy de la máquina se traga la conexión CDP del navegador (que va a 127.0.0.1): Playwright no
  * encuentra el navegador y el arranque se agota (60 s) con un error que no menciona el proxy. Se mete el

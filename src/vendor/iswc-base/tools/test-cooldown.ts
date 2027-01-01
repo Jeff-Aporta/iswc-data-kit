@@ -97,14 +97,12 @@ export function createTestCooldown(opts: TestCooldownOptions): TestCooldown {
     };
 
     const check = (id: string): TestCooldownCheck => {
-        if (opts.disabled) return { skip: false };
         const e = load()[id];
         const t = now();
         return e && e.until > t ? { skip: true, until: e.until, remainingMs: e.until - t } : { skip: false };
     };
 
     const record = (id: string, durationMs: number, ok: boolean, factorCooldown = 1): void => {
-        if (opts.disabled) return;
         const t = now();
         const ms = cooldownMs(durationMs, factor * factorCooldown);
         grabar(id, ok
@@ -156,7 +154,6 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
     };
 
     const check = (id: string): TestCooldownCheck => {
-        if (opts.disabled) return { skip: false };
         const e = leer(id);
         const t = now();
         if (e && e.until > t) return { skip: true, until: e.until, remainingMs: e.until - t };
@@ -164,7 +161,6 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
     };
 
     const record = (id: string, durationMs: number, ok: boolean, factorCooldown = 1): void => {
-        if (opts.disabled) return;
         const t = now();
         const ms = cooldownMs(durationMs, factor * factorCooldown);
         db.prepare("INSERT INTO salud_cooldowns (app, contexto, clave, duracion_ms, ok_at, until, fail_at, registrado) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (app, contexto, clave) DO UPDATE SET duracion_ms = excluded.duracion_ms, ok_at = excluded.ok_at, until = excluded.until, fail_at = excluded.fail_at, registrado = excluded.registrado").run(
@@ -217,7 +213,7 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
 /**
  * Cooldown con la configuración estándar de los proyectos is-*:
  *   TEST_COOLDOWN_DB  ruta del SQLite de logs (default `<cwd>/.tmp/test-cooldown.sqlite`)
- *   TEST_COOLDOWN=0   o `--sin-cooldown` en argv: corre todo y no registra.
+ *   TEST_COOLDOWN=0   y `--sin-cooldown` paran la corrida: el cooldown no se salta jamás.
  *
  * Si `TEST_COOLDOWN_DB` apunta a un `.json`, se usa la memoria legacy en JSON (compatibilidad).
  * Si el consumidor no ha registrado el motor SQLite (`globalThis.__iswcAbrirSqlite`), se usa la
@@ -226,9 +222,11 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
  * vigentes conservan su `until`, así que el gate respeta lo que ya se había saltado.
  */
 export function testCooldownFromEnv(opts: Partial<TestCooldownOptions> = {}): TestCooldown {
+    if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
+        throw new Error("El cooldown no se salta jamás: lo que pasó en verde hace poco se pausa. Una prueba roja sí corre siempre.");
+    }
     const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
     const base = {
-        disabled: process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown"),
         ...opts,
     };
     if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });

@@ -13,12 +13,17 @@
 //
 // La huella vigente de cada paso verde vive en `.tmp/gate-huellas.json`; el
 // tiempo, en el JSON comun del cooldown (`TEST_COOLDOWN_DB`). `TEST_COOLDOWN=0`
-// o `--sin-cooldown` corren todo (solo diagnostico; el sync no los usa).
+// y `--sin-cooldown` paran la corrida: el cooldown no se salta jamás.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+// REGLA DURA: el cooldown no se salta jamás.
+if (process.argv.includes("--sin-cooldown") || process.env.TEST_COOLDOWN === "0") {
+  console.error("El cooldown no se salta jamás: lo que pasó en verde hace poco se pausa. Una prueba roja sí corre siempre.");
+  process.exit(2);
+}
 const { testCooldownFromEnv, formatMs } = await import("../../../src/vendor/iswc-base/tools/test-cooldown.ts");
 
 const IGNORAR = new Set(["node_modules", ".git", ".tmp", "dist", "coverage", ".cobertura"]);

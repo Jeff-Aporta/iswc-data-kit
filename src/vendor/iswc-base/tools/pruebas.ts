@@ -178,8 +178,7 @@ export async function correrPruebas(o: OpcionesCorrida): Promise<ReportePruebas>
   const t0 = Date.now();
   const log = o.log ?? ((l: string) => console.log(l));
   const importar = o.importar ?? ((url: string) => import(url));
-  // Sin `sinCooldown` manda el entorno (`TEST_COOLDOWN=0`, `--sin-cooldown`).
-  const cooldown = testCooldownFromEnv({ ...(o.sinCooldown ? { disabled: true } : {}), ...(o.cooldownDb ? { dbPath: o.cooldownDb } : {}) });
+  const cooldown = testCooldownFromEnv(o.cooldownDb ? { dbPath: o.cooldownDb } : {});
   const envReintentos = process.env.TEST_REINTENTOS;
   const reintentos = Math.max(0, o.reintentos ?? (envReintentos ? Number(envReintentos) || 0 : 1));
   const grupos: Array<{ archivo: string; lista: ListaPruebas }> = [];
@@ -329,7 +328,7 @@ function correrAislado(o: OpcionesCorrida, archivo: string, log: (l: string) => 
   // El runner puede ser LOCAL (`file:`) o REMOTO (el kit por CDN, `https:`): con un URL remoto no hay
   // ruta en disco, asi que se relanza el propio URL.
   const hijo = import.meta.url.startsWith('file:') ? fileURLToPath(import.meta.url) : import.meta.url;
-  const opciones: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, sinCooldown: o.sinCooldown, cooldownDb: o.cooldownDb, reintentos: o.reintentos };
+  const opciones: OpcionesHijo = { archivo: join(o.raiz, archivo), raiz: o.raiz, solo: o.solo, categoria: o.categoria, cooldownDb: o.cooldownDb, reintentos: o.reintentos };
   const [cmd, ...flags] = o.aislar?.comando ?? [];
   if (!cmd) return Promise.reject(new Error('pruebas: `aislar.comando` vacío; se necesita el ejecutable (p. ej. ["node", "--import", "tsx"])'));
   return new Promise((resolver) => {
@@ -385,14 +384,13 @@ export function resumirReporte(r: ReportePruebas): string {
   return lineas.join('\n');
 }
 
-/** `process.argv` -> opciones comunes (`--solo=a,b`, `--categoria=what`, `--sin-cooldown`). */
-export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<OpcionesCorrida, 'solo' | 'categoria' | 'sinCooldown'> {
+/** `process.argv` -> opciones comunes (`--solo=a,b`, `--categoria=what`). */
+export function opcionesDeArgv(argv: string[] = process.argv.slice(2)): Pick<OpcionesCorrida, 'solo' | 'categoria'> {
   const valor = (k: string) => argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
   const cat = valor('categoria');
   return {
     solo: valor('solo')?.split(',').map((s) => s.trim()).filter(Boolean),
     ...(cat === 'what' || cat === 'how' ? { categoria: cat } : {}),
-    sinCooldown: argv.includes('--sin-cooldown'),
   };
 }
 
