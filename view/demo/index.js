@@ -1,5 +1,5 @@
 // @contexto INDICE.md
-const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@82faba05fdc69e35cc2bd6a63f8ce401b22c81c3/dist/cdn/';
+const kit = 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@e19a025c38a3934cdf2019fd8e84362990812789/dist/cdn/';
 await import(kit + 'preview/doc-demo-host.min.mjs');
 const { iswcLoader: L } = await import(kit + 'core/loader.min.mjs');
 await import('../../dist/cdn/iswdtLoader.min.mjs?v=8lrnfn');
