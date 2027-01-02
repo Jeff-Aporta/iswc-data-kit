@@ -480,6 +480,9 @@ DocumentaciÃ³n de cabecera preservada desde fuente:
 > pinned-top, pinned-bottom, aggregation-row, detail-panel, overlay, footer,
 > pagination
 
+Las filas se eligen con los gestos de toda lista del kit (`core/seleccion`): Ctrl/⌘+clic suma o quita, Mayús+clic elige el tramo,
+mantener pulsada una fila la elige y cada clic siguiente suma, y el clic derecho abre el menú de elegir. Un clic fuera no la vacía.
+
 ## Dependencias y componentes relacionados
 
 - [`../_shared/adopt-css.js`](../_shared/adopt-css.js)

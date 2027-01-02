@@ -1,5 +1,7 @@
 // @contexto INDICE.md · src/components/data/data-grid.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
+import { seleccion } from '@jeff-aporta/iswc-base/core/seleccion.min.mjs';
+import { menuSeleccion } from '@jeff-aporta/iswc-base/core/seleccion-menu.min.mjs';
 import { withStyleAttrs } from '@jeff-aporta/iswc-base/core/attrs.min.mjs';
 
 import { escapeHtml } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
@@ -356,7 +358,8 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
     #columnGroups: Array<Record<string, CellValue>> = [];
     #listViewColumn: Partial<ColumnDef> | null = null;
     #selection = new Set<CellValue>();
-    #lastSelectedId: CellValue = null;
+    #sel: ReturnType<typeof seleccion> | null = null;
+    #menuDe = menuSeleccion(this.shadowRoot!);
     #cellAnchor: { id: CellValue; field: string } | null = null;
     #cellRange: CellRange | null = null;
     #expanded = new Set<CellValue>();
@@ -481,6 +484,7 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       this.#ro = new ResizeObserver(() => this.#onResize());
       this.#ro.observe(this.#viewport);
       addEventListener('pointerdown', this.#onDocPointerDown, true);
+      this.#armarSeleccion();
       this.#compute();
     }
 
@@ -489,6 +493,8 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       this.#ro?.disconnect();
       if (this.#resizeState) this.#onResizeEnd();
       removeEventListener('pointerdown', this.#onDocPointerDown, true);
+      this.#sel?.desconectar();
+      this.#sel = null;
       cancelAnimationFrame(this.#raf);
       cancelAnimationFrame(this.#scrollRaf);
       this.#closePop();
@@ -499,6 +505,7 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       if (!this.#mounted || oldVal === newVal) return;
       if (name === 'page-size' || name === 'pagination') this.#page = 0;
       if (name === 'editable') this.#normalize();
+      if (['selection-mode', 'checkbox-selection', 'selectable', 'cell-selection'].includes(name)) this.#armarSeleccion();
       this.#syncChrome();
       this.#refresh();
     }
@@ -986,7 +993,6 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       if (selected) this.#selection.add(id);
       else this.#selection.delete(id);
       this.#propagateSelection(id, selected);
-      this.#lastSelectedId = id;
       this.#refresh();
       this.#emitSelection();
     }
@@ -2180,36 +2186,59 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       }
     }
 
-    #toggleRow(id: CellValue, { additive = false, range = false }: { additive?: boolean; range?: boolean } = {}): void {
+    /** Un clic sin teclas: con una sola fila elegible, volver a tocarla la suelta; con varias, queda solo esa. */
+    #toggleRow(id: CellValue): void {
       const mode = this.selectionMode;
       if (mode === 'none') return;
-      if (range && this.#lastSelectedId != null && mode === 'multiple') {
-        const ids = this.#nodes.map((n: GridNode) => n.id);
-        const a = ids.findIndex((x: CellValue) => String(x) === String(this.#lastSelectedId));
-        const b = ids.findIndex((x: CellValue) => String(x) === String(id));
-        if (a > -1 && b > -1) {
-          const [start, end] = a < b ? [a, b] : [b, a];
-          for (let i = start; i <= end; i++) this.#selection.add(ids[i]!);
-          this.#refresh();
-          this.#emitSelection();
-          return;
-        }
-      }
-      const isSelected = this.#selection.has(id);
-      if (mode === 'single') {
-        this.#selection.clear();
-        if (!isSelected) this.#selection.add(id);
-      } else if (additive) {
-        if (isSelected) this.#selection.delete(id);
-        else this.#selection.add(id);
-      } else {
-        this.#selection.clear();
-        this.#selection.add(id);
-      }
-      this.#propagateSelection(id, this.#selection.has(id));
-      this.#lastSelectedId = id;
+      const soltar = mode === 'single' && this.#selection.has(id);
+      this.#selection.clear();
+      if (!soltar) this.#selection.add(id);
+      this.#propagateSelection(id, !soltar);
       this.#refresh();
       this.#emitSelection();
+    }
+
+    /**
+     * Sumar, tramos, mantener pulsado y clic derecho son los de toda lista (utilidad común). La rejilla es virtual y ya lleva su
+     * estado, su teclado y su pintura: la utilidad solo ve las filas de esta página, así que se aplica la diferencia.
+     */
+    #armarSeleccion(): void {
+      this.#sel?.desconectar();
+      const varias = this.selectionMode === 'multiple';
+      const filas = (): GridNode[] => this.#nodes.filter((n: GridNode) => n.row);
+      let antes = new Set<string>();
+      const control = new AbortController();
+      const alDia = (e: Event): void => {
+        if (!e.composedPath().includes(this.#viewport)) return;
+        antes = new Set(filas().filter((n) => this.#selection.has(n.id)).map((n) => String(n.id)));
+        sel.fijar([...antes]);
+      };
+      // Antes que los gestos de la utilidad: parten de lo elegido ahora mismo.
+      for (const tipo of ['pointerdown', 'click', 'contextmenu']) this.addEventListener(tipo, alDia, { capture: true, signal: control.signal });
+      const sel = seleccion(this, {
+        controlada: true,
+        clic: 'libre',
+        modo: this.cellSelection || this.selectionMode === 'none' ? 'ninguno' : varias ? 'multiple' : 'uno',
+        items: () => [...this.#viewport.querySelectorAll<HTMLElement>('.row-wrap')].filter((f) => this.#nodeById(f.dataset['id'] ?? null)?.row),
+        idDe: (f) => (f as HTMLElement).dataset['id'] ?? '',
+        ids: () => filas().map((n) => String(n.id)),
+        ...(varias ? { menu: this.#menuDe } : {}),
+        alCambiar: (ids) => {
+          const ahora = new Set(ids);
+          if (!varias) this.#selection.clear();
+          for (const n of filas()) {
+            const id = String(n.id);
+            if (ahora.has(id) === (varias && antes.has(id))) continue;
+            if (ahora.has(id)) this.#selection.add(n.id);
+            else this.#selection.delete(n.id);
+            this.#propagateSelection(n.id, ahora.has(id));
+          }
+          antes = ahora;
+          this.#refresh();
+          this.#emitSelection();
+        },
+      });
+      this.#sel = { ...sel, get elegidos() { return sel.elegidos; }, desconectar: () => { control.abort(); sel.desconectar(); } };
     }
 
     /* ── Rango de celdas ─────────────────────────────────────────────── */
@@ -2830,7 +2859,8 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       }
       if (this.hasAttribute('disable-row-selection-on-click') || this.checkboxSelection) return;
       if (this.selectionMode === 'none') return;
-      this.#toggleRow(node.id, { additive: e.ctrlKey || e.metaKey, range: e.shiftKey });
+      // Con teclas ya lo resolvió la utilidad común.
+      if (!e.ctrlKey && !e.metaKey && !e.shiftKey) this.#toggleRow(node.id);
     };
 
     #onBodyDblClick = (e: MouseEvent): void => {

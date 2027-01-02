@@ -1,11 +1,13 @@
 // @contexto INDICE.md · src/components/data/kanban.md
 import { emit, IswcElement, define } from '@jeff-aporta/iswc-base/core/iswc-element.min.mjs';
 import { ocultarSlotsVacios } from '@jeff-aporta/iswc-base/core/dom.min.mjs';
+import { conservaSeleccion, idPorNodo, seleccion } from '@jeff-aporta/iswc-base/core/seleccion.min.mjs';
 import css from 'iswc:css';
 import { pedirTag } from '@jeff-aporta/iswc-base/core/pedir-tag.min.mjs';
 import { dialogoAvance, dialogoCancelacion, dialogoDetalle, dialogoRechazo, reloj } from './utils/kanban-flujo.js';
 import type { Cancelacion, EntradaCancelada, EventoTablero, FichaDetalle, ModoPaso, NotaPaso, Rechazo, ResultadoAvance, Tramo } from './utils/kanban-flujo.js';
 void Promise.all(['iswc-button', 'iswc-icon', 'iswc-dropdown', 'iswc-dropdown-item', 'iswc-progress-bar'].map((t) => pedirTag(t)));
+import { menuSeleccion } from '@jeff-aporta/iswc-base/core/seleccion-menu.min.mjs';
 import type { KanbanColumnEventos, KanbanCardEventos, KanbanEventos } from './schemas/kanban.schemas.js';
 import { ItemsComandaSchema } from './schemas/kanban.schemas.js';
 import type { ItemComanda } from './schemas/kanban.schemas.js';
@@ -146,7 +148,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     </div>
   `;
 
-  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog', 'group-block', 'group-policy'];
+  const BOARD_OBSERVED = ['columns', 'orientation', 'layout', 'variant', 'toolbar', 'autosave', 'selection', 'select-all-key', 'flow', 'next-button', 'rejectable', 'cancelable', 'move-dialog', 'group-block', 'group-policy'];
   const COLUMN_OBSERVED = ['title', 'accent', 'badge', 'variant', 'stage', 'sla', 'next-label', 'step-dialog'];
   const CARD_OBSERVED = ['heading', 'meta', 'tag', 'tag-color', 'cover', 'without-shadow', 'note', 'rejected', 'cancelled', 'items', 'ready'];
   /** Tarjeta con su estado de flujo (propiedades de IswcKanbanCard). */
@@ -196,7 +198,9 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     #mo: MutationObserver | null = null;
     #pila: Movimiento[] = [];
     #rehacer: Movimiento[] = [];
-    #ancla: HTMLElement | null = null;
+    #sel: ReturnType<typeof seleccion> | null = null;
+    #idDe = idPorNodo();
+    #menuDe = menuSeleccion(this.shadowRoot!);
     #sucio = false;
     #tAuto = 0;
     #barra!: HTMLElement;
@@ -204,7 +208,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       super();
       const sh = this.shadowRoot!;
       sh.innerHTML = /* html */ `
-        <div class="toolbar" part="toolbar" hidden>
+        <div class="toolbar" part="toolbar" data-seleccion-conserva hidden>
           <slot name="toolbar-start"></slot>
           <iswc-button class="undo" variant="text" color="neutral" padding="square" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"><iswc-icon name="mdi:undo"></iswc-icon></iswc-button>
           <iswc-button class="redo" variant="text" color="neutral" padding="square" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"><iswc-icon name="mdi:redo"></iswc-icon></iswc-button>
@@ -248,7 +252,6 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
         const item = (e as CustomEvent).detail?.item ?? e.target;
         if ((item as HTMLElement).getAttribute?.('value') === 'autosave') this.toggleAttribute('autosave', !this.hasAttribute('autosave'));
       });
-      this.addEventListener('click', (e) => this.#clic(e));
       this.addEventListener('keydown', (e) => this.#tecla(e));
       // Perder el foco (Tab, otra ventana del documento) deselecciona, como en un explorador de archivos.
       this.addEventListener('focusout', (e) => {
@@ -259,13 +262,11 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
         setTimeout(() => {
           if (dragCard || !document.hasFocus()) return;
           const activo = document.activeElement;
-          if (activo && (activo === this || this.contains(activo))) return;
+          if (activo && (activo === this || this.contains(activo) || conservaSeleccion(activo))) return;
           this.clearSelection();
         }, 0);
       });
     }
-    // Clic fuera del tablero deselecciona.
-    #fuera = (e: PointerEvent) => { if (this.selected.length && !e.composedPath().includes(this)) this.clearSelection(); };
     override connectedCallback(): void {
       super.connectedCallback();
       if (!this.hasAttribute('role')) this.setAttribute('role', 'list');
@@ -273,7 +274,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       this.#sync();
       this.#mo = new MutationObserver(() => this.#sync());
       this.#mo.observe(this, { childList: true });
-      document.addEventListener('pointerdown', this.#fuera, true);
+      this.#armarSeleccion();
       this.#reloj = setInterval(() => this.#tic(), 1000) as unknown as number;
       queueMicrotask(() => this.#tic());
     }
@@ -281,11 +282,13 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       super.disconnectedCallback();
       this.#mo?.disconnect();
       this.#mo = null;
-      document.removeEventListener('pointerdown', this.#fuera, true);
+      this.#sel?.desconectar();
+      this.#sel = null;
       clearInterval(this.#reloj);
     }
     override attributeChangedCallback(name: string, oldVal: string | null, newVal: string | null): void {
       super.attributeChangedCallback(name, oldVal, newVal);
+      if (this.#sel && (name === 'selection' || name === 'select-all-key')) this.#armarSeleccion();
       this.#sync();
     }
     /** row (columnas lado a lado, default) | column (apiladas) | grid (rejilla que se acomoda al ancho). */
@@ -331,45 +334,44 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
     select(cards: HTMLElement | HTMLElement[], add = false) {
       const lista = Array.isArray(cards) ? cards : [cards];
       if (this.selection === 'none') return;
-      if (!add) for (const c of this.selected) this.#marcar(c, false);
-      for (const c of this.selection === 'single' ? lista.slice(-1) : lista) this.#marcar(c, true);
-      this.#ancla = lista[lista.length - 1] ?? this.#ancla;
+      const pedidas = this.selection === 'single' ? lista.slice(-1) : add ? [...this.selected, ...lista] : lista;
+      this.#sel?.fijar(pedidas.map(this.#idDe));
+      this.#marcar(pedidas);
       this.#avisarSeleccion();
     }
     selectAll() { if (this.selection === 'multiple') this.select(this.#cards); }
-    clearSelection() { const habia = this.selected; if (!habia.length) return; for (const c of habia) this.#marcar(c, false); this.#ancla = null; this.#avisarSeleccion(); }
-    #marcar(c: HTMLElement, on: boolean) { c.toggleAttribute('selected', on); c.setAttribute('aria-selected', String(on)); }
+    clearSelection() { if (!this.selected.length) return; this.#sel?.fijar([]); this.#marcar([]); this.#avisarSeleccion(); }
+    #marcar(elegidas: Iterable<HTMLElement>) {
+      const si = new Set(elegidas);
+      for (const c of this.#cards) { c.toggleAttribute('selected', si.has(c)); c.setAttribute('aria-selected', String(si.has(c))); }
+    }
     #avisarSeleccion() { this.#pintarBarra(); emit(this, 'iswc-kanban-selection-change', { selected: this.selected }); }
-    #clic(e: MouseEvent) {
-      if (e.composedPath().some((n) => (n as HTMLElement).classList?.contains('acciones') || (n as HTMLElement).classList?.contains('nota'))) return;
-      const card = e.composedPath().find((n) => (n as HTMLElement).tagName === 'ISWC-KANBAN-CARD') as HTMLElement | undefined;
-      if (this.selection === 'none') return;
-      if (!card) {
-        // Clic en el fondo del tablero o de una columna (no en la barra): deselecciona salvo con Ctrl/Shift.
-        const enBarra = e.composedPath().some((n) => (n as HTMLElement).classList?.contains('toolbar'));
-        if (!enBarra && !e.ctrlKey && !e.metaKey && !e.shiftKey) this.clearSelection();
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && this.selection === 'multiple') {
-        this.#marcar(card, !card.hasAttribute('selected'));
-        this.#ancla = card;
-        this.#avisarSeleccion();
-      } else if (e.shiftKey && this.#ancla && this.selection === 'multiple') {
-        const todas = this.#cards;
-        const [a, b] = [todas.indexOf(this.#ancla), todas.indexOf(card)].sort((x, y) => x - y);
-        if (a !== undefined && b !== undefined && a >= 0) { for (const c of todas.slice(a, b + 1)) this.#marcar(c, true); this.#avisarSeleccion(); }
-      } else this.select(card);
+    /** Los gestos son los de toda lista (utilidad común): aquí solo se dice qué se elige y cómo se ve. */
+    #armarSeleccion() {
+      const habia = this.selected;
+      this.#sel?.desconectar();
+      this.#sel = seleccion(this, {
+        items: () => this.#cards,
+        idDe: this.#idDe,
+        modo: this.selection === 'none' ? 'ninguno' : this.selection === 'single' ? 'uno' : 'multiple',
+        clic: 'elige',
+        teclaTodos: this.getAttribute('select-all-key')?.slice(0, 1) || 'a',
+        menu: this.#menuDe,
+        alCambiar: (ids) => {
+          const si = new Set(ids);
+          this.#marcar(this.#cards.filter((c) => si.has(this.#idDe(c))));
+          this.#avisarSeleccion();
+        },
+      });
+      if (habia.length) this.#sel.fijar(habia.map(this.#idDe));
     }
     #tecla(e: KeyboardEvent) {
       if ((e.target as HTMLElement)?.closest?.('input, textarea, [contenteditable]')) return;
       const mod = e.ctrlKey || e.metaKey;
       const k = e.key.toLowerCase();
-      const todoKey = (this.getAttribute('select-all-key') || 'a').toLowerCase();
-      if (mod && k === todoKey) { e.preventDefault(); this.selectAll(); }
-      else if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); this.undo(); }
+      if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); this.undo(); }
       else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); this.redo(); }
       else if (mod && k === 's') { e.preventDefault(); this.save(); }
-      else if (k === 'escape') this.clearSelection();
     }
 
     // ── Historial ──────────────────────────────────────────────────────────────
@@ -642,6 +644,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       c.rejection = rechazo;
       c.setAttribute('rejected', '');
       c.removeAttribute('selected');
+      this.#sel?.quitar(this.#idDe(c));
       c.classList.remove('iswc-fx-pulse', 'iswc-fx-radar', 'iswc-fx-danger', 'iswc-fx-warning');
       c.slot = 'rejected';
       this.appendChild(c);
@@ -687,6 +690,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
       el.cancellation = cancelacion;
       el.setAttribute('cancelled', '');
       el.removeAttribute('selected');
+      this.#sel?.quitar(this.#idDe(el));
       el.classList.remove('iswc-fx-pulse', 'iswc-fx-radar', 'iswc-fx-danger', 'iswc-fx-warning');
       const duena = this.cancelOwner(el);
       const entrada: EntradaCancelada = { texto: el.getAttribute('heading') || '', by: cancelacion.by, reason: cancelacion.reason, at: cancelacion.at };
