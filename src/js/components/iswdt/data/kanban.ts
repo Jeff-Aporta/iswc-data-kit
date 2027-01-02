@@ -357,7 +357,7 @@ import type { ItemComanda } from './schemas/kanban.schemas.js';
         clic: 'elige',
         teclaTodos: this.getAttribute('select-all-key')?.slice(0, 1) || 'a',
         menu: this.#menuDe,
-        alCambiar: (ids) => {
+        alCambiar: (ids: string[]) => {
           const si = new Set(ids);
           this.#marcar(this.#cards.filter((c) => si.has(this.#idDe(c))));
           this.#avisarSeleccion();

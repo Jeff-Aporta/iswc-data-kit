@@ -2186,13 +2186,15 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
       }
     }
 
-    /** Un clic sin teclas: con una sola fila elegible, volver a tocarla la suelta; con varias, queda solo esa. */
-    #toggleRow(id: CellValue): void {
+    /** Un clic sin teclas: con una sola fila elegible, volver a tocarla la suelta; con varias, queda solo esa. `suma` (mayús+espacio) conserva las demás. */
+    #toggleRow(id: CellValue, suma = false): void {
       const mode = this.selectionMode;
       if (mode === 'none') return;
-      const soltar = mode === 'single' && this.#selection.has(id);
-      this.#selection.clear();
-      if (!soltar) this.#selection.add(id);
+      const conserva = suma && mode === 'multiple';
+      const soltar = (conserva || mode === 'single') && this.#selection.has(id);
+      if (!conserva) this.#selection.clear();
+      if (soltar) this.#selection.delete(id);
+      else this.#selection.add(id);
       this.#propagateSelection(id, !soltar);
       this.#refresh();
       this.#emitSelection();
@@ -2220,10 +2222,10 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
         clic: 'libre',
         modo: this.cellSelection || this.selectionMode === 'none' ? 'ninguno' : varias ? 'multiple' : 'uno',
         items: () => [...this.#viewport.querySelectorAll<HTMLElement>('.row-wrap')].filter((f) => this.#nodeById(f.dataset['id'] ?? null)?.row),
-        idDe: (f) => (f as HTMLElement).dataset['id'] ?? '',
+        idDe: (f: Element) => (f as HTMLElement).dataset['id'] ?? '',
         ids: () => filas().map((n) => String(n.id)),
         ...(varias ? { menu: this.#menuDe } : {}),
-        alCambiar: (ids) => {
+        alCambiar: (ids: string[]) => {
           const ahora = new Set(ids);
           if (!varias) this.#selection.clear();
           for (const n of filas()) {
@@ -3093,7 +3095,7 @@ type ResolvedHooks = { getRowId?: (row: Row) => CellValue; getRowHeight?: (row: 
           return;
         case ' ':
           e.preventDefault();
-          if (e.shiftKey) this.#toggleRow(node.id, { additive: true });
+          if (e.shiftKey) this.#toggleRow(node.id, true);
           else if (node.kind === 'group') this.#toggleGroup(node.id);
           else move(pageStep, 0);
           return;

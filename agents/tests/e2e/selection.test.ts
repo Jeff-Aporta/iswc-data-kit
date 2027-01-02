@@ -135,6 +135,13 @@ export default definirPruebas([
       await hold(page, row(2));
       await page.click(row(4));
       await after(expect, 'tras mantener pulsado, cada clic suma', rows(), '24');
+      await page.evaluate(() => { (document.getElementById('grid') as Grid).rowSelectionModel = []; });
+      await page.click(row(1));
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Shift+Space');
+      await after(expect, 'Mayús+Espacio suma la fila enfocada', rows(), '12');
+      await page.keyboard.press('Shift+Space');
+      await after(expect, 'y otra vez la quita, sin soltar las demás', rows(), '1');
     }),
   },
 ]);
