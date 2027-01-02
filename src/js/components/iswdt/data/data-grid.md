@@ -56,7 +56,7 @@ import './data-grid.js';
 | `decimals` | number | Modo pivot: decimales del formato (default 0). |
 | `row-height` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `header-height` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
-| `auto-height` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
+| `auto-height` | boolean | La tabla mide lo que miden sus filas, sin desplazamiento por dentro. Para listas cortas o paginadas. |
 | `page-size` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `page-size-options` | string/segÃºn contrato | Fuente define default/restricciÃ³n. |
 | `pagination` | boolean | Fuente define default/restricciÃ³n. |

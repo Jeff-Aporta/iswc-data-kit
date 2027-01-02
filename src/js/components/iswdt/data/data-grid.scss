@@ -55,7 +55,8 @@
   &[data-density="compact"]      { --iswc-grid-pad: 0.5em; font-size: 0.85em; }
   &[data-density="comfortable"]  { --iswc-grid-pad: 1em; }
   &[data-resizing]               { cursor: col-resize; user-select: none; }
-  &[data-auto-height] .viewport  { block-size: auto; max-block-size: none; }
+  &[data-auto-height] { block-size: auto; max-block-size: none; }
+  &[data-auto-height] .viewport  { flex: none; block-size: auto; max-block-size: none; }
   &[data-cell-selection] .cell   { user-select: none; }
 
   /* Vista de lista: una sola celda por fila, sin bordes verticales */
