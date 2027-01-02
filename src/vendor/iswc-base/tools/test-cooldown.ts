@@ -1,4 +1,4 @@
-// @vendor is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341 dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts
+// @vendor is-webcomponents@14927953a864d44766bf4fea515043bdf9c05c34 dist/cdn/vendor-distributions/shared/testing/test-cooldown.ts
 // No editar: se cambia en el kit y se descarga con `deno task vendor:iswc`.
 // @vendor 2026-12-11T00:00:00.000Z Jeff-Aporta/is-webcomponents@main src/vendor-distributions/shared/testing/test-cooldown.ts
 // @doc https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@main/agents/skills/iswc-foundation/references/07-pruebas-y-gate.md
@@ -12,9 +12,9 @@
 // 13 ms -> 18.720 ms (casi inmediato). Solo el verde actualiza el cooldown: un
 // test en rojo guarda `until: -1` (queda auditado que falló y no aplica
 // cooldown) y corre siempre hasta que pase. Calibración WT-2026-10-07 (Jeff): antes era
-// 30 min por hora (x0,5); x60 (2026-10-07), x360, x600 (WT-2026-10-08) y x1440 (Jeff 2026-10-12: un dia por minuto; los lentos
+// 30 min por hora (x0,5); x60 (2026-10-07), x360, x1440 (WT-2026-10-08) y x1440 (Jeff 2026-10-12: un dia por minuto; los lentos
 // retrasaban los sync y el CI/CD): un verde es senal de que en un buen rato no hace falta repetirlo;
-// si un test cambio y hay que probarlo ya, se pone su `until` en -1 a mano.
+// no hay forma de soltar una prueba en pausa: espera a que venza.
 //
 // Transversal (Node y Deno): depende de `node:fs`/`node:path`/`node:process`
 // y del MÓDULO COMPARTIDO `deno-utils` (la escritura atómica vive allí, una sola
@@ -213,7 +213,9 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
 /**
  * Cooldown con la configuración estándar de los proyectos is-*:
  *   TEST_COOLDOWN_DB  ruta del SQLite de logs (default `<cwd>/.tmp/test-cooldown.sqlite`)
- *   TEST_COOLDOWN=0   y `--sin-cooldown` paran la corrida: el cooldown no se salta jamás.
+ *
+ * REGLA DURA (autor, 2026-12-30): el cooldown no se salta JAMÁS, ni a mano ni un agente. `TEST_COOLDOWN=0` y `--sin-cooldown` no lo
+ * apagan: paran la corrida con un error. No hay opción ni script que lo apague.
  *
  * Si `TEST_COOLDOWN_DB` apunta a un `.json`, se usa la memoria legacy en JSON (compatibilidad).
  * Si el consumidor no ha registrado el motor SQLite (`globalThis.__iswcAbrirSqlite`), se usa la
@@ -222,13 +224,11 @@ export function createTestCooldownSqlite(opts: TestCooldownOptions & { app?: str
  * vigentes conservan su `until`, así que el gate respeta lo que ya se había saltado.
  */
 export function testCooldownFromEnv(opts: Partial<TestCooldownOptions> = {}): TestCooldown {
-    if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
-        throw new Error("El cooldown no se salta jamás: lo que pasó en verde hace poco se pausa. Una prueba roja sí corre siempre.");
-    }
     const dbPath = opts.dbPath ?? process.env.TEST_COOLDOWN_DB ?? join(process.cwd(), ".tmp", "test-cooldown.sqlite");
-    const base = {
-        ...opts,
-    };
+    if (process.env.TEST_COOLDOWN === "0" || process.argv.includes("--sin-cooldown")) {
+        throw new Error("El cooldown no se salta jamás: quita --sin-cooldown o TEST_COOLDOWN=0. Lo que pasó en verde hace poco se pausa y ya volverá a probarse; un rojo sí corre siempre.");
+    }
+    const base = opts;
     if (dbPath.endsWith(".json")) return createTestCooldown({ ...base, dbPath });
     if (!hayDriverSqlite()) return createTestCooldown({ ...base, dbPath: join(process.cwd(), ".tmp", "test-cooldown.json") });
     const app = process.env.TEST_COOLDOWN_APP ?? basename(process.cwd());

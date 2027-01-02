@@ -39,7 +39,7 @@ document.currentScript.insertAdjacentHTML('beforebegin', `
 </main>
 <script type="application/json" data-iswc-plugin>
   [
-    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"0e4242a7e8ef02bec2d95293649cd76a17dba9b8","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
+    {"usuario":"Jeff-Aporta","repo":"iswc-ui-kit","sha":"8cdf3a5a3a478d5156c5b2e26bdea8d8c4b8ad71","tipo":"componentes","tags":["iswc-palette-selector","iswc-progress-bar","iswc-theme-toggle"]}
   ]
 </script>
 `);

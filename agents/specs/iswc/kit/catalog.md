@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/catalog.md del kit Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/catalog.md del kit Jeff-Aporta/is-webcomponents@14927953a864d44766bf4fea515043bdf9c05c34. No editar: se refresca con `deno task vendor:iswc`. -->
 # Catálogo iswc-* (inventario completo)
 
 Fuente viva: regenerar con `node agents/scripts/sondas/sync-skill-catalog.mjs`.
@@ -26,21 +26,21 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 
 | API / módulo | CDN o ruta | Resumen | Guía |
 | --- | --- | --- | --- |
-| `iswcLoader` | `core/loader.min.mjs` | Entry CDN: loadCSS*, load/ensure/has, pin, configure, espejos jsDelivr -> githack -> Pages, sheets, registerApp, SHA quemado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/cdn/loader.md) |
-| `IswcUi / Ui` | `helpers/ui.min.mjs` | html, adoptCss, define, css, el: primitivas de apps dominio. No es CE. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/ui.md) |
-| `mdToHtml` | `helpers/md-lite.min.mjs` | Markdown -> HTML sin npm; fences codigo e iswc-* (y los diagramas del plugin `iswd-`). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/utils/md-lite.md) |
-| `resolveIswcFenceTag` | `helpers/md-iswc-fences.min.mjs` | Lang fence iswc-<kind> -> tag del diagrama del plugin (iswd-flowchart, iswd-er-diagram, ...). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/utils/md-iswc-fences.md) |
-| `hydrateMdEmbeds` | `helpers/md-hydrate.min.mjs` | Carga perezosa de los iswc-* que pusieron los renders por defecto del markdown. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/utils/md-hydrate.md) |
-| `md-editor-api` | `helpers/md-editor-api.min.mjs` | CRUD/normalizacion para iswc-md-editor (endpoints, fieldMap, token). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/utils/md-editor-api.md) |
-| `IswcResponseCache` | `helpers/response-cache.min.mjs` | SWR IndexedDB: vivo/leer/guardar/invalidar; no bloquea el pintado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/components/helpers/utils/response-cache.md) |
-| `ai/motores` | `lib/ai/motores.min.mjs` | IA en el navegador sin UI: ejecutar(herramienta, entrada); 13 motores runonweb fuera de los barriles. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/ai/ai.md) |
-| `ai/descarga` | `lib/ai/descarga.min.mjs` | conDescarga: regla única para bajar un modelo (hasta 20 MB toast; más, modal); pospuesta, medidor. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/ai/ai.md) |
-| `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/ai/ai.md) |
-| `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/ai/ai.md) |
-| `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/src/ai/ai.md) |
-| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/specs/urls-cortas/spec.md) |
-| `cargar-controllers` | `core/cargar-controllers.min.mjs` | cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/agents/specs/public-controllers/spec.md) |
-| `sync-pins` | `agents/scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/138f216ce3079b78a85dbf301aca584deeebc341/scripts/sync-pins.mjs) |
+| `iswcLoader` | `core/loader.min.mjs` | Entry CDN: loadCSS*, load/ensure/has, pin, configure, espejos jsDelivr -> githack -> Pages, sheets, registerApp, SHA quemado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/cdn/loader.md) |
+| `IswcUi / Ui` | `helpers/ui.min.mjs` | html, adoptCss, define, css, el: primitivas de apps dominio. No es CE. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/components/helpers/ui.md) |
+| `mdToHtml` | `helpers/md-lite.min.mjs` | Markdown -> HTML sin npm; fences codigo e iswc-* (y los diagramas del plugin `iswd-`). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/components/helpers/utils/md-lite.md) |
+| `resolveIswcFenceTag` | `helpers/md-iswc-fences.min.mjs` | Lang fence iswc-<kind> -> tag del diagrama del plugin (iswd-flowchart, iswd-er-diagram, ...). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/components/helpers/utils/md-iswc-fences.md) |
+| `hydrateMdEmbeds` | `helpers/md-hydrate.min.mjs` | Carga perezosa de los iswc-* que pusieron los renders por defecto del markdown. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/components/helpers/utils/md-hydrate.md) |
+| `md-editor-api` | `helpers/md-editor-api.min.mjs` | CRUD/normalizacion para iswc-md-editor (endpoints, fieldMap, token). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/components/helpers/utils/md-editor-api.md) |
+| `IswcResponseCache` | `helpers/response-cache.min.mjs` | SWR IndexedDB: vivo/leer/guardar/invalidar; no bloquea el pintado. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/components/helpers/utils/response-cache.md) |
+| `ai/motores` | `lib/ai/motores.min.mjs` | IA en el navegador sin UI: ejecutar(herramienta, entrada); 13 motores runonweb fuera de los barriles. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/ai/ai.md) |
+| `ai/descarga` | `lib/ai/descarga.min.mjs` | conDescarga: regla única para bajar un modelo (hasta 20 MB toast; más, modal); pospuesta, medidor. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/ai/ai.md) |
+| `ai/vector-local` | `lib/ai/vector-local.min.mjs` | vectorLocal, cargarCorpus, ordenarPorSentido: buscar por significado con el modelo multilingüe; null si no está. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/ai/ai.md) |
+| `ai/orden` | `lib/ai/orden.min.mjs` | ordenarAplanado: exactas primero, luego embeddings y léxico tolerante. Puro. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/ai/ai.md) |
+| `ai/aplanado` | `lib/ai/aplanado.min.mjs` | Reducción de vectores: aplanar, abrirCorpus, empacar; ajustar (PCA/LDA) en aplanado-ajuste para el build. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/src/ai/ai.md) |
+| `url-corta` | `core/url-corta.min.mjs` | initUrlCorta, detectarUrlCorta, resolverUrlCorta: al abrir la app con un enlace corto (#u-<codigo>), pregunta al server de la app y lleva al destino; si no sirve, muestra el estado con <iswc-empty-state>. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/agents/specs/urls-cortas/spec.md) |
+| `cargar-controllers` | `core/cargar-controllers.min.mjs` | cargarControllers(api, opciones): carga los controllers de cliente que sirve el API (GET {api}/public-controllers), los cachea por version y avisa cuando la version cambia en caliente. | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/agents/specs/public-controllers/spec.md) |
+| `sync-pins` | `agents/scripts/sync-pins.mjs (repo)` | Tras commit del kit: propaga SHA a kit-pin / ISS / PIN (deno task sync:pins). | [docs](https://raw.githubusercontent.com/Jeff-Aporta/is-webcomponents/14927953a864d44766bf4fea515043bdf9c05c34/scripts/sync-pins.mjs) |
 
 ## Tags por categoría
 
@@ -68,6 +68,8 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [layout/page-header.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/page-header.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-page-header>` |
 | [layout/dock.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dock>` |
 | [layout/dock-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/dock-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dock-item>` |
+| [layout/sticky-note.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/sticky-note.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-sticky-note>` |
+| [layout/sticky-board.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/sticky-board.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-sticky-board>` |
 | [layout/flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-block-layout>` |
 | [layout/flex-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/flex-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-flex-layout>` |
 | [layout/grid-layout.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/layout/grid-layout.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-grid-layout>` |
@@ -81,11 +83,13 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | --- | --- |
 | [actions/button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-button>` |
 | [actions/button-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/button-group.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-button-group>` |
+| [actions/batch-bar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/batch-bar.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-batch-bar>` |
 | [actions/copy-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/copy-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-copy-button>` |
 | [actions/share-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/share-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-share-button>` |
 | [actions/check-icon-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/check-icon-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-check-icon-button>` |
 | [actions/dropdown.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dropdown>` |
 | [actions/dropdown-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/dropdown-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-dropdown-item>` |
+| [actions/split-button.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/split-button.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-split-button>` |
 | [actions/opciones.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opciones.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-opciones>` |
 | [actions/opcion.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/opcion.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-opcion>` |
 | [actions/fab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/actions/fab.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-fab>` |
@@ -138,6 +142,8 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [feedback/status-pill.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/status-pill.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-status-pill>` |
 | [feedback/loading.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/loading.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-loading>` |
 | [feedback/empty-state.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/empty-state.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-empty-state>` |
+| [feedback/price.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/price.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-price>` |
+| [feedback/balance-bars.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/balance-bars.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-balance-bars>` |
 | [feedback/palette-selector.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-selector.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-palette-selector>` |
 | [feedback/palette-adjust.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/feedback/palette-adjust.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-palette-adjust>` |
 | [offline/offline-indicator.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/offline/offline-indicator.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-offline-indicator>` |
@@ -170,6 +176,9 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [navigation/breadcrumb.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-breadcrumb>` |
 | [navigation/pager.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/pager.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-pager>` |
 | [navigation/breadcrumb-item.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/breadcrumb-item.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-breadcrumb-item>` |
+| [navigation/shortcut-editor.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/shortcut-editor.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-shortcut-editor>` |
+| [navigation/shortcut-bar.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/shortcut-bar.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-shortcut-bar>` |
+| [navigation/adaptive-menu.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/adaptive-menu.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-adaptive-menu>` |
 | [navigation/app-nav.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/app-nav.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-app-nav>` |
 | [navigation/tab-group.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab-group.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-tab-group>` |
 | [navigation/tab.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswu/navigation/tab.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-tab>` |
@@ -273,6 +282,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [data/kanban.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban>` |
 | [data/kanban-column.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-column.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-column>` |
 | [data/kanban-card.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/kanban-card.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-kanban-card>` |
+| [data/db-explorer.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/db-explorer.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-db-explorer>` |
 | [data/pivot-table.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/pivot-table.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-pivot-table>` |
 | [data/spreadsheet.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/spreadsheet.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-spreadsheet>` |
 | [data/ag-grid.md](https://github.com/Jeff-Aporta/iswc-data-kit/blob/main/src/js/components/iswdt/data/ag-grid.md) · plugin `Jeff-Aporta/iswc-data-kit` | `<iswc-ag-grid>` |
@@ -365,6 +375,7 @@ Skill general: [SKILL.md](SKILL.md) · Runtime sin tag: [tools/runtime.md](tools
 | [files/txt-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-txt-view>` |
 | [files/txt-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/txt-edit.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-txt-edit>` |
 | [files/csv-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-csv-view>` |
+| [files/file-explorer.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/file-explorer.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-file-explorer>` |
 | [files/csv-edit.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/csv-edit.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-csv-edit>` |
 | [files/docx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/docx-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-docx-view>` |
 | [files/pptx-view.md](https://github.com/Jeff-Aporta/iswc-ui-kit/blob/main/src/js/components/iswm/files/pptx-view.md) · plugin `Jeff-Aporta/iswc-ui-kit` | `<iswc-pptx-view>` |

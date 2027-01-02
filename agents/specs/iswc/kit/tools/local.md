@@ -1,4 +1,4 @@
-<!-- Copia de agents/skills/iswc-base/tools/local.md del kit Jeff-Aporta/is-webcomponents@138f216ce3079b78a85dbf301aca584deeebc341. No editar: se refresca con `deno task vendor:iswc`. -->
+<!-- Copia de agents/skills/iswc-base/tools/local.md del kit Jeff-Aporta/is-webcomponents@14927953a864d44766bf4fea515043bdf9c05c34. No editar: se refresca con `deno task vendor:iswc`. -->
 ---
 title: /iswc-base:local
 tags: [iswc-base, skills]

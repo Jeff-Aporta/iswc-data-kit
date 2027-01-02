@@ -9,8 +9,8 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { stop } from 'esbuild';
-import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@e19a025c38a3934cdf2019fd8e84362990812789/dist/cdn/build/construir-app.ts';
-import { baseDeIconos, sellarManifiesto, zodPorUrlAbsoluta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@e19a025c38a3934cdf2019fd8e84362990812789/dist/cdn/build/plugin-lib.ts';
+import { construirApp, vigilarApp } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@14927953a864d44766bf4fea515043bdf9c05c34/dist/cdn/build/construir-app.ts';
+import { baseDeIconos, sellarManifiesto, zodPorUrlAbsoluta } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@14927953a864d44766bf4fea515043bdf9c05c34/dist/cdn/build/plugin-lib.ts';
 import { APP_TAGS, KIT_TAGS, LAYOUTS, mapaRutas, PREFIJO, RUTAS_PUBLICAS, SHELL_CRITICO, tagsArranque, VIEW_TAGS, VISTAS } from '../js/kit-tags.ts';
 
 // Los tags de una vista (lista vacía si la vista no existe): `VIEW_TAGS` es un registro y su acceso puede fallar.
